@@ -51,43 +51,7 @@
     <button class="filter-btn" data-filter="rescue-days">Rescue Days</button>
   </div>
 
-  <!--
-    ============================================================
-    EDIT THIS SECTION: Gallery images
-    To add a photo: copy one whole <div class="gallery-item">...</div>
-    block, point the src at your new image in images/gallery/,
-    write a short alt description, and set data-category to
-    "rabbits", "events" or "rescue-days" (or add a new category —
-    just remember to add a matching filter button above).
-    ============================================================
-  -->
-  <div class="gallery-grid">
-    <div class="gallery-item" data-category="rabbits">
-      <img src="images/Preshave.jpg" alt="Tink on day one">
-    </div>
-    <div class="gallery-item" data-category="rabbits">
-      <img src="images/Partshave.jpeg" alt="Tinks fur was so pelted it took 3 hours to shave">
-    </div>
-    <div class="gallery-item" data-category="rabbits">
-      <img src="images/Shavedfull.jpeg" alt="This photo shows the severity of the neglect">
-    </div>
-    <div class="gallery-item" data-category="rabbits">
-      <img src="images/Choccud.jpg" alt="Little Chocobun enjoying some love">
-    </div>
-    <div class="gallery-item" data-category="rabbits">
-      <img src="images/gallery/Miffynails.jpg" alt="Miffy’s nails when she first arrived">
-    </div>
-    <div class="gallery-item" data-category="rabbits">
-      <img src="images/gallery/Ernie1.jpg" alt="Lovely little Ernie">
-    </div>
-    <div class="gallery-item" data-category="rabbitss">
-      <img src="images/gallery/Minibuns1.jpg" alt="Custard proudly showing her sisters">
-    </div>
-    <div class="gallery-item" data-category="rabbits">
-      <img src="images/gallery/20260706_141811.jpg" alt="Blue, one of our first rescues">
-    </div>
-  </div>
-  <!-- END EDIT THIS SECTION -->
+  <div class="gallery-grid" id="gallery-grid"></div>
 
 </main>
 
@@ -119,6 +83,55 @@
   <div class="flower" style="left:70%; background:#ffffff;"></div>
   <div class="flower" style="left:86%; background:#ff8fb0;"></div>
 </div>
+
+<!--
+  ============================================================
+  EDIT THIS SECTION: Gallery photos
+  To add a photo, copy one line and change the three parts:
+    ["file path", "category", "description"],
+  Category must be exactly: rabbits, events or rescue-days
+  (or a new one — then add a matching filter button above).
+  Keep this script ABOVE the js/main.js line below.
+  ============================================================
+-->
+<script>
+const photos = [
+  // Existing photos
+  ["images/Preshave.jpg", "rabbits", "Tink on day one"],
+  ["images/Partshave.jpeg", "rabbits", "Tinks fur was so pelted it took 3 hours to shave"],
+  ["images/Shavedfull.jpeg", "rabbits", "This photo shows the severity of the neglect"],
+  ["images/Choccud.jpg", "rabbits", "Little Chocobun enjoying some love"],
+  ["images/gallery/Miffynails.jpg", "rabbits", "Miffy’s nails when she first arrived"],
+  ["images/gallery/Ernie1.jpg", "rabbits", "Lovely little Ernie"],
+  ["images/gallery/Minibuns1.jpg", "rabbits", "Custard proudly showing her sisters"],
+  ["images/gallery/20260706_141811.jpg", "rabbits", "Blue, one of our first rescues"],
+
+  // Newly uploaded photos (in images/gallery/)
+  ["images/gallery/20261108_122906(0).jpg", "rabbits", "A rabbit in our care"],
+  ["images/gallery/20261204_142434.jpg", "rabbits", "A rabbit in our care"],
+  ["images/gallery/20261205_113008.jpg", "rabbits", "A rabbit in our care"],
+  ["images/gallery/20261205_115233.jpg", "rabbits", "A rabbit in our care"],
+
+  // Named rabbit photos (upload these to images/gallery/ too)
+  ["images/gallery/1000060565.jpg", "rabbits", "Minnie"],
+  ["images/gallery/1000060564.jpg", "rabbits", "Lola"],
+  ["images/gallery/1000060556.jpg", "rabbits", "Big Fluffs"],
+  ["images/gallery/1000060465.jpg", "rabbits", "Luna and Stella"],
+  ["images/gallery/1000060235.jpg", "rabbits", "Poppy and Ziggy"],
+  ["images/gallery/1000060208.jpg", "rabbits", "Custard and Chocobun"],
+  ["images/gallery/1000058900.jpg", "rabbits", "Squidgy"],
+  ["images/gallery/1000058896.jpg", "rabbits", "Squinkie"],
+  ["images/gallery/1000058799.jpg", "rabbits", "Miffy"],
+  ["images/gallery/1000057756.jpg", "rabbits", "Gordon"],
+  ["images/gallery/1000052571.jpg", "rabbits", "Pompom and Gordon"],
+];
+
+document.getElementById("gallery-grid").innerHTML = photos.map(
+  ([src, cat, alt]) =>
+    `<div class="gallery-item" data-category="${cat}"><img src="${src}" alt="${alt}" loading="lazy"></div>`
+).join("");
+</script>
+<!-- END EDIT THIS SECTION -->
 
 <script src="js/main.js"></script>
 </body>
