@@ -11,52 +11,173 @@
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Permanent+Marker&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>
-  /* ---- page-specific tweaks: cloud-style bubbles + a cleaner hero ---- */
-  .bubble {
-    border-radius: 55% 45% 60% 40% / 65% 60% 40% 35%;
-    box-shadow: 4px 5px 0 rgba(17,17,17,0.9), 0 0 0 4px rgba(255,255,255,0.6) inset;
-  }
-  .links a:nth-child(3n+1) .bubble, .links a:nth-child(3n+1) { --tilt: 1.2deg; }
-  .links a:nth-child(3n+2) .bubble, .links a:nth-child(3n+2) { --tilt: -1.2deg; }
-  .links a:nth-child(3n+2) .bubble { border-radius: 45% 55% 40% 60% / 60% 65% 35% 40%; }
-  .links a:nth-child(3n) .bubble { border-radius: 60% 40% 50% 50% / 40% 50% 60% 45%; }
-  .bubble.carrot { border-radius: 8px 60px 8px 60px; }
-
-  /* Clean logo hero card — replaces the old pennant/notch shape */
-  .hero {
+  /* ============================================================
+     Home page layout. Everything here is prefixed "lp-" so it
+     can't clash with the shared css/style.css.
+     ============================================================ */
+  .lp-wrap { max-width: 1040px; margin: 0 auto; }
+  .lp-section { margin: 52px 0; }
+  .lp-section > .comic-heading { text-align: center; margin-bottom: 8px; }
+  .lp-lead {
     text-align: center;
-    margin-top: 30px;
+    max-width: 560px;
+    margin: 0 auto 26px;
+    font-weight: 600;
+    line-height: 1.5;
   }
-  .logo-card {
+
+  /* ---------- buttons ---------- */
+  .lp-btn {
+    display: inline-block;
+    min-height: 48px;
+    padding: 12px 24px;
+    background: #ffd400;
+    color: var(--ink, #111);
+    border: 3px solid var(--ink, #111);
+    border-radius: 999px;
+    box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .lp-btn:hover, .lp-btn:focus-visible { transform: translate(-1px,-2px); box-shadow: 4px 6px 0 rgba(17,17,17,0.85); }
+  .lp-btn.alt { background: #fff; }
+  .lp-btn-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+  /* ---------- cards + photo frames ---------- */
+  .lp-card {
     background: #fff;
-    border: 4px solid var(--ink);
+    border: 3px solid var(--ink, #111);
+    border-radius: 24px;
+    box-shadow: 4px 5px 0 rgba(17,17,17,0.85);
+    padding: 22px 20px;
+  }
+  .lp-photo {
+    margin: 0;
+    background: #fff;
+    border: 4px solid var(--ink, #111);
+    border-radius: 24px;
+    box-shadow: 5px 6px 0 rgba(17,17,17,0.85);
+    overflow: hidden;
+  }
+  .lp-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .lp-photo figcaption {
+    padding: 8px 10px;
+    text-align: center;
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    border-top: 3px solid var(--ink, #111);
+    background: #fff;
+  }
+
+  /* ---------- hero ---------- */
+  .lp-hero {
+    display: grid;
+    gap: 24px;
+    align-items: center;
+    margin-top: 28px;
+    padding: 26px 22px;
+    background: #fff;
+    border: 4px solid var(--ink, #111);
     border-radius: 36px;
-    max-width: 300px;
-    margin: 0 auto;
-    padding: 26px 26px 22px;
     box-shadow: 6px 7px 0 rgba(17,17,17,0.85);
   }
-  .logo-card img {
-    width: 100%;
-    max-width: 220px;
-    margin: 0 auto;
+  .lp-hero-text { text-align: center; }
+  .lp-logo {
     display: block;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    margin: 0 auto 14px;
   }
-  .hero .badge {
-    margin-top: -18px;
-    position: relative;
-    z-index: 2;
-    transform: none;
+  .lp-hero h1 {
+    font-family: 'Luckiest Guy', cursive;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 7vw, 3rem);
+    line-height: 1.08;
+    margin: 0 0 12px;
+    color: var(--ink, #111);
+  }
+  .lp-hero p {
+    font-weight: 600;
+    line-height: 1.5;
+    margin: 0 auto 20px;
+    max-width: 460px;
   }
 
-  /* Softer, sectioned backdrop behind "What We Do" for visual rhythm */
-  .slab {
-    background: rgba(255,255,255,0.55);
-    border-radius: 32px;
-    padding: 28px 18px 8px;
-    margin: 40px 0;
+  /* ---------- who we are ---------- */
+  .lp-about { display: grid; gap: 24px; align-items: center; }
+  .lp-about p { line-height: 1.6; margin: 0 0 14px; }
+
+  /* ---------- what we do ---------- */
+  .lp-steps { display: grid; gap: 18px; }
+  .lp-step { text-align: center; }
+  .lp-step .lp-icon { font-size: 2.2rem; line-height: 1; margin-bottom: 8px; }
+  .lp-step h3 {
+    font-family: 'Luckiest Guy', cursive;
+    font-weight: 400;
+    font-size: 1.35rem;
+    margin: 0 0 8px;
   }
-  .slab .grid { margin-top: 18px; }
+  .lp-step p { margin: 0; line-height: 1.5; }
+
+  /* ---------- photo strip ---------- */
+  .lp-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 26px; }
+  .lp-strip .lp-photo { border-radius: 20px; border-width: 3px; box-shadow: 4px 5px 0 rgba(17,17,17,0.85); }
+
+  /* ---------- fundraising + ways to help ---------- */
+  .lp-fund { text-align: center; max-width: 680px; margin: 0 auto 28px; }
+  .lp-fund p { line-height: 1.6; margin: 0; }
+  .lp-help { display: grid; gap: 18px; }
+  .lp-help .lp-card { display: flex; flex-direction: column; text-align: center; }
+  .lp-help .lp-icon { font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+  .lp-help h3 {
+    font-family: 'Luckiest Guy', cursive;
+    font-weight: 400;
+    font-size: 1.2rem;
+    margin: 0 0 8px;
+  }
+  .lp-help p { margin: 0 0 16px; line-height: 1.5; flex: 1; }
+
+  /* ---------- contact band ---------- */
+  .lp-contact {
+    text-align: center;
+    background: #ffd400;
+    border: 4px solid var(--ink, #111);
+    border-radius: 32px;
+    box-shadow: 6px 7px 0 rgba(17,17,17,0.85);
+    padding: 28px 20px;
+  }
+  .lp-contact h2 { margin-top: 0; }
+  .lp-contact p { margin: 0 auto 18px; max-width: 480px; font-weight: 600; line-height: 1.5; }
+
+  /* ---------- wider screens ---------- */
+  @media (min-width: 640px) {
+    .lp-steps { grid-template-columns: repeat(3, 1fr); }
+    .lp-help { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 820px) {
+    .lp-hero { grid-template-columns: 1.1fr 1fr; padding: 36px 40px; gap: 40px; }
+    .lp-hero-text { text-align: left; }
+    .lp-logo { margin-left: 0; width: 110px; height: 110px; }
+    .lp-hero p { margin-left: 0; }
+    .lp-hero .lp-btn-row { justify-content: flex-start; }
+    .lp-about { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .lp-strip { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (min-width: 960px) {
+    .lp-help { grid-template-columns: repeat(4, 1fr); }
+  }
 </style>
 </head>
 <body>
@@ -88,91 +209,146 @@
 </header>
 
 <main class="page-wrap">
+<div class="lp-wrap">
 
-  <div class="hero fade-in">
-    <div class="logo-card">
-      <img src="images/logo.png" alt="The Lucky Lop Rabbit Rescue">
+  <!-- ===== HERO ===== -->
+  <section class="lp-hero fade-in">
+    <div class="lp-hero-text">
+      <img class="lp-logo" src="images/logo.png" alt="The Lucky Lop Rabbit Rescue logo">
+      <h1>A second chance for England's rabbits</h1>
+      <p>We're The Lucky Lop, a small independent rabbit rescue based in Sheffield. We take in rabbits who need a helping hand, whether they've been abandoned, neglected or simply need somewhere new to call home.</p>
+      <div class="lp-btn-row">
+        <a href="rabbits.html" class="lp-btn">Meet our rabbits</a>
+        <a href="https://donate.stripe.com/4gMbJ13zq7YRgp74u54wM00" target="_blank" rel="noopener" class="lp-btn alt">Donate</a>
+      </div>
     </div>
-    <span class="badge">Sheffield's independent rabbit rescue</span>
-  </div>
-
-  <section class="section narrow fade-in">
-    <p class="panel">The Lucky Lop is an independent non-profit rabbit rescue based in Sheffield. We take in unwanted, neglected and vulnerable rabbits, provide care and assessment, and help them find suitable forever homes.</p>
+    <figure class="lp-photo">
+      <img src="images/gallery/Ernie1.jpg" alt="Ernie, one of our rescue rabbits">
+      <figcaption>Ernie</figcaption>
+    </figure>
   </section>
 
-  <!-- ===== primary calls to action ===== -->
-  <section class="section narrow">
-    <h2 class="comic-heading">Help Us Today</h2>
-    <nav class="links" aria-label="Quick links">
-      <a href="https://donate.stripe.com/4gMbJ13zq7YRgp74u54wM00" target="_blank" rel="noopener"><div class="bubble carrot">Donate to the rescue</div></a>
-      <a href="https://donorbox.org/the-lucky-lop-rabbit-rescue" target="_blank" rel="noopener"><div class="bubble">🔁 Set up a recurring donation</div></a>
-      <a href="https://www.amazon.co.uk/hz/wishlist/ls/2R2NPPCBCPFDR?ref_=wl_share" target="_blank" rel="noopener"><div class="bubble">🎁 Hay, toys &amp; supplies wishlist</div></a>
-      <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener"><div class="bubble facebook">📘 Follow us on Facebook</div></a>
-      <a href="tel:+447944008688"><div class="bubble">📞 Call us: 07944 008688</div></a>
-      <a href="mailto:theluckyloprescue@gmail.com"><div class="bubble">✉️ Send us an email</div></a>
-    </nav>
-  </section>
-
-  <!-- ===== who we are ===== -->
-  <section class="section narrow">
+  <!-- ===== WHO WE ARE ===== -->
+  <section class="lp-section fade-in">
     <h2 class="comic-heading">Who We Are</h2>
-    <p class="section-text">
-      We're a small, independent charity working across South Yorkshire, run by volunteers who believe every rabbit deserves a safe, suitable home. Rabbits are the third most commonly abandoned pet in the UK, and often the most misunderstood — we're here to change that, one rabbit at a time.
-    </p>
-    <p style="margin-top:16px;">
-      <a href="about.html" class="btn-small">Read our full story</a>
-    </p>
+    <p class="lp-lead">A small rescue with a big love for rabbits, based in Sheffield.</p>
+    <div class="lp-about">
+      <div class="lp-card">
+        <p>Rabbits are often misunderstood. They're not the easy, low-maintenance pets some people think they are, and sadly, too many end up unwanted or without the care they need. We want to do what we can to change that.</p>
+        <p>Founded by Jamie Green, The Lucky Lop takes its name from Ivy, a very special rabbit who inspired us to start the rescue. What started with a love for one rabbit grew into something much bigger. Now we're helping other rabbits get the second chances they deserve.</p>
+        <a href="about.html" class="lp-btn alt">Read our full story</a>
+      </div>
+      <figure class="lp-photo">
+        <img src="images/gallery/Minibuns1.jpg" alt="Custard proudly showing her sisters" loading="lazy">
+        <figcaption>Custard and her sisters</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <!-- ===== what we do ===== -->
-  <section class="slab">
-    <h2 class="comic-heading" style="text-align:center;">What We Do</h2>
-    <div class="grid cols-3">
-      <div class="card">
-        <div class="card-body">
-          <h3 class="comic-heading" style="font-size:1.1rem;">Rescue</h3>
-          <p class="rabbit-facts">We take in unwanted, neglected and vulnerable rabbits from across the region, no matter their background.</p>
-        </div>
+  <!-- ===== WHAT WE DO ===== -->
+  <section class="lp-section fade-in">
+    <h2 class="comic-heading">What We Do</h2>
+    <p class="lp-lead">Every rabbit that comes through our doors gets the care and attention they need.</p>
+    <div class="lp-steps">
+      <div class="lp-card lp-step">
+        <div class="lp-icon" aria-hidden="true">🐇</div>
+        <h3>Rescue</h3>
+        <p>We take in rabbits from all sorts of situations. Some have been abandoned, some haven't had the care they needed, and others simply need a new home. Whatever their story, we give them a chance.</p>
       </div>
-      <div class="card">
-        <div class="card-body">
-          <h3 class="comic-heading" style="font-size:1.1rem;">Rehabilitate</h3>
-          <p class="rabbit-facts">Every rabbit is assessed, health-checked and given time to recover before they're ready to be rehomed.</p>
-        </div>
+      <div class="lp-card lp-step">
+        <div class="lp-icon" aria-hidden="true">🩺</div>
+        <h3>Rehabilitate</h3>
+        <p>From health checks and vaccinations to neutering, grooming and putting on weight, we work through whatever each rabbit needs. Some need more time and care than others, and that's okay.</p>
       </div>
-      <div class="card">
-        <div class="card-body">
-          <h3 class="comic-heading" style="font-size:1.1rem;">Rehome</h3>
-          <p class="rabbit-facts">We carefully match each rabbit with a suitable forever home, with support for adopters afterwards too.</p>
-        </div>
+      <div class="lp-card lp-step">
+        <div class="lp-icon" aria-hidden="true">🏡</div>
+        <h3>Rehome</h3>
+        <p>When they're ready, we look for the right home for each rabbit. We don't just want them rehomed quickly. We want them to end up somewhere they'll be happy and properly cared for.</p>
       </div>
     </div>
   </section>
 
-  <!-- EDIT THIS SECTION: update with whatever you're currently fundraising for -->
-  <section class="section narrow">
-    <h2 class="comic-heading">What We're Fundraising For</h2>
-    <p class="panel">
-      Right now we're raising funds towards vet bills, hay and bedding for the rabbits currently in our care. Every donation — big or small — goes directly towards their food, housing and medical treatment.
-    </p>
-    <p style="margin-top:16px;">
-      <a href="support.html" class="btn-small">See how to support us</a>
-    </p>
+  <!-- ===== PHOTO STRIP ===== -->
+  <section class="lp-section fade-in">
+    <h2 class="comic-heading">Meet Some of Our Rabbits</h2>
+    <p class="lp-lead">Say hello to some of the rabbits who've found their way to us. They're all different, and we love them for it!</p>
+    <!-- EDIT THIS SECTION: swap photos by changing the image path and name -->
+    <div class="lp-strip">
+      <figure class="lp-photo">
+        <img src="images/gallery/20260706_141811.jpg" alt="Blue, one of our first rescues" loading="lazy">
+        <figcaption>Blue</figcaption>
+      </figure>
+      <figure class="lp-photo">
+        <img src="images/Choccud.jpg" alt="Little Chocobun enjoying some love" loading="lazy">
+        <figcaption>Chocobun</figcaption>
+      </figure>
+      <figure class="lp-photo">
+        <img src="images/gallery/20261205_115233.jpg" alt="Lola, one of our rescue rabbits" loading="lazy">
+        <figcaption>Lola</figcaption>
+      </figure>
+      <figure class="lp-photo">
+        <img src="images/gallery/Ernie1.jpg" alt="Lovely little Ernie" loading="lazy">
+        <figcaption>Ernie</figcaption>
+      </figure>
+    </div>
+    <!-- END EDIT THIS SECTION -->
+    <div class="lp-btn-row">
+      <a href="gallery.html" class="lp-btn">See the full gallery</a>
+    </div>
   </section>
-  <!-- END EDIT THIS SECTION -->
 
-  <!-- ===== ways to help ===== -->
-  <section class="section narrow">
-    <h2 class="comic-heading">Ways You Can Help</h2>
-    <p class="section-text">
-      Adopt a rabbit, donate towards their care, buy something from our wishlist, or simply follow and share our page — every bit of support helps us rescue more rabbits in need.
-    </p>
-    <p style="margin-top:16px;">
-      <a href="support.html" class="btn-small">All the ways to help</a>
-      <a href="contact.html" class="btn-small alt" style="margin-left:8px;">Get in touch</a>
-    </p>
+  <!-- ===== FUNDRAISING + WAYS TO HELP ===== -->
+  <section class="lp-section fade-in">
+    <h2 class="comic-heading">How You Can Help</h2>
+
+    <!-- EDIT THIS SECTION: update with whatever you're currently fundraising for -->
+    <div class="lp-card lp-fund">
+      <p>Running a rabbit rescue isn't cheap! Between vet appointments, vaccinations, neutering, hay, food and bedding, the costs soon add up. We're always grateful for donations, no matter how small. Every bit helps us look after the rabbits and take in more who need us.</p>
+    </div>
+    <!-- END EDIT THIS SECTION -->
+
+    <div class="lp-help">
+      <div class="lp-card">
+        <div class="lp-icon" aria-hidden="true">🥕</div>
+        <h3>Donate</h3>
+        <p>Every donation helps towards the everyday costs of running the rescue, including food, bedding and veterinary bills.</p>
+        <a href="https://donate.stripe.com/4gMbJ13zq7YRgp74u54wM00" target="_blank" rel="noopener" class="lp-btn">Donate now</a>
+      </div>
+      <div class="lp-card">
+        <div class="lp-icon" aria-hidden="true">🔁</div>
+        <h3>Give monthly</h3>
+        <p>Monthly donations make a huge difference. They give us a little more security and help us plan for the rabbits' ongoing needs.</p>
+        <a href="https://donorbox.org/the-lucky-lop-rabbit-rescue" target="_blank" rel="noopener" class="lp-btn">Set up monthly</a>
+      </div>
+      <div class="lp-card">
+        <div class="lp-icon" aria-hidden="true">🎁</div>
+        <h3>Wishlist</h3>
+        <p>We'd also love a helping hand with supplies. Our wishlist has things the rabbits need, from hay and food to toys and other essentials.</p>
+        <a href="https://www.amazon.co.uk/hz/wishlist/ls/2R2NPPCBCPFDR?ref_=wl_share" target="_blank" rel="noopener" class="lp-btn">View wishlist</a>
+      </div>
+      <div class="lp-card">
+        <div class="lp-icon" aria-hidden="true">📘</div>
+        <h3>Follow &amp; share</h3>
+        <p>Can't donate? That's absolutely fine! Following us, sharing our posts and telling people about The Lucky Lop all help us reach more people.</p>
+        <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener" class="lp-btn">Find us on Facebook</a>
+      </div>
+    </div>
   </section>
 
+  <!-- ===== CONTACT BAND ===== -->
+  <section class="lp-section fade-in">
+    <div class="lp-contact">
+      <h2 class="comic-heading">Get in Touch</h2>
+      <p>Thinking about adopting, looking to surrender a rabbit or just want to ask us something? Get in touch. We're always happy to hear from you!</p>
+      <div class="lp-btn-row">
+        <a href="tel:+447944008688" class="lp-btn alt">📞 07944 008688</a>
+        <a href="mailto:theluckyloprescue@gmail.com" class="lp-btn alt">✉️ Email us</a>
+        <a href="contact.html" class="lp-btn">Contact page</a>
+      </div>
+    </div>
+  </section>
+
+</div>
 </main>
 
 <footer class="site-footer">
