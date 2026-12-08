@@ -4,12 +4,60 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About Us | The Lucky Lop Rabbit Rescue</title>
-<meta name="description" content="Learn about The Lucky Lop, an independent non-profit rabbit rescue based in Sheffield, South Yorkshire, and why rabbit rescue matters.">
+<meta name="description" content="Learn about The Lucky Lop, a small, independent rabbit rescue based in Sheffield, South Yorkshire, and why rabbit rescue matters.">
 <link rel="icon" href="images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Permanent+Marker&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<style>
+  /* Small extras for the About page only. Prefixed "ab-" so nothing else on the site is affected. */
+  .ab-intro { display: grid; gap: 22px; align-items: center; max-width: 900px; margin: 18px auto 0; }
+  .ab-photo {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    background: #fff;
+    border: 4px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: 5px 6px 0 rgba(17,17,17,0.85);
+    overflow: hidden;
+  }
+  .ab-photo img { width: 100%; height: auto; }
+
+  .ab-text { text-align: left; }
+  .ab-text p { margin: 0 0 14px; font-weight: 600; line-height: 1.65; }
+  .ab-text p:last-child { margin-bottom: 0; }
+  .ab-text .ab-lead { font-weight: 800; font-size: 1.1rem; }
+
+  .ab-strip, .ab-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 22px; }
+  .ab-strip .ab-pic:first-child { grid-column: 1 / -1; }
+  .ab-pic {
+    margin: 0;
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+    overflow: hidden;
+  }
+  .ab-pic img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .ab-pic figcaption {
+    padding: 6px 10px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    background: #fff;
+    border-top: 3px solid var(--ink);
+  }
+
+  @media (min-width: 560px) {
+    .ab-strip { grid-template-columns: repeat(3, 1fr); }
+    .ab-strip .ab-pic:first-child { grid-column: auto; }
+  }
+  @media (min-width: 820px) {
+    .ab-intro { grid-template-columns: 5fr 6fr; gap: 36px; }
+  }
+</style>
 </head>
 <body>
 
@@ -43,60 +91,109 @@
 
   <h1 class="comic-heading fade-in" style="margin-top:28px;">About Us</h1>
 
-  <!-- EDIT THIS SECTION: replace with your own story whenever you're ready -->
-  <section class="section narrow">
-    <p class="panel">
-      The Lucky Lop is an independent non-profit rabbit rescue based in Sheffield, South Yorkshire. We started because rabbits are one of the most neglected and misunderstood pets in the UK — often bought on impulse, kept in unsuitable conditions, or abandoned when things get difficult. We wanted somewhere local, dedicated entirely to rabbits, that could give them the specialist care they need.
-    </p>
+  <!-- ===== INTRO + PHOTO ===== -->
+  <!-- EDIT THIS SECTION: your story. The photo is images/Couple.jpg -->
+  <section class="section">
+    <h2 class="comic-heading">A little bit about The Lucky Lop</h2>
+    <div class="ab-intro">
+      <figure class="ab-photo">
+        <img src="images/Couple.jpg" alt="The people behind The Lucky Lop Rabbit Rescue">
+      </figure>
+      <div class="panel ab-text">
+        <p class="ab-lead">We're The Lucky Lop, a small, independent rabbit rescue based in Sheffield.</p>
+        <p>We started The Lucky Lop because we wanted to make a difference to rabbits who hadn't had the best start in life. Too many rabbits are bought without people fully understanding what's involved in looking after them. Some end up neglected, some are abandoned, and others simply find themselves without anywhere to go.</p>
+        <p>We wanted to do something about that.</p>
+        <p>What started as a passion for rabbits has grown into a rescue where we now care for rabbits with all sorts of different backgrounds, personalities and needs. Every one of them has their own little character, and every one deserves the chance to have a happy life.</p>
+      </div>
+    </div>
   </section>
   <!-- END EDIT THIS SECTION -->
 
+  <!-- ===== WHAT WE DO ===== -->
   <section class="section narrow">
-    <h2 class="comic-heading">Our Mission</h2>
-    <p class="section-text">
-      We take in unwanted, neglected and vulnerable rabbits from across South Yorkshire. Every rabbit that comes to us is health-checked, assessed and given the time and care they need to recover — physically and behaviourally — before we look for a suitable, permanent home for them.
-    </p>
+    <h2 class="comic-heading">What We Do</h2>
+    <div class="panel ab-text">
+      <p class="ab-lead">We take in unwanted, abandoned and vulnerable rabbits from Sheffield and the surrounding areas.</p>
+      <p>Some arrive needing little more than a safe place to stay, while others need veterinary treatment, time to recover or a lot of patience before they're ready for their next chapter.</p>
+      <p>We get to know each rabbit as an individual. We arrange veterinary care, vaccinations and neutering where needed, work on bonding and socialisation, and make sure they're ready for the right home rather than simply the first home available.</p>
+      <p>Our aim is simple: to give every rabbit in our care the best possible chance of a happy, healthy future.</p>
+    </div>
+
+    <!-- EDIT THIS SECTION: swap photos by changing the image path and name -->
+    <div class="ab-strip">
+      <figure class="ab-pic">
+        <img src="images/gallery/20260706_141811.jpg" alt="Blue, one of our first rescues" loading="lazy">
+        <figcaption>Blue</figcaption>
+      </figure>
+      <figure class="ab-pic">
+        <img src="images/Choccud.jpg" alt="Little Chocobun enjoying some love" loading="lazy">
+        <figcaption>Chocobun</figcaption>
+      </figure>
+      <figure class="ab-pic">
+        <img src="images/gallery/20261205_115233.jpg" alt="Lola, one of our rescue rabbits" loading="lazy">
+        <figcaption>Lola</figcaption>
+      </figure>
+    </div>
+    <!-- END EDIT THIS SECTION -->
   </section>
 
+  <!-- ===== FROM RESCUE TO FOREVER HOME ===== -->
   <section class="section">
-    <h2 class="comic-heading" style="text-align:center;">Our Process</h2>
+    <h2 class="comic-heading" style="text-align:center;">From Rescue to Forever Home</h2>
     <div class="grid cols-3">
       <div class="card">
         <div class="card-body">
-          <span class="badge" style="align-self:flex-start;">Step 1</span>
-          <h3 class="comic-heading" style="font-size:1.1rem;">Intake</h3>
-          <p class="rabbit-facts">We take in rabbits who are unwanted, neglected, abandoned or otherwise vulnerable, whatever their history.</p>
+          <h3 class="comic-heading" style="font-size:1.1rem;">A safe place to land</h3>
+          <p class="rabbit-facts">Every rabbit that comes through our doors gets a safe place to stay, plenty of hay, fresh food and the care they need. We take the time to understand their history and what they might need from us.</p>
         </div>
       </div>
       <div class="card">
         <div class="card-body">
-          <span class="badge" style="align-self:flex-start;">Step 2</span>
-          <h3 class="comic-heading" style="font-size:1.1rem;">Care &amp; Assessment</h3>
-          <p class="rabbit-facts">Each rabbit is vet-checked, neutered where needed, and assessed for health, temperament and bonding needs.</p>
+          <h3 class="comic-heading" style="font-size:1.1rem;">Getting back on their paws</h3>
+          <p class="rabbit-facts">We arrange health checks and veterinary treatment, including vaccinations and neutering where appropriate. Some rabbits need a little extra help, and others just need time to settle in and learn to trust people again.</p>
         </div>
       </div>
       <div class="card">
         <div class="card-body">
-          <span class="badge" style="align-self:flex-start;">Step 3</span>
-          <h3 class="comic-heading" style="font-size:1.1rem;">Rehoming</h3>
-          <p class="rabbit-facts">We match each rabbit to a suitable home and stay on hand to support new owners afterwards.</p>
+          <h3 class="comic-heading" style="font-size:1.1rem;">Finding their people</h3>
+          <p class="rabbit-facts">When a rabbit is ready, we look for a home that's right for them. We take bonding, companionship and living arrangements seriously because finding the right match matters far more than finding a quick one.</p>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- ===== WHY RABBIT RESCUE MATTERS ===== -->
   <section class="section narrow">
     <h2 class="comic-heading">Why Rabbit Rescue Matters</h2>
-    <p class="section-text">
-      Rabbits are complex, social animals that live 8–12 years, need space, companionship and specialist care — yet they're frequently the least understood pet in the UK, and among the most abandoned. Independent, dedicated rescues like ours exist to give them somewhere safe to land, and to help new owners understand what good rabbit care actually looks like.
-    </p>
+    <div class="panel ab-text">
+      <p class="ab-lead">Rabbits are often misunderstood. They're sometimes seen as easy starter pets, but anyone who has spent time with them knows just how much there is to caring for them properly.</p>
+      <p>They need space to run, a suitable companion, a good diet, regular veterinary care and an environment where they can feel safe. They also have their own personalities, routines and little quirks.</p>
+      <p>Unfortunately, not every rabbit gets the life they deserve. That's why we believe rabbit rescue matters.</p>
+      <p>We want to help the rabbits who need us, but we also want to help people understand rabbits better. The more people know about their needs, the more rabbits can have the lives they deserve.</p>
+    </div>
+
+    <div class="ab-pair">
+      <figure class="ab-pic">
+        <img src="images/gallery/Ernie1.jpg" alt="Lovely little Ernie" loading="lazy">
+        <figcaption>Ernie</figcaption>
+      </figure>
+      <figure class="ab-pic">
+        <img src="images/gallery/Minibuns1.jpg" alt="Custard proudly showing her sisters" loading="lazy">
+        <figcaption>Custard and her sisters</figcaption>
+      </figure>
+    </div>
   </section>
 
+  <!-- ===== 100% INDEPENDENT ===== -->
   <section class="section narrow">
     <h2 class="comic-heading">We're 100% Independent</h2>
-    <p class="panel">
-      We're not part of a national charity — we're a small, independent non-profit, which means every penny donated goes directly towards the rabbits in our care: their food, bedding, vet bills and housing.
-    </p>
+    <div class="panel ab-text">
+      <p>The Lucky Lop isn't part of a national charity, and we don't have a big organisation behind us. We're a small, independent, non-profit rescue, run by people who care enormously about what we do.</p>
+      <p>We rely on the kindness of our supporters, donations and fundraising to keep going. From bags of hay and fresh greens to vaccinations, neutering and unexpected vet bills, there's always something the rabbits need.</p>
+      <p>Every donation, however big or small, genuinely helps us keep the rescue going.</p>
+      <p>We're still growing, and there's plenty more we'd love to achieve. But for now, our focus is on making life better for every rabbit who needs a helping hand.</p>
+      <p class="ab-lead">Thank you for being part of The Lucky Lop.</p>
+    </div>
     <p style="margin-top:18px; text-align:center;">
       <a href="support.html" class="btn-small">Support our work</a>
       <a href="rabbits.html" class="btn-small alt" style="margin-left:8px;">Meet our rabbits</a>
