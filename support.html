@@ -4,12 +4,202 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Support Us | The Lucky Lop Rabbit Rescue</title>
-<meta name="description" content="Ways to support The Lucky Lop Rabbit Rescue: donations, our wishlist, fundraising events, collection boxes and more.">
+<meta name="description" content="Sponsor a rabbit with The Lucky Lop Rabbit Rescue in Sheffield from £5.99 a month, or help with a one-off donation, our wishlist and collection boxes.">
 <link rel="icon" href="images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Permanent+Marker&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<style>
+  /* ============================================================
+     Support page layout. Everything here is prefixed "sp-" so it
+     can't clash with the shared css/style.css or other pages.
+     ============================================================ */
+  .sp-wrap { max-width: 1040px; margin: 0 auto; }
+  .sp-section { margin: 52px 0; }
+  .sp-section > .comic-heading { text-align: center; margin-bottom: 10px; }
+  .sp-lead { text-align: center; max-width: 600px; margin: 0 auto 26px; font-weight: 600; line-height: 1.55; }
+  #sponsor, #donate { scroll-margin-top: 90px; }
+
+  /* ---------- buttons ---------- */
+  .sp-btn {
+    display: inline-block;
+    min-height: 48px;
+    padding: 12px 24px;
+    background: #ffd400;
+    color: var(--ink, #111);
+    border: 3px solid var(--ink, #111);
+    border-radius: 999px;
+    box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .sp-btn:hover, .sp-btn:focus-visible { transform: translate(-1px,-2px); box-shadow: 4px 6px 0 rgba(17,17,17,0.85); }
+  .sp-btn:focus-visible { outline: 3px solid var(--red, #ee4630); outline-offset: 3px; }
+  .sp-btn.alt { background: #fff; }
+  .sp-btn.big { font-size: 1.2rem; padding: 14px 28px; }
+  .sp-btn.block { display: block; width: 100%; }
+
+  /* ---------- photo frames ---------- */
+  .sp-photo {
+    margin: 0;
+    background: #fff;
+    border: 4px solid var(--ink, #111);
+    border-radius: 24px;
+    box-shadow: 5px 6px 0 rgba(17,17,17,0.85);
+    overflow: hidden;
+  }
+  .sp-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .sp-photo figcaption {
+    padding: 8px 10px;
+    text-align: center;
+    font-weight: 700;
+    border-top: 3px solid var(--ink, #111);
+    background: #fff;
+  }
+
+  /* ---------- 1. hero ---------- */
+  .sp-hero {
+    display: grid;
+    gap: 24px;
+    align-items: center;
+    margin-top: 28px;
+    padding: 26px 22px;
+    background: #fff;
+    border: 4px solid var(--ink, #111);
+    border-radius: 36px;
+    box-shadow: 6px 7px 0 rgba(17,17,17,0.85);
+  }
+  .sp-hero-text { text-align: center; }
+  .sp-hero h1.comic-heading { text-align: center; margin-bottom: 14px; }
+  .sp-hero p { font-weight: 600; line-height: 1.6; margin: 0 auto 14px; max-width: 520px; }
+  .sp-hero .sp-btn { margin-top: 6px; }
+  .sp-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .sp-chip {
+    display: inline-block;
+    padding: 6px 14px;
+    background: #fff;
+    border: 3px solid var(--ink, #111);
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    line-height: 1.3;
+    text-decoration: none;
+    color: var(--ink, #111);
+  }
+  .sp-chip:hover, .sp-chip:focus-visible { background: #ffd400; }
+
+  /* ---------- 2. meet the rabbits ---------- */
+  .sp-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .sp-gallery .sp-photo { border-width: 3px; border-radius: 20px; box-shadow: 4px 5px 0 rgba(17,17,17,0.85); }
+  .sp-gallery .sp-photo figcaption { font-size: 0.95rem; }
+
+  /* ---------- 3. why sponsorship matters ---------- */
+  .sp-why-text { max-width: 720px; margin: 0 auto 26px; text-align: left; }
+  .sp-why-text p { margin: 0 0 14px; font-weight: 600; line-height: 1.65; }
+  .sp-why-text p:last-child { margin-bottom: 0; }
+  .sp-items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .sp-item {
+    background: #fff;
+    border: 3px solid var(--ink, #111);
+    border-radius: 20px;
+    box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+    padding: 16px 12px;
+    text-align: center;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .sp-item .sp-icon { display: block; font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+
+  /* ---------- 4. sponsorship options ---------- */
+  .sp-plans { display: grid; gap: 28px; }
+  .sp-plan {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 4px solid var(--ink, #111);
+    border-radius: 28px;
+    box-shadow: 5px 6px 0 rgba(17,17,17,0.85);
+    overflow: hidden;
+  }
+  .sp-plan-top { padding: 20px 18px 18px; text-align: center; border-bottom: 4px solid var(--ink, #111); }
+  .sp-plan.friend .sp-plan-top { background: var(--sky-bottom, #8fd6f5); }
+  .sp-plan.vip .sp-plan-top { background: var(--yellow, #ffd400); }
+  .sp-plan-name { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 1.6rem; line-height: 1.1; margin: 0 0 6px; }
+  .sp-plan-label { font-weight: 800; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .sp-price { font-family: 'Luckiest Guy', cursive; font-size: 3rem; line-height: 1.1; margin-top: 4px; }
+  .sp-price small { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 1.15rem; }
+  .sp-plan-body { display: flex; flex-direction: column; gap: 14px; flex: 1; padding: 22px 20px 24px; }
+  .sp-plan-body p { font-weight: 600; line-height: 1.6; }
+  .sp-benefits { list-style: none; display: grid; gap: 8px; }
+  .sp-benefits li { position: relative; padding-left: 30px; font-weight: 700; line-height: 1.4; }
+  .sp-benefits li::before {
+    content: "\2713";
+    position: absolute;
+    left: 0; top: 1px;
+    width: 22px; height: 22px;
+    border: 2px solid var(--ink, #111);
+    border-radius: 50%;
+    background: #ffd400;
+    font-size: 0.8rem;
+    font-weight: 900;
+    line-height: 18px;
+    text-align: center;
+  }
+  .sp-plan-body .sp-btn { margin-top: auto; }
+
+  /* ---------- 5. donorbox form ---------- */
+  .sp-form-note { text-align: center; font-weight: 700; margin: 0 auto 16px; max-width: 520px; line-height: 1.5; }
+  .sp-form { max-width: 560px; margin: 0 auto; }
+  .sp-form dbox-widget { display: block; max-width: 100%; }
+
+  /* ---------- 6. a little about us ---------- */
+  .sp-about { max-width: 720px; margin: 0 auto; }
+  .sp-about-text { text-align: left; }
+  .sp-about-text p { margin: 0 0 14px; font-weight: 600; line-height: 1.65; }
+  .sp-about-text p:last-child { margin-bottom: 0; }
+
+  /* ---------- 7. other ways to support us (smaller) ---------- */
+  .sp-others { display: grid; gap: 16px; max-width: 860px; margin: 0 auto; }
+  .sp-other {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #fff;
+    border: 3px solid var(--ink, #111);
+    border-radius: 20px;
+    box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+    padding: 18px 18px 20px;
+    text-align: left;
+  }
+  .sp-other h3.comic-heading { margin: 0; }
+  .sp-other p { font-weight: 600; line-height: 1.55; }
+  .sp-other .sp-btn { margin-top: auto; font-size: 1rem; }
+  .sp-other-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
+  .sp-other-btns .sp-btn { margin-top: 0; }
+
+  /* ---------- wider screens ---------- */
+  @media (min-width: 700px) {
+    .sp-others { grid-template-columns: 1fr 1fr; }
+    .sp-items { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (min-width: 760px) {
+    .sp-plans { grid-template-columns: 1fr 1fr; gap: 32px; }
+  }
+  @media (min-width: 820px) {
+    .sp-hero { grid-template-columns: 1.1fr 1fr; padding: 36px 40px; gap: 40px; }
+    .sp-hero-text { text-align: left; }
+    .sp-hero h1.comic-heading { text-align: left; }
+    .sp-hero p { margin-left: 0; }
+    .sp-chips { justify-content: flex-start; }
+    .sp-gallery { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
 </head>
 <body>
 
@@ -40,71 +230,169 @@
 </header>
 
 <main class="page-wrap">
+<div class="sp-wrap">
 
-  <h1 class="comic-heading fade-in" style="margin-top:28px;">Support Us</h1>
-  <p class="section-text narrow" style="text-align:center;">
-    We're entirely independent and rely on donations, wishlist gifts and fundraising to care for every rabbit that comes to us. Here's how you can help.
-  </p>
+  <!-- ===== 1. INTRODUCTION / HERO ===== -->
+  <section class="sp-hero fade-in">
+    <div class="sp-hero-text">
+      <h1 class="comic-heading">Give a Lucky Lop a Little Extra Love! 🐰</h1>
+      <p>Every rabbit that comes into our care has their own story. At The Lucky Lop, we want to make sure they get the happy, safe and comfortable life they deserve.</p>
+      <p>By sponsoring one of our rabbits, you're helping us provide the food, veterinary care, housing and everyday essentials they need. You'll also become part of our little rescue community and get to follow what happens behind the scenes.</p>
+      <a href="#sponsor" class="sp-btn big">Become a Sponsor</a>
+      <div class="sp-chips">
+        <a href="#sponsor" class="sp-chip">Rabbit Friend £5.99 / month</a>
+        <a href="#sponsor" class="sp-chip">Rescue Hero VIP £11.99 / month</a>
+      </div>
+    </div>
+    <figure class="sp-photo">
+      <img src="images/gallery/Ernie1.jpg" alt="Ernie, one of our rescue rabbits">
+      <figcaption>Ernie</figcaption>
+    </figure>
+  </section>
 
-  <section class="section narrow">
-    <h2 class="comic-heading">Donate</h2>
-    <p class="section-text">Every donation goes directly towards vet bills, food, bedding and housing for the rabbits in our care.</p>
-    <div class="links" style="max-width:360px; margin:16px auto;">
-      <a href="https://donate.stripe.com/4gMbJ13zq7YRgp74u54wM00" target="_blank" rel="noopener"><div class="bubble carrot">Donate to the rescue</div></a>
+  <!-- ===== 2. MEET THE RABBITS ===== -->
+  <section class="sp-section">
+    <h2 class="comic-heading">Meet Our Lucky Lops 🐰</h2>
+    <p class="sp-lead">These are some of the rabbits who make everything we do worthwhile. Every rabbit is different, and we love being able to give them the care and attention they deserve.</p>
+    <!-- EDIT THIS SECTION: swap photos by changing the image path and name -->
+    <div class="sp-gallery">
+      <figure class="sp-photo">
+        <img src="images/gallery/20260706_141811.jpg" alt="Blue, one of our first rescues" loading="lazy">
+        <figcaption>Blue</figcaption>
+      </figure>
+      <figure class="sp-photo">
+        <img src="images/Choccud.jpg" alt="Little Chocobun enjoying some love" loading="lazy">
+        <figcaption>Chocobun</figcaption>
+      </figure>
+      <figure class="sp-photo">
+        <img src="images/gallery/20261205_115233.jpg" alt="Lola, one of our rescue rabbits" loading="lazy">
+        <figcaption>Lola</figcaption>
+      </figure>
+      <figure class="sp-photo">
+        <img src="images/gallery/Minibuns1.jpg" alt="Custard proudly showing her sisters" loading="lazy">
+        <figcaption>Custard and her sisters</figcaption>
+      </figure>
+    </div>
+    <!-- END EDIT THIS SECTION -->
+  </section>
+
+  <!-- ===== 3. WHY SPONSORSHIP MATTERS ===== -->
+  <section class="sp-section">
+    <h2 class="comic-heading">Your Sponsorship Makes a Difference</h2>
+    <div class="panel sp-why-text">
+      <p>Running an independent rabbit rescue comes with plenty of costs. From keeping everyone fed and comfortable to making sure they receive the veterinary care they need, there's always something to pay for.</p>
+      <p>Monthly sponsorships give us a little more security and help us plan ahead for the rabbits in our care. Whether it's a small contribution or something more, every sponsor genuinely helps.</p>
+    </div>
+    <div class="sp-items">
+      <div class="sp-item"><span class="sp-icon" aria-hidden="true">🩺</span>Veterinary care and vaccinations</div>
+      <div class="sp-item"><span class="sp-icon" aria-hidden="true">🥬</span>Fresh food and hay</div>
+      <div class="sp-item"><span class="sp-icon" aria-hidden="true">🏡</span>Bedding and comfortable housing</div>
+      <div class="sp-item"><span class="sp-icon" aria-hidden="true">❤️</span>Everyday care and essentials</div>
     </div>
   </section>
 
-  <section class="section narrow">
+  <!-- ===== 4. SPONSORSHIP OPTIONS ===== -->
+  <section class="sp-section" id="sponsor">
+    <h2 class="comic-heading">Choose Your Sponsorship</h2>
+    <p class="sp-lead">We have two ways you can become part of The Lucky Lop family. Both help support the rabbits in our care, and both come with some lovely little extras to say thank you.</p>
+
+    <div class="sp-plans">
+      <article class="sp-plan friend">
+        <div class="sp-plan-top">
+          <h3 class="sp-plan-name">Rabbit Friend</h3>
+          <div class="sp-plan-label">Monthly sponsorship</div>
+          <div class="sp-price">£5.99 <small>/ month</small></div>
+        </div>
+        <div class="sp-plan-body">
+          <p>Become a Rabbit Friend and help us give our rabbits the care they deserve. You'll also get to see a little more of life behind the scenes at The Lucky Lop.</p>
+          <ul class="sp-benefits">
+            <li>Private sponsors-only Facebook group.</li>
+            <li>Exclusive photos and behind-the-scenes updates.</li>
+            <li>Digital sponsorship certificate.</li>
+            <li>Personal thank-you email.</li>
+          </ul>
+          <a href="#donate" class="sp-btn block">Become a Rabbit Friend</a>
+        </div>
+      </article>
+
+      <article class="sp-plan vip">
+        <div class="sp-plan-top">
+          <h3 class="sp-plan-name">Rescue Hero VIP</h3>
+          <div class="sp-plan-label">Monthly sponsorship</div>
+          <div class="sp-price">£11.99 <small>/ month</small></div>
+        </div>
+        <div class="sp-plan-body">
+          <p>Want to do a little more? Become a Rescue Hero VIP and enjoy everything included in Rabbit Friend, with a couple of extra treats from us!</p>
+          <ul class="sp-benefits">
+            <li>Everything included in Rabbit Friend.</li>
+            <li>Physical sponsorship certificate.</li>
+            <li>Lucky Lop rabbit fridge magnet delivered to your door!</li>
+          </ul>
+          <a href="#donate" class="sp-btn block">Become a Rescue Hero VIP</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== 5. DONORBOX SPONSORSHIP FORM ===== -->
+  <section class="sp-section" id="donate">
     <h2 class="comic-heading">Sponsor a Rabbit</h2>
-    <dbox-widget campaign="the-lucky-lop-sponsor-a-rabbit-986573" type="donation_form" enable-auto-scroll="true"></dbox-widget>
-  </section>
-
-  <section class="section narrow">
-    <h2 class="comic-heading">Our Wishlist</h2>
-    <p class="section-text">Prefer to give supplies directly? Our Amazon wishlist has everything from hay to enclosure essentials, sent straight to us.</p>
-    <div class="links" style="max-width:360px; margin:16px auto;">
-      <a href="https://www.amazon.co.uk/hz/wishlist/ls/2R2NPPCBCPFDR?ref_=wl_share" target="_blank" rel="noopener"><div class="bubble">🎁 View our wishlist</div></a>
+    <p class="sp-form-note">Choose £5.99 for Rabbit Friend or £11.99 for Rescue Hero VIP in the form below.</p>
+    <div class="sp-form">
+      <dbox-widget campaign="the-lucky-lop-sponsor-a-rabbit-986573" type="donation_form" enable-auto-scroll="true"></dbox-widget>
     </div>
   </section>
 
-  <!-- EDIT THIS SECTION: update with your current/upcoming fundraising events -->
-  <section class="section narrow">
-    <h2 class="comic-heading">Fundraising Events</h2>
-    <div class="card" style="text-align:left;">
-      <img src="images/blog/oct24port.png" alt="The Lucky Lop Fundraising Day poster">
-      <div class="card-body">
-        <h3 class="comic-heading" style="font-size:1.1rem;">The Lucky Lop Fundraising Day</h3>
-        <p class="rabbit-facts"><b>When:</b> 24 October 2026, 3pm – 10:30pm</p>
-        <p class="rabbit-facts"><b>Where:</b> Cross Scythes, Derbyshire Lane, Sheffield S8 9EQ</p>
-        <p class="rabbit-facts">Live music, quality food, a raffle and local sellers and free entry, £2 raffle tickets.</p>
-        <p style="margin-top:8px;">
-          <a href="blog/fundraising-day-cross-scythes.html" class="btn-small">Full details</a>
-        </p>
+  <!-- ===== 6. A LITTLE ABOUT US ===== -->
+  <section class="sp-section">
+    <h2 class="comic-heading">A Little Rescue With a Lot of Love ❤️</h2>
+    <div class="sp-about">
+      <div class="panel sp-about-text">
+        <p>We're The Lucky Lop, an independent rabbit rescue based in Sheffield.</p>
+        <p>We started this rescue because we wanted to make a difference to rabbits who needed somewhere safe to go. Everything we do is centred around giving the rabbits in our care the best possible life.</p>
+        <p>We're incredibly grateful to everyone who supports us, whether that's through sponsorship, donations, gifts or simply sharing what we do.</p>
       </div>
     </div>
   </section>
-  <!-- END EDIT THIS SECTION -->
 
-  <!-- EDIT THIS SECTION: update with your collection box locations -->
-  <section class="section narrow">
-    <h2 class="comic-heading">Collection Boxes</h2>
-    <p class="panel">
-      Look out for our collection boxes at local pet and garden shops around Sheffield, including Fur &amp; Fern, 1B Greenfield Road, Meadowhead, Sheffield S8 7RQ. Every coin helps towards vet care and supplies.
-    </p>
-  </section>
-  <!-- END EDIT THIS SECTION -->
+  <!-- ===== 7. OTHER WAYS TO SUPPORT US ===== -->
+  <section class="sp-section">
+    <h2 class="comic-heading">Other Ways to Support Us</h2>
+    <div class="sp-others">
 
-  <section class="section narrow">
-    <h2 class="comic-heading">Other Ways to Help</h2>
-    <p class="section-text">
-      Follow and share our page, tell friends and family about rabbit adoption, or get in touch if you'd like to discuss a different way of supporting us — every bit genuinely makes a difference.
-    </p>
-    <div class="links" style="max-width:360px; margin:16px auto;">
-      <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener"><div class="bubble facebook">📘 Follow us on Facebook</div></a>
-      <a href="contact.html"><div class="bubble">✉️ Get in touch</div></a>
+      <div class="sp-other">
+        <h3 class="comic-heading">Make a One-Off Donation</h3>
+        <p>Not ready to become a monthly sponsor? You can still make a difference with a one-off donation. Every contribution helps towards veterinary bills, food, bedding and housing for our rabbits.</p>
+        <a href="https://donate.stripe.com/4gMbJ13zq7YRgp74u54wM00" target="_blank" rel="noopener" class="sp-btn alt">Donate to the Rescue</a>
+      </div>
+
+      <div class="sp-other">
+        <h3 class="comic-heading">Send Us Something From Our Wishlist 🎁</h3>
+        <p>If you'd prefer to help by sending supplies directly, we've put together an Amazon wishlist with items we need for the rabbits. Every gift is hugely appreciated.</p>
+        <a href="https://www.amazon.co.uk/hz/wishlist/ls/2R2NPPCBCPFDR?ref_=wl_share" target="_blank" rel="noopener" class="sp-btn alt">View Our Wishlist</a>
+      </div>
+
+      <!-- EDIT THIS SECTION: update if the collection box moves or more are added -->
+      <div class="sp-other">
+        <h3 class="comic-heading">Spare Change, Big Difference</h3>
+        <p>You can also support us when you're out and about. We currently have a collection box at Fur &amp; Fern, 1B Greenfield Road, Meadowhead, Sheffield S8 7RQ.</p>
+        <p>Every coin helps towards the care of our rabbits.</p>
+      </div>
+      <!-- END EDIT THIS SECTION -->
+
+      <div class="sp-other">
+        <h3 class="comic-heading">Other Ways to Help</h3>
+        <p>Sometimes the simplest way to help is to share our page, tell friends and family about us or spread the word about rabbit adoption. If you'd like to support us in another way, we'd love to hear from you.</p>
+        <div class="sp-other-btns">
+          <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener" class="sp-btn alt">📘 Follow us on Facebook</a>
+          <a href="contact.html" class="sp-btn alt">✉️ Get in touch</a>
+        </div>
+      </div>
+
     </div>
   </section>
 
+</div>
 </main>
 
 <footer class="site-footer">
