@@ -75,12 +75,22 @@ Every place you're likely to want to change is marked in the HTML with:
 ## Notes
 
 - All pages share `css/style.css` and `js/main.js` — edit those once and the change applies everywhere.
-- Every page loads them as `css/style.css?v=20261212b` and `js/main.js?v=20261212b`. The `?v=` number makes visitors' browsers fetch the new version instead of an old saved copy. If you change either file, change that number on every page (GitHub's search, or any editor's find-and-replace, makes this quick). Otherwise some visitors may see the old look for a while.
+- Every page loads them as `css/style.css?v=20261212c` and `js/main.js?v=20261212c`. The `?v=` number makes visitors' browsers fetch the new version instead of an old saved copy. If you change either file, change that number on every page (GitHub's search, or any editor's find-and-replace, makes this quick). Otherwise some visitors may see the old look for a while.
 - The navigation menu turns into a hamburger button automatically on small screens.
 - The gallery lightbox and filter buttons, and the mobile menu, are all handled by `js/main.js` — no extra setup needed.
 - Our public email address is **info@theluckylop.co.uk** — use this everywhere (not a personal address).
 - We are an independent non-profit rescue awaiting the outcome of our charity application. Don't describe us as a registered charity, and don't mention charity status on the site, until registration is confirmed.
 - This site has no contact form, since a working form needs a backend or a third-party service. The Contact page instead points people to phone, email and Facebook, which all work with zero setup.
+
+## Page addresses (no ".html")
+
+Pages are linked as `theluckylop.co.uk/about`, `/rabbits`, `/blog/meet-tink` and so on, but the files are still called `about.html`, `rabbits.html`, etc. GitHub Pages serves `about.html` at both `/about` and `/about.html`, so old links ending in `.html` keep working.
+
+- **Linking to a page:** leave off `.html`, e.g. `href="rabbits"`, `href="support#sponsor"`, or `href="../contact"` from inside `blog/`. Link to the home page as `href="./"` (or `href="../"` from inside `blog/`).
+- **New page or blog post:** in its `canonical` and `og:url` lines, and in `sitemap.xml`, use the address without `.html`, e.g. `https://theluckylop.co.uk/blog/my-new-post`.
+- **Images, CSS and JavaScript** keep their full file names (`images/...jpg`, `css/style.css`).
+- Each page's canonical tag tells Google the clean address is the real one, so `/about` and `/about.html` aren't treated as two different pages. If someone arrives on an old `.html` link, the address bar quietly switches to the clean address.
+- The thank-you page to use in Donorbox and Stripe is `https://theluckylop.co.uk/thank-you`.
 
 ## Visitor statistics (GoatCounter)
 
