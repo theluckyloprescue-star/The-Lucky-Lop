@@ -282,30 +282,25 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 }
 .bubble.facebook .bubble-ico { background: #dbe8ff; }
 
-/* carrot-shaped button: leaves on the left, tapering to a point on the right */
-.links a:has(.bubble.carrot) { margin-left: 42px; }
+/* carrot-shaped button: always put it LAST in a .links list, and use only one.
+   It keeps its own proportions (it doesn't stretch) and sits centred under the other buttons. */
+.links a:has(.bubble.carrot) { align-self: center; width: min(100%, 440px); margin-top: 6px; }
 .bubble.carrot {
-  position: relative;
   justify-content: center;
   text-align: center;
-  padding: 12px 64px 12px 26px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath d='M22,3 C130,3 230,14 297,30 C230,46 130,57 22,57 C10,57 3,46 3,30 C3,14 10,3 22,3 Z' fill='%23ff6b00' stroke='%23111' stroke-width='3' vector-effect='non-scaling-stroke' stroke-linejoin='round'/%3E%3Cpath d='M48,7 q6,3 3,8 M100,53 q6,-2 4,-8 M160,10 q5,3 3,7 M212,47 q4,-2 3,-6' fill='none' stroke='%23b84a00' stroke-width='2.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  aspect-ratio: 400 / 80;
+  min-height: 0;
+  padding: 0 25% 0 17%;
+  font-size: clamp(0.88rem, 3.4vw, 1.08rem);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80'%3E%3Cg fill='%234f9a1c' stroke='%23111' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M64,34 L26,4 L14,14 L58,41 Z'/%3E%3Cpath d='M60,37 L4,26 L2,40 L58,43 Z'/%3E%3Cpath d='M60,42 L6,55 L11,67 L62,47 Z'/%3E%3C/g%3E%3Cpath d='M80,10 C64,12 58,26 58,40 C58,54 64,68 80,70 C180,66 300,53 390,42 C395,41 395,39 390,38 C300,27 180,14 80,10 Z' fill='%23ff6b00' stroke='%23111' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M118,14 q5,2 3,6 M178,63 q5,-2 3,-6 M250,22 q4,2 2,5 M322,47 q4,-1 2,-4' fill='none' stroke='%23b84a00' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  filter: drop-shadow(4px 4px 0 var(--ink));
+  filter: drop-shadow(3px 4px 0 var(--ink));
 }
 .bubble.carrot::after { display: none; }
-.bubble.carrot::before {
-  content: "";
-  position: absolute;
-  left: -44px; top: 50%;
-  width: 52px; height: 52px;
-  margin-top: -26px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cg fill='%234f9a1c' stroke='%23111' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M44,19 L10,1 L5,7 L42,24 Z'/%3E%3Cpath d='M44,20 L2,16 L1,24 L44,25 Z'/%3E%3Cpath d='M42,21 L4,33 L7,40 L44,26 Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
-}
-.links a:hover .bubble.carrot, .links a:focus-visible .bubble.carrot { box-shadow: none; filter: drop-shadow(6px 6px 0 var(--ink)); }
-.links a:focus-visible .bubble.carrot { outline: none; filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(0 0 4px var(--yellow)) drop-shadow(0 0 4px var(--yellow)); }
+.links a:hover .bubble.carrot, .links a:focus-visible .bubble.carrot { box-shadow: none; filter: drop-shadow(5px 6px 0 var(--ink)); }
+.links a:focus-visible .bubble.carrot { outline: 3px solid var(--yellow); outline-offset: 4px; border-radius: 40px; }
 
 /* small inline button variant, used for "Read more" / "Learn more" etc */
 .btn-small {
