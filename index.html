@@ -128,6 +128,17 @@
     box-shadow: 6px 7px 0 rgba(17,17,17,0.85);
   }
   .lp-hero-text { text-align: center; }
+  @media (max-width: 759px) {
+    .lp-hero { margin-top: 16px; padding: 18px 16px; gap: 16px; border-radius: 28px; }
+    .lp-hero .lp-logo { display: none; }
+    .lp-hero h1 { font-size: 1.6rem; margin-bottom: 8px; }
+    .lp-hero p { font-size: 0.98rem; margin-bottom: 14px; }
+    .lp-hero .lp-btn-row { gap: 8px; }
+    .lp-hero .lp-btn { min-height: 44px; padding: 9px 16px; font-size: 0.95rem; }
+    .lp-hero .lp-facts { margin-top: 12px; gap: 6px; }
+    .lp-hero .lp-facts li { font-size: 0.74rem; padding: 2px 8px; white-space: nowrap; }
+    .lp-hero .lp-photo { display: none; }
+  }
   .lp-logo {
     display: block;
     width: 96px;
@@ -267,11 +278,7 @@
   .lp-honest p { margin: 0 0 10px; line-height: 1.6; }
   .lp-honest p:last-child { margin-bottom: 0; }
   .lp-honest a { font-weight: 800; color: var(--red-strong, #d33e2a); }
-  .cost-list { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 6px; }
-  .cost-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 12px; background: #fff7cc; border: 2px solid var(--ink, #111); border-radius: 12px; font-weight: 700; }
-  .cost-list strong { font-size: 1.1rem; color: var(--red-strong, #d33e2a); }
-  .lp-honest .cost-note { font-size: 0.9rem; font-style: italic; }
-  @media (min-width: 700px) { .cost-list { grid-template-columns: 1fr 1fr; } }
+  .lp-feature p a { font-weight: 800; color: var(--red-strong, #d33e2a); }
 
   /* ---------- small text link under a button ---------- */
   .lp-small-link { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 0.9rem; }
@@ -334,11 +341,12 @@
       <a href="index.html" class="current" aria-current="page">Home</a>
       <a href="about.html">About Us</a>
       <a href="rabbits.html">Rabbits</a>
+      <a href="support.html">Sponsor</a>
       <a href="gallery.html">Gallery</a>
       <a href="rabbit-care.html">Rabbit Care</a>
       <a href="blog.html">Blog</a>
-      <a href="support.html" class="nav-cta">Support Us</a>
       <a href="contact.html">Contact</a>
+      <a href="donate.html" class="nav-cta">Donate</a>
     </nav>
   </div>
 </header>
@@ -355,7 +363,7 @@
       <div class="lp-btn-row">
         <a href="rabbits.html" class="lp-btn">Meet our rabbits</a>
         <a href="support.html#sponsor" class="lp-btn">Sponsor a rabbit</a>
-        <a href="https://donate.stripe.com/4gMbJ13zq7YRgp74u54wM00" target="_blank" rel="noopener" class="lp-btn alt">Donate</a>
+        <a href="donate.html" class="lp-btn alt">Donate</a>
       </div>
       <ul class="lp-facts" aria-label="About the rescue">
         <li>🏡 Independent &amp; non-profit</li>
@@ -387,7 +395,7 @@
     <div class="lp-about">
       <div class="lp-card">
         <p>Rabbits are often misunderstood. They're not the easy, low-maintenance pets some people think they are, and sadly, too many end up unwanted or without the care they need. We want to do what we can to change that.</p>
-        <p>Founded by Jamie Green, The Lucky Lop takes its name from Ivy, a very special rabbit who inspired us to start the rescue. What started with a love for one rabbit grew into something much bigger. Now we're helping other rabbits get the second chances they deserve.</p>
+        <p>Founded by Jamie and Emma, The Lucky Lop takes its name from Ivy, a very special rabbit who inspired us to start the rescue. What started with a love for one rabbit grew into something much bigger. Now we're helping other rabbits get the second chances they deserve.</p>
         <a href="about.html" class="lp-btn alt">Read our full story</a>
       </div>
       <figure class="lp-photo">
@@ -453,7 +461,7 @@
       <div class="lp-story-body">
         <h3>Meet Tink</h3>
         <p>Tink is a young rabbit who came to us from Manchester in a terrible state. His woolly coat was severely matted, he was skinny and he was covered in urine.</p>
-        <p>The Crazy Bunny Lady (Rabbit Grooming &amp; Care) kindly gave up her time to help us, and it took three hours to shave his matted coat.</p>
+        <p><a href="https://www.facebook.com/share/1AZRpbEV6d/" target="_blank" rel="noopener">The Crazy Bunny Lady (Rabbit Grooming &amp; Care)</a> kindly gave up her time to help us, and it took three hours to shave his matted coat.</p>
         <p>Just look at the difference! Tink is now safe, comfortable and has people looking out for him. ❤️</p>
         <a href="blog/meet-tink.html" class="lp-btn">Read Tink's story</a>
       </div>
@@ -490,7 +498,7 @@
         <p>Clean bedding and safe, secure housing keep the rabbits warm, dry and comfortable, especially through the colder months.</p>
       </div>
     </div>
-    <!-- EDIT THIS: typical costs. Update the prices here (and on support.html) when they change. -->
+    <!-- EDIT THIS: typical costs. Update the prices here, on donate.html, and in the sponsorship FAQ on support.html when they change. -->
     <div class="lp-card lp-honest">
       <h3>What things cost</h3>
       <p>Here are some of the everyday costs of caring for the rabbits:</p>
@@ -610,8 +618,8 @@
     </div>
     <nav class="footer-nav" aria-label="Footer">
       <a href="rabbits.html">Meet our rabbits</a>
-      <a href="support.html#sponsor">Sponsor a rabbit</a>
-      <a href="support.html">Ways to donate</a>
+      <a href="support.html">Sponsor a rabbit</a>
+      <a href="donate.html">Ways to donate</a>
       <a href="rabbit-care.html">Rabbit care guide</a>
       <a href="blog.html">News &amp; stories</a>
       <a href="rehome.html">Rehome a rabbit</a>
