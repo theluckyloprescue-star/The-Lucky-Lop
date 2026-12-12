@@ -51,6 +51,93 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /* ---- time-limited notices ----
+     Anything with data-show-until="YYYY-MM-DD" disappears automatically
+     after that date, so seasonal notices never go stale. */
+  document.querySelectorAll('[data-show-until]').forEach(function (el) {
+    var until = new Date(el.getAttribute('data-show-until') + 'T23:59:59');
+    if (!isNaN(until) && new Date() > until) { el.remove(); }
+  });
+
+  /* ---- home page: "looking for homes" and "latest news" ----
+     These copy the cards straight from rabbits.html and blog.html, so you only
+     ever have to update those pages and the home page keeps itself up to date. */
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    }).replace(/\s+/g, ' ').trim();
+  }
+  var homeRabbits = document.getElementById('home-rabbits');
+  if (homeRabbits && window.fetch && window.DOMParser) {
+    fetch('rabbits.html').then(function (r) { return r.text(); }).then(function (htmlText) {
+      var doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      var cards = doc.querySelectorAll('main .grid .card');
+      if (!cards.length) return;
+      var out = [];
+      Array.prototype.slice.call(cards, 0, 4).forEach(function (card) {
+        var img = card.querySelector('img');
+        var name = card.querySelector('h3');
+        var tags = card.querySelectorAll('.status-tag');
+        // show the rabbit's short story/description: the first line that isn't a labelled fact
+        var allFacts = card.querySelectorAll('.rabbit-facts');
+        var facts = null;
+        Array.prototype.some.call(allFacts, function (p) {
+          if (!p.querySelector('b')) { facts = p; return true; }
+          return false;
+        });
+        if (!facts) {
+          Array.prototype.some.call(allFacts, function (p) {
+            if (!/^\s*(Age|Bonding)\s*:/i.test(p.textContent)) { facts = p; return true; }
+            return false;
+          });
+        }
+        var ageLine = allFacts.length ? allFacts[0] : null;
+        var tagHtml = Array.prototype.map.call(tags, function (t) {
+          return '<span class="' + esc(t.className) + '">' + esc(t.textContent) + '</span>';
+        }).join(' ');
+        out.push(
+          '<a class="lp-rabbit" href="rabbits.html">' +
+            (img ? '<img src="' + esc(img.getAttribute('src')) + '" alt="' + esc(img.getAttribute('alt')) + '" loading="lazy">' : '') +
+            '<span class="lp-rabbit-body">' +
+              '<span class="lp-rabbit-tags">' + tagHtml + '</span>' +
+              '<span class="lp-rabbit-name">' + esc(name ? name.textContent : '') + '</span>' +
+              (ageLine ? '<span class="lp-rabbit-age">' + esc(ageLine.textContent) + '</span>' : '') +
+              (facts && facts !== ageLine ? '<span class="lp-rabbit-facts">' + esc(facts.textContent) + '</span>' : '') +
+            '</span>' +
+          '</a>'
+        );
+      });
+      homeRabbits.innerHTML = out.join('');
+    }).catch(function () { /* keep the fallback link that is already on the page */ });
+  }
+
+  var homeNews = document.getElementById('home-news');
+  if (homeNews && window.fetch && window.DOMParser) {
+    fetch('blog.html').then(function (r) { return r.text(); }).then(function (htmlText) {
+      var doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      var cards = doc.querySelectorAll('main .grid .card');
+      if (!cards.length) return;
+      var out = [];
+      Array.prototype.slice.call(cards, 0, 3).forEach(function (card) {
+        var img = card.querySelector('img');
+        var title = card.querySelector('h3');
+        var date = card.querySelector('.post-meta');
+        var link = card.querySelector('a[href]');
+        if (!link) return;
+        out.push(
+          '<a class="lp-news" href="' + esc(link.getAttribute('href')) + '">' +
+            (img ? '<img src="' + esc(img.getAttribute('src')) + '" alt="" loading="lazy">' : '') +
+            '<span class="lp-news-body">' +
+              (date ? '<span class="post-meta">' + esc(date.textContent) + '</span>' : '') +
+              '<span class="lp-news-title">' + esc(title ? title.textContent : 'Read more') + '</span>' +
+            '</span>' +
+          '</a>'
+        );
+      });
+      homeNews.innerHTML = out.join('');
+    }).catch(function () { /* keep the fallback link */ });
+  }
+
   /* ---- footer year ---- */
   var yearEl = document.getElementById('year');
   if (yearEl) { yearEl.textContent = new Date().getFullYear(); }

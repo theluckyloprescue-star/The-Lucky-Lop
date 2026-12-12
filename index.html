@@ -196,10 +196,101 @@
   .lp-contact h2 { margin-top: 0; }
   .lp-contact p { margin: 0 auto 18px; max-width: 480px; font-weight: 600; line-height: 1.5; }
 
+  /* ---------- hero facts ---------- */
+  .lp-facts { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .lp-facts li {
+    background: var(--sky-bottom, #8fd6f5);
+    border: 2px solid var(--ink, #111);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-weight: 800;
+    font-size: 0.88rem;
+  }
+
+  /* ---------- looking for homes (filled in from rabbits.html by js/main.js) ---------- */
+  .lp-rabbits { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 24px; }
+  .lp-rabbit {
+    display: flex; flex-direction: column;
+    background: #fff;
+    border: 3px solid var(--ink, #111);
+    border-radius: 22px;
+    box-shadow: 4px 5px 0 rgba(17,17,17,0.85);
+    overflow: hidden;
+    text-decoration: none;
+    transition: transform .12s ease;
+  }
+  .lp-rabbit:hover, .lp-rabbit:focus-visible { transform: translateY(-3px); }
+  .lp-rabbit img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 3px solid var(--ink, #111); }
+  .lp-rabbit-body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 16px; }
+  .lp-rabbit-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lp-rabbit-name { font-family: 'Luckiest Guy', cursive; font-size: 1.25rem; line-height: 1.15; color: var(--red-strong, #d33e2a); }
+  .lp-rabbit-age { font-weight: 800; font-size: 0.88rem; }
+  .lp-rabbit-facts { font-weight: 600; font-size: 0.92rem; line-height: 1.45; }
+  .lp-fallback { grid-column: 1 / -1; text-align: center; }
+
+  /* ---------- rescue stories ---------- */
+  .lp-story { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .lp-story img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 3px solid var(--ink, #111); }
+  .lp-story-body { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 20px; flex: 1; }
+  .lp-story h3 { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 1.35rem; margin: 0; }
+  .lp-story p { margin: 0; line-height: 1.55; }
+  .lp-story .lp-btn { margin-top: auto; align-self: flex-start; font-size: 0.98rem; min-height: 44px; padding: 10px 18px; }
+  .lp-feature { max-width: 940px; margin: 0 auto; }
+  .lp-feature-photos { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 3px solid var(--ink, #111); }
+  .lp-feature-photos figure { margin: 0; position: relative; }
+  .lp-feature-photos figure + figure { border-left: 3px solid var(--ink, #111); }
+  .lp-feature-photos img { width: 100%; height: 100%; aspect-ratio: 3 / 4; object-fit: cover; border: 0; }
+  .lp-feature-photos figcaption {
+    position: absolute; left: 8px; bottom: 8px;
+    background: #fff; border: 2px solid var(--ink, #111); border-radius: 999px;
+    padding: 2px 10px; font-weight: 800; font-size: 0.85rem;
+  }
+  @media (min-width: 820px) {
+    .lp-feature { flex-direction: row; }
+    .lp-feature-photos { flex: 1.1; border-bottom: 0; border-right: 3px solid var(--ink, #111); }
+    .lp-feature .lp-story-body { flex: 1; justify-content: center; padding: 24px 28px; }
+  }
+
+  /* ---------- where your money goes ---------- */
+  #where-your-money-goes { scroll-margin-top: 90px; }
+  .lp-costs { display: grid; gap: 18px; margin-bottom: 22px; }
+  .lp-costs .lp-card { text-align: left; }
+  .lp-costs .lp-icon { font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+  .lp-costs h3 { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 1.2rem; margin: 0 0 8px; }
+  .lp-costs p { margin: 0 0 8px; line-height: 1.55; }
+  .lp-costs p:last-child { margin-bottom: 0; }
+  .lp-example { background: #fff7cc; border: 2px dashed var(--ink, #111); border-radius: 14px; padding: 10px 12px; font-size: 0.93rem; }
+  .lp-honest { max-width: 760px; margin: 0 auto; border-left: 12px solid var(--yellow, #ffd400); }
+  .lp-honest h3 { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 1.3rem; margin: 0 0 8px; }
+  .lp-honest p { margin: 0 0 10px; line-height: 1.6; }
+  .lp-honest p:last-child { margin-bottom: 0; }
+  .lp-honest a { font-weight: 800; color: var(--red-strong, #d33e2a); }
+
+  /* ---------- small text link under a button ---------- */
+  .lp-small-link { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 0.9rem; }
+
+  /* ---------- latest news (filled in from blog.html by js/main.js) ---------- */
+  .lp-newsgrid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 24px; }
+  .lp-news {
+    display: flex; flex-direction: column;
+    background: #fff; border: 3px solid var(--ink, #111); border-radius: 20px;
+    box-shadow: 4px 5px 0 rgba(17,17,17,0.85); overflow: hidden; text-decoration: none;
+    transition: transform .12s ease;
+  }
+  .lp-news:hover, .lp-news:focus-visible { transform: translateY(-3px); }
+  .lp-news img { width: 100%; height: 150px; object-fit: cover; border-bottom: 3px solid var(--ink, #111); }
+  .lp-news-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 16px; }
+  .lp-news-title { font-family: 'Luckiest Guy', cursive; font-size: 1.1rem; line-height: 1.2; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lp-btn, .lp-rabbit, .lp-news { transition: none; }
+  }
+
   /* ---------- wider screens ---------- */
   @media (min-width: 640px) {
     .lp-steps { grid-template-columns: repeat(3, 1fr); }
     .lp-help { grid-template-columns: repeat(2, 1fr); }
+    .lp-costs { grid-template-columns: repeat(2, 1fr); }
   }
   @media (min-width: 820px) {
     .lp-hero { grid-template-columns: 1.1fr 1fr; padding: 36px 40px; gap: 40px; }
@@ -207,6 +298,7 @@
     .lp-logo { margin-left: 0; width: 110px; height: 110px; }
     .lp-hero p { margin-left: 0; }
     .lp-hero .lp-btn-row { justify-content: flex-start; }
+    .lp-facts { justify-content: flex-start; }
     .lp-about { grid-template-columns: 1fr 1fr; gap: 40px; }
     .lp-strip { grid-template-columns: repeat(4, 1fr); }
   }
@@ -238,7 +330,7 @@
       <a href="gallery.html">Gallery</a>
       <a href="rabbit-care.html">Rabbit Care</a>
       <a href="blog.html">Blog</a>
-      <a href="support.html">Support Us</a>
+      <a href="support.html" class="nav-cta">Support Us</a>
       <a href="contact.html">Contact</a>
     </nav>
   </div>
@@ -255,14 +347,31 @@
       <p>We're The Lucky Lop, a small independent rabbit rescue based in Sheffield. We take in rabbits who need a helping hand, whether they've been abandoned, neglected or simply need somewhere new to call home.</p>
       <div class="lp-btn-row">
         <a href="rabbits.html" class="lp-btn">Meet our rabbits</a>
+        <a href="support.html#sponsor" class="lp-btn">Sponsor a rabbit</a>
         <a href="https://donate.stripe.com/4gMbJ13zq7YRgp74u54wM00" target="_blank" rel="noopener" class="lp-btn alt">Donate</a>
       </div>
+      <ul class="lp-facts" aria-label="About the rescue">
+        <li>🏡 Independent &amp; non-profit</li>
+        <li>📍 Based in Sheffield</li>
+        <li>💉 Vaccinated &amp; neutered</li>
+      </ul>
     </div>
     <figure class="lp-photo">
       <img src="images/gallery/Ernie1.jpg" alt="Ernie, one of our rescue rabbits" fetchpriority="high">
       <figcaption>Ernie</figcaption>
     </figure>
   </section>
+
+  <!-- ===== SEASONAL NOTICE =====
+       Hides itself automatically after the data-show-until date. -->
+  <aside class="notice" data-show-until="2027-01-04" aria-labelledby="xmas-notice-title">
+    <span class="notice-icon" aria-hidden="true">🎄</span>
+    <div>
+      <h2 id="xmas-notice-title">Christmas adoption pause</h2>
+      <p>We're pausing adoptions from <strong>18 December to 4 January</strong>. We're still happy to take enquiries and applications over Christmas, but all new adoptions and collections will be arranged for January.</p>
+      <p><strong>Rabbits are not Christmas presents.</strong> <a href="blog/christmas-adoption-pause.html">Read why we're doing this</a></p>
+    </div>
+  </aside>
 
   <!-- ===== WHO WE ARE ===== -->
   <section class="lp-section fade-in">
@@ -301,6 +410,81 @@
         <h3>Rehome</h3>
         <p>When they're ready, we look for the right home for each rabbit. We don't just want them rehomed quickly. We want them to end up somewhere they'll be happy and properly cared for.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== LOOKING FOR HOMES =====
+       Filled in automatically from the cards on rabbits.html (see js/main.js).
+       You don't need to edit anything here: just update rabbits.html. -->
+  <section class="lp-section fade-in">
+    <h2 class="comic-heading">Looking for a Home</h2>
+    <p class="lp-lead">These rabbits are currently in our care and looking for (or getting ready for) their forever homes.</p>
+    <div class="lp-rabbits" id="home-rabbits">
+      <p class="lp-fallback"><a href="rabbits.html" class="lp-btn">See the rabbits looking for homes</a></p>
+    </div>
+    <div class="lp-btn-row">
+      <a href="rabbits.html" class="lp-btn alt">All rabbits &amp; how to adopt</a>
+    </div>
+  </section>
+
+  <!-- ===== RESCUE STORIES ===== -->
+  <!-- EDIT THIS SECTION: swap in a new featured story as rabbits arrive -->
+  <section class="lp-section fade-in">
+    <h2 class="comic-heading">Rescue Stories</h2>
+    <p class="lp-lead">Every rabbit who comes to us has their own story. Here's one of them.</p>
+    <article class="lp-card lp-story lp-feature">
+      <div class="lp-feature-photos">
+        <figure>
+          <img src="images/Preshave.jpg" alt="Tink on the day he arrived, with a badly matted coat" loading="lazy">
+          <figcaption>Day one</figcaption>
+        </figure>
+        <figure>
+          <img src="images/Shavedfull.jpeg" alt="Tink after being shaved, next to the large pile of matted fur that was removed" loading="lazy">
+          <figcaption>Three hours later</figcaption>
+        </figure>
+      </div>
+      <div class="lp-story-body">
+        <h3>Meet Tink</h3>
+        <p>Tink is a young rabbit who came to us from Manchester in a terrible state. His woolly coat was severely matted, he was skinny and he was covered in urine.</p>
+        <p>The Crazy Bunny Lady (Rabbit Grooming &amp; Care) kindly gave up her time to help us, and it took three hours to shave his coat. That pile of fur shows just how severe the neglect was.</p>
+        <p>Tink is now safe, comfortable and has people looking out for him. Your next chapter starts here, Tink. ❤️</p>
+        <a href="blog/meet-tink.html" class="lp-btn">Read Tink's story</a>
+      </div>
+    </article>
+  </section>
+  <!-- END EDIT THIS SECTION -->
+
+  <!-- ===== WHERE YOUR MONEY GOES ===== -->
+  <section class="lp-section fade-in" id="where-your-money-goes">
+    <h2 class="comic-heading">Where Your Money Goes</h2>
+    <p class="lp-lead">We're a small rescue and we want to be open about how your support is used. It all goes on caring for the rabbits.</p>
+    <div class="lp-costs">
+      <div class="lp-card">
+        <div class="lp-icon" aria-hidden="true">🩺</div>
+        <h3>Veterinary care</h3>
+        <p>Every rabbit has a health check and vaccinations, and is neutered before being rehomed. Some need extra treatment too.</p>
+        <p class="lp-example"><strong>Recently:</strong> Ziggy and Poppy had their first health check and vaccinations soon after arriving. Poppy's sore hocks are already looking much less inflamed, and Ziggy is being helped to put on some weight.</p>
+      </div>
+      <div class="lp-card">
+        <div class="lp-icon" aria-hidden="true">✂️</div>
+        <h3>Grooming &amp; recovery</h3>
+        <p>Many rabbits arrive with matted coats or overgrown nails. Overgrown nails can affect how a rabbit walks and cause painful injuries if they catch or snap, so getting them comfortable again matters.</p>
+      </div>
+      <div class="lp-card">
+        <div class="lp-icon" aria-hidden="true">🌾</div>
+        <h3>Hay, greens &amp; food</h3>
+        <p>Good-quality hay should make up most of a rabbit's diet, so we get through a lot of it, along with fresh greens and food every day.</p>
+      </div>
+      <div class="lp-card">
+        <div class="lp-icon" aria-hidden="true">🏡</div>
+        <h3>Bedding &amp; housing</h3>
+        <p>Clean bedding and safe, secure housing keep the rabbits warm, dry and comfortable, especially through the colder months.</p>
+      </div>
+    </div>
+    <div class="lp-card lp-honest">
+      <h3>Honest about where we stand</h3>
+      <p>The Lucky Lop is an independent, non-profit rabbit rescue. We're <strong>not a registered charity yet</strong>: we've applied for charitable status and are waiting for the outcome.</p>
+      <p>We don't have a big organisation behind us. The rabbits' care is paid for by donations, sponsorships and fundraising. If you'd ever like to know more about how donations are spent, just ask us at <a href="mailto:info@theluckylop.co.uk">info@theluckylop.co.uk</a>.</p>
     </div>
   </section>
 
@@ -351,10 +535,11 @@
         <a href="https://donate.stripe.com/4gMbJ13zq7YRgp74u54wM00" target="_blank" rel="noopener" class="lp-btn">Donate now</a>
       </div>
       <div class="lp-card">
-        <div class="lp-icon" aria-hidden="true">🔁</div>
-        <h3>Give monthly</h3>
-        <p>Monthly donations make a huge difference. They give us a little more security and help us plan for the rabbits' ongoing needs.</p>
-        <a href="https://donorbox.org/the-lucky-lop-rabbit-rescue" target="_blank" rel="noopener" class="lp-btn">Set up monthly</a>
+        <div class="lp-icon" aria-hidden="true">🐰</div>
+        <h3>Sponsor a rabbit</h3>
+        <p>From £5.99 a month. Follow your chosen rabbit's journey with photos and updates, and once they're adopted you can choose another bunny to sponsor.</p>
+        <a href="support.html#sponsor" class="lp-btn">Become a sponsor</a>
+        <a href="https://donorbox.org/the-lucky-lop-rabbit-rescue" target="_blank" rel="noopener" class="lp-small-link">Or give monthly, any amount</a>
       </div>
       <div class="lp-card">
         <div class="lp-icon" aria-hidden="true">🎁</div>
@@ -368,6 +553,18 @@
         <p>Can't donate? That's absolutely fine! Following us, sharing our posts and telling people about The Lucky Lop all help us reach more people.</p>
         <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener" class="lp-btn">Find us on Facebook</a>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== LATEST NEWS =====
+       Filled in automatically from the newest cards on blog.html (see js/main.js). -->
+  <section class="lp-section fade-in">
+    <h2 class="comic-heading">Latest News</h2>
+    <div class="lp-newsgrid" id="home-news">
+      <p class="lp-fallback"><a href="blog.html" class="lp-btn">Read our latest news</a></p>
+    </div>
+    <div class="lp-btn-row">
+      <a href="blog.html" class="lp-btn alt">All news &amp; stories</a>
     </div>
   </section>
 
@@ -388,12 +585,26 @@
 </main>
 
 <footer class="site-footer">
-  <div class="footer-links">
-    <a href="tel:+447944008688">07944 008688</a>
-    <a href="mailto:info@theluckylop.co.uk">info@theluckylop.co.uk</a>
-    <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener">Facebook</a>
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a href="index.html" class="footer-brand"><img src="images/logo.png" alt="The Lucky Lop Rabbit Rescue" width="120" height="90" loading="lazy"></a>
+      <p>An independent, non-profit rabbit rescue based in Sheffield, South Yorkshire.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="rabbits.html">Meet our rabbits</a>
+      <a href="support.html#sponsor">Sponsor a rabbit</a>
+      <a href="support.html">Ways to donate</a>
+      <a href="rabbit-care.html">Rabbit care guide</a>
+      <a href="blog.html">News &amp; stories</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <div class="footer-contact">
+      <a href="tel:+447944008688">📞 07944 008688</a>
+      <a href="mailto:info@theluckylop.co.uk">✉️ info@theluckylop.co.uk</a>
+      <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener">📘 Facebook</a>
+    </div>
   </div>
-  <p>&copy; <span id="year"></span> The Lucky Lop Rabbit Rescue &middot; Sheffield, South Yorkshire</p>
+  <p class="footer-copy">&copy; <span id="year"></span> The Lucky Lop Rabbit Rescue &middot; Sheffield, South Yorkshire</p>
 </footer>
 
 <div class="grass" aria-hidden="true">

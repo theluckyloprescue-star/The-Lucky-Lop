@@ -377,14 +377,63 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 .site-footer {
   position: relative;
   z-index: 1;
-  text-align: center;
   padding: 30px 18px 110px;
   font-weight: 700;
-  font-size: 0.82rem;
-  color: #0a3350;
+  font-size: 0.9rem;
+  color: var(--ink);
 }
-.site-footer .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 10px; }
-.site-footer .footer-links a { text-decoration: underline; }
+.footer-inner {
+  max-width: var(--max-width);
+  margin: 0 auto 14px;
+  background: rgba(255,255,255,0.96);
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+  padding: 20px 22px;
+  display: grid;
+  gap: 18px;
+  text-align: center;
+}
+.footer-brand img { width: 120px; height: auto; margin: 0 auto 6px; }
+.footer-about p { font-weight: 600; max-width: 280px; margin: 0 auto; line-height: 1.45; }
+.footer-nav, .footer-contact { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.site-footer a { text-decoration: underline; text-underline-offset: 3px; padding: 2px 0; }
+.site-footer a:hover { color: var(--red-strong); }
+.footer-brand { text-decoration: none !important; }
+.footer-copy { text-align: center; color: #0a3350; font-size: 0.82rem; }
+@media (min-width: 760px) {
+  .footer-inner { grid-template-columns: 1.2fr 1fr 1.2fr; text-align: left; align-items: center; }
+  .footer-brand img { margin: 0 0 6px; }
+  .footer-about p { margin: 0; }
+  .footer-nav, .footer-contact { align-items: flex-start; }
+}
+
+/* ---------- menu call-to-action (Support Us) ---------- */
+.site-nav a.nav-cta { background: var(--yellow); border: 2px solid var(--ink); padding: 6px 12px; }
+.site-nav a.nav-cta::before { content: "\2764\FE0F  "; }
+.site-nav a.nav-cta:hover { background: #ffe14d; }
+.site-nav a.nav-cta.current { background: var(--red-strong); color: #fff; }
+
+/* ---------- time-limited notice banner (e.g. Christmas adoption pause) ---------- */
+.notice {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-left: 12px solid var(--red-strong);
+  border-radius: 20px;
+  box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+  padding: 16px 18px;
+  margin: 24px auto;
+  max-width: 820px;
+  text-align: left;
+}
+.notice-icon { font-size: 1.8rem; line-height: 1; }
+.notice h2 { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 1.2rem; margin-bottom: 4px; letter-spacing: 0.02em; }
+.notice p { font-weight: 600; line-height: 1.5; margin-bottom: 6px; }
+.notice p:last-child { margin-bottom: 0; }
+.notice a { font-weight: 800; color: var(--red-strong); }
 
 /* ---------- fade-in animation ---------- */
 .fade-in { animation: fadeInUp 500ms ease both; }

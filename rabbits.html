@@ -45,7 +45,7 @@
       <a href="gallery.html">Gallery</a>
       <a href="rabbit-care.html">Rabbit Care</a>
       <a href="blog.html">Blog</a>
-      <a href="support.html">Support Us</a>
+      <a href="support.html" class="nav-cta">Support Us</a>
       <a href="contact.html">Contact</a>
     </nav>
   </div>
@@ -58,6 +58,16 @@
     Below are the rabbits currently in our care. Full listings and adoption applications are also on our
     <a href="https://www.pets4homes.co.uk//breeder/the-lucky-lop-rabbit-rescue-3e740dde-a907-4ed1-9756-8e5b2ba4fdf7/" target="_blank" rel="noopener" style="font-weight:800; color:var(--red-strong);">Pets4Homes page</a>.
   </p>
+
+  <!-- Seasonal notice: hides itself automatically after the data-show-until date -->
+  <aside class="notice" data-show-until="2027-01-04" aria-labelledby="xmas-notice-title">
+    <span class="notice-icon" aria-hidden="true">🎄</span>
+    <div>
+      <h2 id="xmas-notice-title">Christmas adoption pause</h2>
+      <p>Adoptions are paused from <strong>18 December to 4 January</strong>. We're still happy to take enquiries and applications over Christmas, but all new adoptions and collections will be arranged for January.</p>
+      <p><a href="blog/christmas-adoption-pause.html">Why rabbits are not Christmas presents</a></p>
+    </div>
+  </aside>
 
   <!--
     ============================================================
@@ -97,6 +107,7 @@
         <span class="status-tag status-available">Available</span>
         <h3 class="comic-heading" style="font-size:1.2rem;">Miffy</h3>
         <p class="rabbit-facts"><b>Age:</b> 2 years &middot; <b>Sex:</b> Female</p>
+        <p class="rabbit-facts">Miffy was abandoned after being neglected by her old owners, and was found scared and alone in a field by a dog walker. She's settled in brilliantly and is improving every day.</p>
         <p class="rabbit-facts"><b>Personality:</b> A friendly loving bunny who's a little shy at first. Her coat is long and fluffy and will require regular brushing.</p>
         <p class="rabbit-facts"><b>Bonding:</b> To be confirmed once her assessment is complete.</p>
         <p style="margin-top:8px;">
@@ -135,12 +146,26 @@
 </main>
 
 <footer class="site-footer">
-  <div class="footer-links">
-    <a href="tel:+447944008688">07944 008688</a>
-    <a href="mailto:info@theluckylop.co.uk">info@theluckylop.co.uk</a>
-    <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener">Facebook</a>
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a href="index.html" class="footer-brand"><img src="images/logo.png" alt="The Lucky Lop Rabbit Rescue" width="120" height="90" loading="lazy"></a>
+      <p>An independent, non-profit rabbit rescue based in Sheffield, South Yorkshire.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="rabbits.html">Meet our rabbits</a>
+      <a href="support.html#sponsor">Sponsor a rabbit</a>
+      <a href="support.html">Ways to donate</a>
+      <a href="rabbit-care.html">Rabbit care guide</a>
+      <a href="blog.html">News &amp; stories</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <div class="footer-contact">
+      <a href="tel:+447944008688">📞 07944 008688</a>
+      <a href="mailto:info@theluckylop.co.uk">✉️ info@theluckylop.co.uk</a>
+      <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener">📘 Facebook</a>
+    </div>
   </div>
-  <p>&copy; <span id="year"></span> The Lucky Lop Rabbit Rescue &middot; Sheffield, South Yorkshire</p>
+  <p class="footer-copy">&copy; <span id="year"></span> The Lucky Lop Rabbit Rescue &middot; Sheffield, South Yorkshire</p>
 </footer>
 
 <div class="grass" aria-hidden="true">
