@@ -5,6 +5,19 @@
    Include this file (via <script src="js/main.js">) on every page.
    ========================================================= */
 
+// ===== CLEAN ADDRESSES =====
+// Pages live at /about, /rabbits etc. Old links ending in .html still work
+// (GitHub Pages serves the same file either way); this just tidies the
+// address bar so people see and share the clean version. Search engines
+// are pointed at the clean address by each page's canonical tag.
+(function () {
+  var p = window.location.pathname;
+  var clean = p.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '');
+  if (clean !== p && window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', clean + window.location.search + window.location.hash);
+  }
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
 
   // ===== VISITOR STATISTICS (GoatCounter: no cookies, no personal data) =====
@@ -131,7 +144,7 @@ document.addEventListener('DOMContentLoaded', function () {
           return '<span class="' + esc(t.className) + '">' + esc(t.textContent) + '</span>';
         }).join(' ');
         out.push(
-          '<a class="lp-rabbit" href="rabbits.html">' +
+          '<a class="lp-rabbit" href="rabbits">' +
             (img ? '<img src="' + esc(img.getAttribute('src')) + '" alt="' + esc(img.getAttribute('alt')) + '" loading="lazy">' : '') +
             '<span class="lp-rabbit-body">' +
               '<span class="lp-rabbit-tags">' + tagHtml + '</span>' +
