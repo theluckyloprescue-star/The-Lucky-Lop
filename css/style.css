@@ -336,8 +336,18 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 .info-card .info-ico { font-size: 1.8rem; line-height: 1; display: block; margin-bottom: 6px; }
 .info-card h3 { font-size: 1.1rem; font-weight: 800; margin: 0 0 6px; }
 .info-card p { margin: 0; }
+.adopt-fee {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  max-width: 420px; margin: 18px auto 0;
+  background: var(--yellow); border: 3px solid var(--ink); border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--ink); padding: 12px 20px;
+}
+.adopt-fee-label { font-weight: 800; font-size: 1.1rem; }
+.adopt-fee-amount { font-family: 'Luckiest Guy', cursive; font-size: 2rem; line-height: 1; color: var(--red-strong); }
+@media (min-width: 560px) { .info-cards.cols-4 { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 760px) {
   .info-cards { grid-template-columns: repeat(3, 1fr); }
+  .info-cards.cols-4 { grid-template-columns: repeat(4, 1fr); }
   .steps.two-col { grid-template-columns: 1fr 1fr; }
 }
 

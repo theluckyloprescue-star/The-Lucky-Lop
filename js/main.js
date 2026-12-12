@@ -74,7 +74,9 @@ document.addEventListener('DOMContentLoaded', function () {
       var cards = doc.querySelectorAll('main .grid .card');
       if (!cards.length) return;
       var out = [];
-      Array.prototype.slice.call(cards, 0, 4).forEach(function (card) {
+      // skip rabbits marked as adopted, then show up to 4
+      cards = Array.prototype.filter.call(cards, function (c) { return !c.querySelector('.status-adopted'); });
+      cards.slice(0, 4).forEach(function (card) {
         var img = card.querySelector('img');
         var name = card.querySelector('h3');
         var tags = card.querySelectorAll('.status-tag');
