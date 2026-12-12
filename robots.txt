@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://theluckylop.co.uk/sitemap.xml
