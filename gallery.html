@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261212b">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -42,6 +42,7 @@
       <a href="index.html">Home</a>
       <a href="about.html">About Us</a>
       <a href="rabbits.html">Rabbits</a>
+      <a href="rehome.html">Rehome</a>
       <a href="support.html">Sponsor</a>
       <a href="gallery.html" class="current" aria-current="page">Gallery</a>
       <a href="rabbit-care.html">Rabbit Care</a>
@@ -65,6 +66,28 @@
   </div>
 
   <div class="gallery-grid" id="gallery-grid"></div>
+
+  <!-- EDIT THIS SECTION: videos. Keep videos short and small (see README, "Photo sizes"). -->
+  <section class="section" id="videos">
+    <h2 class="comic-heading">Videos</h2>
+    <div class="video-grid">
+      <figure class="video-card">
+        <video controls preload="none" playsinline poster="videos/ziggy-eating-poster.jpg">
+          <source src="videos/ziggy-eating.mp4" type="video/mp4">
+          Sorry, your browser can't play this video.
+        </video>
+        <figcaption>Ziggy tucking into some fresh greens</figcaption>
+      </figure>
+      <figure class="video-card">
+        <video controls preload="none" playsinline poster="videos/tink-matted-fur-poster.jpg">
+          <source src="videos/tink-matted-fur.mp4" type="video/mp4">
+          Sorry, your browser can't play this video.
+        </video>
+        <figcaption>Some of the matted fur that came off Tink's coat</figcaption>
+      </figure>
+    </div>
+  </section>
+  <!-- END EDIT THIS SECTION -->
 
 </main>
 
@@ -157,6 +180,6 @@ document.getElementById("gallery-grid").innerHTML = photos.map(
 </script>
 <!-- END EDIT THIS SECTION -->
 
-<script src="js/main.js"></script>
+<script src="js/main.js?v=20261212b"></script>
 </body>
 </html>

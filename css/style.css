@@ -354,6 +354,12 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
   .steps.two-col { grid-template-columns: 1fr 1fr; }
 }
 
+/* ---------- gallery videos ---------- */
+.video-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 900px; margin: 0 auto; }
+.video-card { margin: 0; background: #fff; border: 3px solid var(--ink); border-radius: 20px; box-shadow: 4px 4px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column; }
+.video-card video { display: block; width: 100%; max-height: 520px; background: #111; }
+.video-card figcaption { padding: 10px 14px; font-weight: 700; text-align: center; border-top: 3px solid var(--ink); margin-top: auto; }
+
 /* hide extra words on small phones, e.g. <span class="wide-only"> / month</span> */
 @media (max-width: 559px) { .wide-only { display: none; } }
 
@@ -521,6 +527,14 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 /* ---------- menu call-to-action (Support Us) ---------- */
 .site-nav a.nav-cta { background: var(--yellow); border: 2px solid var(--ink); padding: 6px 12px; }
 .site-nav a.nav-cta::before { content: "\2764\FE0F  "; }
+@media (min-width: 981px) {
+  .site-nav { gap: 2px; flex-wrap: nowrap; }
+  .site-nav a { padding: 8px 9px; white-space: nowrap; }
+  .site-nav a.nav-cta { padding: 6px 10px; }
+}
+@media (min-width: 981px) and (max-width: 1180px) {
+  .nav-brand span { display: none; }
+}
 .site-nav a.nav-cta:hover { background: #ffe14d; }
 .site-nav a.nav-cta.current { background: var(--red-strong); color: #fff; }
 

@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261212b">
 <style>
   /* ============================================================
      Support page layout. Everything here is prefixed "sp-" so it
@@ -229,12 +229,11 @@
   }
   .sp-rabbit[aria-pressed="true"] { background: #ffd400; transform: translateY(-3px); box-shadow: 5px 7px 0 rgba(17,17,17,0.9); }
   .sp-rabbit[aria-pressed="true"] .sp-rabbit-cta::before { content: "\2713  "; }
-  .sp-chosen, .sp-summary {
+  .sp-chosen {
     max-width: 640px; margin: 22px auto 0; text-align: center;
     background: #fff; border: 3px solid var(--ink, #111); border-radius: 18px;
     padding: 12px 16px; font-weight: 800; line-height: 1.5;
   }
-  .sp-summary { margin: 0 auto 16px; background: #fff7cc; }
   .sp-chosen a { color: var(--red-strong, #d33e2a); }
 
   /* ---------- how it works ---------- */
@@ -314,6 +313,7 @@
       <a href="index.html">Home</a>
       <a href="about.html">About Us</a>
       <a href="rabbits.html">Rabbits</a>
+      <a href="rehome.html">Rehome</a>
       <a href="support.html" class="current" aria-current="page">Sponsor</a>
       <a href="gallery.html">Gallery</a>
       <a href="rabbit-care.html">Rabbit Care</a>
@@ -443,12 +443,6 @@
       <p>Sadly, we have to turn rabbits away regularly because our budget simply doesn't allow us to take them in. Monthly sponsorships help us cover these essential costs and hopefully give us the means to help more rabbits in need.</p>
       <p>Want to know more? See <a href="index.html#where-your-money-goes" style="font-weight:800; color:var(--red-strong);">where your money goes</a>, including real examples from the rabbits in our care.</p>
     </div>
-    <div class="sp-items">
-      <div class="sp-item"><span class="sp-icon" aria-hidden="true">🩺</span>Veterinary care and vaccinations</div>
-      <div class="sp-item"><span class="sp-icon" aria-hidden="true">🥬</span>Fresh food and hay</div>
-      <div class="sp-item"><span class="sp-icon" aria-hidden="true">🏡</span>Bedding and comfortable housing</div>
-      <div class="sp-item"><span class="sp-icon" aria-hidden="true">❤️</span>Everyday care and essentials</div>
-    </div>
   </section>
 
   <!-- ===== 4. SPONSORSHIP OPTIONS ===== -->
@@ -514,7 +508,6 @@
   <!-- ===== 5. DONORBOX SPONSORSHIP FORM ===== -->
   <section class="sp-section" id="donate">
     <h2 class="comic-heading">Sponsor a Rabbit</h2>
-    <p class="sp-summary" id="sp-summary" aria-live="polite" hidden></p>
     <p class="sp-form-note">Choose <strong>£5.99 monthly</strong> for Rabbit Friend or <strong>£11.99 monthly</strong> for Rescue Hero VIP in the form below. <span class="sp-name-hint">Then pick your rabbit from the menu in the form.</span></p>
     <div class="sp-form">
       <!-- The Donorbox script is loaded by js/main.js only when this form is about to come into view,
@@ -611,6 +604,6 @@
   <div class="flower" style="left:86%; background:#ff8fb0;"></div>
 </div>
 
-<script src="js/main.js"></script>
+<script src="js/main.js?v=20261212b"></script>
 </body>
 </html>
