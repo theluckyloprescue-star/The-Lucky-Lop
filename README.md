@@ -71,5 +71,5 @@ Every place you're likely to want to change is marked in the HTML with:
 - The navigation menu turns into a hamburger button automatically on small screens.
 - The gallery lightbox and filter buttons, and the mobile menu, are all handled by `js/main.js` — no extra setup needed.
 - Our public email address is **info@theluckylop.co.uk** — use this everywhere (not a personal address).
-- We are an independent non-profit rescue awaiting the outcome of our charity application. Don't describe us as a registered charity anywhere on the site until registration is confirmed.
+- We are an independent non-profit rescue awaiting the outcome of our charity application. Don't describe us as a registered charity, and don't mention charity status on the site, until registration is confirmed.
 - This site has no contact form, since a working form needs a backend or a third-party service. The Contact page instead points people to phone, email and Facebook, which all work with zero setup.

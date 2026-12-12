@@ -267,6 +267,11 @@
   .lp-honest p { margin: 0 0 10px; line-height: 1.6; }
   .lp-honest p:last-child { margin-bottom: 0; }
   .lp-honest a { font-weight: 800; color: var(--red-strong, #d33e2a); }
+  .cost-list { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 6px; }
+  .cost-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 12px; background: #fff7cc; border: 2px solid var(--ink, #111); border-radius: 12px; font-weight: 700; }
+  .cost-list strong { font-size: 1.1rem; color: var(--red-strong, #d33e2a); }
+  .lp-honest .cost-note { font-size: 0.9rem; font-style: italic; }
+  @media (min-width: 700px) { .cost-list { grid-template-columns: 1fr 1fr; } }
 
   /* ---------- small text link under a button ---------- */
   .lp-small-link { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 0.9rem; }
@@ -485,9 +490,18 @@
         <p>Clean bedding and safe, secure housing keep the rabbits warm, dry and comfortable, especially through the colder months.</p>
       </div>
     </div>
+    <!-- EDIT THIS: typical costs. Update the prices here (and on support.html) when they change. -->
     <div class="lp-card lp-honest">
-      <h3>Honest about where we stand</h3>
-      <p>The Lucky Lop is an independent, non-profit rabbit rescue. We're <strong>not a registered charity yet</strong>: we've applied for charitable status and are waiting for the outcome.</p>
+      <h3>What things cost</h3>
+      <p>Here are some of the everyday costs of caring for the rabbits:</p>
+      <ul class="cost-list">
+        <li><span>💉 A vaccination</span><strong>£70</strong></li>
+        <li><span>🩺 Neutering</span><strong>£118</strong></li>
+        <li><span>🥣 A bag of pellets</span><strong>£25</strong></li>
+        <li><span>🌾 Hay</span><strong>£10</strong></li>
+        <li><span>🥕 A bag of treats</span><strong>£2</strong></li>
+      </ul>
+      <p class="cost-note">These are typical prices we pay at the moment, and they can go up.</p>
       <p>We don't have a big organisation behind us. The rabbits' care is paid for by donations, sponsorships and fundraising. If you'd ever like to know more about how donations are spent, just ask us at <a href="mailto:info@theluckylop.co.uk">info@theluckylop.co.uk</a>.</p>
     </div>
   </section>

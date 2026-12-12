@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (summaryBox) {
         var parts = [];
         if (state.tier) parts.push('<strong>' + esc(state.tier) + '</strong>: choose <strong>£' + esc(state.amount) + ' monthly</strong> in the form');
-        if (state.rabbit) parts.push('add <strong>' + esc(state.rabbit) + '</strong> in the comment box so we know who you’re sponsoring');
+        if (state.rabbit) parts.push('pick <strong>' + esc(state.rabbit) + '</strong> from the rabbit menu');
         if (parts.length) {
           summaryBox.innerHTML = 'Your sponsorship: ' + parts.join(', and ') + '.' +
             (state.rabbit ? '' : ' <a href="#choose">Choose a rabbit</a>');
