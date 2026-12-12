@@ -79,7 +79,7 @@ Every place you're likely to want to change is marked in the HTML with:
 ## Notes
 
 - All pages share `css/style.css` and `js/main.js` — edit those once and the change applies everywhere.
-- Every page loads them as `css/style.css?v=20261212e` and `js/main.js?v=20261212d`. The `?v=` number makes visitors' browsers fetch the new version instead of an old saved copy. If you change either file, change that number on every page (GitHub's search, or any editor's find-and-replace, makes this quick). Otherwise some visitors may see the old look for a while.
+- Every page loads them as `css/style.css?v=20261212f` and `js/main.js?v=20261212d`. The `?v=` number makes visitors' browsers fetch the new version instead of an old saved copy. If you change either file, change that number on every page (GitHub's search, or any editor's find-and-replace, makes this quick). Otherwise some visitors may see the old look for a while.
 - The navigation menu turns into a hamburger button automatically on small screens.
 - The gallery lightbox and filter buttons, and the mobile menu, are all handled by `js/main.js` — no extra setup needed.
 - Our public email address is **info@theluckylop.co.uk** — use this everywhere (not a personal address).
@@ -98,11 +98,11 @@ Pages are linked as `theluckylop.co.uk/about`, `/rabbits`, `/blog/meet-tink` and
 
 ## Visitor statistics (GoatCounter)
 
-The site is ready for [GoatCounter](https://www.goatcounter.com), a free statistics service for non-profits. It doesn't use cookies or collect personal information, so **no cookie banner is needed**. It is switched off until you add your code.
+The site uses [GoatCounter](https://www.goatcounter.com), a free statistics service for non-profits. It doesn't use cookies or collect personal information, so **no cookie banner is needed**. See the numbers at https://theluckylop.goatcounter.com.
 
-1. Sign up at goatcounter.com. Choose a code such as `theluckylop`, which gives you a dashboard at `https://theluckylop.goatcounter.com`.
-2. Open `js/main.js`, find `var GOATCOUNTER_CODE = '';` near the top, and put your code between the quotes: `var GOATCOUNTER_CODE = 'theluckylop';`
-3. That's it. The privacy page automatically gains a short paragraph about statistics when they're switched on.
+1. The code is set in `js/main.js`: `var GOATCOUNTER_CODE = 'theluckylop';`
+2. To switch statistics off, empty the quotes: `var GOATCOUNTER_CODE = '';`
+3. The privacy page automatically gains a short paragraph about statistics when they're switched on.
 
 Besides page visits, GoatCounter's "Events" list shows clicks on the important buttons: donate (Stripe and Donorbox), choosing a rabbit and tier to sponsor, adoption enquiry emails (with the rabbit's name), the Amazon wishlist, phone, email and Facebook links.
 
