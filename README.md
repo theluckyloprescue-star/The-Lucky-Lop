@@ -11,7 +11,8 @@ theluckylop/
 ├── rabbits.html          Rabbits currently looking for homes
 ├── gallery.html          Photo gallery with lightbox
 ├── blog.html             Blog listing page
-├── support.html          Donations, wishlist, events, collection boxes
+├── support.html          Sponsor a rabbit (theluckylop.co.uk/support)
+├── donate.html           One-off and monthly donations, wishlist, collection box, donated items
 ├── contact.html          Phone, email, Facebook, enquiries
 ├── rabbit-care.html      Rabbit care guide
 ├── rehome.html           "Need to rehome a rabbit?" page
@@ -112,7 +113,7 @@ Every time changes are pushed to GitHub, a check runs that makes sure no link, p
 
 **Every month**
 - Post at least one blog update (a new arrival, a vet visit, an adoption, an event). Fresh posts help with Google and show supporters the rescue is active. Add each post to `blog.html` and `sitemap.xml`.
-- Check the costs on the Home page ("What things cost"), in the sponsorship FAQ on `support.html`, and the adoption fee on `rabbits.html` are still right.
+- Check the costs on the Home page ("What things cost"), on `donate.html`, in the sponsorship FAQ on `support.html`, and the adoption fee on `rabbits.html` are still right.
 - Have a look at GoatCounter and Search Console.
 
 **Seasonal notices**
