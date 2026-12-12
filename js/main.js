@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // To switch statistics on, put your GoatCounter code between the quotes,
   // e.g. 'theluckylop' if your dashboard is https://theluckylop.goatcounter.com
   // Leave it empty ('') to keep statistics switched off.
-  var GOATCOUNTER_CODE = '';
+  var GOATCOUNTER_CODE = 'theluckylop';
   if (GOATCOUNTER_CODE) {
     // count clicks on the buttons that matter most (shown under "Events" in GoatCounter)
     var track = function (sel, name) {
