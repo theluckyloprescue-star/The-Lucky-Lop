@@ -343,6 +343,9 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
   box-shadow: 4px 4px 0 var(--ink); padding: 12px 20px;
 }
 .adopt-fee-label { font-weight: 800; font-size: 1.1rem; }
+.adopt-fee-label small { display: block; font-size: 0.85rem; font-weight: 700; }
+.adopt-fee-note { max-width: 520px; margin: 12px auto 0; text-align: center; font-weight: 600; font-size: 0.95rem; line-height: 1.5; }
+.adopt-fee-note a { color: var(--red-strong); font-weight: 800; }
 .adopt-fee-amount { font-family: 'Luckiest Guy', cursive; font-size: 2rem; line-height: 1; color: var(--red-strong); }
 @media (min-width: 560px) { .info-cards.cols-4 { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 760px) {

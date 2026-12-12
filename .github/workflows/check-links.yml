@@ -1,0 +1,20 @@
+# Checks the website for broken links and missing images every time changes are pushed.
+# If something is broken, GitHub shows a red cross next to the change and lists the problem.
+name: Check links
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python .github/scripts/check_links.py

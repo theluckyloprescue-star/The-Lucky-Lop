@@ -7,6 +7,39 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+  // ===== VISITOR STATISTICS (GoatCounter: no cookies, no personal data) =====
+  // To switch statistics on, put your GoatCounter code between the quotes,
+  // e.g. 'theluckylop' if your dashboard is https://theluckylop.goatcounter.com
+  // Leave it empty ('') to keep statistics switched off.
+  var GOATCOUNTER_CODE = '';
+  if (GOATCOUNTER_CODE) {
+    // count clicks on the buttons that matter most (shown under "Events" in GoatCounter)
+    var track = function (sel, name) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        if (!el.hasAttribute('data-goatcounter-click')) {
+          el.setAttribute('data-goatcounter-click', typeof name === 'function' ? name(el) : name);
+        }
+      });
+    };
+    track('a[data-enquire]', function (el) { return 'adoption-enquiry' + (el.getAttribute('data-enquire') ? ': ' + el.getAttribute('data-enquire') : ''); });
+    track('.sp-rabbit[data-rabbit]', function (el) { return 'sponsor-choose: ' + el.getAttribute('data-rabbit'); });
+    track('[data-tier]', function (el) { return 'sponsor-tier: ' + el.getAttribute('data-tier'); });
+    track('a[href*="donate.stripe.com"]', 'donate-stripe');
+    track('a[href*="donorbox.org"]', 'donate-donorbox');
+    track('a[href*="amazon.co.uk/hz/wishlist"]', 'amazon-wishlist');
+    track('a[href^="mailto:"]', 'email');
+    track('a[href^="tel:"]', 'phone');
+    track('a[href*="facebook.com"]', 'facebook');
+    var gc = document.createElement('script');
+    gc.async = true;
+    gc.src = 'https://gc.zgo.at/count.js';
+    gc.setAttribute('data-goatcounter', 'https://' + GOATCOUNTER_CODE + '.goatcounter.com/count');
+    document.body.appendChild(gc);
+    // show the privacy-page paragraph about statistics only while they're switched on
+    document.querySelectorAll('[data-if-analytics]').forEach(function (el) { el.hidden = false; });
+  }
+
+
   /* ---- mobile nav toggle ---- */
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.querySelector('.site-nav');

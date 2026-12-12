@@ -14,13 +14,16 @@ theluckylop/
 ├── support.html          Donations, wishlist, events, collection boxes
 ├── contact.html          Phone, email, Facebook, enquiries
 ├── rabbit-care.html      Rabbit care guide
+├── rehome.html           "Need to rehome a rabbit?" page
+├── privacy.html          Privacy notice
+├── thank-you.html        Thank-you page to send donors to after donating (hidden from Google)
 ├── 404.html              "Page not found" page (GitHub Pages uses it automatically)
 ├── sitemap.xml           List of pages for Google — add new pages/blog posts here
 ├── robots.txt            Tells search engines they may index the site
 ├── css/
 │   └── style.css         One shared stylesheet for the whole site
 ├── js/
-│   └── main.js            Mobile menu, gallery filter, lightbox
+│   └── main.js            Mobile menu, gallery, sponsor picker, enquiry emails, statistics
 ├── images/
 │   ├── logo.png            Your logo (already in place)
 │   ├── share.jpg           Picture shown when the site is shared on Facebook etc.
@@ -28,7 +31,10 @@ theluckylop/
 │   ├── placeholder.svg      Default "add photo" placeholder
 │   ├── rabbits/              Photos of individual rabbits
 │   ├── gallery/               Gallery photos
+│   ├── sponsor/               Square photos for the "Choose a rabbit to sponsor" grid
+│   ├── stories/               Photos used in rescue stories
 │   └── blog/                   Blog post photos
+├── videos/                Short videos (keep them small, see "Photo sizes")
 └── blog/
     ├── welcome-to-the-lucky-lop.html
     ├── fundraising-day-cross-scythes.html
@@ -73,3 +79,45 @@ Every place you're likely to want to change is marked in the HTML with:
 - Our public email address is **info@theluckylop.co.uk** — use this everywhere (not a personal address).
 - We are an independent non-profit rescue awaiting the outcome of our charity application. Don't describe us as a registered charity, and don't mention charity status on the site, until registration is confirmed.
 - This site has no contact form, since a working form needs a backend or a third-party service. The Contact page instead points people to phone, email and Facebook, which all work with zero setup.
+
+## Visitor statistics (GoatCounter)
+
+The site is ready for [GoatCounter](https://www.goatcounter.com), a free statistics service for non-profits. It doesn't use cookies or collect personal information, so **no cookie banner is needed**. It is switched off until you add your code.
+
+1. Sign up at goatcounter.com. Choose a code such as `theluckylop`, which gives you a dashboard at `https://theluckylop.goatcounter.com`.
+2. Open `js/main.js`, find `var GOATCOUNTER_CODE = '';` near the top, and put your code between the quotes: `var GOATCOUNTER_CODE = 'theluckylop';`
+3. That's it. The privacy page automatically gains a short paragraph about statistics when they're switched on.
+
+Besides page visits, GoatCounter's "Events" list shows clicks on the important buttons: donate (Stripe and Donorbox), choosing a rabbit and tier to sponsor, adoption enquiry emails (with the rabbit's name), the Amazon wishlist, phone, email and Facebook links.
+
+## Google Search Console
+
+The site is already verified with Google (that's what the `google32b8d08d1dad8297.html` file is for, so don't delete it).
+
+1. Go to [search.google.com/search-console](https://search.google.com/search-console) and open the theluckylop.co.uk property.
+2. Click **Sitemaps**, type `sitemap.xml` and press **Submit**. Google will then find new pages and blog posts by itself.
+3. Once a month, look at **Performance** (what people search to find you) and **Pages** (any pages Google can't show).
+
+When you publish an important new page, you can speed things up by pasting its address into the search bar at the top of Search Console and choosing **Request indexing**.
+
+## Automatic link check
+
+Every time changes are pushed to GitHub, a check runs that makes sure no link, photo or video on the site is broken (see `.github/workflows/check-links.yml`). If something is missing, GitHub shows a red ❌ next to the change. Click it to see which page and link is broken.
+
+## Keeping the site fresh
+
+**Whenever a rabbit's situation changes**
+- **New rabbit:** add a card to `rabbits.html` (remember the name in `data-enquire="..."`), a square photo in `images/sponsor/`, and a button in the sponsor grid on `support.html`. Add them to the rabbit menu in the Donorbox sponsorship form too.
+- **Reserved or adopted:** change their status tag in `rabbits.html`. Adopted rabbits are left out of the Home page automatically. Remove them from the sponsor grid and the Donorbox rabbit menu, and consider a short "adopted" post on the blog.
+
+**Every month**
+- Post at least one blog update (a new arrival, a vet visit, an adoption, an event). Fresh posts help with Google and show supporters the rescue is active. Add each post to `blog.html` and `sitemap.xml`.
+- Check the costs on the Home page ("What things cost"), in the sponsorship FAQ on `support.html`, and the adoption fee on `rabbits.html` are still right.
+- Have a look at GoatCounter and Search Console.
+
+**Seasonal notices**
+- Notices like the Christmas adoption pause use `data-show-until="YYYY-MM-DD"` and disappear by themselves after that date. Copy one to make a new notice.
+
+**Events**
+- After an event has happened, add a "Past event" tag on `blog.html` and a short note at the top of the post, as with the Cross Scythes fundraiser.
+
