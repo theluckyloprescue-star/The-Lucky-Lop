@@ -316,4 +316,23 @@ document.addEventListener('DOMContentLoaded', function () {
     render();
   }
 
+  // ===== ADOPTION ENQUIRY BUTTONS =====
+  // Any link with data-enquire="Rabbit name" opens an email to us with the
+  // rabbit's name and a few helpful questions filled in. (If someone has no
+  // email app, they can still use the contact page via the normal link.)
+  document.querySelectorAll('a[data-enquire]').forEach(function (a) {
+    var name = a.getAttribute('data-enquire').trim();
+    var subject = name ? 'Adoption enquiry: ' + name : 'Adoption enquiry';
+    var body = 'Hi Lucky Lop,\n\n' +
+      (name ? "I'm interested in adopting " + name + '.' : "I'm interested in adopting a rabbit.") + '\n\n' +
+      'My name:\n' +
+      'Phone number:\n' +
+      'Town / area:\n' +
+      'About my home and where the rabbit(s) would live:\n' +
+      'Other pets at home:\n' +
+      'Rabbits I already have:\n' +
+      'Anything else:\n';
+    a.href = 'mailto:info@theluckylop.co.uk?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  });
+
 });

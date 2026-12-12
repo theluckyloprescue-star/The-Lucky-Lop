@@ -55,7 +55,7 @@
 
   <h1 class="comic-heading fade-in" style="margin-top:28px;">Rabbits Looking For Homes</h1>
   <p class="section-text narrow" style="text-align:center; margin-bottom:10px;">
-    Below are the rabbits currently in our care. Full listings and adoption applications are also on our
+    Below are the rabbits currently in our care. <a href="#adopting" style="font-weight:800; color:var(--red-strong);">How adoption works</a>. Full listings and adoption applications are also on our
     <a href="https://www.pets4homes.co.uk//breeder/the-lucky-lop-rabbit-rescue-3e740dde-a907-4ed1-9756-8e5b2ba4fdf7/" target="_blank" rel="noopener" style="font-weight:800; color:var(--red-strong);">Pets4Homes page</a>.
   </p>
 
@@ -74,7 +74,9 @@
     EDIT THIS SECTION: Rabbit cards
     To add a new rabbit, copy one whole <div class="card">...</div>
     block (including the outer comment lines if you like) and
-    change the details inside it. To remove a rabbit, delete
+    change the details inside it. Put the rabbit's name in the
+    button's data-enquire="..." too: the button then opens an email
+    to us with their name already filled in. To remove a rabbit, delete
     their whole card block.
 
     Status options — just change the class AND the text:
@@ -97,7 +99,7 @@
         <p class="rabbit-facts">After being found abandoned and living wild for over 7 days, this beautiful pair are now looking for their forever home.</p>
         <p class="rabbit-facts"><b>Bonding:</b> Bonded — must be homed together.</p>
         <p style="margin-top:8px;">
-          <a href="contact.html" class="btn-small">Enquire about Squinkie and Squidgy</a>
+          <a href="contact.html" class="btn-small" data-enquire="Squinkie and Squidgy">Enquire about Squinkie and Squidgy</a>
         </p>
       </div>
     </div>
@@ -112,7 +114,7 @@
         <p class="rabbit-facts"><b>Personality:</b> A friendly loving bunny who's a little shy at first. Her coat is long and fluffy and will require regular brushing.</p>
         <p class="rabbit-facts"><b>Bonding:</b> To be confirmed once her assessment is complete.</p>
         <p style="margin-top:8px;">
-          <a href="contact.html" class="btn-small">Register your interest</a>
+          <a href="contact.html" class="btn-small" data-enquire="Miffy">Register your interest</a>
         </p>
       </div>
     </div>
@@ -126,7 +128,7 @@
         <p class="rabbit-facts">Ralph is currently under assessment and will soon be looking for his forever home.</p>
         <p class="rabbit-facts"><b>Bonding:</b> Currently unbonded.</p>
         <p style="margin-top:8px;">
-          <a href="contact.html" class="btn-small">Register your interest</a>
+          <a href="contact.html" class="btn-small" data-enquire="Ralph">Register your interest</a>
         </p>
       </div>
     </div>
@@ -141,7 +143,7 @@
         <p class="rabbit-facts"><b>Home needs:</b> A cat-free home.</p>
         <p class="rabbit-facts"><a href="blog/meet-ziggy-and-poppy.html" style="font-weight:800; color:var(--red-strong);">Read their story</a></p>
         <p style="margin-top:8px;">
-          <a href="contact.html" class="btn-small">Register your interest</a>
+          <a href="contact.html" class="btn-small" data-enquire="Ziggy and Poppy">Register your interest</a>
         </p>
       </div>
     </div>
@@ -149,14 +151,74 @@
   </div>
   <!-- END EDIT THIS SECTION -->
 
-  <section class="section narrow">
-    <h2 class="comic-heading">Thinking of Adopting?</h2>
+  <!-- ===== ADOPTING FROM US ===== -->
+  <section class="section narrow" id="adopting" style="scroll-margin-top:90px;">
+    <h2 class="comic-heading">Adopting From Us</h2>
     <p class="section-text">
-      Every rabbit is vaccinated and neutered before being rehomed. We home-check and match every rabbit carefully, so please get in touch before applying elsewhere. We're always happy to talk through housing, bonding and care requirements.
+      Adopting a rescue rabbit is a big commitment, and we want every rabbit to go to the right home. Here's how it works.
     </p>
-    <p style="margin-top:16px;">
-      <a href="contact.html" class="btn-small">Contact us about adopting</a>
-    </p>
+
+    <ol class="steps">
+      <li>
+        <h3>Meet the rabbits</h3>
+        <p>Have a look at the rabbits above, or see their full listings on our <a href="https://www.pets4homes.co.uk//breeder/the-lucky-lop-rabbit-rescue-3e740dde-a907-4ed1-9756-8e5b2ba4fdf7/" target="_blank" rel="noopener">Pets4Homes page</a>.</p>
+      </li>
+      <li>
+        <h3>Get in touch</h3>
+        <p>Call, email or message us on Facebook. Tell us a little about your home, any other pets, and any rabbits you already have. We're always happy to talk through housing, bonding and care.</p>
+      </li>
+      <li>
+        <h3>Apply</h3>
+        <p>Make an adoption application through our Pets4Homes page, or ask us and we'll explain how to apply.</p>
+      </li>
+      <li>
+        <h3>Home check &amp; matching</h3>
+        <p>We home-check and match every rabbit carefully, so they go to a home that suits them, and so you find the right bunny for you.</p>
+      </li>
+      <li>
+        <h3>Welcome home!</h3>
+        <p>Once everything's in place, your new rabbit comes home with you.</p>
+      </li>
+    </ol>
+
+    <h2 class="comic-heading" style="margin-top:34px;">What's Included</h2>
+    <!-- EDIT THIS: add an "Adoption fee" card here once you're ready to publish your fees -->
+    <div class="info-cards">
+      <div class="info-card">
+        <span class="info-ico" aria-hidden="true">💉</span>
+        <h3>Vaccinated</h3>
+        <p>Every rabbit is vaccinated before being rehomed.</p>
+      </div>
+      <div class="info-card">
+        <span class="info-ico" aria-hidden="true">🩺</span>
+        <h3>Neutered</h3>
+        <p>Every rabbit is neutered before being rehomed.</p>
+      </div>
+      <div class="info-card">
+        <span class="info-ico" aria-hidden="true">❤️</span>
+        <h3>Health checked</h3>
+        <p>Every rabbit has a health check, and any extra treatment they need, while in our care.</p>
+      </div>
+    </div>
+
+    <h2 class="comic-heading" style="margin-top:34px;">Before You Adopt</h2>
+    <div class="panel">
+      <p>Rabbits make wonderful companions, but they're not an easy pet. Before applying, please make sure you can give a rabbit:</p>
+      <ul class="check-list">
+        <li>A commitment for life: rabbits can live for <strong>8 to 12 years</strong>.</li>
+        <li>Space to run, explore and exercise every day, not just a hutch.</li>
+        <li>Suitable companionship. Rabbits are social animals and should normally live with another rabbit.</li>
+        <li>A good diet: hay and/or grass should make up around 85% of what they eat.</li>
+        <li>Regular veterinary care, including vaccinations.</li>
+        <li>A safe environment where they can feel secure.</li>
+      </ul>
+      <p>Our <a href="rabbit-care.html" style="font-weight:800; color:var(--red-strong);">rabbit care guide</a> covers all of this in more detail.</p>
+    </div>
+
+    <div class="lp-btn-row" style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:24px;">
+      <a href="contact.html" class="btn-small" data-enquire="">Email us about adopting</a>
+      <a href="tel:+447944008688" class="btn-small">📞 07944 008688</a>
+    </div>
   </section>
 
 </main>
@@ -173,6 +235,7 @@
       <a href="support.html">Ways to donate</a>
       <a href="rabbit-care.html">Rabbit care guide</a>
       <a href="blog.html">News &amp; stories</a>
+      <a href="rehome.html">Rehome a rabbit</a>
       <a href="privacy.html">Privacy</a>
     </nav>
     <div class="footer-contact">
