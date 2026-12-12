@@ -571,3 +571,108 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
   .fade-in { animation: none; }
   .bubble, .btn-small, .gallery-item img { transition: none; }
   }
+
+/* =========================================================
+   RABBIT CARE GUIDES (rabbit-care hub + rabbit-care/*.html)
+   Plain, readable layout: left-aligned text in white panels,
+   no dropdowns. Shared by the hub and every topic page.
+   ========================================================= */
+.crumbs { margin: 24px 0 0; font-size: 0.85rem; font-weight: 700; }
+.crumbs ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.crumbs li + li::before { content: "\203A"; margin-right: 4px; color: var(--ink); }
+.crumbs a { color: var(--ink); background: rgba(255,255,255,0.85); border-radius: 8px; padding: 2px 8px; text-decoration: none; }
+.crumbs a:hover, .crumbs a:focus-visible { background: var(--yellow); }
+.crumbs [aria-current] { padding: 2px 4px; }
+
+.guide-head { margin: 14px 0 18px; }
+.guide-head h1.comic-heading { margin-top: 0; }
+.guide-lead { background: rgba(255,255,255,0.92); border: 3px solid var(--ink); border-radius: 18px; padding: 14px 18px; font-weight: 600; font-size: 1.02rem; line-height: 1.6; }
+
+.guide-photo { margin: 18px 0; background: #fff; border: 3px solid var(--ink); border-radius: 20px; box-shadow: 4px 4px 0 var(--ink); overflow: hidden; }
+.guide-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; }
+.guide-photo figcaption { padding: 8px 14px; font-size: 0.85rem; font-weight: 700; }
+.guide-photo figcaption a { color: var(--red-strong); }
+
+.short-answer { background: var(--yellow); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 18px; margin: 18px 0; line-height: 1.6; font-weight: 600; }
+.short-answer .label { display: block; font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 1.15rem; letter-spacing: 0.02em; margin-bottom: 4px; }
+.short-answer p { margin: 0 0 6px; }
+.short-answer p:last-child, .short-answer ul:last-child { margin-bottom: 0; }
+.short-answer ul { margin: 4px 0 0; padding-left: 20px; }
+
+.guide-toc { background: rgba(255,255,255,0.95); border: 3px solid var(--ink); border-radius: 18px; padding: 12px 18px; margin: 18px 0; }
+.guide-toc h2 { font-size: 0.95rem; font-weight: 800; margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.guide-toc ol { margin: 0; padding-left: 22px; line-height: 1.5; columns: 1; }
+.guide-toc li { padding: 4px 0; break-inside: avoid; }
+.guide-toc a { color: var(--ink); font-weight: 700; text-decoration-color: var(--red-strong); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.guide-toc a:hover { color: var(--red-strong); }
+@media (min-width: 640px) { .guide-toc ol { columns: 2; column-gap: 36px; } }
+
+.guide-section { background: #fff; border: 3px solid var(--ink); border-radius: 20px; box-shadow: 4px 4px 0 rgba(17,17,17,0.85); padding: 18px 20px; margin: 22px 0; text-align: left; line-height: 1.65; font-size: 1rem; scroll-margin-top: 96px; }
+.guide-section h2 { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: clamp(1.3rem, 4.4vw, 1.7rem); line-height: 1.2; letter-spacing: 0.01em; margin: 0 0 10px; color: var(--ink); }
+.guide-section h3 { font-size: 1.08rem; font-weight: 800; margin: 16px 0 4px; scroll-margin-top: 96px; }
+.guide-section p { margin: 0 0 10px; }
+.guide-section p:last-child, .guide-section ul:last-child { margin-bottom: 0; }
+.guide-section ul:not(.check-list):not(.food-list) { padding-left: 22px; margin: 0 0 10px; }
+.guide-section ul:not(.check-list):not(.food-list) li { margin: 4px 0; }
+.guide-section a { color: var(--red-strong); font-weight: 700; }
+.guide-section .note { background: #eef8fd; border-left: 6px solid var(--sky-top); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+.guide-section .warn { background: #fff0ee; border-left: 6px solid var(--red-strong); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+.guide-section .big-fact { display: inline-block; font-family: 'Luckiest Guy', cursive; font-size: 1.8rem; color: var(--red-strong); line-height: 1; margin: 4px 0 8px; }
+.guide-section .lucky { background: #fffbe0; border: 2px dashed var(--ink); border-radius: 14px; padding: 10px 14px; margin: 12px 0; }
+.guide-section .lucky strong:first-child { color: var(--red-strong); }
+
+.guide-sources { font-size: 0.88rem; line-height: 1.55; }
+.guide-sources ul { padding-left: 20px; margin: 6px 0 8px; }
+.guide-sources .reviewed { font-weight: 700; color: #444; margin: 8px 0 0; }
+
+/* food A-Z: Yes / Sometimes / No */
+.food-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.food-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 12px; background: #fff; scroll-margin-top: 96px; }
+.food-list .food { font-weight: 800; }
+.food-list .why { grid-column: 1 / -1; font-size: 0.92rem; line-height: 1.5; }
+.verdict { font-size: 0.78rem; font-weight: 800; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+.verdict.yes { background: #d7f2dc; }
+.verdict.some { background: #fff1b8; }
+.verdict.no { background: #ffd9d3; }
+.food-key { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; font-size: 0.9rem; font-weight: 600; align-items: center; }
+
+/* topic cards (hub + related guides) */
+.topic-grid { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 16px 0; }
+@media (min-width: 520px) { .topic-grid { grid-template-columns: 1fr 1fr; } }
+.topic-card { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 10px; text-align: left; transition: transform 140ms ease, box-shadow 140ms ease; }
+.topic-card:hover, .topic-card:focus-visible { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
+.topic-card:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.topic-card img { width: 76px; height: 76px; object-fit: cover; border-radius: 12px; border: 2px solid var(--ink); flex: none; }
+.topic-card strong { display: block; font-size: 1.02rem; font-weight: 800; line-height: 1.25; }
+.topic-card span { display: block; font-size: 0.86rem; font-weight: 600; line-height: 1.4; margin-top: 2px; }
+.related h2 { text-align: left; }
+
+/* "call a vet" box */
+.vet-box { background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--red-strong); border-radius: 20px; box-shadow: 4px 4px 0 rgba(17,17,17,0.85); padding: 16px 18px; margin: 22px 0; text-align: left; line-height: 1.6; scroll-margin-top: 96px; }
+.vet-box h2 { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: clamp(1.3rem, 4.4vw, 1.7rem); margin: 0 0 8px; }
+.vet-box ul { padding-left: 22px; margin: 6px 0 10px; }
+.vet-box li { margin: 3px 0; }
+.vet-box p:last-child { margin-bottom: 0; }
+.vet-box a { color: var(--red-strong); font-weight: 800; }
+
+/* question list on the hub */
+.q-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 0; }
+.q-list li { border-top: 2px solid #eee; }
+.q-list li:first-child { border-top: 0; }
+.q-list a { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; color: var(--ink); font-weight: 700; text-decoration: none; }
+.q-list a::after { content: "\203A"; color: var(--red-strong); font-weight: 800; font-size: 1.2rem; line-height: 1; }
+.q-list a:hover { color: var(--red-strong); }
+
+.essentials { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin: 10px 0 0; }
+@media (min-width: 640px) { .essentials { grid-template-columns: repeat(3, 1fr); } }
+.essentials div { background: #f6fbff; border: 2px solid var(--ink); border-radius: 14px; padding: 10px 12px; font-size: 0.92rem; line-height: 1.45; }
+.essentials strong { display: block; font-size: 0.98rem; }
+
+.guide-cta { text-align: center; }
+.guide-cta .links { margin-top: 12px; }
+
+/* photos inside a guide section */
+.guide-figure { margin: 12px 0; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: #fff; }
+.guide-figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.guide-figure figcaption { padding: 6px 12px; font-size: 0.85rem; font-weight: 700; }
+@media (min-width: 640px) { .guide-figure { max-width: 460px; margin: 12px auto; } }
