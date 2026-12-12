@@ -5,17 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rabbits Looking For Homes | The Lucky Lop Rabbit Rescue</title>
 <meta name="description" content="Meet the rabbits currently in the care of The Lucky Lop Rabbit Rescue, Sheffield, and find out how to adopt.">
-<link rel="icon" href="images/logo.png">
+<link rel="canonical" href="https://theluckylop.co.uk/rabbits.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Lucky Lop Rabbit Rescue">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Rabbits Looking For Homes | The Lucky Lop Rabbit Rescue">
+<meta property="og:description" content="Meet the rabbits currently in the care of The Lucky Lop Rabbit Rescue, Sheffield, and find out how to adopt.">
+<meta property="og:url" content="https://theluckylop.co.uk/rabbits.html">
+<meta property="og:image" content="https://theluckylop.co.uk/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="images/icons/favicon-48.png">
+<link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#3aa8e0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Permanent+Marker&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
-<div class="cloud c1"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
-<div class="cloud c2"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
-<div class="cloud c3"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
+<div class="cloud c1" aria-hidden="true"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
+<div class="cloud c2" aria-hidden="true"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
+<div class="cloud c3" aria-hidden="true"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
 
 <header class="site-header">
   <div class="nav-wrap">
@@ -29,30 +41,42 @@
     <nav id="site-nav" class="site-nav" aria-label="Main navigation">
       <a href="index.html">Home</a>
       <a href="about.html">About Us</a>
-      <a href="rabbits.html" class="current">Rabbits</a>
+      <a href="rabbits.html" class="current" aria-current="page">Rabbits</a>
       <a href="gallery.html">Gallery</a>
       <a href="rabbit-care.html">Rabbit Care</a>
       <a href="blog.html">Blog</a>
-      <a href="support.html">Support Us</a>
+      <a href="support.html" class="nav-cta">Support Us</a>
       <a href="contact.html">Contact</a>
     </nav>
   </div>
 </header>
 
-<main class="page-wrap">
+<main id="main" class="page-wrap">
 
   <h1 class="comic-heading fade-in" style="margin-top:28px;">Rabbits Looking For Homes</h1>
   <p class="section-text narrow" style="text-align:center; margin-bottom:10px;">
-    Below are the rabbits currently in our care. Full listings and adoption applications are also on our
-    <a href="https://www.pets4homes.co.uk//breeder/the-lucky-lop-rabbit-rescue-3e740dde-a907-4ed1-9756-8e5b2ba4fdf7/" target="_blank" rel="noopener" style="font-weight:800; color:var(--red);">Pets4Homes page</a>.
+    Below are the rabbits currently in our care. <a href="#adopting" style="font-weight:800; color:var(--red-strong);">How adoption works</a>. Full listings are also on our
+    <a href="https://www.pets4homes.co.uk//breeder/the-lucky-lop-rabbit-rescue-3e740dde-a907-4ed1-9756-8e5b2ba4fdf7/" target="_blank" rel="noopener" style="font-weight:800; color:var(--red-strong);">Pets4Homes page</a>.
   </p>
+
+  <!-- Seasonal notice: hides itself automatically after the data-show-until date -->
+  <aside class="notice" data-show-until="2027-01-04" aria-labelledby="xmas-notice-title">
+    <span class="notice-icon" aria-hidden="true">🎄</span>
+    <div>
+      <h2 id="xmas-notice-title">Christmas adoption pause</h2>
+      <p>Adoptions are paused from <strong>18 December to 4 January</strong>. We're still happy to take enquiries and applications over Christmas, but all new adoptions and collections will be arranged for January.</p>
+      <p><a href="blog/christmas-adoption-pause.html">Why rabbits are not Christmas presents</a></p>
+    </div>
+  </aside>
 
   <!--
     ============================================================
     EDIT THIS SECTION: Rabbit cards
     To add a new rabbit, copy one whole <div class="card">...</div>
     block (including the outer comment lines if you like) and
-    change the details inside it. To remove a rabbit, delete
+    change the details inside it. Put the rabbit's name in the
+    button's data-enquire="..." too: the button then opens an email
+    to us with their name already filled in. To remove a rabbit, delete
     their whole card block.
 
     Status options — just change the class AND the text:
@@ -60,6 +84,7 @@
       status-reserved     Reserved
       status-adopted      Adopted
       status-unavailable  Not currently available
+      status-settling     Settling in (ready soon)
     ============================================================
   -->
   <div class="grid cols-3">
@@ -68,13 +93,13 @@
       <img src="images/rabbits/Sandq.jpg" alt="Photo of Squinkie and Squidgy">
       <div class="card-body">
         <span class="status-tag status-available">Available</span>
-        <span class="status-tag" style="background:var(--red); color:#fff;">Priority</span>
+        <span class="status-tag status-priority">Priority</span>
         <h3 class="comic-heading" style="font-size:1.2rem;">Squinkie and Squidgy</h3>
         <p class="rabbit-facts"><b>Age:</b> 2 years &middot; <b>Sex:</b> Female</p>
         <p class="rabbit-facts">After being found abandoned and living wild for over 7 days, this beautiful pair are now looking for their forever home.</p>
         <p class="rabbit-facts"><b>Bonding:</b> Bonded — must be homed together.</p>
         <p style="margin-top:8px;">
-          <a href="contact.html" class="btn-small">Enquire about Squinkie and Squidgy</a>
+          <a href="contact.html" class="btn-small" data-enquire="Squinkie and Squidgy">Enquire about Squinkie and Squidgy</a>
         </p>
       </div>
     </div>
@@ -85,50 +110,146 @@
         <span class="status-tag status-available">Available</span>
         <h3 class="comic-heading" style="font-size:1.2rem;">Miffy</h3>
         <p class="rabbit-facts"><b>Age:</b> 2 years &middot; <b>Sex:</b> Female</p>
+        <p class="rabbit-facts">Miffy was abandoned after being neglected by her old owners, and was found scared and alone in a field by a dog walker. She's settled in brilliantly and is improving every day.</p>
         <p class="rabbit-facts"><b>Personality:</b> A friendly loving bunny who's a little shy at first. Her coat is long and fluffy and will require regular brushing.</p>
         <p class="rabbit-facts"><b>Bonding:</b> To be confirmed once her assessment is complete.</p>
         <p style="margin-top:8px;">
-          <a href="contact.html" class="btn-small">Register your interest</a>
+          <a href="contact.html" class="btn-small" data-enquire="Miffy">Register your interest</a>
         </p>
       </div>
     </div>
 
     <div class="card">
-      <img src="images/rabbits/Ralph1.jpg" alt="Photo of Ralph the rabbit">
+      <img src="images/gallery/20261129_131930.jpg" alt="Photo of Poppy and Ziggy" loading="lazy">
       <div class="card-body">
-        <span class="status-tag status-unavailable">Under assessment</span>
-        <h3 class="comic-heading" style="font-size:1.2rem;">Ralph</h3>
-        <p class="rabbit-facts"><b>Age:</b> 1.5 years &middot; <b>Sex:</b> Male</p>
-        <p class="rabbit-facts">Ralph is currently under assessment and will soon be looking for his forever home.</p>
-        <p class="rabbit-facts"><b>Bonding:</b> Currently unbonded.</p>
+        <span class="status-tag status-settling">Settling in · ready soon</span>
+        <h3 class="comic-heading" style="font-size:1.2rem;">Ziggy and Poppy</h3>
+        <p class="rabbit-facts"><b>Age:</b> Around 3 years</p>
+        <p class="rabbit-facts">Two of our newest arrivals and the best of friends. They're a little shy while they settle in, and Poppy has heterochromia, so he has two different coloured eyes!</p>
+        <p class="rabbit-facts"><b>Home needs:</b> A cat-free home.</p>
+        <p class="rabbit-facts"><a href="blog/meet-ziggy-and-poppy.html" style="font-weight:800; color:var(--red-strong);">Read their story</a></p>
         <p style="margin-top:8px;">
-          <a href="contact.html" class="btn-small">Register your interest</a>
+          <a href="contact.html" class="btn-small" data-enquire="Ziggy and Poppy">Register your interest</a>
         </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="images/rabbits/Ralph1.jpg" alt="Photo of Ralph the rabbit" loading="lazy">
+      <div class="card-body">
+        <span class="status-tag status-adopted">Adopted</span>
+        <h3 class="comic-heading" style="font-size:1.2rem;">Ralph</h3>
+        <p class="rabbit-facts">Ralph has found his forever home! 🎉 Thank you to everyone who helped care for him along the way.</p>
       </div>
     </div>
 
   </div>
   <!-- END EDIT THIS SECTION -->
 
-  <section class="section narrow">
-    <h2 class="comic-heading">Thinking of Adopting?</h2>
+  <!-- ===== ADOPTING FROM US ===== -->
+  <section class="section narrow" id="adopting" style="scroll-margin-top:90px;">
+    <h2 class="comic-heading">Adopting From Us</h2>
     <p class="section-text">
-      We home-check and match every rabbit carefully, so please get in touch before applying elsewhere. We're always happy to talk through housing, bonding and care requirements.
+      Adopting a rescue rabbit is a big commitment, and we want every rabbit to go to the right home. Here's how it works.
     </p>
-    <p style="margin-top:16px;">
-      <a href="contact.html" class="btn-small">Contact us about adopting</a>
-    </p>
+
+    <ol class="steps">
+      <li>
+        <h3>Meet the rabbits</h3>
+        <p>Have a look at the rabbits above, or see their full listings on our <a href="https://www.pets4homes.co.uk//breeder/the-lucky-lop-rabbit-rescue-3e740dde-a907-4ed1-9756-8e5b2ba4fdf7/" target="_blank" rel="noopener">Pets4Homes page</a>.</p>
+      </li>
+      <li>
+        <h3>Get in touch</h3>
+        <p>Call, email or message us on Facebook. Tell us which rabbit you're interested in and a little about your home, any other pets, and any rabbits you already have. We're always happy to talk through housing, bonding and care.</p>
+      </li>
+      <li>
+        <h3>Fill in our application form</h3>
+        <p>We'll send you our adoption application form to complete and send back to us.</p>
+      </li>
+      <li>
+        <h3>Home check &amp; matching</h3>
+        <p>We home-check and match every rabbit carefully, so they go to a home that suits them, and so you find the right bunny for you.</p>
+      </li>
+      <li>
+        <h3>Welcome home!</h3>
+        <p>Once everything's in place, you can collect your new rabbit from us. In some cases we may be able to deliver, so just ask.</p>
+      </li>
+    </ol>
+
+    <h2 class="comic-heading" style="margin-top:34px;">What's Included</h2>
+    <!-- EDIT THIS: the adoption fee is in the first card below -->
+    <div class="adopt-fee">
+      <span class="adopt-fee-label">Adoption fee <small>per rabbit</small></span>
+      <span class="adopt-fee-amount">£60</span>
+    </div>
+    <p class="adopt-fee-note">Our adoption fee doesn't cover what we spend on each rabbit: vaccination and neutering alone cost us £188 per rabbit. The rest is covered by <a href="support.html">donations and sponsorships</a>.</p>
+    <div class="info-cards cols-4">
+      <div class="info-card">
+        <span class="info-ico" aria-hidden="true">💉</span>
+        <h3>Vaccinated</h3>
+        <p>Every rabbit is vaccinated before being rehomed.</p>
+      </div>
+      <div class="info-card">
+        <span class="info-ico" aria-hidden="true">🩺</span>
+        <h3>Neutered</h3>
+        <p>Every rabbit is neutered before being rehomed.</p>
+      </div>
+      <div class="info-card">
+        <span class="info-ico" aria-hidden="true">❤️</span>
+        <h3>Health checked</h3>
+        <p>Every rabbit has a health check, and any extra treatment they need, while in our care.</p>
+      </div>
+      <div class="info-card">
+        <span class="info-ico" aria-hidden="true">🐰</span>
+        <h3>Bonding advice</h3>
+        <p>Need a friend for your rabbit? We can give bonding advice and recommend a bonding service.</p>
+      </div>
+    </div>
+
+    <h2 class="comic-heading" style="margin-top:34px;">Before You Adopt</h2>
+    <div class="panel">
+      <p>Rabbits make wonderful companions, but they're not an easy pet. Before applying, please make sure you can give a rabbit:</p>
+      <ul class="check-list">
+        <li>A commitment for life: rabbits can live for <strong>8 to 12 years</strong>.</li>
+        <li>Space to run, explore and exercise every day, not just a hutch.</li>
+        <li><strong>A rabbit companion.</strong> Rabbits are social animals, so we only rehome our rabbits where they'll live with another rabbit. If you need to find a friend for your rabbit, we can give bonding advice and recommend a bonding service.</li>
+        <li>A good diet: hay and/or grass should make up around 85% of what they eat.</li>
+        <li>Regular veterinary care, including vaccinations.</li>
+        <li>A safe environment where they can feel secure.</li>
+      </ul>
+      <p>Our <a href="rabbit-care.html" style="font-weight:800; color:var(--red-strong);">rabbit care guide</a> covers all of this in more detail.</p>
+    </div>
+
+    <div class="lp-btn-row" style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:24px;">
+      <a href="contact.html" class="btn-small" data-enquire="">Email us about adopting</a>
+      <a href="tel:+447944008688" class="btn-small">📞 07944 008688</a>
+    </div>
   </section>
 
 </main>
 
 <footer class="site-footer">
-  <div class="footer-links">
-    <a href="tel:+447944008688">07944 008688</a>
-    <a href="mailto:theluckyloprescue@gmail.com">theluckyloprescue@gmail.com</a>
-    <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener">Facebook</a>
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a href="index.html" class="footer-brand"><img src="images/logo.png" alt="The Lucky Lop Rabbit Rescue" width="120" height="90" loading="lazy"></a>
+      <p>An independent, non-profit rabbit rescue based in Sheffield, South Yorkshire.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="rabbits.html">Meet our rabbits</a>
+      <a href="support.html#sponsor">Sponsor a rabbit</a>
+      <a href="support.html">Ways to donate</a>
+      <a href="rabbit-care.html">Rabbit care guide</a>
+      <a href="blog.html">News &amp; stories</a>
+      <a href="rehome.html">Rehome a rabbit</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <div class="footer-contact">
+      <a href="tel:+447944008688">📞 07944 008688</a>
+      <a href="mailto:info@theluckylop.co.uk">✉️ info@theluckylop.co.uk</a>
+      <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener">📘 Facebook</a>
+    </div>
   </div>
-  <p>&copy; <span id="year"></span> The Lucky Lop Rabbit Rescue &middot; Sheffield, South Yorkshire</p>
+  <p class="footer-copy">&copy; <span id="year"></span> The Lucky Lop Rabbit Rescue &middot; Sheffield, South Yorkshire</p>
 </footer>
 
 <div class="grass" aria-hidden="true">

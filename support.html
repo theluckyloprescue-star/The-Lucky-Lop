@@ -5,10 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Support Us | The Lucky Lop Rabbit Rescue</title>
 <meta name="description" content="Sponsor a rabbit with The Lucky Lop Rabbit Rescue in Sheffield from £5.99 a month, or help with a one-off donation, our wishlist and collection boxes.">
-<link rel="icon" href="images/logo.png">
+<link rel="canonical" href="https://theluckylop.co.uk/support.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Lucky Lop Rabbit Rescue">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Support Us | The Lucky Lop Rabbit Rescue">
+<meta property="og:description" content="Sponsor a rabbit with The Lucky Lop Rabbit Rescue in Sheffield from £5.99 a month, or help with a one-off donation, our wishlist and collection boxes.">
+<meta property="og:url" content="https://theluckylop.co.uk/support.html">
+<meta property="og:image" content="https://theluckylop.co.uk/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="images/icons/favicon-48.png">
+<link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#3aa8e0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Permanent+Marker&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>
   /* ============================================================
@@ -183,7 +194,75 @@
   .sp-other-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
   .sp-other-btns .sp-btn { margin-top: 0; }
 
+  /* ---------- choose a rabbit ---------- */
+  #choose { scroll-margin-top: 90px; }
+  .sp-rabbits { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .sp-rabbit {
+    display: flex; flex-direction: column; align-items: stretch;
+    background: #fff; color: var(--ink, #111);
+    border: 3px solid var(--ink, #111); border-radius: 20px;
+    box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+    overflow: hidden; padding: 0; cursor: pointer;
+    font: inherit; text-align: center;
+    transition: transform .12s ease;
+  }
+  .sp-rabbit:hover { transform: translateY(-3px); }
+  .sp-rabbit:focus-visible { outline: 4px solid var(--red-strong, #d33e2a); outline-offset: 3px; }
+  .sp-rabbit img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-bottom: 3px solid var(--ink, #111); }
+  .sp-rabbit-name { font-family: 'Luckiest Guy', cursive; font-size: 1.25rem; padding: 8px 6px 2px; color: var(--red-strong, #d33e2a); }
+  .sp-rabbit-cta { font-weight: 800; font-size: 0.85rem; padding: 0 6px 10px; }
+  .sp-rabbit[aria-pressed="true"] { background: #ffd400; transform: translateY(-3px); box-shadow: 5px 7px 0 rgba(17,17,17,0.9); }
+  .sp-rabbit[aria-pressed="true"] .sp-rabbit-cta::before { content: "\2713  "; }
+  .sp-chosen, .sp-summary {
+    max-width: 640px; margin: 22px auto 0; text-align: center;
+    background: #fff; border: 3px solid var(--ink, #111); border-radius: 18px;
+    padding: 12px 16px; font-weight: 800; line-height: 1.5;
+  }
+  .sp-summary { margin: 0 auto 16px; background: #fff7cc; }
+  .sp-chosen a { color: var(--red-strong, #d33e2a); }
+
+  /* ---------- how it works ---------- */
+  .sp-how { display: grid; gap: 24px; align-items: center; max-width: 960px; margin: 0 auto; }
+  .sp-steps { counter-reset: step; list-style: none; display: grid; gap: 12px; }
+  .sp-steps li {
+    counter-increment: step; position: relative;
+    background: #fff; border: 3px solid var(--ink, #111); border-radius: 18px;
+    box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+    padding: 12px 14px 12px 60px; font-weight: 600; line-height: 1.5;
+  }
+  .sp-steps li::before {
+    content: counter(step); position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; border-radius: 50%; background: #ffd400; border: 3px solid var(--ink, #111);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Luckiest Guy', cursive; font-size: 1.1rem; line-height: 1;
+  }
+  .sp-cert { margin: 0; background: #fff; border: 3px solid var(--ink, #111); border-radius: 20px; box-shadow: 4px 5px 0 rgba(17,17,17,0.85); overflow: hidden; }
+  .sp-cert img { width: 100%; display: block; border-bottom: 3px solid var(--ink, #111); }
+  .sp-cert figcaption { padding: 10px 14px; font-weight: 700; font-size: 0.92rem; text-align: center; line-height: 1.45; }
+
+  /* ---------- FAQ ---------- */
+  .sp-faq { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+  .sp-faq details { background: #fff; border: 3px solid var(--ink, #111); border-radius: 18px; box-shadow: 3px 4px 0 rgba(17,17,17,0.85); overflow: hidden; }
+  .sp-faq summary { cursor: pointer; padding: 14px 18px; font-weight: 800; font-size: 1.02rem; list-style: none; position: relative; padding-right: 44px; }
+  .sp-faq summary::-webkit-details-marker { display: none; }
+  .sp-faq summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; font-weight: 800; color: var(--red-strong, #d33e2a); }
+  .sp-faq details[open] summary::after { content: "\2212"; }
+  .sp-faq details[open] summary { background: #ffd400; border-bottom: 3px solid var(--ink, #111); }
+  .sp-faq summary:focus-visible { outline: 3px solid var(--red-strong, #d33e2a); outline-offset: -3px; }
+  .sp-faq details p { padding: 12px 18px 16px; font-weight: 600; line-height: 1.6; }
+  .sp-faq a, .sp-form-note a { color: var(--red-strong, #d33e2a); font-weight: 800; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sp-btn, .sp-rabbit { transition: none; }
+  }
+
   /* ---------- wider screens ---------- */
+  @media (min-width: 560px) {
+    .sp-rabbits { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 900px) {
+    .sp-rabbits { grid-template-columns: repeat(5, 1fr); }
+  }
   @media (min-width: 700px) {
     .sp-others { grid-template-columns: 1fr 1fr; }
     .sp-items { grid-template-columns: repeat(4, 1fr); }
@@ -198,14 +277,16 @@
     .sp-hero p { margin-left: 0; }
     .sp-chips { justify-content: flex-start; }
     .sp-gallery { grid-template-columns: repeat(4, 1fr); }
+    .sp-how { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
-<div class="cloud c1"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
-<div class="cloud c2"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
-<div class="cloud c3"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
+<div class="cloud c1" aria-hidden="true"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
+<div class="cloud c2" aria-hidden="true"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
+<div class="cloud c3" aria-hidden="true"><div class="puff"></div><div class="puff"></div><div class="puff"></div><div class="puff"></div></div>
 
 <header class="site-header">
   <div class="nav-wrap">
@@ -223,13 +304,13 @@
       <a href="gallery.html">Gallery</a>
       <a href="rabbit-care.html">Rabbit Care</a>
       <a href="blog.html">Blog</a>
-      <a href="support.html" class="current">Support Us</a>
+      <a href="support.html" class="nav-cta current" aria-current="page">Support Us</a>
       <a href="contact.html">Contact</a>
     </nav>
   </div>
 </header>
 
-<main class="page-wrap">
+<main id="main" class="page-wrap">
 <div class="sp-wrap">
 
   <!-- ===== 1. INTRODUCTION / HERO ===== -->
@@ -242,6 +323,7 @@
       <div class="sp-chips">
         <a href="#sponsor" class="sp-chip">Rabbit Friend £5.99 / month</a>
         <a href="#sponsor" class="sp-chip">Rescue Hero VIP £11.99 / month</a>
+        <a href="#choose" class="sp-chip">🐰 Choose your rabbit</a>
       </div>
     </div>
     <figure class="sp-photo">
@@ -250,38 +332,102 @@
     </figure>
   </section>
 
-  <!-- ===== 2. MEET THE RABBITS ===== -->
-  <section class="sp-section">
-    <h2 class="comic-heading">Meet Our Lucky Lops 🐰</h2>
-    <p class="sp-lead">These are some of the rabbits who make everything we do worthwhile. Every rabbit is different, and we love being able to give them the care and attention they deserve.</p>
-    <!-- EDIT THIS SECTION: swap photos by changing the image path and name -->
-    <div class="sp-gallery">
-      <figure class="sp-photo">
-        <img src="images/gallery/20260706_141811.jpg" alt="Blue, one of our first rescues" loading="lazy">
-        <figcaption>Blue</figcaption>
-      </figure>
-      <figure class="sp-photo">
-        <img src="images/Choccud.jpg" alt="Little Chocobun enjoying some love" loading="lazy">
-        <figcaption>Chocobun</figcaption>
-      </figure>
-      <figure class="sp-photo">
-        <img src="images/gallery/20261205_115233.jpg" alt="Lola, one of our rescue rabbits" loading="lazy">
-        <figcaption>Lola</figcaption>
-      </figure>
-      <figure class="sp-photo">
-        <img src="images/gallery/Minibuns1.jpg" alt="Custard proudly showing her sisters" loading="lazy">
-        <figcaption>Custard and her sisters</figcaption>
-      </figure>
+  <!-- ===== 2. CHOOSE A RABBIT TO SPONSOR =====
+       EDIT THIS SECTION: one <button class="sp-rabbit"> per rabbit.
+       To add a rabbit: copy a whole <button>...</button> block, change the name in all
+       three places, and put a square photo in images/sponsor/ (about 500 x 500 pixels).
+       To remove a rabbit (e.g. once adopted), delete their block. -->
+  <section class="sp-section" id="choose">
+    <h2 class="comic-heading">Choose a Rabbit to Sponsor 🐰</h2>
+    <p class="sp-lead">Every rabbit here has their own personality and story. Pick the one who steals your heart, and you'll follow their journey from rescue to, hopefully, their forever home. Once they're adopted, you can choose another bunny to sponsor!</p>
+    <div class="sp-rabbits" role="group" aria-label="Rabbits you can sponsor">
+      <button type="button" class="sp-rabbit" data-rabbit="Tink" aria-pressed="false">
+        <img src="images/sponsor/tink.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Tink</span>
+        <span class="sp-rabbit-cta">Sponsor Tink</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Big Fluffs" aria-pressed="false">
+        <img src="images/sponsor/big-fluffs.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Big Fluffs</span>
+        <span class="sp-rabbit-cta">Sponsor Big Fluffs</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Sweep" aria-pressed="false">
+        <img src="images/sponsor/sweep.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Sweep</span>
+        <span class="sp-rabbit-cta">Sponsor Sweep</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Lola" aria-pressed="false">
+        <img src="images/sponsor/lola.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Lola</span>
+        <span class="sp-rabbit-cta">Sponsor Lola</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Squinkie" aria-pressed="false">
+        <img src="images/sponsor/squinkie.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Squinkie</span>
+        <span class="sp-rabbit-cta">Sponsor Squinkie</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Luna" aria-pressed="false">
+        <img src="images/sponsor/luna.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Luna</span>
+        <span class="sp-rabbit-cta">Sponsor Luna</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Miffy" aria-pressed="false">
+        <img src="images/sponsor/miffy.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Miffy</span>
+        <span class="sp-rabbit-cta">Sponsor Miffy</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Squidgy" aria-pressed="false">
+        <img src="images/sponsor/squidgy.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Squidgy</span>
+        <span class="sp-rabbit-cta">Sponsor Squidgy</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Stella" aria-pressed="false">
+        <img src="images/sponsor/stella.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Stella</span>
+        <span class="sp-rabbit-cta">Sponsor Stella</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Ziggy" aria-pressed="false">
+        <img src="images/sponsor/ziggy.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Ziggy</span>
+        <span class="sp-rabbit-cta">Sponsor Ziggy</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Minnie" aria-pressed="false">
+        <img src="images/sponsor/minnie.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Minnie</span>
+        <span class="sp-rabbit-cta">Sponsor Minnie</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Poppy" aria-pressed="false">
+        <img src="images/sponsor/poppy.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Poppy</span>
+        <span class="sp-rabbit-cta">Sponsor Poppy</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Chocobun" aria-pressed="false">
+        <img src="images/sponsor/chocobun.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Chocobun</span>
+        <span class="sp-rabbit-cta">Sponsor Chocobun</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Custard" aria-pressed="false">
+        <img src="images/sponsor/custard.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Custard</span>
+        <span class="sp-rabbit-cta">Sponsor Custard</span>
+      </button>
+      <button type="button" class="sp-rabbit" data-rabbit="Sausage" aria-pressed="false">
+        <img src="images/sponsor/sausage.jpg" alt="" loading="lazy" width="500" height="500">
+        <span class="sp-rabbit-name">Sausage</span>
+        <span class="sp-rabbit-cta">Sponsor Sausage</span>
+      </button>
     </div>
-    <!-- END EDIT THIS SECTION -->
+    <p class="sp-chosen" id="sp-chosen" aria-live="polite" hidden></p>
   </section>
+  <!-- END EDIT THIS SECTION -->
 
   <!-- ===== 3. WHY SPONSORSHIP MATTERS ===== -->
   <section class="sp-section">
     <h2 class="comic-heading">Your Sponsorship Makes a Difference</h2>
     <div class="panel sp-why-text">
-      <p>Running a rabbit rescue is expensive, particularly when it comes to veterinary care. Every rabbit must be vaccinated and neutered before being rehomed, and these costs quickly add up..</p>
+      <p>Running a rabbit rescue is expensive, particularly when it comes to veterinary care. Every rabbit must be vaccinated and neutered before being rehomed, and these costs quickly add up.</p>
       <p>Sadly, we have to turn rabbits away regularly because our budget simply doesn't allow us to take them in. Monthly sponsorships help us cover these essential costs and hopefully give us the means to help more rabbits in need.</p>
+      <p>Want to know more? See <a href="index.html#where-your-money-goes" style="font-weight:800; color:var(--red-strong);">where your money goes</a>, including real examples from the rabbits in our care.</p>
     </div>
     <div class="sp-items">
       <div class="sp-item"><span class="sp-icon" aria-hidden="true">🩺</span>Veterinary care and vaccinations</div>
@@ -311,7 +457,7 @@
             <li>Digital sponsorship certificate.</li>
             <li>Personal thank-you email.</li>
           </ul>
-          <a href="#donate" class="sp-btn block">Become a Rabbit Friend</a>
+          <a href="#donate" class="sp-btn block" data-tier="Rabbit Friend" data-amount="5.99">Become a Rabbit Friend</a>
         </div>
       </article>
 
@@ -328,18 +474,67 @@
             <li>Physical sponsorship certificate.</li>
             <li>Lucky Lop rabbit fridge magnet delivered to your door!</li>
           </ul>
-          <a href="#donate" class="sp-btn block">Become a Rescue Hero VIP</a>
+          <a href="#donate" class="sp-btn block" data-tier="Rescue Hero VIP" data-amount="11.99">Become a Rescue Hero VIP</a>
         </div>
       </article>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS + WHAT YOU'LL RECEIVE ===== -->
+  <section class="sp-section">
+    <h2 class="comic-heading">How It Works</h2>
+    <div class="sp-how">
+      <ol class="sp-steps">
+        <li><strong>Choose your rabbit</strong> from the rabbits above.</li>
+        <li><strong>Pick your sponsorship</strong>: Rabbit Friend (£5.99 a month) or Rescue Hero VIP (£11.99 a month).</li>
+        <li><strong>Sign up securely</strong> using the form below and pick your rabbit from the menu. Payments are handled by Donorbox.</li>
+        <li><strong>Welcome to the family!</strong> You'll receive your thank-you email and sponsorship certificate, and follow your rabbit's journey in our sponsors-only Facebook group.</li>
+      </ol>
+      <figure class="sp-cert">
+        <img src="images/sponsor/certificate-example.png" alt="Example sponsorship certificate from The Lucky Lop Rabbit Rescue, with spaces for the rabbit's name and the sponsor's name" loading="lazy">
+        <figcaption>Every sponsor receives a sponsorship certificate: digital for Rabbit Friends, and a printed copy posted to Rescue Hero VIPs.</figcaption>
+      </figure>
     </div>
   </section>
 
   <!-- ===== 5. DONORBOX SPONSORSHIP FORM ===== -->
   <section class="sp-section" id="donate">
     <h2 class="comic-heading">Sponsor a Rabbit</h2>
-    <p class="sp-form-note">Choose £5.99 for Rabbit Friend or £11.99 for Rescue Hero VIP in the form below.</p>
+    <p class="sp-summary" id="sp-summary" aria-live="polite" hidden></p>
+    <p class="sp-form-note">Choose <strong>£5.99 monthly</strong> for Rabbit Friend or <strong>£11.99 monthly</strong> for Rescue Hero VIP in the form below. <span class="sp-name-hint">Then pick your rabbit from the menu in the form.</span></p>
     <div class="sp-form">
+      <!-- The Donorbox script is loaded by js/main.js only when this form is about to come into view,
+           so the rest of the page loads quickly. -->
       <dbox-widget campaign="the-lucky-lop-sponsor-a-rabbit-986573" type="donation_form" enable-auto-scroll="true"></dbox-widget>
+    </div>
+    <p class="sp-form-note" style="margin-top:16px; font-weight:600;">Form not showing? You can also
+      <a href="https://donorbox.org/the-lucky-lop-sponsor-a-rabbit-986573" target="_blank" rel="noopener" style="font-weight:800; color:var(--red-strong);">sponsor securely on Donorbox</a>.</p>
+  </section>
+
+  <!-- ===== SPONSORSHIP QUESTIONS ===== -->
+  <section class="sp-section">
+    <h2 class="comic-heading">Sponsorship Questions</h2>
+    <div class="sp-faq">
+      <details>
+        <summary>Can I choose which rabbit I sponsor?</summary>
+        <p>Yes! Pick any of the rabbits above, then choose them from the rabbit menu in the sign-up form.</p>
+      </details>
+      <details>
+        <summary>What happens when my rabbit is adopted?</summary>
+        <p>That's the best possible news! Once your rabbit has found their forever home, you can choose another bunny to sponsor and follow their journey too.</p>
+      </details>
+      <details>
+        <summary>How do I join the sponsors-only Facebook group?</summary>
+        <p>After you sign up, we'll be in touch by email with your thank-you message and details of how to join the group.</p>
+      </details>
+      <details>
+        <summary>Can I change or cancel my sponsorship?</summary>
+        <p>Of course. If you'd like to change your rabbit, switch tiers or stop your sponsorship, just get in touch at <a href="mailto:info@theluckylop.co.uk">info@theluckylop.co.uk</a>.</p>
+      </details>
+      <details>
+        <summary>Where does my money go?</summary>
+        <p>Sponsorships help pay for veterinary care, vaccinations and neutering, food and hay, bedding and housing for the rabbits in our care. For example, a vaccination costs us £70 and neutering £118, while a bag of pellets is £25. <a href="index.html#where-your-money-goes">See where your money goes</a>.</p>
+      </details>
     </div>
   </section>
 
@@ -396,12 +591,27 @@
 </main>
 
 <footer class="site-footer">
-  <div class="footer-links">
-    <a href="tel:+447944008688">07944 008688</a>
-    <a href="mailto:theluckyloprescue@gmail.com">theluckyloprescue@gmail.com</a>
-    <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener">Facebook</a>
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a href="index.html" class="footer-brand"><img src="images/logo.png" alt="The Lucky Lop Rabbit Rescue" width="120" height="90" loading="lazy"></a>
+      <p>An independent, non-profit rabbit rescue based in Sheffield, South Yorkshire.</p>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="rabbits.html">Meet our rabbits</a>
+      <a href="support.html#sponsor">Sponsor a rabbit</a>
+      <a href="support.html">Ways to donate</a>
+      <a href="rabbit-care.html">Rabbit care guide</a>
+      <a href="blog.html">News &amp; stories</a>
+      <a href="rehome.html">Rehome a rabbit</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <div class="footer-contact">
+      <a href="tel:+447944008688">📞 07944 008688</a>
+      <a href="mailto:info@theluckylop.co.uk">✉️ info@theluckylop.co.uk</a>
+      <a href="https://www.facebook.com/share/1EvQWjbq1e/" target="_blank" rel="noopener">📘 Facebook</a>
+    </div>
   </div>
-  <p>&copy; <span id="year"></span> The Lucky Lop Rabbit Rescue &middot; Sheffield, South Yorkshire</p>
+  <p class="footer-copy">&copy; <span id="year"></span> The Lucky Lop Rabbit Rescue &middot; Sheffield, South Yorkshire</p>
 </footer>
 
 <div class="grass" aria-hidden="true">
@@ -413,7 +623,6 @@
   <div class="flower" style="left:86%; background:#ff8fb0;"></div>
 </div>
 
-<script type="module" src="https://donorbox.org/widgets.js" async></script>
 <script src="js/main.js"></script>
 </body>
 </html>

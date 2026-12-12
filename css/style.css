@@ -8,12 +8,13 @@
   --sky-top: #3aa8e0;
   --sky-bottom: #8fd6f5;
   --red: #ee4630;
+  --red-strong: #d33e2a;   /* slightly deeper red for small text & buttons (passes WCAG AA contrast) */
   --yellow: #ffd400;
   --ink: #111111;
   --grass-dark: #2f7d2a;
   --grass: #59a83f;
   --card-bg: #ffffff;
-  --available: #2f8f4e;
+  --available: #2b8448;
   --reserved: #e0972a;
   --adopted: #7a7a7a;
   --unavailable: #c0392b;
@@ -35,6 +36,23 @@ body {
 
 img { max-width: 100%; display: block; }
 a { color: inherit; }
+
+/* ---------- skip link (keyboard / screen reader users) ---------- */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 200;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
 
 /* ---------- decorative clouds (fixed, behind everything) ---------- */
 .puff { position: absolute; background: #fff; border-radius: 50%; opacity: 0.85; }
@@ -132,7 +150,7 @@ a { color: inherit; }
 }
 .site-nav a:hover { background: var(--yellow); }
 .site-nav a:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
-.site-nav a.current { background: var(--red); color: #fff; }
+.site-nav a.current { background: var(--red-strong); color: #fff; }
 
 @media (max-width: 760px) {
   .nav-toggle { display: flex; }
@@ -217,38 +235,131 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 .section { margin: 40px 0; text-align: center; }
 .section-text { max-width: 640px; margin: 0 auto; font-weight: 600; font-size: 0.98rem; }
 
-/* ---------- link bubbles (buttons) ---------- */
-.links { display: flex; flex-direction: column; gap: 16px; margin: 26px 0; }
+/* ---------- link buttons (.links .bubble) ----------
+   Markup: <a href="..."><div class="bubble"><span class="bubble-ico" aria-hidden="true">🐰</span><span>Label</span></div></a>
+   Add class "carrot" for the orange carrot-shaped button (one per list works best). */
+.links { display: flex; flex-direction: column; gap: 14px; margin: 26px auto; max-width: 520px; }
+.links a { text-decoration: none; display: block; }
 
 .bubble {
-  display: block;
-  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
   color: var(--ink);
   background: #fff;
   border: 3px solid var(--ink);
-  border-radius: 42% 58% 55% 45% / 45% 42% 58% 55%;
-  padding: 16px 20px;
+  border-radius: 16px;
+  padding: 10px 18px 10px 12px;
   font-weight: 800;
-  font-size: 1rem;
-  text-align: center;
-  box-shadow: 4px 5px 0 rgba(17,17,17,0.9);
+  font-size: 1.05rem;
+  line-height: 1.3;
+  text-align: left;
+  box-shadow: 4px 4px 0 var(--ink);
   transition: transform 140ms ease, box-shadow 140ms ease;
 }
-.links a:nth-child(2n) .bubble, .links a:nth-child(2n) { --tilt: -1.4deg; }
-.links a:nth-child(2n+1) { --tilt: 1.4deg; }
-.bubble { transform: rotate(var(--tilt, 1deg)); }
-.bubble:hover, .bubble:focus-visible { transform: rotate(0deg) translateY(-3px); box-shadow: 6px 8px 0 rgba(17,17,17,0.9); }
-.bubble:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
-.bubble.carrot { background: #ff8a3d; border-radius: 8px 60px 8px 60px; }
-.bubble.carrot::before { content: "🥕 "; }
-.bubble.facebook { background: #e9f2ff; }
+.bubble::after {
+  content: "";
+  flex: none;
+  margin-left: auto;
+  width: 9px; height: 9px;
+  border-top: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+  transform: rotate(45deg);
+}
+.links a:hover .bubble, .links a:focus-visible .bubble { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.links a:focus-visible { outline: none; }
+.links a:focus-visible .bubble { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.bubble-ico {
+  flex: none;
+  width: 42px; height: 42px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.bubble.facebook .bubble-ico { background: #dbe8ff; }
+
+/* carrot-shaped button: always put it LAST in a .links list, and use only one.
+   It keeps its own proportions (it doesn't stretch) and sits centred under the other buttons. */
+.links a:has(.bubble.carrot) { align-self: center; width: min(100%, 440px); margin-top: 6px; }
+.bubble.carrot {
+  justify-content: center;
+  text-align: center;
+  aspect-ratio: 400 / 80;
+  min-height: 0;
+  padding: 0 25% 0 17%;
+  font-size: clamp(0.88rem, 3.4vw, 1.08rem);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 80'%3E%3Cg fill='%234f9a1c' stroke='%23111' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M64,34 L26,4 L14,14 L58,41 Z'/%3E%3Cpath d='M60,37 L4,26 L2,40 L58,43 Z'/%3E%3Cpath d='M60,42 L6,55 L11,67 L62,47 Z'/%3E%3C/g%3E%3Cpath d='M80,10 C64,12 58,26 58,40 C58,54 64,68 80,70 C180,66 300,53 390,42 C395,41 395,39 390,38 C300,27 180,14 80,10 Z' fill='%23ff6b00' stroke='%23111' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M118,14 q5,2 3,6 M178,63 q5,-2 3,-6 M250,22 q4,2 2,5 M322,47 q4,-1 2,-4' fill='none' stroke='%23b84a00' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(3px 4px 0 var(--ink));
+}
+.bubble.carrot::after { display: none; }
+.links a:hover .bubble.carrot, .links a:focus-visible .bubble.carrot { box-shadow: none; filter: drop-shadow(5px 6px 0 var(--ink)); }
+.links a:focus-visible .bubble.carrot { outline: 3px solid var(--yellow); outline-offset: 4px; border-radius: 40px; }
+
+/* ---------- numbered steps, check lists and info cards (adoption + rehoming pages) ---------- */
+.steps, .check-list { text-align: left; }
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 14px; }
+.steps > li {
+  counter-increment: step; position: relative;
+  background: #fff; border: 3px solid var(--ink); border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 14px 16px 14px 68px; line-height: 1.55;
+}
+.steps > li::before {
+  content: counter(step); position: absolute; left: 14px; top: 14px;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--yellow); border: 3px solid var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Luckiest Guy', cursive; font-size: 1.15rem; line-height: 1;
+}
+.steps h3 { font-size: 1.08rem; font-weight: 800; margin: 2px 0 4px; }
+.steps p { margin: 0; }
+.steps a, .check-list a, .info-card a { color: var(--red-strong); font-weight: 800; }
+
+.check-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.check-list li { position: relative; padding-left: 36px; line-height: 1.55; }
+.check-list li::before {
+  content: "\2713"; position: absolute; left: 0; top: 1px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--green, #2b8448); color: #fff; font-weight: 800; font-size: 0.85rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.info-cards { display: grid; gap: 16px; margin: 20px 0; }
+.info-card { text-align: center; background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 16px 18px; line-height: 1.55; }
+.info-card .info-ico { font-size: 1.8rem; line-height: 1; display: block; margin-bottom: 6px; }
+.info-card h3 { font-size: 1.1rem; font-weight: 800; margin: 0 0 6px; }
+.info-card p { margin: 0; }
+.adopt-fee {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  max-width: 420px; margin: 18px auto 0;
+  background: var(--yellow); border: 3px solid var(--ink); border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--ink); padding: 12px 20px;
+}
+.adopt-fee-label { font-weight: 800; font-size: 1.1rem; text-align: left; }
+.adopt-fee-label small { display: block; font-size: 0.85rem; font-weight: 700; }
+.adopt-fee-note { max-width: 520px; margin: 12px auto 0; text-align: center; font-weight: 600; font-size: 0.95rem; line-height: 1.5; }
+.adopt-fee-note a { color: var(--red-strong); font-weight: 800; }
+.adopt-fee-amount { font-family: 'Luckiest Guy', cursive; font-size: 2rem; line-height: 1; color: var(--red-strong); }
+@media (min-width: 560px) { .info-cards.cols-4 { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 760px) {
+  .info-cards { grid-template-columns: repeat(3, 1fr); }
+  .info-cards.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .steps.two-col { grid-template-columns: 1fr 1fr; }
+}
 
 /* small inline button variant, used for "Read more" / "Learn more" etc */
 .btn-small {
   display: inline-block;
   text-decoration: none;
   color: #fff;
-  background: var(--red);
+  background: var(--red-strong);
   border: 3px solid var(--ink);
   border-radius: 16px;
   padding: 8px 16px;
@@ -291,12 +402,14 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
   border-radius: 10px;
 }
 .status-available { background: var(--available); }
-.status-reserved { background: var(--reserved); }
+.status-reserved { background: var(--reserved); color: var(--ink); }
+.status-priority { background: var(--red-strong); }
+.status-settling { background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); padding: 2px 8px; }
 .status-adopted { background: var(--adopted); }
 .status-unavailable { background: var(--unavailable); }
 
 .rabbit-facts { font-size: 0.85rem; font-weight: 600; }
-.rabbit-facts b { color: var(--red); }
+.rabbit-facts b { color: var(--red-strong); }
 
 /* ---------- gallery ---------- */
 .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 24px 0; }
@@ -319,7 +432,9 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
   background: #fff; border: 3px solid var(--ink); border-radius: 14px;
   padding: 7px 14px; font-weight: 800; font-size: 0.82rem; cursor: pointer;
 }
-.filter-btn.active { background: var(--red); color: #fff; }
+.filter-btn.active { background: var(--red-strong); color: #fff; }
+.filter-btn:focus-visible { outline: 3px solid var(--red-strong); outline-offset: 2px; }
+.gallery-item:focus-visible { outline: 4px solid var(--yellow); outline-offset: 3px; }
 
 /* lightbox */
 .lightbox {
@@ -337,6 +452,7 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
   position: absolute; background: #fff; border: 3px solid var(--ink); border-radius: 50%;
   width: 42px; height: 42px; font-weight: 900; font-size: 1.1rem; cursor: pointer;
 }
+.lightbox-close:focus-visible, .lightbox-prev:focus-visible, .lightbox-next:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .lightbox-close { top: 18px; right: 18px; }
 .lightbox-prev { left: 14px; top: 50%; transform: translateY(-50%); }
 .lightbox-next { right: 14px; top: 50%; transform: translateY(-50%); }
@@ -347,6 +463,13 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 .post-content { font-size: 1rem; line-height: 1.7; }
 .post-content p { margin-bottom: 16px; }
 .post-content img { border: 3px solid var(--ink); border-radius: 14px; margin: 18px 0; }
+.post-figure { margin: 18px 0; }
+.post-figure img, .post-figure video { display: block; width: 100%; border: 3px solid var(--ink); border-radius: 14px; margin: 0; background: #000; }
+.post-figure video { max-width: 440px; margin: 0 auto; }
+.post-figure figcaption { font-size: 0.9rem; font-weight: 700; color: #333; margin-top: 6px; text-align: center; }
+.post-pair { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+.post-pair .post-figure { margin: 0; }
+.post-pair img { aspect-ratio: 3 / 4; object-fit: cover; }
 .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .tag { font-size: 0.7rem; font-weight: 800; background: var(--yellow); border: 2px solid var(--ink); border-radius: 10px; padding: 2px 8px; }
 
@@ -354,14 +477,63 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 .site-footer {
   position: relative;
   z-index: 1;
-  text-align: center;
   padding: 30px 18px 110px;
   font-weight: 700;
-  font-size: 0.82rem;
-  color: #0a3350;
+  font-size: 0.9rem;
+  color: var(--ink);
 }
-.site-footer .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 10px; }
-.site-footer .footer-links a { text-decoration: underline; }
+.footer-inner {
+  max-width: var(--max-width);
+  margin: 0 auto 14px;
+  background: rgba(255,255,255,0.96);
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+  padding: 20px 22px;
+  display: grid;
+  gap: 18px;
+  text-align: center;
+}
+.footer-brand img { width: 120px; height: auto; margin: 0 auto 6px; }
+.footer-about p { font-weight: 600; max-width: 280px; margin: 0 auto; line-height: 1.45; }
+.footer-nav, .footer-contact { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.site-footer a { text-decoration: underline; text-underline-offset: 3px; padding: 2px 0; }
+.site-footer a:hover { color: var(--red-strong); }
+.footer-brand { text-decoration: none !important; }
+.footer-copy { text-align: center; color: #0a3350; font-size: 0.82rem; }
+@media (min-width: 760px) {
+  .footer-inner { grid-template-columns: 1.2fr 1fr 1.2fr; text-align: left; align-items: center; }
+  .footer-brand img { margin: 0 0 6px; }
+  .footer-about p { margin: 0; }
+  .footer-nav, .footer-contact { align-items: flex-start; }
+}
+
+/* ---------- menu call-to-action (Support Us) ---------- */
+.site-nav a.nav-cta { background: var(--yellow); border: 2px solid var(--ink); padding: 6px 12px; }
+.site-nav a.nav-cta::before { content: "\2764\FE0F  "; }
+.site-nav a.nav-cta:hover { background: #ffe14d; }
+.site-nav a.nav-cta.current { background: var(--red-strong); color: #fff; }
+
+/* ---------- time-limited notice banner (e.g. Christmas adoption pause) ---------- */
+.notice {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-left: 12px solid var(--red-strong);
+  border-radius: 20px;
+  box-shadow: 3px 4px 0 rgba(17,17,17,0.85);
+  padding: 16px 18px;
+  margin: 24px auto;
+  max-width: 820px;
+  text-align: left;
+}
+.notice-icon { font-size: 1.8rem; line-height: 1; }
+.notice h2 { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 1.2rem; margin-bottom: 4px; letter-spacing: 0.02em; }
+.notice p { font-weight: 600; line-height: 1.5; margin-bottom: 6px; }
+.notice p:last-child { margin-bottom: 0; }
+.notice a { font-weight: 800; color: var(--red-strong); }
 
 /* ---------- fade-in animation ---------- */
 .fade-in { animation: fadeInUp 500ms ease both; }

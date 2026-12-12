@@ -13,20 +13,32 @@ theluckylop/
 ├── blog.html             Blog listing page
 ├── support.html          Donations, wishlist, events, collection boxes
 ├── contact.html          Phone, email, Facebook, enquiries
+├── rabbit-care.html      Rabbit care guide
+├── rehome.html           "Need to rehome a rabbit?" page
+├── privacy.html          Privacy notice
+├── thank-you.html        Thank-you page to send donors to after donating (hidden from Google)
+├── 404.html              "Page not found" page (GitHub Pages uses it automatically)
+├── sitemap.xml           List of pages for Google — add new pages/blog posts here
+├── robots.txt            Tells search engines they may index the site
 ├── css/
 │   └── style.css         One shared stylesheet for the whole site
 ├── js/
-│   └── main.js            Mobile menu, gallery filter, lightbox
+│   └── main.js            Mobile menu, gallery, sponsor picker, enquiry emails, statistics
 ├── images/
 │   ├── logo.png            Your logo (already in place)
+│   ├── share.jpg           Picture shown when the site is shared on Facebook etc.
+│   ├── icons/              Browser tab and phone home-screen icons
 │   ├── placeholder.svg      Default "add photo" placeholder
 │   ├── rabbits/              Photos of individual rabbits
 │   ├── gallery/               Gallery photos
+│   ├── sponsor/               Square photos for the "Choose a rabbit to sponsor" grid
+│   ├── stories/               Photos used in rescue stories
 │   └── blog/                   Blog post photos
+├── videos/                Short videos (keep them small, see "Photo sizes")
 └── blog/
     ├── welcome-to-the-lucky-lop.html
     ├── fundraising-day-cross-scythes.html
-    └── example-post-template.html   Copy this to start a new post
+    └── ...                  One file per post — copy an existing post to start a new one
 ```
 
 ## How to publish it on GitHub Pages
@@ -53,7 +65,9 @@ Every place you're likely to want to change is marked in the HTML with:
 
 **Add a gallery photo** → open `gallery.html`, copy one `<div class="gallery-item">` block, paste it, add your photo to `images/gallery/`, and update the `src` and `data-category`.
 
-**Add a blog post** → copy `blog/example-post-template.html`, rename it, fill in your title/date/content, then add a matching card to `blog.html` linking to your new file.
+**Add a blog post** → copy an existing post in `blog/` (e.g. `blog/regular-car-boot-sales.html`), rename it, fill in your title/date/content, and update the `og:` and `canonical` lines near the top to match the new file name and picture. Then add a matching card to the top of `blog.html` linking to your new file, and add the new address to `sitemap.xml`.
+
+**Photo sizes** → photos straight from a phone are usually 3–5 MB each, which makes pages very slow on mobile data. Before uploading, resize photos to about **1600 pixels** on the longest side (most phones' "share → resize" or a free site like squoosh.app does this). Aim for under 500 KB per photo.
 
 **Change the logo** → replace `images/logo.png` with a new file of the same name (or update the `src` on every page if you rename it).
 
@@ -62,4 +76,48 @@ Every place you're likely to want to change is marked in the HTML with:
 - All pages share `css/style.css` and `js/main.js` — edit those once and the change applies everywhere.
 - The navigation menu turns into a hamburger button automatically on small screens.
 - The gallery lightbox and filter buttons, and the mobile menu, are all handled by `js/main.js` — no extra setup needed.
+- Our public email address is **info@theluckylop.co.uk** — use this everywhere (not a personal address).
+- We are an independent non-profit rescue awaiting the outcome of our charity application. Don't describe us as a registered charity, and don't mention charity status on the site, until registration is confirmed.
 - This site has no contact form, since a working form needs a backend or a third-party service. The Contact page instead points people to phone, email and Facebook, which all work with zero setup.
+
+## Visitor statistics (GoatCounter)
+
+The site is ready for [GoatCounter](https://www.goatcounter.com), a free statistics service for non-profits. It doesn't use cookies or collect personal information, so **no cookie banner is needed**. It is switched off until you add your code.
+
+1. Sign up at goatcounter.com. Choose a code such as `theluckylop`, which gives you a dashboard at `https://theluckylop.goatcounter.com`.
+2. Open `js/main.js`, find `var GOATCOUNTER_CODE = '';` near the top, and put your code between the quotes: `var GOATCOUNTER_CODE = 'theluckylop';`
+3. That's it. The privacy page automatically gains a short paragraph about statistics when they're switched on.
+
+Besides page visits, GoatCounter's "Events" list shows clicks on the important buttons: donate (Stripe and Donorbox), choosing a rabbit and tier to sponsor, adoption enquiry emails (with the rabbit's name), the Amazon wishlist, phone, email and Facebook links.
+
+## Google Search Console
+
+The site is already verified with Google (that's what the `google32b8d08d1dad8297.html` file is for, so don't delete it).
+
+1. Go to [search.google.com/search-console](https://search.google.com/search-console) and open the theluckylop.co.uk property.
+2. Click **Sitemaps**, type `sitemap.xml` and press **Submit**. Google will then find new pages and blog posts by itself.
+3. Once a month, look at **Performance** (what people search to find you) and **Pages** (any pages Google can't show).
+
+When you publish an important new page, you can speed things up by pasting its address into the search bar at the top of Search Console and choosing **Request indexing**.
+
+## Automatic link check
+
+Every time changes are pushed to GitHub, a check runs that makes sure no link, photo or video on the site is broken (see `.github/workflows/check-links.yml`). If something is missing, GitHub shows a red ❌ next to the change. Click it to see which page and link is broken.
+
+## Keeping the site fresh
+
+**Whenever a rabbit's situation changes**
+- **New rabbit:** add a card to `rabbits.html` (remember the name in `data-enquire="..."`), a square photo in `images/sponsor/`, and a button in the sponsor grid on `support.html`. Add them to the rabbit menu in the Donorbox sponsorship form too.
+- **Reserved or adopted:** change their status tag in `rabbits.html`. Adopted rabbits are left out of the Home page automatically. Remove them from the sponsor grid and the Donorbox rabbit menu, and consider a short "adopted" post on the blog.
+
+**Every month**
+- Post at least one blog update (a new arrival, a vet visit, an adoption, an event). Fresh posts help with Google and show supporters the rescue is active. Add each post to `blog.html` and `sitemap.xml`.
+- Check the costs on the Home page ("What things cost"), in the sponsorship FAQ on `support.html`, and the adoption fee on `rabbits.html` are still right.
+- Have a look at GoatCounter and Search Console.
+
+**Seasonal notices**
+- Notices like the Christmas adoption pause use `data-show-until="YYYY-MM-DD"` and disappear by themselves after that date. Copy one to make a new notice.
+
+**Events**
+- After an event has happened, add a "Past event" tag on `blog.html` and a short note at the top of the post, as with the Cross Scythes fundraiser.
+
