@@ -18,6 +18,25 @@
   }
 })();
 
+// ===== RABBIT CARE: old links to sections of the single-page guide =====
+// The care guide used to be one long page (rabbit-care#diet etc.). Those
+// sections are now separate pages, so send old links to the right one.
+(function () {
+  if (!/\/rabbit-care(\.html)?$/.test(window.location.pathname)) return;
+  var moved = {
+    housing: 'housing', diet: 'diet', food: 'can-rabbits-eat', company: 'companionship',
+    behaviour: 'behaviour', health: 'health', vaccinations: 'vaccinations', neutering: 'neutering',
+    vet: 'health#emergency', checks: 'health#health-checks'
+  };
+  var target = moved[window.location.hash.slice(1)];
+  if (target) window.location.replace('rabbit-care/' + target);
+})();
+
+// ===== REVIEW MODE =====
+// Add ?review to a page address to highlight new wording that still needs
+// checking (anything marked data-review). Does nothing for normal visitors.
+if (/[?&]review\b/.test(window.location.search)) document.documentElement.classList.add('review-mode');
+
 document.addEventListener('DOMContentLoaded', function () {
 
   // ===== VISITOR STATISTICS (GoatCounter: no cookies, no personal data) =====

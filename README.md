@@ -14,7 +14,9 @@ theluckylop/
 ├── support.html          Sponsor a rabbit (theluckylop.co.uk/support)
 ├── donate.html           One-off and monthly donations, wishlist, collection box, donated items
 ├── contact.html          Phone, email, Facebook, enquiries
-├── rabbit-care.html      Rabbit care guide
+├── rabbit-care.html      Rabbit care guide: the hub page linking to each guide
+├── rabbit-care/          One page per care topic (diet, can-rabbits-eat, housing,
+│                         companionship, behaviour, health, vaccinations, neutering)
 ├── rehome.html           "Need to rehome a rabbit?" page
 ├── privacy.html          Privacy notice
 ├── thank-you.html        Thank-you page to send donors to after donating (hidden from Google)
@@ -66,6 +68,8 @@ Every place you're likely to want to change is marked in the HTML with:
 
 **Add a gallery photo** → open `gallery.html`, copy one `<div class="gallery-item">` block, paste it, add your photo to `images/gallery/`, and update the `src` and `data-category`.
 
+**Edit a rabbit care guide** → open the page in `rabbit-care/` (e.g. `rabbit-care/diet.html`) and change the text inside the white boxes. Each guide ends with its sources and a "Last reviewed" date; update the date when you check it. Each guide's share picture is in `images/care/`. Old links such as `rabbit-care#diet` are automatically sent on to the new guide page.
+
 **Add a blog post** → copy an existing post in `blog/` (e.g. `blog/regular-car-boot-sales.html`), rename it, fill in your title/date/content, and update the `og:` and `canonical` lines near the top to match the new file name and picture. Then add a matching card to the top of `blog.html` linking to your new file, and add the new address to `sitemap.xml`.
 
 **Photo sizes** → photos straight from a phone are usually 3–5 MB each, which makes pages very slow on mobile data. Before uploading, resize photos to about **1600 pixels** on the longest side (most phones' "share → resize" or a free site like squoosh.app does this). Aim for under 500 KB per photo.
@@ -75,7 +79,7 @@ Every place you're likely to want to change is marked in the HTML with:
 ## Notes
 
 - All pages share `css/style.css` and `js/main.js` — edit those once and the change applies everywhere.
-- Every page loads them as `css/style.css?v=20261212c` and `js/main.js?v=20261212c`. The `?v=` number makes visitors' browsers fetch the new version instead of an old saved copy. If you change either file, change that number on every page (GitHub's search, or any editor's find-and-replace, makes this quick). Otherwise some visitors may see the old look for a while.
+- Every page loads them as `css/style.css?v=20261212d` and `js/main.js?v=20261212d`. The `?v=` number makes visitors' browsers fetch the new version instead of an old saved copy. If you change either file, change that number on every page (GitHub's search, or any editor's find-and-replace, makes this quick). Otherwise some visitors may see the old look for a while.
 - The navigation menu turns into a hamburger button automatically on small screens.
 - The gallery lightbox and filter buttons, and the mobile menu, are all handled by `js/main.js` — no extra setup needed.
 - Our public email address is **info@theluckylop.co.uk** — use this everywhere (not a personal address).
