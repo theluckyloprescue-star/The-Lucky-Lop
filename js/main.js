@@ -260,4 +260,60 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // ===== SPONSOR PAGE: choose a rabbit + tier =====
+  // Remembers the rabbit and tier a visitor picks (for this visit only) and
+  // shows a short summary above the Donorbox form so they know what to enter.
+  var rabbitBtns = document.querySelectorAll('.sp-rabbit[data-rabbit]');
+  if (rabbitBtns.length) {
+    var chosenBox = document.getElementById('sp-chosen');
+    var summaryBox = document.getElementById('sp-summary');
+    var store = {
+      get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+    };
+    var state = { rabbit: store.get('ll-rabbit'), tier: store.get('ll-tier'), amount: store.get('ll-amount') };
+
+    var render = function () {
+      rabbitBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-rabbit') === state.rabbit ? 'true' : 'false');
+      });
+      if (chosenBox) {
+        if (state.rabbit) {
+          chosenBox.innerHTML = 'You’ve chosen <strong>' + esc(state.rabbit) + '</strong> 🐰 Now <a href="#sponsor">pick your sponsorship</a>.';
+          chosenBox.hidden = false;
+        } else { chosenBox.hidden = true; }
+      }
+      if (summaryBox) {
+        var parts = [];
+        if (state.tier) parts.push('<strong>' + esc(state.tier) + '</strong>: choose <strong>£' + esc(state.amount) + ' monthly</strong> in the form');
+        if (state.rabbit) parts.push('add <strong>' + esc(state.rabbit) + '</strong> in the comment box so we know who you’re sponsoring');
+        if (parts.length) {
+          summaryBox.innerHTML = 'Your sponsorship: ' + parts.join(', and ') + '.' +
+            (state.rabbit ? '' : ' <a href="#choose">Choose a rabbit</a>');
+          summaryBox.hidden = false;
+        } else { summaryBox.hidden = true; }
+      }
+    };
+
+    rabbitBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.rabbit = b.getAttribute('data-rabbit');
+        store.set('ll-rabbit', state.rabbit);
+        render();
+        var target = document.getElementById('sponsor');
+        if (target) target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+    });
+    document.querySelectorAll('[data-tier]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        state.tier = a.getAttribute('data-tier');
+        state.amount = a.getAttribute('data-amount');
+        store.set('ll-tier', state.tier);
+        store.set('ll-amount', state.amount);
+        render();
+      });
+    });
+    render();
+  }
+
 });

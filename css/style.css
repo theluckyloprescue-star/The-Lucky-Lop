@@ -312,6 +312,7 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 .status-available { background: var(--available); }
 .status-reserved { background: var(--reserved); color: var(--ink); }
 .status-priority { background: var(--red-strong); }
+.status-settling { background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); padding: 2px 8px; }
 .status-adopted { background: var(--adopted); }
 .status-unavailable { background: var(--unavailable); }
 
