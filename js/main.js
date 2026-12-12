@@ -32,11 +32,6 @@
   if (target) window.location.replace('rabbit-care/' + target);
 })();
 
-// ===== REVIEW MODE =====
-// Add ?review to a page address to highlight new wording that still needs
-// checking (anything marked data-review). Does nothing for normal visitors.
-if (/[?&]review\b/.test(window.location.search)) document.documentElement.classList.add('review-mode');
-
 document.addEventListener('DOMContentLoaded', function () {
 
   // ===== VISITOR STATISTICS (GoatCounter: no cookies, no personal data) =====

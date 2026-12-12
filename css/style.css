@@ -671,7 +671,8 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 .guide-cta { text-align: center; }
 .guide-cta .links { margin-top: 12px; }
 
-/* Review mode: add ?review to a guide's address to highlight wording
-   that is new and still needs checking. Has no effect otherwise. */
-html.review-mode [data-review] { outline: 3px dashed #e0972a; outline-offset: 3px; background-color: #fff7d6; }
-html.review-mode [data-review]::before { content: "NEW \2013 please check"; display: block; font-size: 0.72rem; font-weight: 800; color: #8a5300; letter-spacing: 0.04em; }
+/* photos inside a guide section */
+.guide-figure { margin: 12px 0; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: #fff; }
+.guide-figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.guide-figure figcaption { padding: 6px 12px; font-size: 0.85rem; font-weight: 700; }
+@media (min-width: 640px) { .guide-figure { max-width: 460px; margin: 12px auto; } }
