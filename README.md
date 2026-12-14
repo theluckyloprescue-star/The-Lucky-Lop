@@ -79,7 +79,7 @@ Every place you're likely to want to change is marked in the HTML with:
 ## Notes
 
 - All pages share `css/style.css` and `js/main.js` — edit those once and the change applies everywhere.
-- Every page loads them as `css/style.css?v=20261212f` and `js/main.js?v=20261212d`. The `?v=` number makes visitors' browsers fetch the new version instead of an old saved copy. If you change either file, change that number on every page (GitHub's search, or any editor's find-and-replace, makes this quick). Otherwise some visitors may see the old look for a while.
+- Every page loads them as `css/style.css?v=20261214a` and `js/main.js?v=20261212d`. The `?v=` number makes visitors' browsers fetch the new version instead of an old saved copy. If you change either file, change that number on every page (GitHub's search, or any editor's find-and-replace, makes this quick). Otherwise some visitors may see the old look for a while.
 - The navigation menu turns into a hamburger button automatically on small screens.
 - The gallery lightbox and filter buttons, and the mobile menu, are all handled by `js/main.js` — no extra setup needed.
 - Our public email address is **info@theluckylop.co.uk** — use this everywhere (not a personal address).
