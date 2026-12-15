@@ -12,9 +12,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script>
-  // A brand-new memorial's share page can take a minute or two to appear. Until then, open it on the wall.
   (function () {
-    var m = /^\/rainbow-bridge\/m\/([0-9a-f-]{36})\/?$/.exec(location.pathname);
+    var path = location.pathname;
+    // Forgive small slips in a typed or shared link: capital letters ("/Rainbow-Bridge") and a slash on the end ("/rainbow-bridge/").
+    var fixed = path.toLowerCase().replace(/\/+$/, '') || '/';
+    if (fixed !== path) { location.replace(fixed + location.search + location.hash); return; }
+    // A brand-new memorial's share page can take a minute or two to appear. Until then, open it on the wall.
+    var m = /^\/rainbow-bridge\/m\/([0-9a-f-]{36})$/.exec(path);
     if (m) location.replace('/rainbow-bridge#memorial-' + m[1]);
   })();
 </script>
