@@ -15,7 +15,6 @@ Run by .github/workflows/memorial-pages.yml. Needs Pillow (pip install pillow).
 Local run: python .github/scripts/build_memorial_pages.py
 """
 import datetime
-import hashlib
 import html
 import io
 import json

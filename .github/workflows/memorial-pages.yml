@@ -1,0 +1,48 @@
+name: Rainbow Bridge share pages
+
+# Builds a share page (with the rabbit's photo as the link preview) for every
+# published memorial, and removes pages for memorials that were hidden or removed.
+# Only ever changes files in rainbow-bridge/m/ and images/memorials/.
+
+on:
+  repository_dispatch:
+    types: [memorial-changed]
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: memorial-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install "pillow==11.*"
+      - run: python .github/scripts/build_memorial_pages.py
+      - name: Save changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A rainbow-bridge/m images/memorials
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Rainbow Bridge share pages"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && break
+            sleep 5
+          done
+          curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
