@@ -24,7 +24,7 @@ def exists(path):
 
 
 broken = []
-for page in sorted(glob.glob('*.html') + glob.glob('blog/*.html') + glob.glob('rabbit-care/*.html')):
+for page in sorted(glob.glob('*.html') + glob.glob('blog/*.html') + glob.glob('rabbit-care/*.html') + glob.glob('rainbow-bridge/*.html')):
     if page.startswith('google'):
         continue
     text = open(page, encoding='utf-8').read()

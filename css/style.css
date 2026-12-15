@@ -921,3 +921,122 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
   .sp-gallery { grid-template-columns: repeat(4, 1fr); }
   .sp-how { grid-template-columns: 1fr 1fr; }
 }
+
+/* =========================================================
+   RAINBOW BRIDGE (memorial wall + create-a-memorial page)
+   Soft, quiet version of the site style: same ink outlines,
+   gentler shadows and a thin pastel rainbow as the only accent.
+   ========================================================= */
+:root { --rb-rainbow: linear-gradient(90deg, #f4a7a7, #f8c99a, #f7e39a, #b8dfae, #a7d0ef, #c9b6ea); }
+.rb-wrap { max-width: 1040px; margin: 0 auto; }
+.rb-wrap [hidden], .rb-dialog [hidden] { display: none !important; } /* keep hidden things hidden despite display rules */
+.rb-hero, .rb-panel {
+  position: relative;
+  background: #fffdf8;
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 4px 5px 0 rgba(17,17,17,0.75);
+  overflow: hidden;
+}
+.rb-hero::before, .rb-panel.rb-rainbow::before, .rb-dialog-inner::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--rb-rainbow);
+}
+.rb-hero { margin-top: 28px; padding: 34px 22px 26px; text-align: center; }
+.rb-hero h1.comic-heading { margin-bottom: 4px; }
+.rb-subtitle { font-size: 1.25rem; font-weight: 700; font-style: italic; color: #5b4f63; margin-bottom: 12px; }
+.rb-hero p.rb-intro { max-width: 600px; margin: 0 auto 18px; font-weight: 600; line-height: 1.6; }
+.rb-price-note { margin-top: 10px; font-size: 0.95rem; font-weight: 600; color: #4a4a4a; }
+.rb-panel { padding: 24px 20px; margin: 28px 0; }
+.rb-panel h2.comic-heading { text-align: center; }
+.rb-panel p { font-weight: 600; line-height: 1.6; }
+.rb-notice {
+  margin: 18px auto 0; max-width: 720px; padding: 12px 16px;
+  background: #fff; border: 2px solid var(--ink); border-radius: 16px; font-weight: 700; text-align: center;
+}
+.rb-notice.rb-error { background: #fdecea; }
+.rb-notice.rb-ok { background: #eaf6ec; }
+.rb-muted { color: #555; font-weight: 600; text-align: center; }
+
+/* ---------- gallery ---------- */
+.rb-section { margin: 40px 0; scroll-margin-top: 90px; }
+.rb-section > h2.comic-heading { text-align: center; }
+.rb-grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 640px) { .rb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+@media (min-width: 900px) { .rb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rb-card { height: 100%; }
+.rb-card button {
+  display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; text-align: left;
+  font: inherit; color: inherit; cursor: pointer;
+  background: #fffdf8; border: 3px solid var(--ink); border-radius: 20px;
+  box-shadow: 3px 4px 0 rgba(17,17,17,0.75); overflow: hidden;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.rb-card button:hover, .rb-card button:focus-visible { transform: translate(-1px,-2px); box-shadow: 4px 6px 0 rgba(17,17,17,0.75); }
+.rb-card button:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.rb-card img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: #f1ece4; border-bottom: 3px solid var(--ink); }
+.rb-card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
+.rb-card-name { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 1.15rem; letter-spacing: .5px; line-height: 1.2; overflow-wrap: anywhere; }
+.rb-dates { font-size: 0.85rem; font-weight: 700; color: #5b4f63; }
+.rb-card-tribute {
+  font-size: 0.92rem; font-weight: 600; line-height: 1.45; color: #333; margin-top: 4px;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.rb-more { text-align: center; margin-top: 22px; }
+.rb-skeleton { aspect-ratio: 3 / 4; border-radius: 20px; border: 3px solid rgba(17,17,17,.15); background: #f6f1e9; }
+
+/* ---------- memorial dialog ---------- */
+.rb-dialog { border: none; padding: 0; background: transparent; width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); margin: auto; }
+.rb-dialog::backdrop { background: rgba(20, 20, 40, 0.6); }
+.rb-dialog-inner {
+  position: relative; background: #fffdf8; border: 3px solid var(--ink); border-radius: 26px;
+  box-shadow: 5px 6px 0 rgba(17,17,17,0.75); padding: 22px 18px 18px; overflow: hidden;
+}
+.rb-dialog img { width: 100%; max-height: 60vh; object-fit: contain; background: #f1ece4; border: 3px solid var(--ink); border-radius: 18px; margin-top: 6px; }
+.rb-dialog h2.comic-heading { margin: 14px 0 2px; text-align: center; overflow-wrap: anywhere; }
+.rb-dialog .rb-dates { text-align: center; font-size: 1rem; }
+.rb-dialog-tribute { margin-top: 12px; font-weight: 600; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.rb-close {
+  position: absolute; top: 14px; right: 12px; z-index: 1; width: 40px; height: 40px;
+  border: 3px solid var(--ink); border-radius: 50%; background: #fff; font: 800 1.3rem/1 'Baloo 2', sans-serif; cursor: pointer;
+}
+.rb-close:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.rb-report-toggle { margin-top: 16px; background: none; border: none; padding: 4px 0; font: 700 0.9rem 'Baloo 2', sans-serif; color: #555; text-decoration: underline; cursor: pointer; }
+.rb-report { margin-top: 10px; padding-top: 12px; border-top: 2px dashed rgba(17,17,17,.3); }
+
+/* ---------- forms ---------- */
+.rb-form { display: grid; gap: 18px; max-width: 640px; margin: 0 auto; }
+.rb-field label, .rb-field legend { display: block; font-weight: 800; margin-bottom: 4px; }
+.rb-field .rb-hint { display: block; font-size: 0.88rem; font-weight: 600; color: #555; margin-top: 2px; }
+.rb-form input[type="text"], .rb-form input[type="date"], .rb-form textarea, .rb-report textarea {
+  width: 100%; padding: 10px 12px; font: 600 1rem 'Baloo 2', sans-serif; color: var(--ink);
+  background: #fff; border: 2px solid var(--ink); border-radius: 12px;
+}
+.rb-form textarea, .rb-report textarea { min-height: 120px; resize: vertical; }
+.rb-form input:focus-visible, .rb-form textarea:focus-visible, .rb-report textarea:focus-visible { outline: 3px solid var(--sky-top); outline-offset: 1px; }
+.rb-dates-row { display: grid; gap: 14px; }
+@media (min-width: 560px) { .rb-dates-row { grid-template-columns: 1fr 1fr; } }
+.rb-count { text-align: right; font-size: 0.85rem; font-weight: 700; color: #555; }
+.rb-photo-pick {
+  display: grid; gap: 12px; justify-items: center; padding: 16px; text-align: center;
+  border: 2px dashed var(--ink); border-radius: 18px; background: #fff;
+}
+.rb-photo-pick img { width: 220px; max-width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border: 3px solid var(--ink); border-radius: 16px; }
+.rb-check { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; line-height: 1.5; }
+.rb-check input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--available); }
+.rb-paid { display: inline-block; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #eaf6ec; font-weight: 800; font-size: 0.9rem; }
+.rb-small { font-size: 0.9rem; font-weight: 600; color: #444; line-height: 1.55; }
+.rb-errors { margin: 0; padding: 12px 16px 12px 34px; background: #fdecea; border: 2px solid var(--unavailable); border-radius: 14px; font-weight: 700; }
+.rb-hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.rb-steps { list-style: none; display: grid; gap: 10px; max-width: 620px; margin: 14px auto 18px; counter-reset: rb; }
+.rb-steps li { counter-increment: rb; display: flex; gap: 12px; align-items: flex-start; font-weight: 600; line-height: 1.5; }
+.rb-steps li::before {
+  content: counter(rb); flex: none; width: 30px; height: 30px; display: grid; place-items: center;
+  border: 2px solid var(--ink); border-radius: 50%; background: #fff4b8; font-weight: 800;
+}
+.rb-guidelines { max-width: 620px; margin: 0 auto; padding-left: 20px; font-weight: 600; line-height: 1.6; }
+.rb-center { text-align: center; }
+.sp-btn[disabled], .sp-btn[aria-disabled="true"] { opacity: .6; cursor: progress; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rb-card button { transition: none; }
+  .rb-card button:hover, .rb-card button:focus-visible { transform: none; }
+}

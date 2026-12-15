@@ -96,6 +96,10 @@ Pages are linked as `theluckylop.co.uk/about`, `/rabbits`, `/blog/meet-tink` and
 - Each page's canonical tag tells Google the clean address is the real one, so `/about` and `/about.html` aren't treated as two different pages. If someone arrives on an old `.html` link, the address bar quietly switches to the clean address.
 - The thank-you page to use in Donorbox and Stripe is `https://theluckylop.co.uk/thank-you`.
 
+## Rainbow Bridge memorial wall
+
+`rainbow-bridge.html` (the wall) and `rainbow-bridge/create.html` (the form after paying) use Supabase and Stripe. The server code is in `supabase/`, and the website settings are in `js/rainbow-bridge-config.js`. While that file is empty, the pages show a "being set up" message. **See [RAINBOW-BRIDGE-SETUP.md](RAINBOW-BRIDGE-SETUP.md)** for setup, going live and removing memorials.
+
 ## Visitor statistics (GoatCounter)
 
 The site uses [GoatCounter](https://www.goatcounter.com), a free statistics service for non-profits. It doesn't use cookies or collect personal information, so **no cookie banner is needed**. See the numbers at https://theluckylop.goatcounter.com.
