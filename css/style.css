@@ -508,6 +508,8 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 @media (min-width: 981px) and (max-width: 1180px) {
   .nav-brand span { display: none; }
 }
+/* wide screens: a little more room so the name and every menu item fit on one line */
+@media (min-width: 1181px) { .nav-wrap { max-width: 1100px; } }
 .site-nav a.nav-cta:hover { background: #ffe14d; }
 .site-nav a.nav-cta.current { background: var(--red-strong); color: #fff; }
 
@@ -1035,6 +1037,20 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 }
 .rb-guidelines { max-width: 620px; margin: 0 auto; padding-left: 20px; font-weight: 600; line-height: 1.6; }
 .rb-center { text-align: center; }
+/* sharing */
+.rb-share { margin-top: 16px; text-align: center; }
+.rb-share:empty { display: none; }
+.rb-share-title { font-weight: 800; margin-bottom: 6px; }
+.rb-share-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sp-btn.rb-share-btn { min-height: 42px; padding: 8px 16px; font-size: 0.95rem; cursor: pointer; }
+/* a memorial's own page (rainbow-bridge/m/...) */
+.rb-memorial-page { max-width: 680px; margin: 28px auto; text-align: center; }
+.rb-memorial-page .rb-subtitle { font-size: 1rem; margin-bottom: 14px; }
+.rb-memorial-photo { width: 100%; max-height: 70vh; object-fit: contain; background: #f1ece4; border: 3px solid var(--ink); border-radius: 18px; }
+.rb-memorial-page h1.comic-heading { margin: 16px 0 2px; overflow-wrap: anywhere; }
+.rb-memorial-page .rb-dates { font-size: 1rem; }
+.rb-memorial-page .rb-dialog-tribute { text-align: left; max-width: 560px; margin: 14px auto 0; }
+.rb-memorial-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 22px 0 10px; }
 .sp-btn[disabled], .sp-btn[aria-disabled="true"] { opacity: .6; cursor: progress; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .rb-card button { transition: none; }

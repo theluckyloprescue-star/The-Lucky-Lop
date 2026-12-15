@@ -9,7 +9,7 @@
 //      -> publishes the memorial straight away if everything checks out.
 import Stripe from "npm:stripe@17.7.0";
 import { checkImage, IMAGE_EXT, IMAGE_MIME, isPaidMemorialCheckout, isSessionId, isToken, LIMITS, PURPOSE, validateFields } from "../_shared/memorial.ts";
-import { admin, BROKEN, BUSY, corsHeaders, ensureMemorialForSession, env, fail, json, originAllowed, stripe, visitorHash, withinLimits } from "../_shared/server.ts";
+import { admin, BROKEN, BUSY, corsHeaders, ensureMemorialForSession, env, refreshSharePages, fail, json, originAllowed, stripe, visitorHash, withinLimits } from "../_shared/server.ts";
 
 const BUCKET = "memorial-photos";
 const MAX_BODY = LIMITS.photoMaxBytes + 256 * 1024; // photo plus the text fields
@@ -145,6 +145,7 @@ async function handlePost(req: Request): Promise<Response> {
     }
     return fail(req, 409, "This memorial has already been published.");
   }
+  await refreshSharePages();
   return json(req, 200, { ok: true, state: "published", id: row.id });
 }
 

@@ -60,6 +60,98 @@
   }
 
   // =========================================================
+  // SHARING
+  // Each published memorial gets its own page, /rainbow-bridge/m/<id>, made by
+  // .github/scripts/build_memorial_pages.py, so the rabbit's photo shows when
+  // the link is shared. A brand-new memorial's page takes a minute or two.
+  // =========================================================
+  var SHARE_ORIGIN = /(^|\.)theluckylop\.co\.uk$/.test(location.hostname) ? 'https://theluckylop.co.uk' : location.origin;
+  function sharePageUrl(id) { return SHARE_ORIGIN + '/rainbow-bridge/m/' + id; }
+  function shareReady(id) {
+    return fetch('/rainbow-bridge/m/' + encodeURIComponent(id) + '?check=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+      .then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function countShare(kind) {
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'rainbow-bridge: share ' + kind, title: 'Share a memorial', event: true }); } catch (e) { /* statistics are optional */ }
+  }
+  var shareRun = 0;
+  /** Fills box with share buttons for one memorial. ready: the share page is known to exist. */
+  function buildShare(box, id, name, ready) {
+    var run = ++shareRun;
+    box.innerHTML = '';
+    var h = document.createElement('p');
+    h.className = 'rb-share-title';
+    h.textContent = 'Share ' + name + "'s memorial";
+    box.appendChild(h);
+    var status = document.createElement('p');
+    status.className = 'rb-small';
+    status.setAttribute('role', 'status');
+    box.appendChild(status);
+    var tries = 0;
+
+    function buttons() {
+      var url = sharePageUrl(id);
+      var text = 'In memory of ' + name + ', on The Lucky Lop\u2019s Rainbow Bridge';
+      status.textContent = '';
+      var row = document.createElement('div');
+      row.className = 'rb-share-buttons';
+      function link(label, href, kind) {
+        var a = document.createElement('a');
+        a.className = 'sp-btn alt rb-share-btn';
+        a.href = href; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = label;
+        a.addEventListener('click', function () { countShare(kind); });
+        row.appendChild(a);
+      }
+      if (navigator.share) {
+        var native = document.createElement('button');
+        native.type = 'button';
+        native.className = 'sp-btn rb-share-btn';
+        native.textContent = 'Share';
+        native.addEventListener('click', function () {
+          countShare('device');
+          navigator.share({ title: 'In memory of ' + name, text: text, url: url }).catch(function () {});
+        });
+        row.appendChild(native);
+      }
+      link('Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url), 'facebook');
+      link('WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), 'whatsapp');
+      var copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'sp-btn alt rb-share-btn';
+      copy.textContent = 'Copy link';
+      copy.addEventListener('click', function () {
+        countShare('copy');
+        var done = function () { copy.textContent = 'Link copied'; status.textContent = 'Link copied. You can paste it anywhere.'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+        else window.prompt('Copy this link:', url);
+      });
+      row.appendChild(copy);
+      box.appendChild(row);
+    }
+
+    function check() {
+      if (run !== shareRun || !document.contains(box)) return;
+      shareReady(id).then(function (ok) {
+        if (run !== shareRun || !document.contains(box)) return;
+        if (ok) return buttons();
+        if (++tries <= 40) {
+          status.textContent = 'Getting the share link ready with ' + name + '\u2019s photo. This usually takes a minute or two\u2026';
+          setTimeout(check, 15000);
+        } else {
+          status.textContent = 'The share link isn\u2019t ready yet. You can share this memorial later from our Rainbow Bridge page.';
+        }
+      });
+    }
+    if (ready) buttons(); else check();
+  }
+  function initSharePage() {
+    document.querySelectorAll('[data-rb-share][data-id]').forEach(function (box) {
+      buildShare(box, box.getAttribute('data-id'), box.getAttribute('data-name') || 'this rabbit', box.getAttribute('data-ready') === '1');
+    });
+  }
+
+  // =========================================================
   // THE WALL (rainbow-bridge.html)
   // =========================================================
   function initWall() {
@@ -167,6 +259,7 @@
       $('rb-d-tribute').textContent = m.tribute || '';
       show($('rb-d-tribute'), !!m.tribute);
       resetReport();
+      buildShare($('rb-d-share'), m.id, m.rabbit_name, false);
       if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
       history.replaceState(null, '', location.pathname + location.search + '#memorial-' + m.id);
       $('rb-close').focus();
@@ -175,6 +268,7 @@
       if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
     }
     dialog.addEventListener('close', function () {
+      shareRun++; // stop checking whether a share link is ready
       history.replaceState(null, '', location.pathname + location.search);
       if (opener && document.contains(opener)) opener.focus();
     });
@@ -426,6 +520,10 @@
             a.href = '../rainbow-bridge#memorial-' + encodeURIComponent(r.id);
             a.textContent = 'See the memorial';
             state.appendChild(a);
+            var shareBox = document.createElement('div');
+            shareBox.className = 'rb-share';
+            state.parentNode.insertBefore(shareBox, state.nextSibling);
+            buildShare(shareBox, r.id, $('rb-name').value.trim(), false);
             state.setAttribute('tabindex', '-1');
             state.focus();
             return;
@@ -446,6 +544,7 @@
   }
 
   function init() {
+    initSharePage();
     if ($('rb-grid')) initWall();
     else if ($('rb-form')) initCreate();
   }

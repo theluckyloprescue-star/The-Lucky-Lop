@@ -144,11 +144,36 @@ Stripe's fee for a standard UK card is a small fixed amount plus a percentage (c
 
 ---
 
+## Sharing memorials
+
+Every memorial has **Share** buttons (Facebook, WhatsApp, Copy link, and the phone's own share menu where available). The link goes to the memorial's own page, `theluckylop.co.uk/rainbow-bridge/m/<memorial id>`, so the rabbit's photo and name show in the preview.
+
+Those pages are plain files on the website, made by a GitHub Action (`.github/workflows/memorial-pages.yml`, using `.github/scripts/build_memorial_pages.py`). It:
+
+- makes a page and a 1200×630 preview picture (in `images/memorials/`) for each published memorial;
+- deletes the page and picture when a memorial is hidden or removed;
+- saves those files to the website itself, as commits by "github-actions[bot]" that only touch `rainbow-bridge/m/` and `images/memorials/`.
+
+It runs every 15 minutes. With the token below, it also runs within a minute or two of each new memorial. Until a new memorial's page is ready, its link still works, opening the memorial on the Rainbow Bridge page, and the Share buttons say "Getting the share link ready…" until then.
+
+**Recommended: make new share links ready in a minute or two**
+
+1. On GitHub, click your profile picture → **Settings** → **Developer settings** (bottom of the left menu) → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. **Token name:** `Rainbow Bridge share pages`. **Expiration:** the longest offered (put a reminder in your calendar to renew it).
+3. **Repository access:** **Only select repositories** → `The-Lucky-Lop`.
+4. **Permissions** → **Repository permissions** → **Contents** → **Read and write**. Leave everything else as it is.
+5. **Generate token** and copy it (it starts with `github_pat_`).
+6. In Supabase → **Edge Functions** → **Secrets**, add `GITHUB_DISPATCH_TOKEN` with that value. Don't put it anywhere else.
+
+To rebuild the share pages by hand: GitHub → **Actions** → **Rainbow Bridge share pages** → **Run workflow**.
+
+---
+
 ## Looking after memorials
 
 All of this is done in the Supabase dashboard → **Table Editor** → **memorials**.
 
-- **Remove a memorial:** find the row (use **Filter** → `rabbit_name`), double-click its `status` cell, change it to `removed`, then click **Save**. It disappears from the website immediately. You can note why in `removed_reason`.
+- **Remove a memorial:** find the row (use **Filter** → `rabbit_name`), double-click its `status` cell, change it to `removed`, then click **Save**. It disappears from the Rainbow Bridge page immediately, and its share page within about 15 minutes. You can note why in `removed_reason`.
 - **Also delete the photo:** copy the row's `photo_path`, then go to **Storage** → **memorial-photos**, find that file and **Delete** it.
 - **Reported memorials:** filter `status` = `hidden` (hidden automatically after 3 reports) or sort by `report_count`. To put a memorial back, set `status` to `published`. The reasons people gave are in the `memorial_reports` table.
 - **Fix a typo:** edit `rabbit_name` or `tribute` in the row and save.

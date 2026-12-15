@@ -196,3 +196,33 @@ export async function notifyAdminOfReport(memorialId: string, name: string | nul
       `It is still visible: ${link}\nTo remove it, set its status to "removed" in Supabase (Table Editor > memorials).\n`);
   await sendEmail(to, subject, text, `<pre style="font:14px/1.5 sans-serif;white-space:pre-wrap">${esc(text)}</pre>`);
 }
+
+// ---------------------------------------------------------------- share pages (optional)
+
+/**
+ * Asks GitHub to rebuild the Rainbow Bridge share pages straight away
+ * (.github/workflows/memorial-pages.yml). Needs GITHUB_DISPATCH_TOKEN: a fine-grained
+ * token for this repository only, with "Contents: read and write". Without it, the
+ * pages are still rebuilt every 15 minutes.
+ */
+export async function refreshSharePages(): Promise<void> {
+  const token = env("GITHUB_DISPATCH_TOKEN");
+  if (!token) return;
+  const repo = env("GITHUB_REPO", "theluckyloprescue-star/The-Lucky-Lop");
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "lucky-lop-rainbow-bridge",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ event_type: "memorial-changed" }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) console.error("share page refresh failed", res.status, (await res.text()).slice(0, 200));
+  } catch (e) {
+    console.error("share page refresh failed", (e as Error)?.message ?? e);
+  }
+}
