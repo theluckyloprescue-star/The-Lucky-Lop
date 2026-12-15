@@ -1,6 +1,8 @@
 # Rainbow Bridge memorial wall: setup guide
 
-The Rainbow Bridge pages are built and tested, but **they are not live and won't take payments yet.** They need two outside services, which you create and control:
+**Status (15 December 2026):** set up on Supabase project `tqcdwdxnnarcmewscwum` (EU, Ireland) with Stripe in **live** mode. Tested end to end with Stripe test payments (successful, declined and cancelled) before switching to live. Still to do once the pages are live: one real £5 memorial to confirm the live webhook, which can be refunded afterwards.
+
+The Rainbow Bridge uses two outside services, which you create and control:
 
 - **Supabase** stores the memorials and photos, and runs the small server programs (the "Edge Functions") that talk to Stripe.
 - **Stripe** takes the £5 payments.
@@ -134,7 +136,7 @@ Claude can run the full journey against your real project before anything goes l
 ## Step 9: Go live
 
 1. In Stripe, finish **Activate account** (business details and bank account) if you haven't already.
-2. Switch Stripe **out** of test mode and repeat step 4 in live mode. You get a live secret key (`sk_live_...`) and a **new** live webhook signing secret, because test and live webhooks are separate.
+2. Switch Stripe **out** of test mode (or out of the Sandbox) and repeat step 4 in live mode, with one change. Instead of the full secret key, create a **restricted key**: **Developers** → **API keys** → **Create secret key** → **Building your own integration** → **Custom permissions** → set **Checkout Sessions** to **Write** and leave everything else as **None**. It starts with `rk_live_` and can only create payment pages. You also need a **new** live webhook with its own signing secret, because test and live webhooks are separate.
 3. In Supabase secrets, replace `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` with the live values.
 4. Make one real £5 memorial yourself to confirm, then refund it from Stripe if you like.
 
@@ -166,6 +168,7 @@ The statuses mean:
 
 - Visitors can only **read published memorials** (name, dates, tribute, photo and date published). They can't read emails or payment details, and they can't add, change or delete anything. The database enforces this with Row Level Security, so it doesn't rely on the website code.
 - Every change goes through the Edge Functions, which hold the secret keys in Supabase secrets.
+- Stripe's automatic currency conversion is switched off for memorials, so everyone pays exactly £5.00 in pounds.
 - Webhooks are accepted only with a valid Stripe signature. A memorial is created only for a completed, fully paid £5.00 GBP payment, once per payment.
 - Photos must really be JPEG, PNG or WebP. The files' contents are checked, not just their names. Photos must be under 5 MB, at least 200 pixels and not animated. Hidden data such as GPS location, camera details and comments is removed before storing.
 - Text is length-limited, invisible control characters are stripped, and everything is displayed as plain text, so typed HTML or scripts never run.
