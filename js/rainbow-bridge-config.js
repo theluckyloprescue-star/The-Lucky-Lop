@@ -11,6 +11,6 @@
    While these are empty, the Rainbow Bridge pages show a friendly
    "coming soon" message instead of the wall and the payment button. */
 window.RAINBOW_BRIDGE = {
-  supabaseUrl: '',
-  publishableKey: ''
+  supabaseUrl: 'https://tqcdwdxnnarcmewscwum.supabase.co',
+  publishableKey: 'sb_publishable_FfQINcWyFMMWgcGaRnnAog_bVeshFvd'
 };
