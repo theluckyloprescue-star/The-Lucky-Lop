@@ -2,7 +2,7 @@
 // Lets a visitor flag a memorial. Each visitor counts once per memorial.
 // Once enough different visitors report it, it is hidden until you check it.
 import { cleanText, isUuid, LIMITS } from "../_shared/memorial.ts";
-import { admin, BROKEN, BUSY, corsHeaders, env, fail, json, notifyAdminOfReport, originAllowed, visitorHash, withinLimits } from "../_shared/server.ts";
+import { admin, BROKEN, BUSY, corsHeaders, env, fail, json, notifyAdminOfReport, refreshSharePages, originAllowed, visitorHash, withinLimits } from "../_shared/server.ts";
 
 export default {
   async fetch(req: Request): Promise<Response> {
@@ -38,6 +38,7 @@ export default {
         await notifyAdminOfReport(body.id as string, data?.rabbit_name ?? null, reason, status)
           .catch((e) => console.error("report email failed", e?.message ?? e));
       }
+      if (status === "hidden") await refreshSharePages(); // take its share page down too
       return json(req, 200, { ok: true });
     } catch (e) {
       console.error("report failed", (e as Error)?.message ?? e);
