@@ -932,6 +932,24 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 :root { --rb-rainbow: linear-gradient(90deg, #f4a7a7, #f8c99a, #f7e39a, #b8dfae, #a7d0ef, #c9b6ea); }
 .rb-wrap { max-width: 1040px; margin: 0 auto; }
 .rb-wrap [hidden], .rb-dialog [hidden] { display: none !important; } /* keep hidden things hidden despite display rules */
+
+/* Rainbow Bridge pages: gentler, more elegant lettering than the rest of the site */
+.rb-wrap .comic-heading, .rb-dialog .comic-heading {
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; color: #5a3d6b; text-shadow: none; letter-spacing: 0;
+}
+
+/* a rainbow arching across the sky behind the page (exactly screen-wide, so it never makes the page scroll sideways) */
+.rb-wrap { position: relative; isolation: isolate; --rb-arc: min(1500px, 170vw); }
+.rb-wrap::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 50%; top: -30px; width: 100vw; height: calc(var(--rb-arc) / 2); transform: translateX(-50%);
+  background: radial-gradient(circle closest-side,
+      transparent 70.8%, #9e69c1 71.1% 74.9%, #6a6cc0 75.1% 78.9%, #6aa6c8 79.1% 82.9%, #6fc07c 83.1% 86.9%,
+      #e6df62 87.1% 90.9%, #eb9a55 91.1% 94.9%, #e2655a 95.1% 98.8%, transparent 99.1%)
+    50% 0 / var(--rb-arc) var(--rb-arc) no-repeat;
+  opacity: 0.85;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 96%); mask-image: linear-gradient(to bottom, #000 60%, transparent 96%);
+}
 .rb-hero, .rb-panel {
   position: relative;
   background: #fffdf8;
@@ -945,8 +963,8 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 }
 .rb-hero { margin-top: 28px; padding: 34px 22px 26px; text-align: center; }
 .rb-hero h1.comic-heading { margin-bottom: 4px; }
-.rb-subtitle { font-size: 1.25rem; font-weight: 700; font-style: italic; color: #5b4f63; margin-bottom: 12px; }
-.rb-hero p.rb-intro { max-width: 600px; margin: 0 auto 18px; font-weight: 600; line-height: 1.6; }
+.rb-subtitle { font-family: 'Lora', Georgia, serif; font-size: 1.25rem; font-weight: 500; font-style: italic; color: #5b4f63; margin-bottom: 12px; }
+.rb-hero p.rb-intro { max-width: 600px; margin: 0 auto 18px; font-family: 'Lora', Georgia, serif; font-weight: 500; line-height: 1.6; }
 .rb-price-note { margin-top: 10px; font-size: 0.95rem; font-weight: 600; color: #4a4a4a; }
 .rb-panel { padding: 24px 20px; margin: 28px 0; }
 .rb-panel h2.comic-heading { text-align: center; }
@@ -977,10 +995,10 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 .rb-card button:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 .rb-card img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: #f1ece4; border-bottom: 3px solid var(--ink); }
 .rb-card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
-.rb-card-name { font-family: 'Luckiest Guy', cursive; font-weight: 400; font-size: 1.15rem; letter-spacing: .5px; line-height: 1.2; overflow-wrap: anywhere; }
+.rb-card-name { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.3rem; line-height: 1.2; color: #3b2a45; overflow-wrap: anywhere; }
 .rb-dates { font-size: 0.85rem; font-weight: 700; color: #5b4f63; }
 .rb-card-tribute {
-  font-size: 0.92rem; font-weight: 600; line-height: 1.45; color: #333; margin-top: 4px;
+  font-family: 'Lora', Georgia, serif; font-size: 0.92rem; font-weight: 500; line-height: 1.45; color: #333; margin-top: 4px;
   display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
 }
 .rb-more { text-align: center; margin-top: 22px; }
@@ -996,7 +1014,7 @@ h3.comic-heading { font-size: clamp(1.1rem, 3.5vw, 1.4rem); margin-bottom: 8px; 
 .rb-dialog img { width: 100%; max-height: 60vh; object-fit: contain; background: #f1ece4; border: 3px solid var(--ink); border-radius: 18px; margin-top: 6px; }
 .rb-dialog h2.comic-heading { margin: 14px 0 2px; text-align: center; overflow-wrap: anywhere; }
 .rb-dialog .rb-dates { text-align: center; font-size: 1rem; }
-.rb-dialog-tribute { margin-top: 12px; font-weight: 600; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.rb-dialog-tribute { margin-top: 12px; font-family: 'Lora', Georgia, serif; font-weight: 500; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
 .rb-close {
   position: absolute; top: 14px; right: 12px; z-index: 1; width: 40px; height: 40px;
   border: 3px solid var(--ink); border-radius: 50%; background: #fff; font: 800 1.3rem/1 'Baloo 2', sans-serif; cursor: pointer;

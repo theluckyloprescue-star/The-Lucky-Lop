@@ -5,7 +5,7 @@ the rabbit's photo and name when a link is shared, each memorial needs its own
 plain HTML page. This script makes them:
 
   rainbow-bridge/m/<memorial id>.html   the share page (address: /rainbow-bridge/m/<id>)
-  images/memorials/<photo id>.jpg       a 1200x630 picture made for link previews
+  images/memorials/<photo id>-<style>.jpg   a 1200x630 picture made for link previews
 
 It reads the published memorials from Supabase (with the public, read-only key
 in js/rainbow-bridge-config.js), adds pages for new memorials, updates changed
@@ -23,7 +23,7 @@ import re
 import sys
 import urllib.request
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # For testing only: RB_OUT_ROOT writes the pages somewhere else, and RB_SUPABASE_URL /
@@ -96,24 +96,23 @@ e = lambda s: html.escape(s or '', quote=True)
 
 # ------------------------------------------------------------------ share picture
 
+FRAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets', 'memorial-share-frame.png')
+WINDOW = (352, 76, 848, 572)  # where the photo goes: a little bigger than the frame's see-through box
+STYLE = '2'                   # change this to remake every share picture after changing the design
+
+
 def share_image(photo_bytes):
-    """1200x630: the whole photo, centred over a soft, blurred copy of itself, with a thin rainbow."""
-    W, H = 1200, 630
+    """1200x630: the rainbow and flower frame, with the photo filling the box in the middle."""
+    frame = Image.open(FRAME).convert('RGBA')
     im = ImageOps.exif_transpose(Image.open(io.BytesIO(photo_bytes))).convert('RGB')
-    bg = ImageOps.fit(im, (W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(28))
-    bg = Image.blend(bg, Image.new('RGB', (W, H), (255, 253, 248)), 0.45)
-    stripe_h, pad, border = 12, 34, 6
-    box_h = H - stripe_h - 2 * pad
-    fg = ImageOps.contain(im, (W - 2 * pad - 2 * border, box_h - 2 * border), Image.LANCZOS)  # enlarges small photos too
-    framed = ImageOps.expand(fg, border=border, fill=(17, 17, 17))
-    x = (W - framed.width) // 2
-    y = pad + (box_h - framed.height) // 2
-    bg.paste(framed, (x, y))
-    colours = [(244, 167, 167), (248, 201, 154), (247, 227, 154), (184, 223, 174), (167, 208, 239), (201, 182, 234)]
-    for i, c in enumerate(colours):
-        bg.paste(c, (i * W // len(colours), H - stripe_h, (i + 1) * W // len(colours), H))
+    x0, y0, x1, y1 = WINDOW
+    # Fill the box, cropping the sides or the bottom rather than the top (where faces usually are).
+    photo = ImageOps.fit(im, (x1 - x0, y1 - y0), Image.LANCZOS, centering=(0.5, 0.4))
+    canvas = Image.new('RGBA', frame.size, (255, 255, 255, 255))
+    canvas.paste(photo, (x0, y0))
+    canvas.alpha_composite(frame)
     out = io.BytesIO()
-    bg.save(out, 'JPEG', quality=84, optimize=True, progressive=True)
+    canvas.convert('RGB').save(out, 'JPEG', quality=86, optimize=True, progressive=True)
     return out.getvalue()
 
 
@@ -171,7 +170,7 @@ def page(m, photo_url, image_name, chrome_parts):
 <meta name="theme-color" content="#3aa8e0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;600;700;800&family=Lora:ital,wght@0,500;1,500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{css}">
 </head>
 {before_main}<main id="main" class="page-wrap">
@@ -204,7 +203,7 @@ def main():
     added = updated = 0
     for m in rows:
         photo_url = f'{url}/storage/v1/object/public/memorial-photos/{m["photo_path"]}'
-        image_name = m['photo_path'].rsplit('.', 1)[0] + '.jpg'
+        image_name = m['photo_path'].rsplit('.', 1)[0] + f'-{STYLE}.jpg'
         image_file = os.path.join(IMAGES, image_name)
         if not os.path.exists(image_file):
             try:
