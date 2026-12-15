@@ -40,6 +40,9 @@ export default {
           },
         }],
         submit_type: "pay",
+        // Always charge exactly £5.00 GBP. (Stripe would otherwise offer visitors abroad
+        // their own currency, and the webhook only accepts £5.00 GBP.)
+        adaptive_pricing: { enabled: false },
         metadata: { purpose: PURPOSE },
         payment_intent_data: { description: "Rainbow Bridge memorial", metadata: { purpose: PURPOSE } },
         success_url: `${site}/rainbow-bridge/create?session_id={CHECKOUT_SESSION_ID}`,

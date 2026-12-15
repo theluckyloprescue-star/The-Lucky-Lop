@@ -95,6 +95,7 @@ Deno.test("checkout: fixed £5 GBP, ignores anything the browser sends about pri
   assert(p.get("line_items[0][price_data][currency]") === "gbp", "currency");
   assert(p.get("line_items[0][quantity]") === "1", "quantity");
   assert(p.get("metadata[purpose]") === "rainbow_bridge_memorial", "purpose");
+  assert(p.get("adaptive_pricing[enabled]") === "false", "currency conversion must be off");
   assert(p.get("success_url") === "https://theluckylop.co.uk/rainbow-bridge/create?session_id={CHECKOUT_SESSION_ID}", p.get("success_url")!);
   assert(p.get("cancel_url") === "https://theluckylop.co.uk/rainbow-bridge?checkout=cancelled", "cancel url");
   assert(!p.has("subscription_data") && !p.has("line_items[0][price_data][recurring][interval]"), "no subscription");
@@ -272,16 +273,19 @@ Deno.test("form: a valid memorial is published, cleaned and shown publicly", asy
 
 Deno.test("form: the same memorial sent twice at once is published once", async () => {
   const { s, token } = await paidMemorial();
+  const before = new Set(await photoNames());
   const rs = await Promise.all([1, 2, 3].map((i) => submit(token, { rabbit_name: "Twin " + i }, undefined, undefined, freshIp())));
   const ok = rs.filter((r) => r.status === 200);
   assert(ok.length === 1 && rs.filter((r) => r.status === 409).length === 2, rs.map((r) => r.status).join());
   const row = (await rowFor(s.id))[0];
-  const list = await fetch(`${API}/storage/v1/object/list/memorial-photos`, { method: "POST", headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "content-type": "application/json" }, body: JSON.stringify({ prefix: "", limit: 1000 }) });
-  const names = ((await list.json()) as any[]).map((f) => f.name);
-  const published = (await db(`memorials?select=photo_path&photo_path=not.is.null`)).body.map((r: any) => r.photo_path);
-  assert(names.every((n: string) => published.includes(n)), "orphan photos left in storage");
-  assert(row.photo_path && names.includes(row.photo_path), "photo missing");
+  const added = (await photoNames()).filter((n) => !before.has(n));
+  assert(added.length === 1 && added[0] === row.photo_path, `expected only the published photo to remain, got ${added.join(", ")}`);
 });
+
+async function photoNames(): Promise<string[]> {
+  const list = await fetch(`${API}/storage/v1/object/list/memorial-photos`, { method: "POST", headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "content-type": "application/json" }, body: JSON.stringify({ prefix: "", limit: 10000 }) });
+  return ((await list.json()) as any[]).map((f) => f.name);
+}
 
 // ------------------------------------------------------------ reports
 Deno.test("reports: counted once per visitor, hidden after 3 visitors", async () => {
