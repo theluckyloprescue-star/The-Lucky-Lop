@@ -1,0 +1,145 @@
+/* The Lucky Lop: the drawing kit. Everything is drawn in code at true pixel size. */
+const LL = (() => {
+  const C = {}, hex = h => C[h] || (C[h] = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  const rnd = (x, y, s = 0) => { let n = Math.imul(x * 374761393 + y * 668265263 + s * 1442695041 | 0, 1274126177); n = (n ^ n >>> 13); n = Math.imul(n, 1103515245); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+  class Px {
+    constructor(w, h) { this.w = w; this.h = h; this.d = new Uint8ClampedArray(w * h * 4); }
+    set(x, y, c, a = 1) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= this.w || y >= this.h) return; const i = (y * this.w + x) * 4, d = this.d, v = hex(c);
+      if (a >= 1 || !d[i + 3]) { d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2]; d[i + 3] = a >= 1 ? 255 : a * 255; } else for (let k = 0; k < 3; k++) d[i + k] += (v[k] - d[i + k]) * a; }
+    on(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.d[(y * this.w + x) * 4 + 3] > 0; }
+    rect(x, y, w, h, c, a) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c, a); return this; }
+    line(x0, y0, x1, y1, c, a) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (let i = 0; i <= n; i++) this.set(Math.round(x0 + (x1 - x0) * i / (n || 1)), Math.round(y0 + (y1 - y0) * i / (n || 1)), c, a); return this; }
+    oval(cx, cy, rx, ry, c, a) { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1) this.set(x, y, c, a); return this; }
+    blit(s, X, Y, flip) { X |= 0; Y |= 0; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = (y * s.w + x) * 4, a = s.d[i + 3]; if (!a) continue; const tx = X + (flip ? s.w - 1 - x : x), ty = Y + y; if (tx < 0 || ty < 0 || tx >= this.w || ty >= this.h) continue; const o = (ty * this.w + tx) * 4; if (a === 255 || !this.d[o + 3]) { for (let k = 0; k < 4; k++) this.d[o + k] = s.d[i + k]; } else for (let k = 0; k < 3; k++) this.d[o + k] += (s.d[i + k] - this.d[o + k]) * a / 255; } return this; }
+    outline(c) { const add = []; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!this.on(x, y) && (this.on(x - 1, y) || this.on(x + 1, y) || this.on(x, y - 1) || this.on(x, y + 1))) add.push([x, y]); add.forEach(p => this.set(p[0], p[1], c)); return this; }
+    /* a part drawn over earlier parts gets a soft inner line so shapes read clearly */
+    part(fn, line, a = .55) { const t = new Px(this.w, this.h); fn(t); if (line) for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!t.on(x, y) && this.on(x, y) && (t.on(x - 1, y) || t.on(x + 1, y) || t.on(x, y - 1) || t.on(x, y + 1))) this.set(x, y, line, a); return this.blit(t, 0, 0); }
+    /* soft union of ellipses [cx,cy,rx,ry,rot], lit from the top left, using a five-tone ramp (dark to light) */
+    soft(list, ramp, o = {}) { const { k = 2.5, fur = 0, depth = 5, seed = 1, bias = 0, a = 1 } = o;
+      const f = (x, y) => { let m = 1e9; for (const [cx, cy, rx, ry, r = 0] of list) { const c = Math.cos(r), s = Math.sin(r), dx = x - cx, dy = y - cy, u = (dx * c + dy * s) / rx, v = (-dx * s + dy * c) / ry, q = (Math.hypot(u, v) - 1) * Math.min(rx, ry); const h = Math.max(k - Math.abs(m - q), 0) / k; m = Math.min(m, q) - h * h * k * .25; } return m; };
+      const H = (x, y) => { const q = Math.min(1, Math.max(0, -f(x, y) / depth)); return Math.sqrt(1 - (1 - q) ** 2) * depth; };
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [cx, cy, rx, ry] of list) { const r = Math.max(rx, ry) + k; x0 = Math.min(x0, cx - r); x1 = Math.max(x1, cx + r); y0 = Math.min(y0, cy - r); y1 = Math.max(y1, cy + r); }
+      for (let y = Math.floor(y0); y <= y1; y++) for (let x = Math.floor(x0); x <= x1; x++) { const X = x + .5, Y = y + .5, j = fur ? (rnd(x >> 0, y >> 1, seed) - .5) * fur : 0; if (f(X, Y) + j * 1.4 > 0) continue;
+        const nx = -(H(X + .7, Y) - H(X - .7, Y)) / 1.4, ny = -(H(X, Y + .7) - H(X, Y - .7)) / 1.4, l = 1 / Math.hypot(nx, ny, 1); let q = (nx * -.42 + ny * -.68 + .6) * l + bias + j * .35;
+        const n = ramp.length, t = q < -.02 ? 0 : q < .34 ? 1 : q < .7 ? 2 : q < .92 ? 3 : 4; this.set(x, y, ramp[Math.min(n - 1, t)], a); } return this; }
+    canvas(scale = 1) { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; c.getContext('2d').putImageData(new ImageData(this.d, this.w, this.h), 0, 0); return c; }
+  }
+
+  /* ---------- coats, taken from photos on the rescue's website ---------- */
+  const R = {
+    silver: ['#5b5566', '#827c89', '#a9a3a8', '#c8c1bf', '#e2dcd4'], charcoal: ['#2f2c3b', '#474252', '#625c69', '#7e7780', '#9a9294'], cream: ['#8d8188', '#b5a8a6', '#d6cabf', '#ece2d4', '#fbf5ea'],
+    white: ['#8f96b0', '#b8bfd2', '#dde1ea', '#f2f3f5', '#ffffff'], black: ['#17141f', '#262230', '#383343', '#514a5b', '#716878'], agouti: ['#3b3230', '#5c4d44', '#7f6b5a', '#a28c72', '#c4ae8d'],
+    orange: ['#6e3a1f', '#9c5a2a', '#c8803c', '#e2a558', '#f3c982'], fawn: ['#7a5f55', '#a2836f', '#c7a88b', '#dfc6a6', '#f1e1c6'], choc: ['#33211f', '#50342b', '#714c3a', '#94684c', '#b58a66'],
+    blue: ['#47506a', '#66718a', '#8c97aa', '#b0b9c5', '#d3d9dd'], brown: ['#4a3029', '#6f4a37', '#97694a', '#bb8c62', '#d9b286'], pink: ['#a85a68', '#c87c84', '#e2a09f', '#f0bfb8', '#fadcd2'] };
+  const COATS = {
+    ivy: { ear: 'lop', body: 'silver', head: 'silver', ears: 'charcoal', chest: 'cream', feet: 'cream', fur: 1, big: 1 },
+    tink: { ear: 'lop', body: 'white', head: 'charcoal', ears: 'charcoal', chest: 'white', feet: 'white', blaze: 1.5, fur: 2.6, cap: 1 },
+    sweep: { ear: 'lop', body: 'silver', head: 'charcoal', ears: 'charcoal', chest: 'silver', feet: 'cream', fur: 1 },
+    miffy: { ear: 'up', body: 'orange', head: 'orange', ears: 'choc', chest: 'fawn', feet: 'fawn', fur: 3.2, shag: 1 },
+    squinkie: { ear: 'up', body: 'agouti', head: 'agouti', ears: 'agouti', chest: 'agouti', feet: 'agouti', fur: .8 },
+    squidgy: { ear: 'up', body: 'black', head: 'black', ears: 'black', chest: 'black', feet: 'black', fur: .6 },
+    poppy: { ear: 'half', body: 'black', head: 'black', ears: 'charcoal', chest: 'charcoal', feet: 'black', fur: 2, eye2: '#7fb9e6' },
+    ziggy: { ear: 'lop', body: 'blue', head: 'blue', ears: 'blue', chest: 'white', feet: 'white', fur: 1 },
+    luna: { ear: 'lop', body: 'fawn', head: 'fawn', ears: 'fawn', chest: 'cream', feet: 'cream', blaze: 1.2, fur: 1 },
+    stella: { ear: 'up', body: 'white', head: 'white', ears: 'white', chest: 'white', feet: 'white', fur: .5, eye: '#38507c' },
+    lola: { ear: 'up', body: 'brown', head: 'brown', ears: 'brown', chest: 'cream', feet: 'cream', blaze: .7, fur: 1.4 },
+    custard: { ear: 'lop', body: 'orange', head: 'orange', ears: 'brown', chest: 'orange', feet: 'orange', fur: 1.2 },
+    minnie: { ear: 'lop', body: 'white', head: 'orange', ears: 'charcoal', chest: 'white', feet: 'white', blaze: 1.6, fur: .8, patch: 'orange' },
+    fluffs: { ear: 'up', body: 'cream', head: 'cream', ears: 'fawn', chest: 'white', feet: 'cream', fur: 2.8, shag: 1 },
+    ernie: { ear: 'lop', body: 'fawn', head: 'fawn', ears: 'agouti', chest: 'cream', feet: 'cream', fur: 2, shag: 1 },
+    sausage: { ear: 'lop', body: 'charcoal', head: 'charcoal', ears: 'charcoal', chest: 'silver', feet: 'cream', blaze: .6, fur: 1 } };
+  const INK = '#2a2136';
+
+  /* pose: side | front | back | loaf | flop | hop1 | hop2 | eat ; s = scale ; t = animation phase */
+  function rabbit(coat, pose = 'side', s = 1, o = {}) {
+    const c = typeof coat === 'string' ? COATS[coat] : coat, r = n => R[c[n]] || R.white, S = s * (c.big ? 1.18 : 1), W = Math.ceil(48 * S), Hh = Math.ceil(46 * S), p = new Px(W, Hh), ox = W / 2, oy = Hh - 3;
+    const E = (x, y, a, b, q = 0) => [ox + x * S, oy + y * S, a * S, b * S, q], d = 5 * S, F = c.fur || 0, fo = (x = {}) => ({ k: 3 * S, depth: d, fur: F * (S < 1.5 ? .42 : Math.min(1.5, S * .62)), ...x });
+    const big = S > 1.9, br = o.breath || 0, bw = c.big ? 1.12 : 1, line = R[c.body][0];
+    const eyeAt = (x, y, look = 0, col) => { const X = ox + x * S, Y = oy + y * S; const st = o.eyes || 'open';
+      if (st === 'open') { if (big) { const a = 1.45 * S, b = 1.75 * S; p.oval(X, Y, a + .9, b + .9, R[c.head][0]); p.oval(X, Y, a, b, '#1b1420'); p.oval(X, Y + b * .35, a * .7, b * .5, c.eye || (col ? col : '#5a3524')); if (col) p.oval(X, Y, a * .85, b * .85, col), p.oval(X, Y, a * .45, b * .55, '#1b1420'); p.oval(X - a * .35, Y - b * .4, Math.max(1, a * .34), Math.max(1, b * .3), '#ffffff'); }
+        else { p.rect(X - 1, Y - 1, 2, 3, '#1b1420'); if (col) p.set(X, Y, col); p.set(X - 1, Y - 1, '#ffffff'); } }
+      else if (st === 'half') { if (big) { const a = 1.5 * S, b = 1.6 * S; p.oval(X, Y, a + .9, b + .9, R[c.head][0]); p.oval(X, Y, a, b, '#1b1420'); p.oval(X - a * .3, Y + b * .2, Math.max(1, a * .28), Math.max(1, b * .22), '#ffffff'); p.rect(X - a - 2, Y - b - 2, a * 2 + 4, b * 1.15 + 2, R[c.head][2]); p.line(X - a - 1, Y - b * .15, X + a + 1, Y - b * .15 + (look || 0), INK); if (S > 2.6) p.line(X - a - 1, Y - b * .15 + 1, X + a + 1, Y - b * .15 + 1 + (look || 0), INK); }
+        else { p.rect(X - 1, Y, 2, 2, '#1b1420'); p.line(X - 2, Y - 1, X + 1, Y - 1, INK); } }
+      else { const a = big ? 1.6 * S : 1.6; for (let i = -a; i <= a; i += .5) { const yy = Y + (st === 'happy' ? -1 : 1) * Math.sqrt(Math.max(0, 1 - (i / a) ** 2)) * a * .55; p.set(X + i, yy, INK); if (S > 2.6) p.set(X + i, yy + 1, INK); } } };
+    const lop = (x, y, rot, len = 6, back) => p.part(t => t.soft([E(x, y - len * .55, 2.6, 2.6), E(x + rot * 3, y, 2.9, len * .8, -rot * .4), E(x + rot * 4, y + len * .5, 3, 2.8)], r('ears'), fo({ k: 2.5 * S, depth: 3.4 * S, fur: F * .4, bias: back ? -.22 : .02 })), INK, .6);
+    const up = (x, y, rot, len = 7, inner = 1, back) => { p.part(t => t.soft([E(x, y, 2.5, len, rot), E(x + Math.sin(rot) * len * .3, y - len * .2, 2.7, len * .62, rot)], r('ears'), fo({ depth: 3 * S, fur: F * .3, bias: back ? -.25 : 0 })), INK, .5); if (inner) p.soft([E(x + .3, y + .6, 1.15, len * .68, rot)], R.pink, { k: 1, depth: 3 * S, bias: -.1 }); };
+    const nose = (x, y) => { const X = ox + x * S, Y = oy + y * S, tw = o.twitch ? 1 : 0; if (big) { p.oval(X, Y - tw, 1.05 * S, .72 * S, '#8f4a58'); p.oval(X, Y - .22 * S - tw, .85 * S, .5 * S, '#d98a8f'); p.line(X, Y + .6 * S, X, Y + 1.7 * S, R[c.head][0]); p.line(X - 1.3 * S, Y + 2.2 * S, X, Y + 1.7 * S, R[c.head][0]); p.line(X, Y + 1.7 * S, X + 1.3 * S, Y + 2.2 * S, R[c.head][0]); } else { p.rect(X - 1, Y - tw, 2, 1, '#cf7f86'); } };
+    const whisk = (x, y, dir) => { if (!big) return; for (let i = -1; i <= 1; i++) p.line(ox + x * S, oy + (y + i * .7) * S, ox + (x + dir * 6) * S, oy + (y + i * 2 - .5) * S, '#ffffff', .55); };
+
+    if (pose === 'front' || pose === 'eat') {
+      const dip = pose === 'eat' ? 3 + (o.dip || 0) : 0, hy = dip - br;
+      p.soft([E(0, -7.5 - br * .3, 9.6 * bw, 8), E(0, -3.5, 10 * bw, 4)], r('body'), fo());
+      p.part(t => t.soft([E(0, -8.5 - br * .3, 5.6 * bw, 6.2), E(0, -5, 6 * bw, 3.8)], r('chest'), fo({ fur: F + .8 })), null);
+      if (c.big) p.part(t => t.soft([E(0, -10.6 + hy * .6, 6.4, 2.8)], r('chest'), fo({ fur: F + .6, depth: 3 * S })), R[c.chest][1], .8); /* a proper dewlap */
+      for (const q of [-1, 1]) p.part(t => t.soft([E(q * 4, -1.6, 3.3, 2.1)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, .7);
+      if (c.ear === 'up' || c.ear === 'half') { up(-3.6, -26.5 + hy, -.2, 7.4); if (c.ear === 'half') p.part(t => t.soft([E(5, -23.4 + hy, 2.5, 2.4), E(8.6, -23.6 + hy, 3.4, 2.4, .1), E(11.6, -21 + hy, 2.2, 3.2, -.35)], r('ears'), fo({ depth: 3 * S, fur: 0 })), INK, .5); else up(3.6, -26.5 + hy, .2, 7.4); }
+      if (c.ear === 'lop') { const sw = o.sway || 0; for (const q of [-1, 1]) p.part(t => t.soft([E(q * 6.4, -21 + hy, 3.2, 2.4), E(q * 9.2, -17.2 + hy, 3, 4.2, -q * .3), E(q * (9.9 + sw * q), -11.6 + hy, 3.3, 4.6)], r('ears'), fo({ k: 3 * S, depth: 3.6 * S, fur: F * .3, bias: q > 0 ? -.06 : .06 })), INK, .6); }
+      p.part(t => t.soft([E(0, -18.6 + hy, 7.2, 6), E(0, -14.8 + hy, 7.1, 4.7)], r('head'), fo({ fur: F * (c.shag ? 1.1 : .4) })), INK, c.ear === 'lop' ? .5 : .35);
+      if (c.shag) p.soft([E(0, -23.4 + hy, 4.6, 2.4)], r('head'), fo({ fur: S < 1.5 ? 1.6 : 3.2, bias: .12 }));
+      if (c.blaze) p.soft([E(0, -19.5 + hy, 1.1 * c.blaze, 4.6), E(0, -14.5 + hy, 2.4 * c.blaze, 2.6)], R.white, { k: 3 * S, depth: 6 * S, bias: .1 });
+      else p.soft([E(-2, -13.2 + hy, 3, 2.3), E(2, -13.2 + hy, 3, 2.3)], R[c.head].slice(1).concat(R[c.head][4]), { k: 1.5 * S, depth: 4 * S, bias: .08 });
+      eyeAt(-4.5, -18.2 + hy, .5, null); eyeAt(4.5, -18.2 + hy, -.5, c.eye2); nose(0, -14.8 + hy);
+      whisk(-3.4, -13.2 + hy, -1); whisk(3.4, -13.2 + hy, 1);
+    } else if (pose === 'back') {
+      if (c.ear !== 'lop') { up(-3.4, -25, -.18, 7.2, 0); up(3.4, -25, .18, 7.2, 0); }
+      p.soft([E(0, -17, 7.2, 6)], r('head'), fo({ bias: -.06 }));
+      if (c.ear === 'lop') { lop(-7.6, -14, -.2, 7, 1); lop(7.6, -14, .2, 7, 1); }
+      p.part(t => t.soft([E(0, -7.8, 10.2 * bw, 8.4), E(0, -4, 10.8 * bw, 4.4)], r('body'), fo()), line, .7);
+      p.part(t => t.soft([E(0, -3.6, 3.4, 3.1)], R.cream, fo({ fur: 2.4, depth: 3 * S })), line, .7);
+    } else if (pose === 'loaf') {
+      const hy = -br;
+      p.soft([E(-4, -3.5, 3, 3)], R.white, fo({ fur: 2 }));
+      p.soft([E(-3, -6.5 + hy * .4, 11.5 * bw, 6.8), E(5, -5.6 + hy * .4, 7, 5.6)], r('body'), fo());
+      p.part(t => t.soft([E(8, -3.5, 5, 3.4)], r('chest'), fo({ depth: 3 * S })), line, .5);
+      if (c.ear !== 'lop') { up(6, -15.5 + hy, -.95, 6, 0, 1); up(8, -16 + hy, -.8, 6.4); }
+      p.part(t => t.soft([E(9.5, -10 + hy, 6.4, 5.3), E(13, -8.4 + hy, 3.6, 3.1)], r('head'), fo({ fur: F * .5 })), line, .75);
+      if (c.blaze) p.soft([E(14.4, -8.6 + hy, 1.7 * c.blaze, 1.9)], R.white, { k: 2, depth: 4 * S });
+      if (c.ear === 'lop') lop(6.4, -8 + hy, -.15, 6.6);
+      eyeAt(11, -10.6 + hy); nose(16, -9.2 + hy);
+    } else if (pose === 'flop') {
+      p.part(t => t.soft([E(-15, -1.8, 5, 1.7, -.1), E(-14, -4, 5, 1.7, .1)], r('feet'), fo({ depth: 2.4 * S, fur: 0 })), null);
+      p.part(t => t.soft([E(-7, -6 - br * .5, 9 * bw, 6.4), E(2, -5.2 - br * .4, 8.5, 5.4)], r('body'), fo()), line, .5);
+      p.part(t => t.soft([E(-4, -3.2, 9, 3), E(4, -3, 5, 2.7)], r('chest'), fo({ fur: F + .5, depth: 4 * S })), null);
+      p.part(t => t.soft([E(5, -1.4, 5.4, 1.6, .06)], r('feet'), fo({ depth: 2.4 * S, fur: 0 })), line, .5);
+      if (c.ear !== 'lop') up(10, -11, -1.1, 6, 1);
+      p.part(t => t.soft([E(12, -5.4, 6.2, 5), E(15.6, -4.4, 3.4, 2.9)], r('head'), fo({ fur: F * .5 })), line, .75);
+      if (c.ear === 'lop') p.part(t => t.soft([E(8.4, -8.6, 2.6, 2.4), E(4.4, -10.4 + (o.sway || 0), 5.6, 2.7, .3)], r('ears'), fo({ depth: 3.2 * S, fur: F * .4 })), INK, .6);
+      if (!o.eyes) o.eyes = 'happy'; eyeAt(13, -6.2); nose(18.4, -5);
+    } else if (pose === 'stand') { /* up on the back legs, having a look */
+      const hy = -br; p.soft([E(-6, -2.6, 3, 3)], R.cream, fo({ fur: 2.2, depth: 3 * S }));
+      p.soft([E(0, -9, 7.4 * bw, 8.6), E(0, -15.5 + hy * .5, 6 * bw, 7), E(0, -3.4, 9 * bw, 3.8)], r('body'), fo());
+      p.part(t => t.soft([E(0, -13 + hy * .4, 4.6 * bw, 8), E(0, -7, 5 * bw, 5)], r('chest'), fo({ fur: F + .6 })), null);
+      for (const q of [-1, 1]) { p.part(t => t.soft([E(q * 5, -1.6, 3.6, 2.1)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, .7); p.part(t => t.soft([E(q * 2.8, -14 + hy * .5, 1.6, 3)], r('feet'), fo({ depth: 2.4 * S, fur: 0 })), line, .6); }
+      if (c.ear !== 'lop') { up(-3.2, -34 + hy, -.14, 7); up(3.2, -34 + hy, .14, 7); } else for (const q of [-1, 1]) p.part(t => t.soft([E(q * 6, -28 + hy, 3, 2.3), E(q * 8.4, -24 + hy, 2.8, 4, -q * .3), E(q * 8.8, -19 + hy, 3, 4)], r('ears'), fo({ k: 3 * S, depth: 3.4 * S, fur: F * .3 })), INK, .6);
+      p.part(t => t.soft([E(0, -26 + hy, 6.8, 5.6), E(0, -22.6 + hy, 6.4, 4.2)], r('head'), fo({ fur: F * .4 })), INK, .4); if (c.blaze) p.soft([E(0, -27 + hy, 1.1 * c.blaze, 4), E(0, -22.4 + hy, 2.2 * c.blaze, 2.4)], R.white, { k: 3 * S, depth: 6 * S, bias: .1 });
+      eyeAt(-4.2, -25.6 + hy, .5, null); eyeAt(4.2, -25.6 + hy, -.5, c.eye2); nose(0, -22.4 + hy);
+    } else if (pose === 'wash') { /* both paws up, washing */
+      const n = o.nod || 0; p.soft([E(0, -7.5, 9.4 * bw, 8), E(0, -3.5, 9.8 * bw, 4)], r('body'), fo()); p.part(t => t.soft([E(0, -8.5, 5.4 * bw, 6.2)], r('chest'), fo({ fur: F + .8 })), null);
+      for (const q of [-1, 1]) p.part(t => t.soft([E(q * 4.6, -1.6, 3.4, 2.1)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, .7);
+      if (c.ear !== 'lop') { up(-3.8, -25 + n, -.3, 7); up(3.8, -25 + n, .3, 7); } else for (const q of [-1, 1]) p.part(t => t.soft([E(q * 6.6, -19.4 + n, 3.1, 2.4), E(q * 9, -14.6 + n, 3, 5, -q * .2)], r('ears'), fo({ depth: 3.4 * S, fur: F * .3 })), INK, .6);
+      p.part(t => t.soft([E(0, -17 + n, 7, 5.8), E(0, -13.6 + n, 6.6, 4.4)], r('head'), fo({ fur: F * .4 })), INK, .4); if (c.blaze) p.soft([E(0, -18 + n, 1.1 * c.blaze, 4)], R.white, { k: 3 * S, depth: 6 * S, bias: .1 });
+      const e = o.eyes; o.eyes = 'happy'; eyeAt(-4.3, -17 + n); eyeAt(4.3, -17 + n); o.eyes = e; for (const q of [-1, 1]) p.part(t => t.soft([E(q * 2.7, -12.4 - n, 2.2, 3)], r('feet'), fo({ depth: 2.6 * S, fur: 0 })), line, .8);
+    } else {
+      const h1 = pose === 'hop1', h2 = pose === 'hop2', lift = h1 ? -5 : h2 ? -1.5 : 0, hy = lift - br + (o.nod || 0), sx = h1 ? 2.5 : 0;
+      p.soft([E(-13.5 * bw - sx, -6.4 + lift, 3, 3)], R.cream, fo({ fur: 2.6, depth: 3 * S }));
+      if (h1) p.soft([E(-14, -3 + lift * .2, 5, 1.8, -.5)], r('feet'), fo({ depth: 3 * S, fur: 0 }));
+      p.soft([E(-5 * bw - sx, -8.4 + lift - br * .4, 9.4 * bw, 8.2 - (h1 ? 1.4 : 0)), E(3.5, -7.6 + lift - br * .3, 7.4, 6.8)], r('body'), fo());
+      if (c.patch) p.soft([E(-6, -10.5 + lift, 4.4, 3.4)], R[c.patch], fo({ depth: 9 * S }));
+      p.part(t => t.soft([E(7, -7 + lift, 4.6, 5.4)], r('chest'), fo({ fur: F + .6 })), null);
+      if (!h1) p.part(t => t.soft([E(-5.4 * bw, -5.4 + lift, 6, 5)], r('body'), fo({ bias: .05 })), line, .5);
+      if (h1) p.part(t => t.soft([E(11, -4.2 + lift * .4, 4.6, 1.7, .45)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, .7);
+      else { p.part(t => t.soft([E(-4, -1.6, 6.2, 1.9)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, .7); p.part(t => t.soft([E(8, -1.7, 3.6, 1.9)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, .7); }
+      if (c.ear === 'up' || c.ear === 'half') { up(6.2, -25 + hy, h1 ? -.8 : -.32, 7, 0, 1); if (c.ear === 'half') p.part(t => t.soft([E(8, -20 + hy, 2.6, 2.4), E(5, -17.5 + hy, 2.6, 4.4, .5)], r('ears'), fo({ depth: 3 * S })), INK, .5); else up(9, -25.6 + hy, h1 ? -.6 : -.1, 7.2); }
+      p.part(t => t.soft([E(9.6, -15.4 + hy, 6.7, 5.7), E(13.6, -13.4 + hy, 3.9, 3.4)], r('head'), fo({ fur: F * (c.shag ? 1.1 : .5) })), line, .75);
+      if (c.big && !h1) p.part(t => t.soft([E(9.4, -9.6 + hy * .5, 4.6, 2.5)], r('chest'), fo({ depth: 3 * S, fur: 1.5 })), R[c.chest][1], .6);
+      if (c.shag) p.soft([E(9, -20.4 + hy, 3.6, 2)], r('head'), fo({ fur: S < 1.5 ? 1.6 : 3.2, bias: .12 }));
+      if (c.blaze) p.soft([E(14.8, -13.6 + hy, 1.8 * c.blaze, 2.1)], R.white, { k: 2, depth: 4 * S, bias: .1 });
+      if (c.ear === 'lop') lop(6.2 - (h1 ? 3 : 0), -13.4 + hy - (h1 ? 2 : 0), h1 ? -.9 : -.12 - (o.sway || 0), 7);
+      eyeAt(11.4, -16.2 + hy); nose(17, -14.2 + hy);
+    }
+    return p.outline(o.ink || INK);
+  }
+  const shadow = (p, x, y, rx, ry = rx * .32) => p.oval(x, y, rx, ry, '#1d2a3a', .28);
+  return { Px, R, COATS, rabbit, rnd, hex, shadow, INK };
+})();
+if (typeof module !== 'undefined') module.exports = LL;

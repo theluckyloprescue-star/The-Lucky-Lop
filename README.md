@@ -18,6 +18,10 @@ theluckylop/
 ├── rabbit-care/          One page per care topic (diet, can-rabbits-eat, housing,
 │                         companionship, behaviour, health, vaccinations, neutering)
 ├── rehome.html           "Need to rehome a rabbit?" page
+├── game.html             "Play Our Game" page, with how to put the game on a phone or tablet
+├── game/                 The game itself (see "Our game")
+│   ├── play/              The version that runs in the browser (theluckylop.co.uk/game/play/)
+│   └── the-lucky-lop.apk  The Android app file people can download
 ├── privacy.html          Privacy notice
 ├── thank-you.html        Thank-you page to send donors to after donating (hidden from Google)
 ├── 404.html              "Page not found" page (GitHub Pages uses it automatically)
@@ -36,6 +40,7 @@ theluckylop/
 │   ├── gallery/               Gallery photos
 │   ├── sponsor/               Square photos for the "Choose a rabbit to sponsor" grid
 │   ├── stories/               Photos used in rescue stories
+│   ├── game/                  Pictures from the game, for the game page and home page
 │   └── blog/                   Blog post photos
 ├── videos/                Short videos (keep them small, see "Photo sizes")
 └── blog/
@@ -71,6 +76,8 @@ Every place you're likely to want to change is marked in the HTML with:
 **Edit a rabbit care guide** → open the page in `rabbit-care/` (e.g. `rabbit-care/diet.html`) and change the text inside the white boxes. Each guide ends with its sources and a "Last reviewed" date; update the date when you check it. Each guide's share picture is in `images/care/`. Old links such as `rabbit-care#diet` are automatically sent on to the new guide page.
 
 **Add a blog post** → copy an existing post in `blog/` (e.g. `blog/regular-car-boot-sales.html`), rename it, fill in your title/date/content, and update the `og:` and `canonical` lines near the top to match the new file name and picture. Then add a matching card to the top of `blog.html` linking to your new file, and add the new address to `sitemap.xml`.
+
+**Our game** → everything inside `game/` is made by the game's own project, so please don't edit those files by hand. To put a new version on the site, replace the whole `game/play/` folder and `game/the-lucky-lop.apk` with the new ones, then change the size and version number in `game.html`. To take the game off the site, delete `game.html`, `game/` and `images/game/`, its line in `sitemap.xml`, and the "OUR GAME" section in `index.html`.
 
 **Photo sizes** → photos straight from a phone are usually 3–5 MB each, which makes pages very slow on mobile data. Before uploading, resize photos to about **1600 pixels** on the longest side (most phones' "share → resize" or a free site like squoosh.app does this). Aim for under 500 KB per photo.
 

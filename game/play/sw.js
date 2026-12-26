@@ -1,0 +1,7 @@
+/* The Lucky Lop: keeps a copy of the game on the device, so it opens with no internet.
+   Made by tools/build.js. A new version is fetched quietly, and used the next time the game is opened */
+const NAME = 'lucky-lop-7ca72ca92f', FILES = ["./","art.js","audio.js","away.js","care.js","faces.js","font.css","grow.js","icons.js","icons/apple-180.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","js/data.js","js/life.js","js/more.js","js/sim.js","js/skill.js","js/story.js","logo-pixels.js","main.js","manifest.webmanifest","out.js","panels.js","people.js","run.js","scene.js","staff.js","start.js","things.js","ui.css","ui.js","world.js","yard.js"];
+const HERE = new URL('./', self.location).href, KNOWN = new Set(FILES.map(f => new URL(f, HERE).href));
+self.addEventListener('install', e => e.waitUntil((async () => { const c = await caches.open(NAME); await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))); await self.skipWaiting(); })()));
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('lucky-lop-') && k !== NAME) await caches.delete(k); await self.clients.claim(); })()));
+self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; const u = new URL(e.request.url); u.search = ''; u.hash = ''; let k = u.href; if (k === HERE + 'index.html') k = HERE; if (!KNOWN.has(k)) return; e.respondWith((async () => (await (await caches.open(NAME)).match(k)) || fetch(e.request))()); });
