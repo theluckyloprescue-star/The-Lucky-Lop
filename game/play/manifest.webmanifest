@@ -2,7 +2,7 @@
   "id": "lucky-lop-game",
   "name": "The Lucky Lop",
   "short_name": "Lucky Lop",
-  "description": "Run a small rabbit rescue with a very large, very bossy rabbit called Ivy.",
+  "description": "Run a small rabbit rescue with a very large, very bossy rabbit called Ivy. Still in development.",
   "lang": "en-GB",
   "start_url": "./",
   "scope": "./",

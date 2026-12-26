@@ -77,7 +77,7 @@ Every place you're likely to want to change is marked in the HTML with:
 
 **Add a blog post** → copy an existing post in `blog/` (e.g. `blog/regular-car-boot-sales.html`), rename it, fill in your title/date/content, and update the `og:` and `canonical` lines near the top to match the new file name and picture. Then add a matching card to the top of `blog.html` linking to your new file, and add the new address to `sitemap.xml`.
 
-**Our game** → everything inside `game/` is made by the game's own project, so please don't edit those files by hand. To put a new version on the site, replace the whole `game/play/` folder and `game/the-lucky-lop.apk` with the new ones, then change the size and version number in `game.html`. To take the game off the site, delete `game.html`, `game/` and `images/game/`, its line in `sitemap.xml`, and the "OUR GAME" section in `index.html`.
+**Our game** → everything inside `game/` is made by the game's own project, so please don't edit those files by hand. To put a new version on the site, replace the whole `game/play/` folder and `game/the-lucky-lop.apk` with the new ones, then change the size and version number in `game.html`. While the game is being made, `game.html` and `index.html` both say it is still in development, so take that wording out when it is finished. To take the game off the site, delete `game.html`, `game/` and `images/game/`, its line in `sitemap.xml`, and the "OUR GAME" section in `index.html`.
 
 **Photo sizes** → photos straight from a phone are usually 3–5 MB each, which makes pages very slow on mobile data. Before uploading, resize photos to about **1600 pixels** on the longest side (most phones' "share → resize" or a free site like squoosh.app does this). Aim for under 500 KB per photo.
 

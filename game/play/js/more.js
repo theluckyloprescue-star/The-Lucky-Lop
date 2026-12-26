@@ -209,7 +209,7 @@
     ['shop', 'The pet shop', 4, ['It sells baby rabbits, and some of them end up with you.', 'Posts, talks and a stall with leaflets all help people see it.', 'When enough people agree, the manager will listen.']],
     ['quiet', 'The quiet phone', 5, ['The map shows how the county looks after its rabbits.', 'Good advice, talks, neutering and good homes all count. You have been filling it since day one.', 'When it is full, and you have an empty pen, listen.']] ];
   /* the hint when something is met for the first time */
-  D.VERSION = '0.2.0';
+  D.VERSION = '0.2.1';
   /* ---------- small talk. {n} and friends are about a rabbit who lives here ---------- */
   D.CHAT = {
     brenda: ['I gave {n} a little extra. Do not tell anybody. I have told everybody.', 'My husband asked which rabbits. I said all of them.', 'You look tired, love. Have you eaten? The rabbits have.', 'I have put my glasses down somewhere. If {n} looks clever, that is why.', 'I have laminated the rota for the rota.'],
