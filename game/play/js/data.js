@@ -66,31 +66,41 @@
   const TP = { navy: ['#141a33', '#1f2a4d', '#2f3e6b', '#4a5c8d', '#6f82ad'], green: ['#1d3d33', '#2c5f48', '#43855a', '#6cb36a', '#a5d684'], purple: ['#3d2a4f', '#5c4272', '#80609a', '#a688bd', '#cdb4dc'], red: ['#6b1d1b', '#97302a', '#c4453a', '#e0705c', '#ffa48c'], yellow: ['#8a5a12', '#bd8420', '#ebb52f', '#ffd84f', '#fff0a0'], cream: ['#8a7a5c', '#b3a27c', '#dccca2', '#f0e4c2', '#fffaf0'], blue: ['#1e4a6d', '#2f6a94', '#4a90bd', '#79b9dc', '#a7d8ee'], suit: ['#5a3a6b', '#8a4f94', '#c06cb8', '#e59ad6', '#ffd0f2'] };
   D.SKIN = SK; D.HAIR = HR; D.TOP = TP;
   D.PEOPLE = {
-    friend: { n: 'Your friend', skin: 'd', hair: 'blonde', top: 'yellow', style: 'long', v: 1.15 },
+    caller: { n: 'From the advert', skin: 'b', hair: 'brown', top: 'yellow', style: 'long', v: 1.05 },
     brenda: { n: 'Brenda', skin: 'a', hair: 'grey', top: 'purple', style: 'bun', glasses: 1, v: 1.05 },
     keith: { n: 'Keith', skin: 'b', hair: 'grey', top: 'green', hat: 'flat', beard: 1, v: .7 },
     sam: { n: 'Sam', skin: 'c', hair: 'black', top: 'cream', style: 'curly', v: .95 },
     maureen: { n: 'Maureen', skin: 'a', hair: 'ginger', top: 'red', style: 'curly', apron: 1, v: 1.1 },
-    farmer: { n: 'Mr Oddy, hay farmer', skin: 'a', hair: 'ginger', top: 'green', hat: 'flat', beard: 1, v: .62 },
+    farmer: { n: 'Mr Oddy', skin: 'a', hair: 'ginger', top: 'green', hat: 'flat', beard: 1, v: .62 },
     vet: { n: 'The vet', skin: 'b', hair: 'black', top: 'blue', style: 'long', v: 1.2 },
     celeb: { n: 'Rex Dazzle', skin: 'd', hair: 'blonde', top: 'suit', v: .85 },
     pemberton: { n: 'Mr Pemberton', skin: 'a', hair: 'grey', top: 'cream', style: 'bald', glasses: 1, v: .75 },
     walker: { n: 'The dog walker', skin: 'c', hair: 'brown', top: 'blue', hat: 'woolly', v: .9 },
     driver: { n: 'Delivery', skin: 'b', hair: 'brown', top: 'red', hat: 'post', v: .8 } };
 
-  /* ---------- the opening. The owner approves these words before anyone else sees them ---------- */
+  /* ---------- the opening. The owner approves these words before anyone else sees them. It never says what happened ---------- */
   D.OPEN = {
-    favour: [['friend', "It's only one rabbit. You said you had an empty shed."], ['friend', 'Just for a bit. She needs somewhere quiet.']],
-    favourA: ['Bring her over', 'Just one, then'],
-    box: 'Your friend has left a carrier by the gate. Fetch it.',
-    heavy: 'It is heavier than you expected.',
-    evening: 'Get her room ready. Water, hay, then open the door.',
-    sit: 'Now sit down and wait. She will come to you.',
-    eyes: 'She looks at the hay. She looks at you. She prefers the hay.',
-    leaf: 'You hold out a dandelion leaf. She takes it, then looks for the rest.',
-    sign: 'You painted a sign last night. Put it up by the shed.',
+    ad: ['Five rabbits. All sisters.', "I can't cope any more.", 'Please, can somebody help them?'],
+    answer: 'I have an empty shed. Bring them to me.',
+    later: 'Later that evening',
+    gate: 'Somebody is at the gate',
+    arrive: ["Thank you. I'm so sorry."],
+    reply: 'You asked for help. That was the right thing.',
+    lift: 'Pick up the carriers',
+    carry: 'Carry them into the shed',
+    water: 'Give them some water',
+    hay: 'Give them some hay',
+    vet: 'They need a vet. Now.',
+    home: "Come on, Ivy. Let's get you home.",
+    carryHer: 'Carry her into the shed',
+    open: 'Open the carrier',
+    sit: 'Sit with her',
+    next: 'The next morning',
+    breakfast: 'Give Ivy her breakfast',
+    leaf: ['You hold out a dandelion leaf.', 'She takes it, then looks for the rest.'],
+    enough: 'Enough.',
+    sign: 'Put the sign up out front',
     chin: 'Ivy rubs her chin on the sign. So now it is hers.',
-    sisters: 'She had sisters once. We planted flowers for them, where she can see.',
     ring: 'The phone is ringing in the shed. Somebody saw the sign.' };
 
   /* ---------- phone calls. Four questions, then one of four answers. No answer is a trap: each says what it does ---------- */
@@ -127,7 +137,6 @@
     ivy: ['Ivy, resting. She would like you to go away.', 'Ivy is sad and needs a cuddle.', 'Pick Ivy up! She loves it!'] };
   D.USERS = ['hay_for_days', 'bunmum_leeds', 'grumpylop', 'twoearsgood', 'carrot_facts', 'sir_hops', 'peakdistrictpete', 'nibbles_and_co'];
   /* people who gave something: [who, what, the right thank-you] */
-  D.GIFTS = [['Mr Lund', 'a blanket', 'Thank you for the blanket. Somebody is already asleep on it.'], ['The Patels', 'a bag of parsley', 'Thank you for the parsley. It lasted eleven seconds.'], ['Class 4B', 'forty drawings', 'Thank you for the drawings. Number 12 looks just like Ivy.'], ['Mrs Chen', '£5 in a jam jar', 'Thank you for the £5. We are using the jar as well.'], ['The quiz team', '£32 in coins', 'Thank you for the coins. We counted them twice. It was lovely.'], ['Keith', 'a very large courgette', 'Thank you for the courgette. It has its own chair.'], ['The post office', 'six cardboard boxes', 'Thank you for the boxes. They have all been moved into.'], ['Number 12', 'a knitted rabbit', 'Thank you for the knitted rabbit. Ivy does not trust it.'], ['The Scouts', 'a morning of digging', 'Thank you for the digging. The rabbits were impressed.'], ['The bakery', '£20 and a bun', 'Thank you for the £20. The bun was for people, so we ate it.'], ['Fern', 'old towels', 'Thank you for the towels. They are the good kind.'], ['Mr Bell', 'a bale of hay', 'Thank you for the hay. Ivy has inspected it. It is hay.']];
 
   /* "Is this normal?" n = normal, v = call a vet now */
   D.NORMAL = [

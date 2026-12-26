@@ -1,0 +1,122 @@
+/* The Lucky Lop: time with Ivy. Tap her, and you are sitting on the floor in front of her.
+   Stroke her slowly, brush her, or offer a treat, and she decides how it goes. The rules are in js/ivy.js */
+(LL => {
+  const { Px, R, INK } = LL, W = LL.World, UI = LL.UI, A = LL.Audio, C = LL.Close, M = LL.Main, P = LL.Panels, D = globalThis.LD, S = globalThis.Sim;
+  const { min, max, round, floor, sin, hypot, abs, random } = Math, G = () => M.g, art = C.art, soft = art.soft, pic = (k, f) => W.spr('close:' + k, f), pick = a => a[random() * a.length | 0];
+
+  /* ---------- hands and things ---------- */
+  const SLEEVE = ['#141a33', '#1f2a4d', '#2f3e6b', '#4a5c8d', '#6f82ad'], CUFF = ['#0f1428', '#1a2340', '#27335a', '#3b4a78', '#5a6c99'];
+  /* your hand, in your own skin, on a sleeve long enough to reach the edge of the screen */
+  art.hand = skin => soft(460, 256, p => {
+    const H = skin.slice(0, 5), Y = 154, arm = [], n = 15;
+    for (const [x, y, a, r] of [[62, 70, 17, -.62], [50, 63, 21, -.46], [44, 53, 23, -.34], [46, 43, 21, -.24]]) p.part(t => t.soft([[x, y + Y, a, 6.2, r]], H, { k: 3, depth: 5 }), skin[0], .9);
+    p.part(t => t.soft([[76, 46 + Y, 21, 16, -.42], [92, 38 + Y, 14, 12, -.5]], H, { k: 9, depth: 11 }), skin[0], .35);
+    for (let i = 0; i < n; i++) arm.push([118 + i * 24, 24 + Y - i * 11.6, 24, 15 + i * .7, -.46]);
+    p.part(t => t.soft(arm, SLEEVE, { k: 9, depth: 11 }), INK, .8); p.part(t => t.soft([[102, 33 + Y, 6, 15, -.5]], CUFF, { k: 2, depth: 4 }), INK, .7);
+  });
+  const WOODY = ['#6b3f28', '#8f5a38', '#b57a45', '#d9a463', '#f0c98a'];
+  art.brush = () => soft(96, 60, p => { p.soft([[70, 16, 22, 6, -.35]], WOODY, { k: 3, depth: 5 }); p.part(t => t.soft([[32, 30, 24, 9, -.35]], WOODY, { k: 3, depth: 6 }), INK, .5); for (let i = 0; i < 20; i++) p.rect(12 + i * 2.2, 41 - i * .82, 1, 9, i % 2 ? '#fff6df' : '#d8cdb8'); });
+  art.fluff = n => soft(26, 20, p => p.soft([[13, 11, 8, 5], [8, 9, 5, 4], [18, 9, 5, 4]], R.silver, { k: 4, depth: 5, fur: 4, seed: n }), null);
+  const GREEN = ['#2f5d34', '#437a42', '#5f9a4a', '#8ccb5d', '#c3ea88'];
+  const leafy = (p, list) => p.soft(list, GREEN, { k: 2, depth: 3 });
+  const TREAT = {
+    dandelion: () => soft(30, 32, p => { p.line(15, 30, 15, 8, '#5f9a4a'); leafy(p, [[15, 7, 4, 6], [10, 12, 5, 2.4, .5], [20, 12, 5, 2.4, -.5], [9, 18, 5, 2.4, .5], [21, 18, 5, 2.4, -.5], [11, 23, 4, 2, .5], [19, 23, 4, 2, -.5]]); }),
+    parsley: () => soft(30, 32, p => { for (const x of [9, 15, 21]) p.line(15, 30, x, 12, '#5f9a4a'); p.soft([[8, 10, 6, 5], [15, 7, 6, 5], [22, 10, 6, 5]], GREEN, { k: 2, depth: 3, fur: 3 }); }),
+    coriander: () => soft(30, 32, p => { for (const x of [8, 15, 22]) p.line(15, 30, x, 13, '#5f9a4a'); leafy(p, [[7, 11, 4, 3.4], [12, 8, 3.4, 3], [18, 8, 3.4, 3], [23, 11, 4, 3.4], [15, 13, 4, 3.4]]); }),
+    basil: () => soft(30, 32, p => { p.line(15, 30, 15, 16, '#5f9a4a'); leafy(p, [[15, 10, 7, 8], [8, 18, 5, 4, .4], [22, 18, 5, 4, -.4]]); p.line(15, 4, 15, 16, '#437a42'); }),
+    mint: () => soft(30, 32, p => { p.line(15, 30, 15, 5, '#437a42'); leafy(p, [[10, 9, 5, 3, .5], [20, 9, 5, 3, -.5], [9, 16, 6, 3.4, .4], [21, 16, 6, 3.4, -.4], [15, 5, 3, 4]]); }),
+    carrot: () => soft(24, 20, p => { p.soft([[12, 11, 8, 6]], ['#a14a1c', '#c9642a', '#e8893a', '#f7ab5a', '#ffd08a'], { k: 2, depth: 4 }); p.oval(12, 10, 3, 2, '#f7ab5a'); }),
+    apple: () => soft(26, 22, p => { p.soft([[13, 12, 10, 7]], ['#8a2b22', '#c4453a', '#f7f0c8', '#fbf6dc', '#ffffff'], { k: 2, depth: 5 }); p.rect(4, 15, 18, 3, '#c4453a'); p.oval(13, 11, 1.6, 1.2, '#6b3f28'); }),
+    strawberry: () => soft(22, 24, p => { p.soft([[11, 14, 7, 7], [11, 18, 4, 4]], ['#8a1f1c', '#b32d27', '#dd4436', '#f26b58', '#ffa48c'], { k: 2, depth: 4 }); for (const [x, y] of [[8, 13], [13, 12], [11, 16], [8, 18], [14, 17]]) p.set(x, y, '#ffe08a'); leafy(p, [[7, 7, 4, 2, .3], [15, 7, 4, 2, -.3], [11, 6, 3, 3]]); }) };
+  art.treat = k => TREAT[k]();
+  LL.treatPic = k => pic('treat' + k, TREAT[k]);
+
+  /* ---------- the scene ---------- */
+  P.ivy = (o1 = {}) => { if (M.cut || C.on) return; const g = G(), at = o1.place && LL.ivyBack[o1.place] ? o1.place : !o1.place && W.scene && W.scene.id === 'yard' ? 'yard' : o1.place === 'poster' ? 'poster' : ''; const o = scene(null, at); return C.open(o).then(ok => { if (ok) o.begin(); }); };
+  /* only the newest background is kept: some of them are large */
+  let bgK = '', bgC = null; const back1 = (k, f) => { if (bgK !== k) { bgC = f().canvas(); bgK = k; } return bgC; };
+  /* the very first leaf, in the opening. Resolves when she has eaten it */
+  P.ivyLeaf = () => new Promise(done => { const run = M.run, o = scene({ leaf: done }); C.open(o).then(ok => { if (run === M.run && ok) o.begin(); }); });
+
+  function scene(first, place) {
+    const g = G(), out1 = ['yard', 'summer', 'winter'].includes(place), v = { mood: first ? { k: 'yes', t: D.OPEN.leaf[0] } : S.ivyMood(g), say: '', mode: '', bliss: 0, over: 0, fast: 0, strokes: 0, brushed: 0, treats: 0, touched: 0, score: 0, end: 0, stand: 0, back: 0, sleep: 0, fluff: [], hearts: [], hand: null, warn: 0, any: 0, t: 0, menu: 0 };
+    const lv = g.ivy.lv, moult = S.moult(g), NEED = moult ? 7 : 4, again = !first && (S.ivyDay(g).done || g.ivy.sat === g.day && g.day > 2), skin = LL.who(M.look).skin;
+    v.back = v.mood.k === 'no' ? 1 : 0; v.say = v.mood.t; if (v.mood.why === 'sleep') { v.back = 0; v.doze = 1; } if (D.PLACEIVY && D.PLACEIVY[place] && v.mood.k !== 'no') { const n = (g.sat = g.sat || {})[place] = ((g.sat || {})[place] || 0) + 1; v.say = D.PLACEIVY[place][(n - 1) % D.PLACEIVY[place].length]; }
+    const button = (k, name, small, img, off) => `<button class="big1 ${v.mode === k ? '' : 'soft'}" data-c="${k}" ${off ? 'disabled' : ''}><canvas data-pic1="${img}"></canvas><span>${name}${small ? `<small>${small}</small>` : ''}</span></button>`;
+    const ui = () => {
+      const head = `<div class="c-tl"><div class="nm"><b>Ivy</b>${[1, 2, 3, 4, 5].map(i => UI.pic(lv >= i ? 'heart4' : 'heart0', .8)).join('')}</div><p class="say1">${v.say}</p></div>`;
+      if (first) return head + (v.mode ? '' : `<div class="c-br">${button('leaf', 'Hold out the leaf', '', 'dandelion')}</div>`);
+      if (v.end) return head + `<div class="c-br">${C.btn('bye', v.sleep ? 'Stay for a while' : 'Get up')}</div>`;
+      if (v.menu) return head + `<div class="c-br">${S.treats(g).map(k => `<button class="big1 soft" data-c="give" data-v="${k}" ${S.treatNo(g, k) ? 'disabled' : ''}><canvas data-pic1="${k}"></canvas><span>${D.TREATS[k].n}<small>${S.treatNo(g, k) || D.TREATS[k].d}</small></span></button>`).join('')}</div><div class="c-bl">${C.btn('nomenu', 'Back', 'soft')}</div>`;
+      return head + `<div class="c-br">${button('stroke', 'Stroke', S.ivyCan(g, 'stroke') ? '' : 'Not yet', 'hand')}${button('brush', 'Brush', S.ivyCan(g, 'brush') ? '' : 'Not yet', 'brush')}${button('treat', 'Treat', '', S.treats(g)[0])}</div><div class="c-bl">${C.btn('bye', v.any ? 'Leave her be' : v.mood.k === 'no' ? 'Leave her be' : 'Get up', 'soft')}${P.things ? C.btn('things', 'Her things', 'soft') : ''}</div>`;
+    };
+    const draw1 = () => { if (C.on !== o) return; C.ui(ui()); for (const c of document.querySelectorAll('#close canvas[data-pic1]')) { const k = c.dataset.pic1, q = k === 'hand' ? LL.UI.canvas('i:hand1', () => LL.P.hand()) : k === 'brush' ? pic('brush', art.brush) : pic('treat' + k, TREAT[k]); c.width = q.width; c.height = q.height; c.getContext('2d').drawImage(q, 0, 0); const f = k === 'hand' ? 1 : min(1, 24 / max(q.width, q.height)); c.style.width = `calc(${round(q.width * f)}*var(--p))`; c.style.height = `calc(${round(q.height * f)}*var(--p))`; } };
+    const say = t => { if (v.say === t) return; v.say = t; const e = document.querySelector('#close .say1'); if (e) e.textContent = t; };
+    const heart = n => { for (let i = 0; i < n; i++) v.hearts.push({ x: -20 + random() * 40, y: 0, t: -i * .25 }); };
+    /* she has had enough: her back, and that is that */
+    const enough = t => { if (v.end) return; v.end = 1; v.back = 1; v.fed = 1; v.hand = null; v.mode = ''; say(t); A.play('thump'); draw1(); };
+    const love = () => { v.score++; heart(3); };
+
+    /* a hand on her: how fast it moves, and for how long */
+    const stroke = (d, dt) => {
+      if (v.end || !d) return; v.any = v.touched = 1;
+      if (v.mood.k === 'no') { v.annoy = (v.annoy || 0) + dt; if (v.annoy > .5) enough(v.mood.why === 'done' ? D.IVYT.no.done : D.IVYT.over); return; }
+      if (!S.ivyCan(g, 'stroke')) { v.pull = 1; say(D.IVYT.early.stroke); return; }
+      const sp = d / dt; if (sp > 620) { v.fast += dt; if (v.fast > .35) { say(pick(D.IVYT.fast)); v.bliss = max(0, v.bliss - .25); v.fast = -.6; v.flinch = .5; } return; } v.fast = max(0, v.fast - dt);
+      const add = min(dt, .35) * min(1, sp / 90) / 4.4; if (v.bliss < 1) { v.bliss = min(1, v.bliss + add); if (v.bliss > .45 && !v.purr) { v.purr = 1; say(D.IVYT.purr); } if (v.bliss >= 1) { love(); A.play('purr'); if (lv >= 5) { v.sleep = 1; v.end = 1; v.hand = null; v.mode = ''; say(D.IVYT.asleep); return draw1(); } if (lv >= 4) say(D.IVYT.flop); } }
+      else { v.over += add; if (v.over > .75 && !v.warn) { v.warn = 1; say(D.IVYT.near); } if (v.over > 1.35) { v.score = max(0, v.score - 1); enough(D.IVYT.over); } }
+    };
+    const groom = (d, dt, px, py) => {
+      if (v.end || !d) return; v.any = v.touched = 1; if (v.mood.k === 'no') return stroke(d, dt); if (!S.ivyCan(g, 'brush')) { v.pull = 1; return say(D.IVYT.early.brush); }
+      v.run = (v.run || 0) + d; if (v.run < 95) return; v.run = 0; v.brushed++; A.play('bristle');
+      if (v.brushed <= NEED) for (let i = 0; i < (moult ? 3 : 1); i++) v.fluff.push({ x: px, y: py, vx: -30 + random() * 60, vy: -34 - random() * 26, t: 0, n: 1 + random() * 5 | 0 });
+      if (v.brushed === 2) say(moult ? D.IVYT.fluff : D.IVYT.smooth); if (v.brushed === NEED) { if (!S.ivyDay(g).brush) { S.ivyBrushed(g); love(); } say(D.IVYT.brushed); A.play('good'); } else if (v.brushed === NEED + 3) say(D.IVYT.bored); else if (v.brushed > NEED + 5) { v.score = max(0, v.score - 1); enough(D.IVYT.over); }
+    };
+    /* always yes. She stands up, takes it, and looks for the other hand */
+    const give = k => {
+      v.any = 1; v.menu = 0; v.mode = first ? 'x' : ''; v.offer = { k, t: 0 }; v.stand = 1; v.wasBack = v.back; v.back = 0; v.doze = 0; if (!first) say(D.IVYT.up); draw1(); A.play('greens');
+    };
+    const took = () => {
+      const k = v.offer.k; v.offer = null; v.chew = 1.6; A.play('munch'); setTimeout(() => A.play('munch'), 380);
+      if (first) { say(D.OPEN.leaf[1]); heart(1); v.done1 = 1; return; }
+      const r = S.treat(g, k); v.treats++; if (r.first && !r.over) love(); say(r.over ? D.IVYT.much : pick(D.IVYT.took));
+    };
+    const finish = async () => {
+      if (v.closed) return; v.closed = 1; let right = 0, words = '';
+      const kind = !v.touched && v.mood.k === 'no' && !v.fed;
+      if (!again) { if (kind) { right = v.mood.why === 'food' ? 0 : v.any ? 2 : 3; words = pick(D.IVYT.kind); } else if (v.any) right = min(3, v.score + (v.fed || v.warn ? 0 : 1)); else if (v.t > 5) { right = 1; words = D.IVYT.stay; } if (!words && v.any && !v.end) words = v.mood.bye && v.score > 0 ? v.mood.bye : pick(D.IVYT.bye); }
+      const count = !again && (right > 0 || v.any); let o1 = null; if (count) o1 = S.ivyVisit(g, right); else if (v.any) S.ivyVisit(g, 0, 1);
+      if (words && right) { say(words); if (kind) heart(2); await UI.wait(1500); if (C.on !== o) return; }
+      await C.close(); if (o1 && o1.xp) UI.toast(['', 'Ivy will remember that.', 'Ivy enjoyed that. Do not tell her.', 'Ivy is very fond of you. This is a secret.'][min(3, o1.xp)], { pic: 'heart4', cls: 'good' }); M.save();
+    };
+
+    const o = { id: 'ivy', inside: 1, ui, draw1, state: v,
+      async begin() { draw1(); },
+      act() { if (first) { if (!v.mode) o.on.leaf(); return; } if (v.end) return finish(); if (v.mode === 'stroke') { v.hand = v.hand || [0, 0]; stroke(110, .3); v.tapT = .4; } else if (v.mode === 'brush') { groom(100, .4, C.cx + 30, C.cy); v.tapT = .4; } },
+      back() { if (!first) v.menu ? o.on.nomenu() : finish(); },
+      on: { leaf() { give('dandelion'); }, stroke() { v.menu = 0; v.mode = 'stroke'; if (!S.ivyCan(g, 'stroke')) say(D.IVYT.early.stroke); draw1(); }, brush() { v.menu = 0; v.mode = 'brush'; if (!S.ivyCan(g, 'brush')) say(D.IVYT.early.brush); draw1(); }, treat() { if (v.offer) return; v.menu = 1; draw1(); }, nomenu() { v.menu = 0; draw1(); }, give(k) { if (!S.treatNo(g, k)) give(k); }, bye() { finish(); }, things() { P.things(() => { draw1(); }); } },
+      down(x, y) { if (first || v.end) return; if (!v.mode) { v.mode = 'stroke'; draw1(); } v.hand = [x, y]; },
+      move(x, y, dx, dy, dt) { if (first || v.end || !v.mode) return; v.hand = [x, y]; if (abs(x - C.cx) < 120 && y > C.cy - 170 && y < C.cy + 20) { const d = hypot(dx, dy); if (v.mode === 'brush') groom(d, dt, x, y); else stroke(d, dt); } },
+      up(x, y, tap) { v.hand = null; if (tap && !first && place && LL.ivyTap[place] && !(abs(x - C.cx) < 120 && y > C.cy - 170)) { const s = LL.ivyTap[place](x, y, W.view.w, W.view.h); if (s) { v.hand = null; return say(s); } } if (tap && !first && !v.end && abs(x - C.cx) < 120) { v.tapT = .4; v.hand = null; if (v.mode === 'brush') groom(100, .4, x, y); else stroke(110, .3); } },
+      draw(x, w, h, t, dt) {
+        v.t += dt; const sc = round(h / 51 * 10) / 10, cx = C.cx = round(w / 2 - 14), by = h - 26; C.cy = by - 40;
+        x.drawImage(back1(place ? `${place}${w}x${h}:${g.day}:${JSON.stringify([g.style, g.looks, g.beats.flowers, g.gone.length, S.hers(g).on.toy])}` : `ivyroom${w}x${h}:${LL.thingsKey ? LL.thingsKey(g) : ''}`, () => { if (place && LL.ivyBack[place]) return LL.ivyBack[place](w, h, cx, by, g); const p = art.room(w, h, { fy: round(h * .43), wx: w - 111 }); if (LL.dressRoom) LL.dressRoom(p, g, cx, by); else { p.oval(cx, by - 11, 176, 46, '#7a2422'); p.oval(cx, by - 16, 176, 46, '#b23a32'); p.oval(cx, by - 16, 167, 41, '#c4453a'); p.oval(cx, by - 16, 162, 38, '#e0705c'); p.oval(cx, by - 16, 157, 35, '#c4453a'); } return p; }), 0, 0); if (place && LL.ivyLive[place]) LL.ivyLive[place](x, w, h, t);
+        v.tapT = max(0, (v.tapT || 0) - dt); v.flinch = max(0, (v.flinch || 0) - dt); v.chew = max(0, (v.chew || 0) - dt); if (v.offer) { v.offer.t += dt; if (v.offer.t > 1.5) took(); } else if (v.stand && !v.chew) { v.stand = 0; if (v.wasBack && !v.end) { v.back = 1; } if (v.done1) { v.done1 = 0; setTimeout(async () => { await C.close(); first.leaf(); }, 1500); } }
+        if (v.pull) { v.pullT = .7; v.pull = 0; } v.pullT = max(0, (v.pullT || 0) - dt);
+        const br = floor(t * .95) % 2 ? { breath: 1.6 } : {}, blink = floor(t * 8) % 31 === 0; let pose = 'front', q = br, s = sc;
+        if (v.sleep) { pose = 'loaf'; q = { eyes: 'shut', ...br }; } else if (v.back) { pose = 'back'; q = {}; } else if (v.stand) { pose = v.chew ? 'front' : 'stand'; s = v.chew ? sc : round(sc * 9.15) / 10; q = v.chew ? (floor(t * 7) % 2 ? { twitch: 1 } : {}) : br; } else if (v.doze) q = { eyes: 'shut', ...br };
+        else if (v.warn && !v.end) q = { twitch: 1 }; else if (v.flinch) q = { eyes: 'half' }; else if (v.bliss > .45 && (v.hand || v.tapT || v.bliss >= 1)) q = { eyes: 'happy', ...br }; else if (v.bliss > .12 && v.hand) q = { eyes: 'half', ...br }; else if (blink) q = { eyes: 'shut' };
+        const c = C.big(['ivy', pose, 0, q], s), lean = v.pullT > 0 ? -7 : 0; C.sit(x, c, cx + lean, by - 2, s);
+        if (v.bliss > .45 && (v.hand || v.tapT) && v.mode === 'stroke' && floor(t / .9) !== v.pr) { v.pr = floor(t / .9); A.play('purr'); }
+        const H = pic('hand' + skin.join(), () => art.hand(skin));
+        if (v.offer) { const u = min(1, v.offer.t / .7), X = cx + 40 + (1 - u) * 90, Y = by - sc * 30 - (1 - u) * 40; x.drawImage(H, round(X), round(Y - 168)); const tr = pic('treat' + v.offer.k, TREAT[v.offer.k]); x.drawImage(tr, round(X + 4), round(Y + 30)); }
+        const hd = v.hand || (v.tapT > 0 ? [cx + sin(t * 9) * 16, by - sc * 32] : null);
+        if (hd && v.mode && !v.offer && !v.end) { if (v.mode === 'brush') { x.drawImage(pic('brush', art.brush), round(hd[0] - 30), round(hd[1] - 32)); } else x.drawImage(H, round(hd[0] - 52), round(hd[1] - 210)); }
+        for (const f of v.fluff) { f.t += dt; f.x += (f.vx + sin(f.t * 3 + f.n) * 14) * dt; f.y += f.vy * dt; f.vy += 34 * dt; x.globalAlpha = max(0, min(1, 2.6 - f.t)); x.drawImage(pic('fluff' + f.n, () => art.fluff(f.n)), round(f.x - 13), round(f.y - 10)); x.globalAlpha = 1; } v.fluff = v.fluff.filter(f => f.t < 2.6);
+        if (out1) { /* the same light as outside */ const a = W.ambient(W.min).map(q => max(.58, min(1, q))); if (a[0] + a[1] + a[2] < 2.96) { x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${a.map(q => round(q * 255))})`; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; } }
+        for (const e of v.hearts) { e.t += dt; if (e.t < 0) continue; if (!e.on) { e.on = 1; A.play('heart'); } x.globalAlpha = max(0, min(1, 1.6 - e.t)); x.drawImage(W.spr('heart', () => LL.heart()), round(cx + e.x + sin(e.t * 4) * 5), round(by - sc * 38 - e.t * 34)); x.globalAlpha = 1; } v.hearts = v.hearts.filter(e => e.t < 1.6);
+      } };
+    return o;
+  }
+
+})(typeof LL !== 'undefined' ? LL : globalThis.LL);

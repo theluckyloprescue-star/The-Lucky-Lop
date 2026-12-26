@@ -2,7 +2,7 @@
 (LL => {
   const M = LL.Main, W = LL.World, UI = LL.UI, A = LL.Audio, D = globalThis.LD, S = globalThis.Sim, { random, max, min } = Math, G = () => M.g;
   /* when each job is done, in minutes of the day */
-  const TIMES = { am: [420, 700], eyes: [530, 760], sit: [700, 960], garden: [730, 990], desk: [780, 1050], pm: [940, 1180], drive: [510, 1010], stall: [560, 970] }, id = k => 'h_' + k;
+  const TIMES = { am: [560, 800], eyes: [530, 760], sit: [700, 960], garden: [730, 990], desk: [780, 1050], pm: [1030, 1215], drive: [510, 1010], stall: [560, 970] }, id = k => 'h_' + k;
   const pick = a => a[random() * a.length | 0], pens = g => g.pens.filter(p => p.id !== 'ivy' && p.id !== 'Q' && S.inPen(g, p).length);
   /* the places somebody goes while doing a job: x, y, which way they face, what they do, for how long */
   const places = (g, h) => { const nth = max(0, g.help.indexOf(h)), at = (p, act, t) => { const [x, y] = W.penAt(p.id).at; return [x + [-30, 24, -4][nth % 3] + random() * 6, y + 2 + nth % 2 * 5, 'u', act, t]; }, l = pens(g), o = W.PLACE;

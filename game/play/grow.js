@@ -8,6 +8,7 @@
   const door = (p, x, y, w, h, c) => { p.rect(x, y, w, h, '#f4ead2'); planks(p, x + 2, y + 2, w - 4, h - 2, c, 1, 6); p.rect(x + w - 6, y + (h >> 1) + 1, 2, 3, '#ffd400'); };
   const BLUE = ['#24507a', '#2f6a94', '#4a90bd', '#79b9dc', '#a7d8ee'], RED = ['#7a2422', '#8f2a28', '#b13a30', '#cf5f4a', '#ee8f74'], CREAM = ['#8a6438', '#b98a55', '#dcb079', '#ecca98', '#f8e3bd'], WHITE = ['#9fb0bd', '#c3d0d8', '#e6edf0', '#f5f8f9', '#ffffff'], YELL = ['#a8741c', '#cf9a2e', '#ecc054', '#f7d987', '#fdedbd'];
 
+  Gr.kit = { tiles, sign, win, door, BLUE, RED, CREAM, WHITE, YELL };
   /* the helpers' hut: a kettle, two mugs and a door that sticks */
   Gr.hut = se => thing(82, 84, p => { p.rect(62, 0, 6, 12, '#66718a'); p.rect(60, 0, 10, 2, '#8c97aa'); planks(p, 5, 34, 72, 47, CREAM, 1, 7); tiles(p, 3, 5, 76, 31, ['#2b4f57', '#3f6f7a', '#5b929c'], se); sign(p, 'Helpers', 17, '#24507a'); win(p, 10, 44, 28, 21, '#ffd98a'); for (const [x, c] of [[15, '#4a90bd'], [27, '#ee4630']]) { p.rect(x, 57, 6, 6, c); p.rect(x, 57, 6, 1, '#ffffff', .6); p.rect(x + 6, 58, 1, 3, c); } door(p, 49, 46, 21, 35, BLUE); p.rect(12, 70, 24, 6, WOOD[2]); p.rect(12, 70, 24, 1, WOOD[4]); });
   /* the van. It has a dent. The dent has a name */
@@ -34,8 +35,8 @@
 
   /* where things stand, the grass they need cleared, and the paths that lead to them */
   Gr.AT = { shop: [130, 508], van: [246, 506], hut: [402, 502], spec: [566, 506], garden: [742, 484] };
-  Gr.built = own => ({ shop: !!own.shop, van: !!own.van, hut: !!own.hut, spec: own.care ? 'care' : own.barn ? 'barn' : own.class ? 'class' : '', garden: !!own.garden });
-  Gr.key = own => { const b = Gr.built(own); return [b.shop, b.van, b.hut, b.spec, b.garden].map(x => x ? x === true ? 1 : x : 0).join(''); };
+  Gr.built = (own, specs) => ({ shop: !!own.shop, van: !!own.van, hut: !!own.hut, spec: specs && specs[0] || (own.care ? 'care' : own.barn ? 'barn' : own.class ? 'class' : ''), garden: !!own.garden });
+  Gr.key = (own, specs) => { const b = Gr.built(own, specs); return [b.shop, b.van, b.hut, b.spec, b.garden].map(x => x ? x === true ? 1 : x : 0).join(''); };
   /* true when a tree or a bush would be in the way */
   Gr.off = (own, x, y) => { const b = Gr.built(own), A = Gr.AT; for (const k in A) if (b[k]) { const [a, c] = A[k], w = k === 'garden' ? 104 : k === 'spec' ? 74 : 62; if (Math.abs(x - a) < w && y > c - (k === 'garden' ? 66 : 96) && y < c + 58) return 1; } return 0; };
   Gr.paths = own => { const b = Gr.built(own), l = []; if (b.shop || b.van) l.push([[[92, 236], [96, 300], [92, 400], [104, 516], [250, 520]], 8]); if (b.shop || b.van || b.hut || b.spec) { if (b.hut || b.spec) l.push([[[470, 350], [474, 420], [440, 516]], 8]); if (b.hut) l.push([[[440, 514], [398, 514]], 8]); if (b.spec) l.push([[[474, 420], [560, 518], [600, 518]], 8]); if ((b.shop || b.van) && (b.hut || b.spec)) l.push([[[250, 520], [398, 516]], 7]); } if (b.garden) l.push([[[701, 366], [738, 420], [742, 446]], 8]); return l; };
