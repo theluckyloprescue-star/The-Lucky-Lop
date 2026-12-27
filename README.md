@@ -23,6 +23,9 @@ theluckylop/
 │   ├── play/              The version that runs in the browser (theluckylop.co.uk/game/play/)
 │   ├── the-lucky-lop.apk  The Android app file people can download
 │   └── version.json      The newest version number. The Android app reads it
+├── game-privacy.html    The game's privacy page. Google Play links to it, so don't move it
+├── game-terms.html      The game's terms
+├── app-ads.txt          Says which adverts belong to the game. Google reads it, so it has to stay here
 ├── privacy.html          Privacy notice
 ├── thank-you.html        Thank-you page to send donors to after donating (hidden from Google)
 ├── 404.html              "Page not found" page (GitHub Pages uses it automatically)

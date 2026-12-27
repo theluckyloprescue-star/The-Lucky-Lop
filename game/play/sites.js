@@ -1,117 +1,725 @@
 /* The Lucky Lop: signs with a heart on them, saving up in a jar, and things going up in the yard.
    A sign says what could go there and what it costs. Nothing on these pages is ever urgent */
 (LL => {
-  const P = LL.Panels, M = LL.Main, W = LL.World, UI = LL.UI, A = LL.Audio, S = globalThis.Sim, D = globalThis.LD, Ld = LL.Land, Gr = LL.Grow, { Px, thing, WOOD, INK } = LL;
-  const { pic, gbp, face } = UI, { btn, row, cap, low } = P.h, G = () => M.g, me = W.player, { min, max, round, hypot, random } = Math;
-  const SPEC = S.SPEC, seNow = () => D.SEASONS[S.season(G().day)], priceOf = k => D.SHOP[k].price;
-
-  /* ---------- words ---------- */
-  /* what Brenda says when you are both looking at an empty patch of grass */
-  D.SITESAY = {
-    hut: '"A kettle, two chairs, and a door that shuts. That is all anybody wants."', shop: '"People keep asking for a mug with Ivy on it. I keep saying one day."', garden: '"She has been sitting on that patch for weeks. I think she has chosen it."',
-    play: '"Imagine them with all that room. I might get in myself."', field: '"Mr Oddy only grows nettles on it. He says you can have it, if you will have the nettles."',
-    workshop: '"Keith has eleven hammers and nowhere to put them. His wife would thank you."', cottage: '"The first night is the worst one. It would be nice if it was a quiet one."',
-    glass: '"Parsley in January. Think of that."', tea: '"I have the teapots. I have had the teapots for thirty years."',
-    care: '"Somewhere warm for the poorly ones, away from all the thumping."', barn: '"First dates should have a roof."', class: '"If you teach the little ones, they go home and teach their parents."',
-    poster: '"Curtains? For a rabbit? ... What colour?"', clock: '"It will be wrong by Thursday. I love it already."', summer: '"A veranda. She will never speak to us again."', band: '"I can hear it now. Mostly the tuba."', winter: '"Palm trees. In Sheffield. Go on, then."', farm: '"I used to look at that house from the bus. Every day, for years."' };
-  D.BUILDSAY = { keith: ['Measure twice. Cut once. Drop it once.', 'This plank and I do not get on.', 'I have found the other glove. It is not mine.'], sam: ['Is it meant to lean? ... It is not leaning.', 'I carried all of that. Nobody saw.', 'My gran wants to see it when it is done.'], dave: ['I used to build hutches. I build them bigger now.', 'Rabbits need room. Took me fifty years to learn that.', 'Keith has handed me the wrong plank. He knows. He enjoys it.'], maureen: ['I am only here to hold the string.', 'I brought hay. I always bring hay.'], tess: ['I am good with ears. I am less good with nails.'] };
-  D.CLEARSAY = { keith: ['Nine years of nettles. I have met most of them.', 'There is a wheelbarrow in here somewhere. I remember parking it.'], maureen: ['Lovely bit of ground, under all this.', 'Mind the thorns. I say that to everybody, and nobody does.'], sam: ['I found a shoe.', 'I found another shoe. It does not match.'] };
-  D.LANDSAY = { meadow: ['The gate to the meadow is open.', 'Nobody has cut it for nine years.'], field: ['The long field is yours.', 'Mr Oddy shook your hand. He looked sad about the nettles.'], orchard: ['The orchard gate has been painted shut for years. It is open now.', 'There is room in there for an apple tree for every ten good homes.'] };
-  D.READY = { play: 'Tap it to take somebody out to play.', workshop: 'There is a drawer in the bench that nobody can open.', cottage: 'The next newcomer will have a quiet first night.', glass: 'It already smells of parsley.', tea: 'Brenda has written a menu. It says cake.', care: 'It is warm, and nobody thumps in there.', barn: 'First meetings happen here now.', class: 'Twenty-six small chairs. You counted them.', summer: 'Ivy has already been round it twice.', band: 'The village band have asked for a key.', winter: 'It is warm in there, whatever the weather.', farm: 'The key was in the drawer in the workshop. It had been there all along.', poster: 'She has not come out since.', clock: 'It is four minutes fast.', hut: 'Two chairs, and a second kettle.', shop: 'There is a mug with Ivy on it.' };
+  const P = LL.Panels,
+    M = LL.Main,
+    W = LL.World,
+    UI = LL.UI,
+    A = LL.Audio,
+    S = globalThis.Sim,
+    D = globalThis.LD,
+    Ld = LL.Land,
+    Gr = LL.Grow,
+    { Px, thing, WOOD, INK } = LL;
+  const { pic, gbp, face } = UI,
+    { btn, row, cap, low } = P.h,
+    G = () => M.g,
+    me = W.player,
+    { min, max, round, hypot, random } = Math;
+  const SPEC = S.SPEC,
+    seNow = () => D.SEASONS[S.season(G().day)],
+    priceOf = k => D.SHOP[k].price;
 
   /* ---------- pictures of what could stand here ---------- */
-  const art = P.siteArt = (k, w = 150, h = 112, s = 1, look) => { const se = seNow(), lk = look || S.lookOf(G(), k), id = `site_${k}_${w}_${h}_${se}_${lk}`; LL.P[id] = LL.P[id] || (() => draw(k, w, h, se, lk)); return UI.pic(id, s); };
+  const art = (P.siteArt = (k, w = 150, h = 112, s = 1, look) => {
+    const se = seNow(),
+      lk = look || S.lookOf(G(), k),
+      id = `site_${k}_${w}_${h}_${se}_${lk}`;
+    LL.P[id] = LL.P[id] || (() => draw(k, w, h, se, lk));
+    return UI.pic(id, s);
+  });
   const draw = (k, w, h, se, lk) => {
-    const p = new Px(w, h), put = (c, y = h - 12) => { p.oval(w / 2, y - 1, c.w * .48, 5, '#101c2c', .3); p.blit(c, round((w - c.w) / 2), round(y - c.h + 2)); }; LL.grass(p, se);
-    if (k === 'play') { const q = new Px(134, 98); LL.runParts.runBack(q, 4, 27, 126, 66, se); q.blit(Ld.digbox(), 10, 62); q.blit(LL.tunnel(), 54, 44); q.blit(Ld.ramp(), 84, 34); LL.runParts.runFront(q, 4, 27, 126, 66); put(q, h - 6); }
-    else if (k === 'field' || k === 'meadow') { for (let i = 0; i < 7; i++) p.blit(LL.bush(se, 2 + i % 5, 10), i * 24 - 8, 2); p.blit(Ld.gate(), 53, 6); for (const [x, y, i] of [[8, 44, 1], [100, 40, 2], [46, 62, 3], [112, 78, 0], [16, 84, 4], [66, 88, 1]]) p.blit(Ld.bramble(i), x, y); }
-    else if (k === 'poster') { p.rect(0, 0, w, h, '#7b9a85'); for (let x = 0; x < w; x += 24) p.rect(x, 0, 12, h, '#a3bfa6', .4); LL.planks(p, 0, h - 34, w, 34, ['#6b4a3a', '#8b6248', '#a87a58', '#bd9069'], 0, 13); put(LL.poster(), h - 10); }
-    else if (k === 'clock') { p.rect(0, 0, w, h, '#7a4a2c'); LL.planks(p, 0, 0, w, h, WOOD, 1, 11); const c = Ld.clock(10, 10, 1), s = 2; for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const i = (y * c.w + x) * 4; if (c.d[i + 3]) p.rect(45 + x * s, 16 + y * s, s, s, `#${[0, 1, 2].map(n => c.d[i + n].toString(16).padStart(2, '0')).join('')}`); } }
-    else if (k === 'farm') { p.rect(0, 0, w, h, '#24305f'); for (let i = 0; i < 26; i++) p.set(LL.rnd(i, 1, 8) * w, LL.rnd(i, 2, 8) * 50, '#fff6df'); p.blit(Ld.farm(se, 1), round((w - 190) / 2), h - 66); p.rect(0, h - 8, w, 8, LL.SEASON[se].g[0]); }
-    else put((k === 'shop' ? LL.shopHouse : k === 'garden' ? Gr.arch : Ld[k] || Gr[k])(se, D.LOOKS[k] ? lk : undefined));
-    return p; };
+    const p = new Px(w, h),
+      put = (c, y = h - 12) => {
+        p.oval(w / 2, y - 1, c.w * 0.48, 5, '#101c2c', 0.3);
+        p.blit(c, round((w - c.w) / 2), round(y - c.h + 2));
+      };
+    LL.grass(p, se);
+    if (k === 'play') {
+      const q = new Px(134, 98);
+      LL.runParts.runBack(q, 4, 27, 126, 66, se);
+      q.blit(Ld.digbox(), 10, 62);
+      q.blit(LL.tunnel(), 54, 44);
+      q.blit(Ld.ramp(), 84, 34);
+      LL.runParts.runFront(q, 4, 27, 126, 66);
+      put(q, h - 6);
+    } else if (k === 'field' || k === 'meadow') {
+      for (let i = 0; i < 7; i++) p.blit(LL.bush(se, 2 + (i % 5), 10), i * 24 - 8, 2);
+      p.blit(Ld.gate(), 53, 6);
+      for (const [x, y, i] of [
+        [8, 44, 1],
+        [100, 40, 2],
+        [46, 62, 3],
+        [112, 78, 0],
+        [16, 84, 4],
+        [66, 88, 1]
+      ])
+        p.blit(Ld.bramble(i), x, y);
+    } else if (k === 'poster') {
+      p.rect(0, 0, w, h, '#7b9a85');
+      for (let x = 0; x < w; x += 24) p.rect(x, 0, 12, h, '#a3bfa6', 0.4);
+      LL.planks(p, 0, h - 34, w, 34, ['#6b4a3a', '#8b6248', '#a87a58', '#bd9069'], 0, 13);
+      put(LL.poster(), h - 10);
+    } else if (k === 'clock') {
+      p.rect(0, 0, w, h, '#7a4a2c');
+      LL.planks(p, 0, 0, w, h, WOOD, 1, 11);
+      const c = Ld.clock(10, 10, 1),
+        s = 2;
+      for (let y = 0; y < c.h; y++)
+        for (let x = 0; x < c.w; x++) {
+          const i = (y * c.w + x) * 4;
+          if (c.d[i + 3])
+            p.rect(
+              45 + x * s,
+              16 + y * s,
+              s,
+              s,
+              `#${[0, 1, 2].map(n => c.d[i + n].toString(16).padStart(2, '0')).join('')}`
+            );
+        }
+    } else if (k === 'farm') {
+      p.rect(0, 0, w, h, '#24305f');
+      for (let i = 0; i < 26; i++) p.set(LL.rnd(i, 1, 8) * w, LL.rnd(i, 2, 8) * 50, '#fff6df');
+      p.blit(Ld.farm(se, 1), round((w - 190) / 2), h - 66);
+      p.rect(0, h - 8, w, 8, LL.SEASON[se].g[0]);
+    } else
+      put((k === 'shop' ? LL.shopHouse : k === 'garden' ? Gr.arch : Ld[k] || Gr[k])(se, D.LOOKS[k] ? lk : undefined));
+    return p;
+  };
   /* the four-poster, for the office and for the page */
-  LL.poster = () => thing(84, 74, p => { p.oval(42, 66, 34, 6, '#5a3a6b'); for (const x of [6, 74]) { p.rect(x, 8, 5, 60, WOOD[2]); p.rect(x, 8, 1, 60, WOOD[4]); p.oval(x + 2, 6, 3, 3, '#ffd400'); } p.rect(4, 10, 76, 10, '#7a2f55'); p.rect(4, 10, 76, 2, '#b95a86'); for (let i = 0; i < 9; i++) p.oval(9 + i * 8.4, 20, 4, 3.4, '#7a2f55'); for (let i = 0; i < 9; i++) p.set(9 + i * 8.4, 23, '#ffd400'); for (const [x, s] of [[11, 1], [73, -1]]) for (let j = 0; j < 42; j++) { const w = 12 - Math.sin(j / 41 * 3.1) * 5; p.rect(s > 0 ? x : x - w, 20 + j, w, 1, j % 9 < 5 ? '#98406c' : '#7a2f55'); } p.rect(8, 52, 68, 14, '#fff6df'); p.oval(42, 52, 30, 7, '#ffffff'); p.oval(42, 52, 24, 5, '#ffe3ee'); p.rect(8, 62, 68, 5, '#b95a86'); for (let i = 0; i < 6; i++) p.oval(15 + i * 11, 64, 1.6, 1.6, '#ffd400'); });
+  LL.poster = () =>
+    thing(84, 74, p => {
+      p.oval(42, 66, 34, 6, '#5a3a6b');
+      for (const x of [6, 74]) {
+        p.rect(x, 8, 5, 60, WOOD[2]);
+        p.rect(x, 8, 1, 60, WOOD[4]);
+        p.oval(x + 2, 6, 3, 3, '#ffd400');
+      }
+      p.rect(4, 10, 76, 10, '#7a2f55');
+      p.rect(4, 10, 76, 2, '#b95a86');
+      for (let i = 0; i < 9; i++) p.oval(9 + i * 8.4, 20, 4, 3.4, '#7a2f55');
+      for (let i = 0; i < 9; i++) p.set(9 + i * 8.4, 23, '#ffd400');
+      for (const [x, s] of [
+        [11, 1],
+        [73, -1]
+      ])
+        for (let j = 0; j < 42; j++) {
+          const w = 12 - Math.sin((j / 41) * 3.1) * 5;
+          p.rect(s > 0 ? x : x - w, 20 + j, w, 1, j % 9 < 5 ? '#98406c' : '#7a2f55');
+        }
+      p.rect(8, 52, 68, 14, '#fff6df');
+      p.oval(42, 52, 30, 7, '#ffffff');
+      p.oval(42, 52, 24, 5, '#ffe3ee');
+      p.rect(8, 62, 68, 5, '#b95a86');
+      for (let i = 0; i < 6; i++) p.oval(15 + i * 11, 64, 1.6, 1.6, '#ffd400');
+    });
 
   /* ---------- the page behind a sign ---------- */
-  const after = (g, k) => { const left = g.cash - priceOf(k); if (left < 0) return `<p class="soft-t">You have ${gbp(Math.floor(g.cash))}. It needs ${gbp(Math.ceil(-left))} more.</p>`; const d = S.daysOf(g, left); return `<p class="${d < 4 ? 'bad-t' : 'soft-t'}">That leaves ${gbp(Math.floor(left))}: ${d < 1 ? 'less than a day' : d > 60 ? 'plenty' : d + (d > 1 ? ' days' : ' day')} of hay and bills.</p>`; };
-  P.site = async k => {
-    const g = G(); if (k === 'spec') { const l = S.specLeft(g); if (l.length > 1) { const h = UI.open({ title: 'Something special could go here', icon: 'heart4', w: 44, html: `<div class="grid${l.length}">${l.map(x => `<button class="soft sitepick" data-a="go" data-v="${x}">${art(x, 116, 104)}<span>${D.SHOP[x].n}</span><small>${D.SHOP[x].gain}</small></button>`).join('')}</div>`, foot: btn('close', 'Not yet', '', 'soft'), on: { go(v) { h.close(); P.site(v); } } }); return; } k = l[0]; if (!k) return; }
-    const u = D.SHOP[k], no = S.canBuy(g, k), save = g.save === k, wait = u.days || 1;
-    const h = UI.open({ title: u.n, icon: 'heart4', w: 42, html: `<div class="row site" style="align-items:flex-start"><div class="pic1">${art(k)}</div><div class="grow gap"><div class="line2" style="align-items:flex-start">${face('brenda', .6)}<span class="grow">${D.SITESAY[k] || u.d}</span></div><p class="good-t">${u.gain}</p>${after(g, k)}${no && !no.startsWith('Costs') ? `<p class="bad-t">${no}</p>` : ''}</div></div>`,
-      foot: btn('close', 'Not yet', '', 'soft') + '<span class="grow"></span>' + btn('save', save ? 'Stop saving' : 'Save for it', '', 'soft') + `<button data-a="buy" ${no ? 'disabled' : ''}>${k === 'field' ? 'Buy it' : 'Build it'} <small>${gbp(u.price)}</small></button>`,
-      on: { save() { saveFor(k); h.close(); }, buy() { h.close(); build(k); } } }); void wait;
+  const after = (g, k) => {
+    const left = g.cash - priceOf(k);
+    if (left < 0)
+      return `<p class="soft-t">${WORDS.sites.youHaveItNeeds(gbp(Math.floor(g.cash)), gbp(Math.ceil(-left)))}</p>`;
+    const d = S.daysOf(g, left);
+    return `<p class="${d < 4 ? 'bad-t' : 'soft-t'}">${WORDS.sites.thatLeavesOfHay(gbp(Math.floor(left)), d < 1 ? WORDS.sites.lessThanADay : d > 60 ? 'plenty' : d + (d > 1 ? ' days' : ' day'))}</p>`;
   };
-  const saveFor = k => { const g = G(), on = g.save !== k; S.saveFor(g, k); A.play(on ? 'coin' : 'tap'); UI.toast(on ? `Saving for ${S.k.the(D.SHOP[k].n)}. The jar is by the shed door.` : 'You are not saving for anything now.', { pic: 'jar', now: 1, cls: on ? 'good' : '' }); W.refresh(); M.save(); };
+  P.site = async k => {
+    const g = G();
+    if (k === 'spec') {
+      const l = S.specLeft(g);
+      if (l.length > 1) {
+        const h = UI.open({
+          title: WORDS.sites.somethingSpecialCouldGo,
+          icon: 'heart4',
+          w: 44,
+          html: `<div class="grid${l.length}">${l.map(x => `<button class="soft sitepick" data-a="go" data-v="${x}">${art(x, 116, 104)}<span>${D.SHOP[x].n}</span><small>${D.SHOP[x].gain}</small></button>`).join('')}</div>`,
+          foot: btn('close', WORDS.sites.notYet, '', 'soft'),
+          on: {
+            go(v) {
+              h.close();
+              P.site(v);
+            }
+          }
+        });
+        return;
+      }
+      k = l[0];
+      if (!k) return;
+    }
+    const u = D.SHOP[k],
+      no = S.canBuy(g, k),
+      save = g.save === k,
+      wait = u.days || 1;
+    const h = UI.open({
+      title: u.n,
+      icon: 'heart4',
+      w: 42,
+      html: `<div class="row site" style="align-items:flex-start"><div class="pic1">${art(k)}</div><div class="grow gap"><div class="line2" style="align-items:flex-start">${face('brenda', 0.6)}<span class="grow">${D.SITESAY[k] || u.d}</span></div><p class="good-t">${u.gain}</p>${after(g, k)}${no && !no.startsWith('Costs') ? `<p class="bad-t">${no}</p>` : ''}</div></div>`,
+      foot:
+        btn('close', WORDS.sites.notYet, '', 'soft') +
+        '<span class="grow"></span>' +
+        btn('save', save ? WORDS.sites.stopSaving : WORDS.sites.saveForIt, '', 'soft') +
+        `<button data-a="buy" ${no ? 'disabled' : ''}>${k === 'field' ? WORDS.sites.buyIt : WORDS.sites.buildIt} <small>${gbp(u.price)}</small></button>`,
+      on: {
+        save() {
+          saveFor(k);
+          h.close();
+        },
+        buy() {
+          h.close();
+          build(k);
+        }
+      }
+    });
+    void wait;
+  };
+  const saveFor = k => {
+    const g = G(),
+      on = g.save !== k;
+    S.saveFor(g, k);
+    A.play(on ? 'coin' : 'tap');
+    UI.toast(on ? WORDS.sites.savingForTheJar(S.k.the(D.SHOP[k].n)) : WORDS.sites.youAreNotSaving, {
+      pic: 'jar',
+      now: 1,
+      cls: on ? 'good' : ''
+    });
+    W.refresh();
+    M.save();
+  };
   P.saveFor = saveFor;
   /* buy or build. Pegs and string go in at once, and until tomorrow it can still be undone */
-  const build = P.build = k => {
-    const g = G(), u = D.SHOP[k], o = S.buy(g, k); A.play('spend'); if (o.wait || !W.scene.inside) W.refresh(); else W.refresh();
-    if (Ld.AT[k] || SPEC.includes(k)) { const [x, y] = Ld.at(g, k); if (!W.scene.inside && hypot(x - me.x, y - me.y) < 320) { A.play('hammer'); W.puff(x - 20, y, 5); W.puff(x + 20, y, 5); } }
-    UI.toast(o.wait ? `${u.n}: ready ${o.wait > 1 ? 'in ' + (D.NUM[o.wait] || o.wait).toLowerCase() + ' days' : 'tomorrow'}.` : u.n + ' bought.', { cls: 'good', now: 1, pic: 'tick' }); M.builders(); M.save(); return o;
-  };
+  const build = (P.build = k => {
+    const g = G(),
+      u = D.SHOP[k],
+      o = S.buy(g, k);
+    A.play('spend');
+    if (o.wait || !W.scene.inside) W.refresh();
+    else W.refresh();
+    if (Ld.AT[k] || SPEC.includes(k)) {
+      const [x, y] = Ld.at(g, k);
+      if (!W.scene.inside && hypot(x - me.x, y - me.y) < 320) {
+        A.play('hammer');
+        W.puff(x - 20, y, 5);
+        W.puff(x + 20, y, 5);
+      }
+    }
+    UI.toast(
+      o.wait
+        ? WORDS.sites.readyNB(u.n, o.wait > 1 ? 'in ' + (D.NUM[o.wait] || o.wait).toLowerCase() + ' days' : 'tomorrow')
+        : u.n + ' bought.',
+      { cls: 'good', now: 1, pic: 'tick' }
+    );
+    M.builders();
+    M.save();
+    return o;
+  });
   /* while it goes up: what it looks like, who is there, and the one thing you can do */
-  P.going = k => { const g = G(), b = g.build.find(x => x.k === k), u = D.SHOP[k]; if (!b) return; const at = S.building(g).find(x => x.k === k), d = b.day - g.day, can = S.canUndo(g, k), help = S.lendNo(g, k);
-    const h = UI.open({ title: u.n, icon: 'tools', w: 36, html: `<div class="row"><div class="pic1">${art(k)}</div><div class="grow gap"><p class="big">${['Pegs, string, and a lot of pointing.', 'The floor is down. Ivy has been across it.', 'There is a frame. You can see where the roof will be.'][at ? at.at : 0]}</p><p>Ready ${d > 1 ? 'in ' + D.NUM[d].toLowerCase() + ' days' : 'tomorrow'}.</p>${b.lent ? '<p class="soft-t">You have lent a hand. It will be done a day sooner.</p>' : ''}</div></div>`, foot: (can ? btn('undo', 'Change your mind', gbp(u.price) + ' back', 'soft') : '') + '<span class="grow"></span>' + (help ? btn('close', 'Leave them to it') : btn('close', 'Leave them to it', '', 'soft') + btn('lend', 'Lend a hand', '40 minutes')),
-      on: { async undo() { S.undo(g, k); h.close(); A.play('coin'); UI.toast(`${gbp(u.price)} back. No harm done.`, { pic: 'coin', now: 1 }); W.refresh(); M.builders(); M.save(); }, lend() { h.close(); me.act = 'tend'; me.actT = 1.6; let n = 0; const t = setInterval(() => { A.play('hammer'); if (++n > 2) clearInterval(t); }, 420); me.done = () => { S.lend(g, k); W.min = max(W.min, g.min - 40); UI.toast('That is a good day\'s work, in forty minutes. It will be done a day sooner.', { pic: 'tools', cls: 'good' }); M.save(); }; } } }); };
-  S.lendNo = (g, k) => { const b = g.build.find(x => x.k === k); return !b || b.lent ? 'Done' : b.day - g.day < 2 ? 'Nearly done' : g.min > 990 ? 'Too late today' : g.min < 480 ? 'Too early' : ''; };
-  S.lend = (g, k) => { const b = g.build.find(x => x.k === k); if (!b || b.lent) return; b.lent = 1; b.day--; b.at--; g.you = max(0, g.you - 5); S.tick(g, 40); };
+  P.going = k => {
+    const g = G(),
+      b = g.build.find(x => x.k === k),
+      u = D.SHOP[k];
+    if (!b) return;
+    const at = S.building(g).find(x => x.k === k),
+      d = b.day - g.day,
+      can = S.canUndo(g, k),
+      help = S.lendNo(g, k);
+    const h = UI.open({
+      title: u.n,
+      icon: 'tools',
+      w: 36,
+      html: `<div class="row"><div class="pic1">${art(k)}</div><div class="grow gap"><p class="big">${[WORDS.sites.pegsStringAndA, WORDS.sites.theFloorIsDown, WORDS.sites.thereIsAFrame][at ? at.at : 0]}</p><p>${WORDS.sites.readyA(d > 1 ? 'in ' + D.NUM[d].toLowerCase() + ' days' : 'tomorrow')}</p>${b.lent ? `<p class="soft-t">${WORDS.sites.youHaveLentA}</p>` : ''}</div></div>`,
+      foot:
+        (can ? btn('undo', WORDS.sites.changeYourMind, gbp(u.price) + ' back', 'soft') : '') +
+        '<span class="grow"></span>' +
+        (help
+          ? btn('close', WORDS.sites.leaveThemToIt)
+          : btn('close', WORDS.sites.leaveThemToIt, '', 'soft') + btn('lend', WORDS.sites.lendAHand, '40 minutes')),
+      on: {
+        async undo() {
+          S.undo(g, k);
+          h.close();
+          A.play('coin');
+          UI.toast(WORDS.sites.backNoHarmDone(gbp(u.price)), { pic: 'coin', now: 1 });
+          W.refresh();
+          M.builders();
+          M.save();
+        },
+        lend() {
+          h.close();
+          me.act = 'tend';
+          me.actT = 1.6;
+          let n = 0;
+          const t = setInterval(() => {
+            A.play('hammer');
+            if (++n > 2) clearInterval(t);
+          }, 420);
+          me.done = () => {
+            S.lend(g, k);
+            W.min = max(W.min, g.min - 40);
+            UI.toast(WORDS.sites.thatIsAGood, { pic: 'tools', cls: 'good' });
+            M.save();
+          };
+        }
+      }
+    });
+  };
+  S.lendNo = (g, k) => {
+    const b = g.build.find(x => x.k === k);
+    return !b || b.lent
+      ? 'Done'
+      : b.day - g.day < 2
+        ? WORDS.sites.nearlyDone
+        : g.min > 990
+          ? WORDS.sites.tooLateToday
+          : g.min < 480
+            ? WORDS.sites.tooEarly
+            : '';
+  };
+  S.lend = (g, k) => {
+    const b = g.build.find(x => x.k === k);
+    if (!b || b.lent) return;
+    b.lent = 1;
+    b.day--;
+    b.at--;
+    g.you = max(0, g.you - 5);
+    S.tick(g, 40);
+  };
 
   /* ---------- the ribbon ---------- */
-  P.ribbon = async k => { const g = G(), run = M.run; if (!g.ribbon || !g.ribbon[k]) return; delete g.ribbon[k]; const [x, y] = Ld.at(g, k), sy = k === 'play' ? y + 6 : y; me.act = 'tend'; me.actT = .5; A.play('trophy'); W.refresh(); W.confetti(x, sy - 30, 60); W.confetti(x - 30, sy - 14, 24); M.flash = .5; M.save();
-    UI.toast(D.READY[k] ? `${D.SHOP[k].n}. ${D.READY[k]}` : D.SHOP[k].n + ' is open.', { pic: D.SHOP[k].pic, cls: 'good', ms: 4600, now: 1 });
+  P.ribbon = async k => {
+    const g = G(),
+      run = M.run;
+    if (!g.ribbon || !g.ribbon[k]) return;
+    delete g.ribbon[k];
+    const [x, y] = Ld.at(g, k),
+      sy = k === 'play' ? y + 6 : y;
+    me.act = 'tend';
+    me.actT = 0.5;
+    A.play('trophy');
+    W.refresh();
+    W.confetti(x, sy - 30, 60);
+    W.confetti(x - 30, sy - 14, 24);
+    M.flash = 0.5;
+    M.save();
+    UI.toast(D.READY[k] ? `${D.SHOP[k].n}. ${D.READY[k]}` : D.SHOP[k].n + WORDS.sites.isOpen, {
+      pic: D.SHOP[k].pic,
+      cls: 'good',
+      ms: 4600,
+      now: 1
+    });
     /* Ivy has to approve it. She does this by rubbing her chin on the corner */
-    const b = W.ivy; if (W.ivyOut && !W.ivyBusy && hypot(b.x - x, b.y - y) < 900) { b.hops = []; b.x = x + (me.x > x ? -60 : 60); b.y = sy + 14; W.puff(b.x, b.y, 4); b.go(x + (me.x > x ? -24 : 24), sy + 8, 0, () => { b.flip = me.x > x ? 0 : 1; b.pose = 'chin'; b.t = 3.2; setTimeout(() => { if (run === M.run && b.pose === 'chin') W.hearts(b.x, b.y - 26, 2); }, 1200); }); } };
+    const b = W.ivy;
+    if (W.ivyOut && !W.ivyBusy && hypot(b.x - x, b.y - y) < 900) {
+      b.hops = [];
+      b.x = x + (me.x > x ? -60 : 60);
+      b.y = sy + 14;
+      W.puff(b.x, b.y, 4);
+      b.go(x + (me.x > x ? -24 : 24), sy + 8, 0, () => {
+        b.flip = me.x > x ? 0 : 1;
+        b.pose = 'chin';
+        b.t = 3.2;
+        setTimeout(() => {
+          if (run === M.run && b.pose === 'chin') W.hearts(b.x, b.y - 26, 2);
+        }, 1200);
+      });
+    }
+  };
 
   /* ---------- the jar ---------- */
-  Ld.jar = f => thing(26, 44, p => { p.rect(3, 26, 20, 16, WOOD[2]); p.rect(3, 26, 20, 2, WOOD[4]); p.rect(3, 33, 20, 1, WOOD[1]); p.rect(3, 38, 20, 1, WOOD[1]); p.rect(7, 4, 12, 3, '#c4453a'); p.rect(7, 4, 12, 1, '#ff8a6e'); p.rect(6, 7, 14, 19, '#cfe6ee'); const n = round(17 * f); if (n) { p.rect(7, 25 - n, 12, n, '#ffd400'); p.rect(7, 25 - n, 12, 1, '#fff2a0'); for (let i = 0; i < n * 2; i++) p.rect(7 + LL.rnd(i, 3) * 10, 25 - LL.rnd(i, 4) * n, 2, 1, '#c98d1e'); } p.rect(7, 8, 1, 16, '#ffffff', .8); p.rect(17, 9, 1, 12, '#ffffff', .4); });
-  P.jar = () => { const g = G(), j = S.jar(g); if (!j) return P.shop(); const u = D.SHOP[j.k], week = S.weekCost(g), no = S.canBuy(g, j.k);
-    const h = UI.open({ title: 'The jar', icon: 'jar', w: 40, html: `<div class="row" style="align-items:flex-start"><div class="pic1">${art(j.k)}</div><div class="grow gap"><p class="big">${u.n}</p>${UI.prog(j.have, j.price, 'gold')}<p>${gbp(j.have)} of ${gbp(j.price)}</p><p class="soft-t">A week of hay and bills, ${gbp(week)}, is kept back first. The jar only counts what is left.</p>${j.full && no ? `<p class="bad-t">${no}</p>` : ''}</div></div>`, foot: btn('close', 'Put it down', '', 'soft') + '<span class="grow"></span>' + btn('other', 'Save for something else', '', 'soft') + (j.full && !no ? btn('buy', j.k === 'field' ? 'Buy it' : 'Build it', gbp(u.price)) : ''), on: { other() { h.close(); P.shop(u.aisle); }, buy() { h.close(); build(j.k); } } }); };
+  Ld.jar = f =>
+    thing(26, 44, p => {
+      p.rect(3, 26, 20, 16, WOOD[2]);
+      p.rect(3, 26, 20, 2, WOOD[4]);
+      p.rect(3, 33, 20, 1, WOOD[1]);
+      p.rect(3, 38, 20, 1, WOOD[1]);
+      p.rect(7, 4, 12, 3, '#c4453a');
+      p.rect(7, 4, 12, 1, '#ff8a6e');
+      p.rect(6, 7, 14, 19, '#cfe6ee');
+      const n = round(17 * f);
+      if (n) {
+        p.rect(7, 25 - n, 12, n, '#ffd400');
+        p.rect(7, 25 - n, 12, 1, '#fff2a0');
+        for (let i = 0; i < n * 2; i++) p.rect(7 + LL.rnd(i, 3) * 10, 25 - LL.rnd(i, 4) * n, 2, 1, '#c98d1e');
+      }
+      p.rect(7, 8, 1, 16, '#ffffff', 0.8);
+      p.rect(17, 9, 1, 12, '#ffffff', 0.4);
+    });
+  P.jar = () => {
+    const g = G(),
+      j = S.jar(g);
+    if (!j) return P.shop();
+    const u = D.SHOP[j.k],
+      week = S.weekCost(g),
+      no = S.canBuy(g, j.k);
+    const h = UI.open({
+      title: WORDS.sites.theJar,
+      icon: 'jar',
+      w: 40,
+      html: `<div class="row" style="align-items:flex-start"><div class="pic1">${art(j.k)}</div><div class="grow gap"><p class="big">${u.n}</p>${UI.prog(j.have, j.price, 'gold')}<p>${WORDS.sites.ofHavePrice(gbp(j.have), gbp(j.price))}</p><p class="soft-t">${WORDS.sites.aWeekOfHay(gbp(week))}</p>${j.full && no ? `<p class="bad-t">${no}</p>` : ''}</div></div>`,
+      foot:
+        btn('close', WORDS.sites.putItDown, '', 'soft') +
+        '<span class="grow"></span>' +
+        btn('other', WORDS.sites.saveForSomethingElse, '', 'soft') +
+        (j.full && !no ? btn('buy', j.k === 'field' ? WORDS.sites.buyIt : WORDS.sites.buildIt, gbp(u.price)) : ''),
+      on: {
+        other() {
+          h.close();
+          P.shop(u.aisle);
+        },
+        buy() {
+          h.close();
+          build(j.k);
+        }
+      }
+    });
+  };
 
   /* ---------- everything you can save for ---------- */
   P.shop = tab => {
-    const g = G(); const T = [...D.AISLES, 'Your style']; tab = T.includes(tab) ? tab : T.includes(g.tab) ? g.tab : 'Homes'; const order = {};
-    const rank = k => { const no = S.canBuy(g, k); return !no ? 0 : no.startsWith('Costs') ? 1 : S.has(g, k) >= D.SHOP[k].max ? 4 : no.startsWith('Being') ? 2 : 3; }, list = t => order[t] = order[t] || Object.keys(D.SHOP).filter(k => D.SHOP[k].aisle === t).map((k, i) => [rank(k), i, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
-    const card = k => { const u = D.SHOP[k], no = S.canBuy(g, k), own = S.has(g, k), dear = no.startsWith('Costs'), all = own >= u.max, wait = no === 'Being built', b = g.build.find(x => x.k === k), big = u.aisle === 'Places' || u.aisle === 'Luxuries' || u.spec, dim = no && !dear && !all && !wait;
-      const right = wait && b ? 'Ready ' + (b.day - g.day > 1 ? 'in ' + D.NUM[b.day - g.day].toLowerCase() + ' days' : 'tomorrow') : all && u.max > 1 ? 'You have all ' + u.max : no;
-      return `<div class="card ${dim ? 'dim' : ''}"><div class="row" style="align-items:flex-start"><span class="thumb ${big ? 'big2' : ''}">${big ? art(k, 112, 100, .62) : pic(u.pic, .9)}</span><div class="grow"><p class="ttl"><span>${u.n}${own && own < u.max ? ` <span class="soft-t">(you have ${own})</span>` : ''}</span>${no ? `<span class="${dear ? '' : 'soft-t'}">${dear ? gbp(u.price) : right}</span>` : ''}</p><p class="soft-t">${u.d}</p><p class="good-t">${u.gain}</p></div></div>${all || wait && !S.canUndo(g, k) ? '' : `<div class="row end" style="margin-top:.3em">${wait ? btn('undo', 'Change your mind', gbp(u.price) + ' back', 'soft', `data-v="${k}"`) : dim && !u.lux ? '' : btn('save', g.save === k ? 'Saving' : 'Save for it', '', g.save === k ? 'green' : 'soft', `data-v="${k}"`) + (no ? '' : btn('buy', big ? 'Build it' : 'Buy', gbp(u.price), '', `data-v="${k}"`))}</div>`}</div>`; };
-    const h = UI.open({ title: 'Upgrades', icon: 'star', w: 52, on: {} }), show = keep => { g.tab = tab; const j = S.jar(g), style = tab === 'Your style';
-      h.set({ keep, head: `${j ? `<button class="soft jarchip" data-a="jar">${pic('jar', .8)}<span>${gbp(j.have)} of ${gbp(j.price)}</span></button>` : ''}<span class="big">${gbp(Math.floor(g.cash))}</span>`, html: `<div class="tabs">${T.map(t => `<button data-a="tab" data-v="${t}" class="${t === tab ? 'on' : ''}">${t}</button>`).join('')}</div>${LL.Hints.line('save', 'Pick one thing to save for. It goes on the jar by the shed door.')}${style ? P.styleHTML() : `<div class="grid2">${list(tab).map(card).join('')}</div>`}`,
-        on: { jar() { h.close(); P.jar(); }, tab(v) { tab = v; show(); }, save(v) { saveFor(v); show(1); }, undo(v) { S.undo(g, v); A.play('coin'); W.refresh(); M.builders(); show(1); }, buy(v) { build(v); show(1); }, st(v) { const [k, x] = v.split(':'); if ((g.style[k] || D.STYLE_FIRST[k]) === x) return; const c = g.painted === g.day + k ? 0 : 10; if (g.cash < c) return UI.toast('Paint costs £10.', { cls: 'bad', now: 1 }); if (c) S.pay(g, 'Paint and trimmings', -c); g.painted = g.day + k; g.style[k] = x; A.play('tidy'); W.refresh(); show(1); } } });
-      if (style) UI.paintShed(h.pan.querySelector('.shedpic'), g); }; show();
+    const g = G();
+    const T = [...D.AISLES, WORDS.sites.yourStyle];
+    tab = T.includes(tab) ? tab : T.includes(g.tab) ? g.tab : 'Homes';
+    const order = {};
+    const rank = k => {
+        const no = S.canBuy(g, k);
+        return !no ? 0 : no.startsWith('Costs') ? 1 : S.has(g, k) >= D.SHOP[k].max ? 4 : no.startsWith('Being') ? 2 : 3;
+      },
+      list = t =>
+        (order[t] =
+          order[t] ||
+          Object.keys(D.SHOP)
+            .filter(k => D.SHOP[k].aisle === t)
+            .map((k, i) => [rank(k), i, k])
+            .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+            .map(x => x[2]));
+    const card = k => {
+      const u = D.SHOP[k],
+        no = S.canBuy(g, k),
+        own = S.has(g, k),
+        dear = no.startsWith('Costs'),
+        all = own >= u.max,
+        wait = no === WORDS.sim.beingBuilt,
+        b = g.build.find(x => x.k === k),
+        big = u.aisle === 'Places' || u.aisle === 'Luxuries' || u.spec,
+        dim = no && !dear && !all && !wait;
+      const right =
+        wait && b
+          ? 'Ready ' + (b.day - g.day > 1 ? 'in ' + D.NUM[b.day - g.day].toLowerCase() + ' days' : 'tomorrow')
+          : all && u.max > 1
+            ? WORDS.sites.youHaveAll + u.max
+            : no;
+      return `<div class="card ${dim ? 'dim' : ''}"><div class="row" style="align-items:flex-start"><span class="thumb ${big ? 'big2' : ''}">${big ? art(k, 112, 100, 0.62) : pic(u.pic, 0.9)}</span><div class="grow"><p class="ttl"><span>${u.n}${own && own < u.max ? ` <span class="soft-t">${WORDS.sites.youHaveOwn(own)}</span>` : ''}</span>${no ? `<span class="${dear ? '' : 'soft-t'}">${dear ? gbp(u.price) : right}</span>` : ''}</p><p class="soft-t">${u.d}</p><p class="good-t">${u.gain}</p></div></div>${all || (wait && !S.canUndo(g, k)) ? '' : `<div class="row end" style="margin-top:.3em">${wait ? btn('undo', WORDS.sites.changeYourMind, gbp(u.price) + ' back', 'soft', `data-v="${k}"`) : dim && !u.lux ? '' : btn('save', g.save === k ? 'Saving' : WORDS.sites.saveForIt, '', g.save === k ? 'green' : 'soft', `data-v="${k}"`) + (no ? '' : btn('buy', big ? WORDS.sites.buildIt : 'Buy', gbp(u.price), '', `data-v="${k}"`))}</div>`}</div>`;
+    };
+    const h = UI.open({ title: 'Upgrades', icon: 'star', w: 52, on: {} }),
+      show = keep => {
+        g.tab = tab;
+        const j = S.jar(g),
+          style = tab === WORDS.sites.yourStyle;
+        h.set({
+          keep,
+          head: `${j ? `<button class="soft jarchip" data-a="jar">${pic('jar', 0.8)}<span>${WORDS.sites.ofHavePrice(gbp(j.have), gbp(j.price))}</span></button>` : ''}<span class="big">${gbp(Math.floor(g.cash))}</span>`,
+          html: `<div class="tabs">${T.map(t => `<button data-a="tab" data-v="${t}" class="${t === tab ? 'on' : ''}">${t}</button>`).join('')}</div>${LL.Hints.line('save', WORDS.sites.pickOneThingTo)}${style ? P.styleHTML() : `<div class="grid2">${list(tab).map(card).join('')}</div>`}`,
+          on: {
+            jar() {
+              h.close();
+              P.jar();
+            },
+            tab(v) {
+              tab = v;
+              show();
+            },
+            save(v) {
+              saveFor(v);
+              show(1);
+            },
+            undo(v) {
+              S.undo(g, v);
+              A.play('coin');
+              W.refresh();
+              M.builders();
+              show(1);
+            },
+            buy(v) {
+              build(v);
+              show(1);
+            },
+            st(v) {
+              const [k, x] = v.split(':');
+              if ((g.style[k] || D.STYLE_FIRST[k]) === x) return;
+              const c = g.painted === g.day + k ? 0 : 10;
+              if (g.cash < c) return UI.toast(WORDS.sites.paintCostsPounds10, { cls: 'bad', now: 1 });
+              if (c) S.pay(g, WORDS.sites.paintAndTrimmings, -c);
+              g.painted = g.day + k;
+              g.style[k] = x;
+              A.play('tidy');
+              W.refresh();
+              show(1);
+            }
+          }
+        });
+        if (style) UI.paintShed(h.pan.querySelector('.shedpic'), g);
+      };
+    show();
   };
 
   /* ---------- the people doing the work ---------- */
-  const crowd = g => { const met = { keith: 'keith', sam: 'sam2', maureen: 'maureen', tess: 'tess' }, here = k => g.beats[met[k]] && !S.helper(g, k) && !W.npc('h_' + k); return ['keith', 'sam', 'maureen', 'tess'].filter(here); };
-  const TOOL = {}; void TOOL;
+  const crowd = g => {
+    const met = { keith: 'keith', sam: 'sam2', maureen: 'maureen', tess: 'tess' },
+      here = k => g.beats[met[k]] && !S.helper(g, k) && !W.npc('h_' + k);
+    return ['keith', 'sam', 'maureen', 'tess'].filter(here);
+  };
+  const TOOL = {};
+  void TOOL;
   /* who should be out there now, and where: [name, who, x, y, facing, words] */
   const wanted = g => {
-    if (g.opening < 9 || g.min < 555 || g.min > 1005 || S.weather(g).k === 'rain') return []; const l = [], free = crowd(g), who = () => free.shift();
+    if (g.opening < 9 || g.min < 555 || g.min > 1005 || S.weather(g).k === 'rain') return [];
+    const l = [],
+      free = crowd(g),
+      who = () => free.shift();
     if (g.beats.dave2 && !S.helper(g, 'dave')) free.unshift('dave');
-    for (const id of ['meadow', 'field', 'orchard']) { const n = S.landStage(g, id); if (n < 0 || n > 1) continue; const [[ax, ay], [bx, by]] = { meadow: [[1120, 262], [1290, 300]], field: [[560, 672], [360, 676]], orchard: [[1290, 660], [1130, 700]] }[id], a = who(), b = who(); if (a) l.push(['cl0', a, ax, ay, 'r', D.CLEARSAY[a]]); if (b) l.push(['cl1', b, bx, by, 'l', D.CLEARSAY[b]]); break; }
-    const b = S.building(g).find(b => !['poster', 'clock'].includes(b.k)); if (b) { const [x, y] = Ld.at(g, b.k), w = Ld.WIDE[b.k], p = who(), q = who(), yy = b.k === 'play' ? y - 34 : y + 6; if (p) l.push(['bd0', p, x - w * (b.k === 'play' ? .2 : .32), yy, 'u', D.BUILDSAY[p]]); if (q) l.push(['bd1', q, x + w * .5 + (b.k === 'summer' ? -w - 16 : 20), y + 14, b.k === 'summer' ? 'r' : 'l', D.BUILDSAY[q]]); }
-    return l; };
-  M.builders = now => { const g = G(); if (!g || UI.onTitle || M.ending || !W.scene || W.scene.away) return; const l = wanted(g);
-    for (const n of [...W.npcs]) if (n.crew && !l.some(x => x[0] === n.name && x[1] === n.k && hypot(x[2] - n.x, x[3] - n.y) < 6 || x[0] === n.name && n.path)) W.gone(n.name);
-    for (const [nm, k, x, y, d, say] of l) { if (W.npc(nm)) continue; const n = W.person(nm, D.PEOPLE[k], x, y, 'yard'); n.crew = 1; n.k = k; n.dir = d; n.act = 'tend'; n.wait = 3 + random() * 4; n.brain = (n, dt) => { if ((n.wait -= dt) > 0) return; n.act = n.act ? '' : 'tend'; n.wait = n.act ? 4 + random() * 4 : 1.4; if (n.act) { W.puff(n.x + (d === 'l' ? -9 : 9), n.y, 3); if (nm[0] === 'b' && hypot(n.x - me.x, n.y - me.y) < 150) W.sound && W.sound('hammer', n); } }; n.chat = async () => { n.dir = me.x >= n.x ? 'r' : 'l'; n.act = ''; n.wait = 3; me.dir = me.x >= n.x ? 'l' : 'r'; n.said = (n.said ?? g.day) + 1; await UI.talk(k, [(say || ['Lovely day for it.'])[n.said % (say || [1]).length]]); n.dir = d; }; } void now; };
-  const staff = M.staff; M.staff = now => { staff(now); M.builders(now); };
+    for (const id of ['meadow', 'field', 'orchard']) {
+      const n = S.landStage(g, id);
+      if (n < 0 || n > 1) continue;
+      const [[ax, ay], [bx, by]] = {
+          meadow: [
+            [1120, 262],
+            [1290, 300]
+          ],
+          field: [
+            [560, 672],
+            [360, 676]
+          ],
+          orchard: [
+            [1290, 660],
+            [1130, 700]
+          ]
+        }[id],
+        a = who(),
+        b = who();
+      if (a) l.push(['cl0', a, ax, ay, 'r', D.CLEARSAY[a]]);
+      if (b) l.push(['cl1', b, bx, by, 'l', D.CLEARSAY[b]]);
+      break;
+    }
+    const b = S.building(g).find(b => !['poster', 'clock'].includes(b.k));
+    if (b) {
+      const [x, y] = Ld.at(g, b.k),
+        w = Ld.WIDE[b.k],
+        p = who(),
+        q = who(),
+        yy = b.k === 'play' ? y - 34 : y + 6;
+      if (p) l.push(['bd0', p, x - w * (b.k === 'play' ? 0.2 : 0.32), yy, 'u', D.BUILDSAY[p]]);
+      if (q)
+        l.push([
+          'bd1',
+          q,
+          x + w * 0.5 + (b.k === 'summer' ? -w - 16 : 20),
+          y + 14,
+          b.k === 'summer' ? 'r' : 'l',
+          D.BUILDSAY[q]
+        ]);
+    }
+    return l;
+  };
+  M.builders = now => {
+    const g = G();
+    if (!g || UI.onTitle || M.ending || !W.scene || W.scene.away) return;
+    const l = wanted(g);
+    for (const n of [...W.npcs])
+      if (
+        n.crew &&
+        !l.some(
+          x => (x[0] === n.name && x[1] === n.k && hypot(x[2] - n.x, x[3] - n.y) < 6) || (x[0] === n.name && n.path)
+        )
+      )
+        W.gone(n.name);
+    for (const [nm, k, x, y, d, say] of l) {
+      if (W.npc(nm)) continue;
+      const n = W.person(nm, D.PEOPLE[k], x, y, 'yard');
+      n.crew = 1;
+      n.k = k;
+      n.dir = d;
+      n.act = 'tend';
+      n.wait = 3 + random() * 4;
+      n.brain = (n, dt) => {
+        if ((n.wait -= dt) > 0) return;
+        n.act = n.act ? '' : 'tend';
+        n.wait = n.act ? 4 + random() * 4 : 1.4;
+        if (n.act) {
+          W.puff(n.x + (d === 'l' ? -9 : 9), n.y, 3);
+          if (nm[0] === 'b' && hypot(n.x - me.x, n.y - me.y) < 150) W.sound && W.sound('hammer', n);
+        }
+      };
+      n.chat = async () => {
+        n.dir = me.x >= n.x ? 'r' : 'l';
+        n.act = '';
+        n.wait = 3;
+        me.dir = me.x >= n.x ? 'l' : 'r';
+        n.said = (n.said ?? g.day) + 1;
+        await UI.talk(k, [(say || [WORDS.sites.lovelyDayForIt])[n.said % (say || [1]).length]]);
+        n.dir = d;
+      };
+    }
+    void now;
+  };
+  const staff = M.staff;
+  M.staff = now => {
+    staff(now);
+    M.builders(now);
+  };
 
   /* ---------- pulling up brambles. Nobody has to: they will all be gone in two days ---------- */
-  S.pullUp = (g, id, i) => { g.pulled = g.pulled || []; if (g.pulled.includes(id + i)) return 0; g.pulled.push(id + i); S.tick(g, 5); const n = Ld.PULL[id].filter((_, j) => !g.pulled.includes(id + j)).length; if (!n) { g.land[id] = g.day - 2; g.tally.cleared = (g.tally.cleared || 0) + 1; } return n || -1; };
-  const pull = (id, i) => { const g = G(); if (M.working) return; M.working = 1; const [x, y] = Ld.PULL[id][i]; me.dir = me.x > x ? 'l' : 'r'; me.act = 'tend'; me.actT = .5; A.play('dig'); me.done = () => { M.working = 0; const n = S.pullUp(g, id, i); W.puff(x, y, 8); W.sparks(x, y - 8, 8, ['#2f6a3c', '#5fa75a', '#5a2450']); W.refresh(); if (n === -1) { A.play('trophy'); W.confetti(me.x, me.y - 40, 60); M.builders(); UI.toast(`${D.LAND[id].n} is clear. You did that.`, { pic: 'gate', cls: 'good', ms: 4200 }); } M.save(); }; };
+  S.pullUp = (g, id, i) => {
+    g.pulled = g.pulled || [];
+    if (g.pulled.includes(id + i)) return 0;
+    g.pulled.push(id + i);
+    S.tick(g, 5);
+    const n = Ld.PULL[id].filter((_, j) => !g.pulled.includes(id + j)).length;
+    if (!n) {
+      g.land[id] = g.day - 2;
+      g.tally.cleared = (g.tally.cleared || 0) + 1;
+    }
+    return n || -1;
+  };
+  const pull = (id, i) => {
+    const g = G();
+    if (M.working) return;
+    M.working = 1;
+    const [x, y] = Ld.PULL[id][i];
+    me.dir = me.x > x ? 'l' : 'r';
+    me.act = 'tend';
+    me.actT = 0.5;
+    A.play('dig');
+    me.done = () => {
+      M.working = 0;
+      const n = S.pullUp(g, id, i);
+      W.puff(x, y, 8);
+      W.sparks(x, y - 8, 8, ['#2f6a3c', '#5fa75a', '#5a2450']);
+      W.refresh();
+      if (n === -1) {
+        A.play('trophy');
+        W.confetti(me.x, me.y - 40, 60);
+        M.builders();
+        UI.toast(WORDS.sites.isClearYouDid(D.LAND[id].n), { pic: 'gate', cls: 'good', ms: 4200 });
+      }
+      M.save();
+    };
+  };
 
   /* ---------- everything out there that can be tapped ---------- */
-  const IN = { play: 'The play run', workshop: 'Go into the workshop', cottage: 'Go into the cottage', glass: 'Go into the greenhouse', tea: 'Go into the tea room', care: 'Go into the Care Room', barn: 'Go into the barn', class: 'Go into the classroom', summer: "Ivy's summerhouse", band: 'The bandstand', winter: 'Go into the winter garden', farm: 'Go home' };
+  const IN = {
+    play: WORDS.sites.thePlayRun,
+    workshop: WORDS.sites.goIntoTheWorkshop,
+    cottage: WORDS.sites.goIntoTheCottage,
+    glass: WORDS.sites.goIntoTheGreenhouse,
+    tea: WORDS.sites.goIntoTheTea,
+    care: WORDS.sites.goIntoTheCare,
+    barn: WORDS.sites.goIntoTheBarn,
+    class: 'Go into the classroom',
+    summer: WORDS.sites.ivysSummerhouse,
+    band: WORDS.sites.theBandstand,
+    winter: WORDS.sites.goIntoTheWinter,
+    farm: WORDS.sites.goHome
+  };
   P.yardSpots = (g, add) => {
-    if (g.opening < 9) return; const far = (x, y) => Math.abs(me.x - x) > 260 || Math.abs(me.y - y) > 220;
-    const jar = S.jar(g); if (jar) add({ id: 'jar', at: [527, 176], r: 17, label: 'Look at the jar', icon: 'jar', do: P.jar });
-    for (const k of S.signs(g)) { const [x, y] = Ld.sign(g, k); if (far(x, y)) continue; add({ id: 'sg' + k, at: [x, y + 10], r: 28, box: [x - 14, y - 34, 28, 36], label: 'Read the sign', icon: 'heart4', do: () => P.site(k) }); }
-    for (const b of S.building(g)) { if (b.k === 'poster' || b.k === 'clock') continue; const [x, y] = Ld.at(g, b.k), w = Ld.WIDE[b.k]; if (far(x, y)) continue; add({ id: 'bd' + b.k, at: [x, y + 12], r: 30, box: [x - w / 2, y - 30, w, 30], label: 'See how it is going', icon: 'tools', do: () => P.going(b.k) }); }
-    for (const id in Ld.PULL) { const n = S.landStage(g, id); if (n < 0 || n > 1) continue; Ld.PULL[id].forEach(([x, y], i) => { if ((g.pulled || []).includes(id + i) || far(x, y)) return; add({ id: 'pl' + id + i, at: [x, y + 6], r: 26, box: [x - 16, y - 20, 32, 20], label: 'Pull it up', icon: 'hand', do: () => pull(id, i) }); }); }
-    for (const k in IN) { if (!S.has(g, k) || SPEC.includes(k) && !Ld.at(g, k)) continue; const [x, y] = Ld.at(g, k), w = Ld.WIDE[k], bow = g.ribbon && g.ribbon[k], at = k === 'play' ? [x, y + 14] : [x, y + 12]; if (far(...at)) continue; add({ id: 'go' + k, at, r: 30, first: bow ? 1 : 0, box: k === 'play' ? [1090, 272, 240, 154] : [x - w / 2, y - 40, w, 42], label: bow ? 'Undo the ribbon' : IN[k], icon: bow ? 'star' : k === 'play' ? 'run' : 'door', cls: bow ? 'red' : '', do: () => bow ? P.ribbon(k) : P.place(k) }); }
+    if (g.opening < 9) return;
+    const far = (x, y) => Math.abs(me.x - x) > 260 || Math.abs(me.y - y) > 220;
+    const jar = S.jar(g);
+    if (jar) add({ id: 'jar', at: [527, 176], r: 17, label: WORDS.sites.lookAtTheJar, icon: 'jar', do: P.jar });
+    for (const k of S.signs(g)) {
+      const [x, y] = Ld.sign(g, k);
+      if (far(x, y)) continue;
+      add({
+        id: 'sg' + k,
+        at: [x, y + 10],
+        r: 28,
+        box: [x - 14, y - 34, 28, 36],
+        label: WORDS.sites.readTheSign,
+        icon: 'heart4',
+        do: () => P.site(k)
+      });
+    }
+    for (const b of S.building(g)) {
+      if (b.k === 'poster' || b.k === 'clock') continue;
+      const [x, y] = Ld.at(g, b.k),
+        w = Ld.WIDE[b.k];
+      if (far(x, y)) continue;
+      add({
+        id: 'bd' + b.k,
+        at: [x, y + 12],
+        r: 30,
+        box: [x - w / 2, y - 30, w, 30],
+        label: WORDS.sites.seeHowItIs,
+        icon: 'tools',
+        do: () => P.going(b.k)
+      });
+    }
+    for (const id in Ld.PULL) {
+      const n = S.landStage(g, id);
+      if (n < 0 || n > 1) continue;
+      Ld.PULL[id].forEach(([x, y], i) => {
+        if ((g.pulled || []).includes(id + i) || far(x, y)) return;
+        add({
+          id: 'pl' + id + i,
+          at: [x, y + 6],
+          r: 26,
+          box: [x - 16, y - 20, 32, 20],
+          label: WORDS.sites.pullItUp,
+          icon: 'hand',
+          do: () => pull(id, i)
+        });
+      });
+    }
+    for (const k in IN) {
+      if (!S.has(g, k) || (SPEC.includes(k) && !Ld.at(g, k))) continue;
+      const [x, y] = Ld.at(g, k),
+        w = Ld.WIDE[k],
+        bow = g.ribbon && g.ribbon[k],
+        at = k === 'play' ? [x, y + 14] : [x, y + 12];
+      if (far(...at)) continue;
+      add({
+        id: 'go' + k,
+        at,
+        r: 30,
+        first: bow ? 1 : 0,
+        box: k === 'play' ? [1090, 272, 240, 154] : [x - w / 2, y - 40, w, 42],
+        label: bow ? WORDS.sites.undoTheRibbon : IN[k],
+        icon: bow ? 'star' : k === 'play' ? 'run' : 'door',
+        cls: bow ? 'red' : '',
+        do: () => (bow ? P.ribbon(k) : P.place(k))
+      });
+    }
   };
   /* ribbons on things that are not out in the yard are undone when you first see them */
-  P.siteNews = e => { const u = D.SHOP[e.b], n = u.n, are = /s$/.test(n) ? ' are ready.' : ' is ready.'; A.play('hammer'); W.refresh(); const yard = Ld.AT[e.b] || SPEC.includes(e.b); UI.toast(n + are + (yard && G().ribbon && G().ribbon[e.b] ? ' Go and see.' : D.READY[e.b] ? ' ' + D.READY[e.b] : ''), { pic: u.pic, cls: 'good', ms: 4400 }); if (!yard && G().ribbon) delete G().ribbon[e.b]; if (!W.scene.inside) W.confetti(480, 120, 24); };
-  P.landNews = e => { let [a, b] = D.LANDSAY[e.id]; const w = ['keith', 'maureen'].filter(k => G().beats[k]).map(S.nm); if (e.id === 'meadow') b += w.length > 1 ? ` ${UI.list(w)} have brought rakes.` : w.length ? ` ${w[0]} has brought a rake.` : ' You could pull a few up yourself.'; W.refresh(); M.builders(); UI.toast(a + ' ' + b, { pic: 'gate', cls: 'good', ms: 5200, sound: 'yes' }); };
-  void row; void cap; void low; void INK; void min;
+  P.siteNews = e => {
+    const u = D.SHOP[e.b],
+      n = u.n,
+      are = /s$/.test(n) ? WORDS.sites.areReady : WORDS.sites.isReady;
+    A.play('hammer');
+    W.refresh();
+    const yard = Ld.AT[e.b] || SPEC.includes(e.b);
+    UI.toast(
+      n + are + (yard && G().ribbon && G().ribbon[e.b] ? WORDS.sites.goAndSee : D.READY[e.b] ? ' ' + D.READY[e.b] : ''),
+      { pic: u.pic, cls: 'good', ms: 4400 }
+    );
+    if (!yard && G().ribbon) delete G().ribbon[e.b];
+    if (!W.scene.inside) W.confetti(480, 120, 24);
+  };
+  P.landNews = e => {
+    let [a, b] = D.LANDSAY[e.id];
+    const w = ['keith', 'maureen'].filter(k => G().beats[k]).map(S.nm);
+    if (e.id === 'meadow')
+      b +=
+        w.length > 1
+          ? WORDS.sites.haveBroughtRakesList(UI.list(w))
+          : w.length
+            ? WORDS.sites.hasBroughtARake(w[0])
+            : WORDS.sites.youCouldPullA;
+    W.refresh();
+    M.builders();
+    UI.toast(a + ' ' + b, { pic: 'gate', cls: 'good', ms: 5200, sound: 'yes' });
+  };
+  void row;
+  void cap;
+  void low;
+  void INK;
+  void min;
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

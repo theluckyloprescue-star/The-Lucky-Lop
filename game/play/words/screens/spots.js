@@ -1,0 +1,33 @@
+/* Things you can tap in the yard.
+   Change anything between the quote marks. Leave the ${...} parts: the game puts a name or a number there */
+(globalThis.WORDS = globalThis.WORDS || {}).spots = {
+  theVillageBand: 'The village band',
+  theyWillStopWhen: "They'll stop when they're tired.",
+  theyAreNotTired: "They're not tired.",
+  musicFromTheOrchard: 'Music, from the orchard. It must be Sunday.',
+  thePebblePath: 'The pebble path',
+  aGoodHome: 'A good home',
+  afterADay: 'after a day',
+  oneForEveryRabbit: 'One for every rabbit who went home. The children who come to visit paint them.',
+  putItBack: 'Put it back',
+  thenAndNow: 'Then and now',
+  aNewColour: 'A new colour',
+  howItIsNow: 'How it is now',
+  thatWillDo: "That'll do",
+  paintCostsPounds10: 'Paint costs £10.',
+  itWillNotTake: goes => `${goes}? It won't take long.`,
+  anotherDay: 'Another day',
+  itCanWait: 'It can wait',
+  itIsGettingDark: "It's getting dark",
+  enoughForToday: 'Enough for today',
+  readTheNote: 'Read the note',
+  lookAtThePebbles: 'Look at the pebbles',
+  appleOneForEvery: (a, b) => `${a} apple ${b}. One for every ten good homes.`,
+  thereAreApplesA: 'There are apples. A small piece is a treat. A whole one is a mistake.',
+  allOfItIn: 'All of it in flower. You can hear the bees from the bench.',
+  itWasNothingBut: 'It was nothing but brambles here.',
+  oneDay: 'One day',
+  aGoodFamily: 'a good family',
+  withYouAndHome: (name, b, c) => `${name}. ${b} with you, and home with ${c} ever since.`,
+  anEmptyFrameSomebody: 'An empty frame. Somebody will fill it.'
+};

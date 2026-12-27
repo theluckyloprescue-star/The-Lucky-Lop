@@ -1,0 +1,32 @@
+/* Setting your prices.
+   Change anything between the quote marks. Leave the ${...} parts: the game puts a name or a number there */
+(globalThis.WORDS = globalThis.WORDS || {}).prices = {
+  adoptionFee: 'Adoption fee',
+  forEachRabbit: 'for each rabbit',
+  aCupcake: 'A cupcake',
+  aSliceOfCake: 'A slice of cake',
+  aWholeCake: 'A whole cake',
+  oddsAndEnds: 'Odds and ends',
+  aHandmadeCard: 'A handmade card',
+  aPaintedPot: 'A painted pot',
+  aPotOfHerbs: 'A pot of herbs',
+  aStringOfBunting: 'A string of bunting',
+  aRabbitToy: 'A rabbit toy',
+  aTicket: 'A ticket',
+  forEachPerson: 'for each person',
+  teaAndABiscuit: 'Tea and a biscuit',
+  fReadAboutThe: '{f} read about the fee, and went to look somewhere else.',
+  fRangToAsk: "{f} rang to ask what it costs. They said they'd think about it.",
+  fWantedToWrite: "{f} wanted to write in. They couldn't manage the fee.",
+  peopleThinkTheAdoption: 'People think the adoption fee is too high',
+  peopleAreTalkingAbout: f => `People are talking about the fee. £${f} is a lot to ask.`,
+  atPoundsSomePeople: f => `At £${f}, some people are writing in without thinking first.`,
+  thereIsEnoughIn: "There's enough in the jar for ",
+  goodRangeToMoney: (money, money2) => `Good range: ${money} to ${money2}`,
+  keepThesePrices: 'Keep these prices',
+  keepThisPrice: 'Keep this price',
+  nextOne: 'Next one',
+  setAPriceThe: 'Set a price. The green part is a good range.',
+  changeAPriceWhenever: 'Change a price whenever you like. People notice within a few days.',
+  nothingToPriceYet: 'Nothing to price yet. The first family, or the first stall, will need one.'
+};

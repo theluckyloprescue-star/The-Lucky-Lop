@@ -1,0 +1,31 @@
+/* New land and the buildings on it.
+   Change anything between the quote marks. Leave the ${...} parts: the game puts a name or a number there */
+(globalThis.WORDS = globalThis.WORDS || {}).land = {
+  stillBeingCleared: 'Still being cleared',
+  notBuiltYet: 'Not built yet',
+  tooWetToday: 'Too wet today',
+  tooHotToday: 'Too hot today',
+  tooColdToday: 'Too cold today',
+  notHere: 'Not here',
+  lookingAfterBabies: 'Looking after babies',
+  poorlyNotToday: 'Poorly. Not today',
+  restingAfterTheVet: 'Resting after the vet',
+  needsTheVetFirst: 'Needs the vet first',
+  needsTreatmentFirst: 'Needs treatment first',
+  onlyJustArrived: 'Only just arrived',
+  hasBeenOutToday: 'Has been out today',
+  tooLateToday: 'Too late today',
+  needsTheWorkshop: 'Needs the workshop',
+  thatIsEnoughFor: "That's enough for today",
+  costsPounds1: 'Costs £1',
+  bakingAndCraftThings: 'Baking and craft things',
+  onceAWeekIs: 'Once a week is plenty',
+  finishTheMorningRound: 'Finish the morning round first',
+  costsPounds4: 'Costs £4',
+  teaRoomMilkAnd: 'Tea room, milk and biscuits',
+  teaRoom: 'Tea room',
+  noSchoolToday: 'No school today',
+  morningsOnly: 'Mornings only',
+  notToday: 'Not today',
+  paintAndTrimmings: 'Paint and trimmings'
+};
