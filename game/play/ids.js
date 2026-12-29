@@ -12,7 +12,7 @@
     test: 1,
     now: 0,
     play: 0,
-    dev: 1,
-    demo: 10
+    demo: 10,
+    dev: 1
   };
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);
