@@ -58,7 +58,7 @@
   ];
 
   const rab = (g, f) => {
-    const l = g.rab.filter(r => !r.away && !r.kits && f(r));
+    const l = g.rab.filter(r => !r.away && !r.kits && !r.q && f(r));
     return l.length ? l[(g.day * 7) % l.length] : null;
   };
   D.TWISTS = [
@@ -96,7 +96,7 @@
       why: "It's raining, and the roof's older than you are",
       c: (g, S) => S.weather(g).k === 'rain' && !S.has(g, 'insulation') && S.pen(g, 'Q') && g.day > 12,
       say: [
-        "There's a drip in the shed, love. It's landing right on the quiet pen.",
+        "There's a drip in the shed, love. It's landing right on the quarantine pen.",
         "It's got quite a nice beat to it. But still."
       ],
       opts: [
@@ -750,7 +750,7 @@
       gap: 13,
       title: 'Olu is full',
       why: 'Other rescues help you. Sometimes it goes the other way',
-      c: (g, S) => S.freePens(g).length >= 1 && g.fav <= 2,
+      c: (g, S) => S.room1(g) && g.fav <= 2,
       say: [
         "I've got fourteen pens and sixteen rabbits, and I'm not going to tell you where the other two are sleeping.",
         'Could you take one off me? This one needs a bit of extra looking after.'
@@ -827,7 +827,7 @@
         {
           tone: 'kind',
           you: 'Quick, bring it in.',
-          small: 'Needs a pen, or the spare crate. Very frightened',
+          small: 'Needs the quarantine pen. Very frightened',
           them: [[0, "You keep the note. You couldn't say why."]],
           fx: {
             mind: { femi: ['box', 5] },

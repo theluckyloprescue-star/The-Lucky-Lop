@@ -1,105 +1,140 @@
-/* The Lucky Lop: gentle hints. One short line at a time, the first time something matters, and never again.
-   The clock waits while one is showing, but you can keep moving. Any tap sends it away, and so does doing the thing */
+/* The Lucky Lop: reminders. A few words in a bubble, for something you've been shown but haven't done for a week.
+   They never stop the game, and there's one a day at most. The boxes that explain things the first time are in www/help.js.
+   Tapping it sends it away, and so does doing the thing. Otherwise it stays long enough to read */
 (LL => {
   const M = LL.Main,
     W = LL.World,
     UI = LL.UI,
     S = globalThis.Sim,
     P = W.player,
-    { min, max, round, hypot } = Math;
+    { min, max, round } = Math;
   const H = (LL.Hints = { on: null }),
-    G = () => M.g;
+    G = () => M.g,
+    WEEK = 7;
   let rest = 0,
     el = null,
-    start = null,
     shown = 0,
-    finger = matchMedia('(pointer: coarse)').matches;
+    touch = matchMedia('(pointer: coarse)').matches;
   addEventListener(
     'pointerdown',
     e => {
-      finger = e.pointerType !== 'mouse';
-      if (H.on && shown > 0.5) H.hide();
+      touch = e.pointerType !== 'mouse';
+      /* a tap to walk somewhere doesn't take it away before you've had time to read it */
+      if (H.on && (shown > 6 || (shown > 0.5 && el && el.contains(e.target)))) H.hide();
     },
     true
   );
   addEventListener(
     'keydown',
     e => {
-      if (e.key && e.key.startsWith('Arrow')) finger = false;
+      if (e.key && e.key.startsWith('Arrow')) touch = false;
     },
     true
   );
+  /* fingers or a mouse, whichever was used last */
+  H.finger = () => touch;
 
   const jobs = g => g.pens.reduce((n, p) => n + S.jobs(g, p).length, 0),
-    others = g => g.rab.filter(r => !r.away && !S.away(r)),
     spot = id => UI.spot && UI.spot.id.startsWith(id);
-  /* at: what the bubble points to. A button, or a place in the yard. know: they have clearly worked it out already */
+  /* box: the help box that explained it. No reminder comes before that. at: what the bubble points to, a button or a place in the yard.
+     once: said one time only, to somebody who's never found it */
   H.LIST = [
     {
-      k: 'walk',
-      t: () => (finger ? WORDS.hints.tapWhereYouWant : WORDS.hints.clickWhereYouWant),
-      when: g => g.opening === 1 && M.task && !M.cut,
-      done: () => hypot(P.x - start.x, P.y - start.y) > 26,
-      at: () => [P.x, P.y - 44],
-      know: g => g.day > 1
+      k: 'quiet',
+      box: 'jobs',
+      once: 1,
+      t: () => WORDS.hints.sitOnTheBench,
+      /* nothing on the list that matters, and time to spare */
+      when: g =>
+        W.scene.id === 'yard' && !jobs(g) && g.min < S.DUSK - 30 && !S.todo(g).some(t => t.u) && !g.met.r_quiet,
+      done: () => P.act === 'sit',
+      at: () => [560, 312]
+    },
+    {
+      k: 'sat',
+      box: 'hearts',
+      t: () => WORDS.hints.sitWithSomebody,
+      when: g => spot('pen') && UI.spot.watch && LL.Help.here(g).some(r => r.hearts < 3),
+      at: () => '.act'
+    },
+    {
+      k: 'sip',
+      box: 'cup',
+      t: () => WORDS.hints.theMugIsLow,
+      when: g => g.you < 42 && g.min < 1140,
+      done: () => P.act === 'sit',
+      at: () => '.you'
+    },
+    {
+      k: 'home',
+      box: 'lock',
+      t: () => WORDS.hints.lockUpWhenYou,
+      when: g => g.min >= 1080 && g.min < 1230 && !jobs(g) && !g.q.some(e => e.k === 'ring'),
+      /* over the shed door, or over the key if you're inside */
+      at: () => (W.scene.id === 'yard' ? [480, 88] : [172, 58])
+    },
+    {
+      k: 'gifts',
+      box: 'gifts',
+      t: () => WORDS.hints.theFlagIsUp,
+      when: g => g.dona && W.scene.id === 'yard',
+      done: g => !g.dona,
+      at: () => [LL.Land.BOX[0], LL.Land.BOX[1] - 34]
+    },
+    {
+      k: 'orders',
+      box: 'order',
+      t: () => WORDS.hints.theShelvesAreLow,
+      when: g => W.scene.id === 'yard' && Object.keys(globalThis.LD.SUP).some(k => S.supLow(g, k) && !S.coming(g, k)),
+      at: () => [LL.Land.STORE[0], LL.Land.STORE[1] - 54]
     },
     {
       k: 'hold',
-      t: () => WORDS.hints.pressTheButtonFor,
-      when: g => g.opening >= 5 && spot('pen') && UI.spot.n > 1,
-      done: g => jobs(g) < start.jobs,
-      at: () => '.act button:last-child',
-      know: g => g.day > 3
+      box: 'pen',
+      once: 1,
+      t: () => WORDS.hints.holdTheButton,
+      when: g => g.day > 4 && spot('pen') && UI.spot.n > 1 && !UI.spot.snap,
+      done: () => M.held,
+      at: () => '.act button:last-child'
     },
     {
-      k: 'hearts',
-      t: () => WORDS.hints.heartsAreTrustSit,
-      when: g => g.opening >= 9 && others(g).some(r => r.hearts < 3) && spot('pen') && !UI.spot.n && !spot('penivy'),
-      done: () => 0,
-      at: () => '.act button:last-child',
-      know: g => g.stats.sat > 2 && g.rab.some(r => r.sat)
-    },
-    {
-      k: 'cup',
-      t: () => WORDS.hints.theMugIsYour,
-      when: g => g.opening >= 9 && g.you < 42 && g.min < 1140,
-      done: () => P.act === 'sit',
-      at: () => '.you',
-      know: g => g.day > 12
-    },
-    {
-      k: 'jobs',
-      t: () => WORDS.hints.thisIsYourList,
-      when: g => g.opening >= 9 && g.day >= 2 && document.querySelectorAll('#hud .jobs button').length > 1,
-      done: () => 0,
-      at: () => '.jobs button',
-      know: g => g.day > 4
-    },
-    {
-      k: 'lock',
-      t: () => WORDS.hints.lockUpWhenYou,
-      when: g => g.opening >= 9 && g.min >= 1080 && !jobs(g) && !g.q.some(e => e.k === 'ring'),
-      done: () => 0,
-      at: () => '.when',
-      know: g => g.day > 3
+      k: 'line',
+      box: 'jobs',
+      once: 1,
+      t: () => WORDS.hints.tapALine,
+      when: g => g.day > 5 && document.querySelectorAll('#hud .jobs button').length > 1,
+      at: () => '.jobs'
     }
   ];
-  H.add = l => H.LIST.push(...l);
 
-  /* never while somebody is talking, a page is open, the phone is ringing or somebody is poorly */
-  const quiet = g =>
-    !UI.busy() &&
-    !M.cut &&
-    !UI.onTitle &&
-    !document.querySelector('#toasts > *') &&
-    !g.call &&
-    !g.rab.some(r => r.ill && !r.ill.vet) &&
-    !W.npcs.some(n => n.first);
+  /* the last day each thing was done. A rescue from before this counts from the day it's opened */
+  H.did = k => {
+    const g = G();
+    if (g && g.did) g.did[k] = g.day;
+  };
+  const watch = g => {
+    const d = (g.did = g.did || { from: g.day, n: {} }),
+      now = { sat: g.stats.sat, orders: g.stats.orders || 0, gifts: g.stats.gifts || 0 };
+    for (const k in now) {
+      if (d.n[k] !== undefined && d.n[k] !== now[k]) d[k] = g.day;
+      d.n[k] = now[k];
+    }
+    if (g.tea || g.rested === g.day) d.sip = g.day;
+    if (g.rested === g.day) d.quiet = g.day;
+    return d;
+  };
+  const due = (g, d, h) =>
+    LL.Help.seen(g, h.box) &&
+    (h.once
+      ? !d[h.k] && !g.met['r_' + h.k]
+      : g.day - (d[h.k] || d.from) >= WEEK &&
+        g.day - (g.met['r_' + h.k] || -WEEK) >= WEEK &&
+        g.day - (g.met['b_' + h.box] || 0) >= WEEK);
+
   H.show = h => {
     const g = G();
-    g.met['h_' + h.k] = g.day;
-    g.hinted = [g.day, (g.hinted && g.hinted[0] === g.day ? g.hinted[1] : 0) + 1];
-    start = { x: P.x, y: P.y, jobs: jobs(g) };
+    g.met['r_' + h.k] = g.day;
+    g.nudged = g.day;
     shown = 0;
     H.on = h;
     el = document.getElementById('hint');
@@ -107,11 +142,11 @@
     el.className = 'on';
     place();
     LL.Audio.play('hint');
+    if (UI.heard) UI.heard('', h.t());
   };
   H.hide = () => {
     if (!H.on) return;
     H.on = null;
-    rest = 9;
     if (el) el.className = '';
   };
   const place = () => {
@@ -147,30 +182,19 @@
   };
   H.step = dt => {
     const g = G();
-    if (!g) return H.hide();
+    if (!g || UI.onTitle) return H.hide();
     if (H.on) {
       shown += dt;
-      if (UI.busy() || M.cut || shown > 11 || (shown > 0.8 && H.on.done(g))) return H.hide();
+      if (UI.busy() || M.cut || shown > 14 || (shown > 2.5 && H.on.done && H.on.done(g))) return H.hide();
       return place();
     }
-    if ((rest -= dt) > 0 || UI.set.hints === 0) return;
-    rest = 0.4;
-    if ((g.hinted && g.hinted[0] === g.day && g.hinted[1] >= 3) || !quiet(g)) return;
-    for (const h of H.LIST) {
-      if (g.met['h_' + h.k]) continue;
-      if (h.know(g)) {
-        g.met['h_' + h.k] = g.day;
-        continue;
-      }
-      if (h.when(g)) return H.show(h);
-    }
-  };
-  /* the same thing, as one line at the top of a page */
-  H.line = (k, t) => {
-    const g = G();
-    if (!g || UI.set.hints === 0 || (g.met['h_' + k] && g.met['h_' + k] !== g.day)) return '';
-    g.met['h_' + k] = g.day;
-    return `<p class="tip">${UI.pic('star', 0.8)}<span>${t}</span></p>`;
+    if ((rest -= dt) > 0) return;
+    rest = 0.5;
+    if (g.opening < 9) return;
+    const d = watch(g);
+    if (UI.set.hints === 0 || g.nudged === g.day || !LL.Help.quiet(g) || LL.Help.since() < 30) return;
+    const h = H.LIST.find(h => due(g, d, h) && h.when(g));
+    if (h) H.show(h);
   };
   H.reset = () => {
     H.on = null;

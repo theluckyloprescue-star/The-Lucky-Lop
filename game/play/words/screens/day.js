@@ -3,7 +3,7 @@
 (globalThis.WORDS = globalThis.WORDS || {}).day = {
   hayFromFree: free => `Hay from ${free}`,
   aDelivery: 'A delivery',
-  theVetComesTo: 'Rebecca, the vet, comes to look round',
+  theVetComesTo: 'The vet comes to look round',
   hereToTakeSomebody: ': here to take somebody home',
   leaveByNGoAt: (n, goAt) => `${n}. Leave by ${goAt}`,
   theNeuteringMorningLeave: 'The neutering morning. Leave by 11:30',

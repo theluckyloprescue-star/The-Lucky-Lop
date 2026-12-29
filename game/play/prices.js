@@ -12,61 +12,59 @@
     D = globalThis.LD,
     Gd = LL.goods;
   const { round, min, max, sin, floor } = Math,
+    clamp = (v, a, b) => max(a, min(b, v)),
     { pic, face } = UI,
     G = () => M.g;
   const money = (LL.money = v => (v < 1 ? round(v * 100) + 'p' : '£' + (v % 1 ? v.toFixed(2) : v)));
 
-  /* ---------- what people make of it: five faces, and five coins ---------- */
-  /* at a stall: who would buy, and what it all comes to. For the fee: who would write in, and who has thought it through */
+  /* ---------- what people make of it: five faces, and a few words ---------- */
+  /* at a stall: who would buy. For the fee: who would write in, and who has thought it through. It never says what it all comes to: that's for you to weigh up */
   const crowd = (k, v) => {
-    const m = S.priceMood(k, v),
+    const g = G(),
+      m = S.priceMood(g, k, v),
       fee = k === 'fee';
-    if (fee) {
-      const c = max(1, round(v / 20));
-      return { yes: [2, 4, 5, 3, 1][m], hm: [3, 1, 0, 0, 0][m], coins: min(5, c) };
-    }
-    const mid = (D.PRICES[k].a + D.PRICES[k].b) / 2,
-      r = v / mid,
-      sell = r < 1 ? 1 : max(0.04, S.willSellAt(r));
-    return {
-      yes: max(sell < 0.3 ? 0 : 1, round(sell * 5)),
-      hm: sell < 0.97 && sell > 0.3 ? 1 : 0,
-      coins: min(5, max(1, round(S.worth(r) * 4.6)))
-    };
+    if (fee) return { yes: [2, 3, 5, 3, 1][m], hm: [3, 2, 0, 0, 0][m] };
+    const sell = S.willSellAt(g, v / S.fair(g, k));
+    return { yes: max(sell < 0.3 ? 0 : 1, round(sell * 5)), hm: sell < 0.9 && sell > 0.3 ? 1 : 0 };
   };
   const people = (k, v) => {
     const c = crowd(k, v),
+      m = S.priceMood(G(), k, v),
       l = [];
     for (let i = 0; i < 5; i++)
       l.push(
         `<span class="cust ${i < c.yes ? 'yes' : i < c.yes + c.hm ? 'hm' : 'gone'}">${face(M.famLook(i * 5 + 2), 0.42)}<b>${i < c.yes ? '' : i < c.yes + c.hm ? '?' : ''}</b></span>`
       );
-    return `<span class="crowd">${l.join('')}</span><span class="coins" role="img" aria-label="${c.coins} of 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < c.coins ? 'on' : ''}">${pic('coin')}</i>`).join('')}</span>`;
+    return `<span class="crowd">${l.join('')}</span><span class="risk z${m}">${D.PRICEWORD[k === 'fee' ? 'fee' : 'sell'][m]}</span>`;
   };
 
   /* ---------- the card with the price on it ---------- */
   const track = k => {
     const p = D.PRICES[k],
-      at = v => ((v - p.lo) / (p.hi - p.lo)) * 100,
-      v = S.priceOf(G(), k);
-    return `<div class="track" data-t="${k}"><i class="ok" style="left:${at(p.a)}%;width:${at(p.b) - at(p.a)}%"></i><i class="now" style="left:${at(v)}%"></i><span class="lo">${money(p.lo)}</span><span class="mid1" style="left:${max(24, min(76, at((p.a + p.b) / 2)))}%">${WORDS.prices.goodRangeToMoney(money(p.a), money(p.b))}</span><span class="hi">${money(p.hi)}</span></div>`;
+      at = v => clamp(((v - p.lo) / (p.hi - p.lo)) * 100, 0, 100),
+      /* half a step wider on each side, so the marker is never half in one colour and half in the next */
+      z = S.zones(G(), k),
+      snap = (x, up) => (up ? floor(x / p.step + 0.001) + 0.5 : Math.ceil(x / p.step - 0.001) - 0.5) * p.step,
+      e = [p.lo, snap(z[0]), snap(z[1]), snap(z[2], 1), snap(z[3], 1), p.hi].map(at);
+    return `<div class="track" data-t="${k}">${[0, 1, 2, 3, 4].map(i => `<i class="z${i}" style="left:${e[i]}%;width:${e[i + 1] - e[i]}%"></i>`).join('')}<i class="now" style="left:${at(S.priceOf(G(), k))}%"></i><span class="lo">${money(p.lo)}</span><span class="hi">${money(p.hi)}</span></div>`;
   };
   const card = (k, o) => {
     const p = D.PRICES[k],
       v = S.priceOf(G(), k),
       last = !o.keys.some(x => !o.seen.has(x));
-    return `<div class="pcard"><div class="p1"><span class="grow"><b>${p.n}</b> <small>${p.per || ''}</small></span><span class="step2">${C.btn('less', '-', v <= p.lo ? 'off' : '')}<b class="num">${money(v)}</b>${C.btn('more', '+', v >= p.hi ? 'off' : '')}</span></div>${track(k)}<div class="p2">${face(p.who, 0.5)}<span class="grow said">${S.priceSay(k, v)}</span><span class="look">${people(k, v)}</span>${C.btn('keep', last ? (o.keys.length > 1 ? WORDS.prices.keepThesePrices : WORDS.prices.keepThisPrice) : WORDS.prices.nextOne, 'main')}</div></div>`;
+    return `<div class="pcard"><div class="p1"><span class="grow"><b>${p.n}</b> <small>${p.per || ''}</small></span><span class="step2">${C.btn('less', '-', v <= p.lo ? 'off' : '')}<b class="num">${money(v)}</b>${C.btn('more', '+', v >= p.hi ? 'off' : '')}</span></div>${track(k)}<div class="p2">${face(p.who, 0.5)}<span class="grow said">${S.priceSay(G(), k, v)}</span><span class="look">${people(k, v)}</span>${C.btn('keep', last ? (o.keys.length > 1 ? WORDS.prices.keepThesePrices : WORDS.prices.keepThisPrice) : WORDS.prices.nextOne, 'main')}</div></div>`;
   };
 
   /* keys: which prices. Resolves when they are kept */
   C.prices = (keys, kind) =>
     new Promise(done => {
       const g = G(),
-        o = { keys, seen: new Set(), cls: 'prices' };
+        o = { keys, seen: new Set(), cls: 'prices', help: 'price' };
+      /* only what the bar's asking about now: anything you've been past still has a price, and can be tapped to go back to it */
       let k = keys.find(x => S.tag(g, x) === undefined) || keys[0],
         bump = 0;
       for (const x of keys)
-        if (S.tag(g, x) === undefined) S.setPrice(g, x, S.priceStart(x));
+        if (S.tag(g, x) === undefined) S.setPrice(g, x, S.priceStart(g, x));
         else o.seen.add(x);
       o.seen.add(k);
       const place = (w, i) =>
@@ -79,10 +77,8 @@
           const e = document.querySelector('#close .pcard');
           o.room = e ? (UI.view.h - e.offsetHeight) / UI.view.s - 8 : 0;
         };
-      const tip = LL.Hints.line('price', WORDS.prices.setAPriceThe);
       o.ui = () =>
         (kind === 'fee' ? `<div class="c-tr"><div class="say1" style="max-width:17em">${D.FEEFACT}</div></div>` : '') +
-        (tip ? `<div class="c-tl">${tip}</div>` : '') +
         card(k, o);
       const turn = d => {
         const p = D.PRICES[k],
@@ -90,18 +86,38 @@
         S.setPrice(g, k, was + d * p.step);
         if (S.priceOf(g, k) === was) return;
         bump = 0.25;
-        const m = S.priceMood(k, S.priceOf(g, k)),
-          m0 = S.priceMood(k, was);
+        const m = S.priceMood(g, k, S.priceOf(g, k)),
+          m0 = S.priceMood(g, k, was);
         A.play(m === 2 && m0 !== 2 ? 'yes' : 'tick1');
         ui();
       };
-      const next = () => {
+      let sure = 0;
+      const next = async () => {
         const n = keys.find(x => !o.seen.has(x));
         if (n) {
           k = n;
           o.seen.add(n);
           bump = 0.25;
           return ui();
+        }
+        /* a price that stays for good is worth being sure of */
+        const l = keys.filter(S.kept);
+        if (l.length) {
+          if (sure) return;
+          sure = 1;
+          const v = await UI.ask(
+            l.length > 1 ? WORDS.prices.theseStay : WORDS.prices.thisStays,
+            l
+              .map(
+                x =>
+                  `<b>${D.PRICES[x].n}: ${money(S.priceOf(g, x))}.</b> <span class="soft-t">${S.priceSay(g, x, S.priceOf(g, x))}</span>`
+              )
+              .join('<br>') + `</p><p>${l.length > 1 ? WORDS.prices.youCantChangeThem : WORDS.prices.youCantChangeIt}`,
+            [[l.length > 1 ? WORDS.prices.keepThesePrices : WORDS.prices.keepThisPrice], [WORDS.prices.changeItNow]],
+            { icon: 'coin', w: 34 }
+          );
+          sure = 0;
+          if (v !== 0) return;
         }
         M.save();
         A.play('coin');
@@ -171,52 +187,11 @@
   P.priceFirst = async (keys, kind) => {
     const l = S.unset(G(), keys);
     if (!l.length) return 1;
-    await C.prices(kind === 'made' ? l : keys, kind);
+    /* what you've made keeps its price, so only the new ones are asked about */
+    await C.prices(keys.some(S.kept) ? l : keys, kind);
     return 1;
   };
 
-  /* ---------- every price you have set, on one page ---------- */
-  const kindOf = k =>
-    k === 'fee'
-      ? 'fee'
-      : k === 'night'
-        ? 'night'
-        : k === 'tea'
-          ? 'tea'
-          : k === 'bits'
-            ? 'boot'
-            : ['cup', 'slice', 'whole'].includes(k)
-              ? 'cake'
-              : 'made';
-  P.prices = (h, page, back) => {
-    const g = G(),
-      l = Object.keys(D.PRICES).filter(k => S.tag(g, k) !== undefined);
-    page(
-      'Prices',
-      'coin',
-      l.length
-        ? `<div class="grid2">${l
-            .map(k => {
-              const v = S.priceOf(g, k),
-                m = S.priceMood(k, v);
-              return P.h.row('set', k, D.PRICES[k].n, `${D.PRICEWORD[m]}`, '', {
-                img: UI.pic('good_' + k),
-                end: `<b class="big ${m === 2 ? 'good-t' : m === 0 || m === 4 ? 'bad-t' : ''}">${money(v)}</b>`
-              });
-            })
-            .join('')}</div><p class="soft-t" style="margin-top:.4em">${WORDS.prices.changeAPriceWhenever}</p>`
-        : `<p>${WORDS.prices.nothingToPriceYet}</p>`,
-      {
-        async set(k) {
-          h.close();
-          const kd = kindOf(k);
-          await C.prices(kd === 'cake' ? D.PRICED.cake.slice() : [k], kd);
-          P.computer('prices');
-        }
-      }
-    );
-    void back;
-  };
   for (const k in D.PRICES)
     LL.P['good_' + k] = () => {
       const s = Gd[k](),

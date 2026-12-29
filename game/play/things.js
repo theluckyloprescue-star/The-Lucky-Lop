@@ -530,14 +530,6 @@
         q.rect(21, 5 + i * 2, 10, 1, '#b9a583');
       }
     });
-  T.clip = () =>
-    thing(26, 34, q => {
-      q.rect(2, 4, 22, 28, '#ee4630');
-      q.rect(2, 4, 3, 28, '#8f2a28');
-      q.rect(7, 9, 14, 7, '#ffd400');
-      for (let i = 0; i < 3; i++) q.rect(7, 20 + i * 3, 14 - i * 3, 1, '#fff6df');
-      q.rect(10, 1, 6, 5, '#47506a');
-    });
   T.kettle = () =>
     thing(24, 24, q => {
       q.rect(4, 8, 13, 13, '#8c97aa');
@@ -638,6 +630,17 @@
     p.rect(3, 7, 9, 1, '#4aa3d8');
     p.line(4, 4, 10, 10, '#8fd6f5');
     p.line(10, 4, 4, 10, '#8fd6f5');
+  });
+  I.dry = ic(p => {
+    for (const [x, y] of [
+      [4, 4],
+      [9, 3],
+      [7, 8]
+    ]) {
+      p.rect(x, y, 1, 1, '#4aa3d8');
+      p.rect(x - 1, y + 1, 3, 2, '#4aa3d8');
+      p.rect(x, y + 1, 1, 1, '#d5eef7');
+    }
   });
   I.talk = ic(p => {
     for (const x of [4, 7, 10]) p.rect(x, 7, 2, 2, INK);

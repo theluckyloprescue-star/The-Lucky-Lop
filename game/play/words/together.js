@@ -3,6 +3,37 @@
    a: sometimes they turn round and ask you. Each answer has a tone, what you say, what they say back, how it leaves the two of them, and what they remember.
    if: only when that is true today. after: only once you have heard the one with that name. {gone} is a rabbit who has just gone home */
 (D => {
+  /* what somebody on their way past says when they go */
+  D.BYE = {
+    brenda: ["Right, I'd better get on. Ta-ra, love.", "I'll leave you to it, love.", "That's my bus. Bye, love."],
+    keith: ['Right then. Allotment.', "I'll be off. Mind how you go.", "See you. I've got beans waiting."],
+    maureen: [
+      "I'll get out of your way, love.",
+      "Well, this won't get the hay in. Bye, love.",
+      'Right. Kettle. Bye, love.'
+    ],
+    pemberton: [
+      'I shall leave you to your work. Good day.',
+      'I must be going. Do look after yourself.',
+      'I have had quite enough of your afternoon. Goodbye.'
+    ],
+    dave: ['Anyway. See you.', "I'd better go. I've got an argument to finish.", 'See you online, then.'],
+    sam: ["Got to go. Gran's doing tea.", 'See you!', "I'm late. I'm always late. Bye!"],
+    farmer: ['Aye. Well. Cows.', "I'd best be off.", 'Right. See you.'],
+    vet: [
+      "I'd better get back. There's a cat in my waiting room who's got opinions.",
+      "That's me. Ring if you need me.",
+      "Right, back to it. You're doing fine."
+    ],
+    femi: ["I'd better get back to the shop. See you!", "I'll see you soon.", 'Bye! Say hello to them all.'],
+    tess: [
+      "I've got to revise. Bye!",
+      'See you! Wish me luck. I always need it for something.',
+      "I'm off. I've got a book this thick to read."
+    ],
+    ash: ["I'll let you get on. See you.", "I'm off home. See you.", "Right, that's me. Bye!"]
+  };
+
   D.PAIRS = [
     /* ---------- Brenda, Keith and Maureen, who have known each other for ever ---------- */
     {

@@ -166,4 +166,48 @@
       "I've written to three hundred of them so far. One wrote back. He's knocked his hutch down, and he wants to know what to do with the wood."
   };
   D.TIRED.dave = 'I could do with a day on the sofa. A big one. Three metres by two.';
+
+  /* looking through the scrapbook with you, of an evening. One of each at most in an evening, and the next one along the next time.
+     sit: as you both sit down. mine: the week they first came. before: a week before that. home: a week when somebody they knew went home.
+     rab: a page about somebody they knew. never: one who went home before they came. here: one who's still here. back: a week when somebody came back.
+     gift, gifts: the presents page, if they gave you something and if they didn't. own: a week with your own words on it. seen: the things you noticed.
+     first: your photo on page one. yard: the yard as it was, before {x} was there. week: any other week. bye: when you shut the book */
+  D.LOOKING.dave = {
+    sit: [
+      "Let's have a look, then. I'll try not to measure anything.",
+      "I like this book. There's nobody in it who's in a hutch.",
+      "Shove up. I've had my tea, and there's nobody I need to say sorry to tonight."
+    ],
+    mine: ["That's the week I came. I sat outside in the van for twenty minutes first."],
+    before: ["This is before I came. I'd have been selling somebody a hutch that day. Turn over, eh?"],
+    home: [
+      '{n}! I hope they went for the big run. I did mention it, once or twice.',
+      "I never thought I'd miss a rabbit. I was missing {n} by teatime.",
+      'Twenty years, and I never knew one by name. Now look at me. Course I remember {n}.',
+      'First time I saw {n} have a proper run, I had to go and look at the van for a bit.'
+    ],
+    rab: [
+      'See that face? I used to look at the hutch. I never looked at the face.',
+      "I showed Barry a picture of {n}. He's moved all his hay round."
+    ],
+    never: ['I missed {n}. I was a late starter. About twenty years late.'],
+    here: ["Look at {n} there. Not sure about any of us. I wouldn't have been sure of me."],
+    back: ["I felt bad about that one. I know it wasn't me. It's habit."],
+    gift: ["I'm glad you've kept that. It's nice, giving somebody something and not worrying about it after."],
+    gifts: ["That's lovely, that. Nobody ever gave me anything when I did hutches. I do see why."],
+    own: ['You\'ve got a way with words. All I ever wrote was "ten per cent off".'],
+    seen: ["I've been looking at wood all my life, and there's all this going on."],
+    first: ['Good photo, that. My last one was for my licence. I look sorry in it already.'],
+    yard: [
+      "That's before {x}. I can see six things I'd have put right.",
+      "That's a nice straight fence. I'm not measuring it, I'm only saying it's straight.",
+      "There's a lot of wood gone up since then. Good wood, too."
+    ],
+    week: ['Good week, that. Nobody asked me for a hutch.', "I slept like a log that week. I'd been carrying logs."],
+    bye: [
+      "I'd best get back. Barry has his greens at eight, and he can tell the time.",
+      "That's done me good, that has. Night.",
+      "Right. If you think of anything that wants building, I'm up till ten."
+    ]
+  };
 })(globalThis.LD);

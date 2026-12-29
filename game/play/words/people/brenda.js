@@ -141,7 +141,54 @@
     clock:
       "Did you try ringing that hose? I did. I stood there and shouted its name. Keith thinks I've lost my marbles.",
     pies: 'They keep asking me for that mince pie recipe. It was a packet.',
-    manage: 'You told me you could manage, that first day. You were holding it upside down, love.'
+    manage: 'You told me you could manage, that first day. You had hay in your ear, love.'
   };
   D.TIRED.brenda = "I'm not tired, love. I'm just going to sit on this bucket for a bit.";
+
+  /* looking through the scrapbook with you, of an evening. One of each at most in an evening, and the next one along the next time.
+     sit: as you both sit down. mine: the week they first came. before: a week before that. home: a week when somebody they knew went home.
+     rab: a page about somebody they knew. never: one who went home before they came. here: one who's still here. back: a week when somebody came back.
+     gift, gifts: the presents page, if they gave you something and if they didn't. own: a week with your own words on it. seen: the things you noticed.
+     first: your photo on page one. yard: the yard as it was, before {x} was there. week: any other week. bye: when you shut the book */
+  D.LOOKING.brenda = {
+    sit: [
+      "I've brought the biscuits. You turn the pages, love, I'm all crumbs.",
+      "Is that the book? I'll have five minutes. I said that last time, I know.",
+      "Go on, budge up. I've got my good glasses on for once."
+    ],
+    mine: ["That's the week I came over! I'd seen how you were lifting that hay."],
+    before: ['That was before I came, but I saw it all. I was on my landing.'],
+    home: [
+      "Oh, {n}! I've still got {p} fur on my good coat.",
+      'I cried when {n} went. I told my husband it was onions.',
+      'I said {n} would get a good home. I say it about all of them, but I meant it about {n}.',
+      "{n} had me wrapped round {p} paw. I'd do it all again."
+    ],
+    rab: [
+      'Look at that face. I gave {h} a bit extra every night, and not one of you noticed.',
+      "I still look for {n} when I come through the gate. Daft, isn't it?"
+    ],
+    never: ['I only ever saw {n} from my landing. I used to wave.'],
+    here: ["That's {n} when {s} first came. You'd not know {h} now."],
+    back: ["That was a hard one. You didn't make a fuss. You just got the hay out. I noticed that."],
+    gift: ['I gave you that! I nearly kept it.'],
+    gifts: ["People are kind, aren't they? Look at it all. I must get you something."],
+    own: ["Is that your writing? It's lovely. I'd need my other glasses to tell you what it says."],
+    seen: ["I've never seen half of these, love, and I'm always looking."],
+    first: ["Is that you, pulling a face? I'd have that up on the fridge."],
+    yard: [
+      'Is that before {x}? Look at the state of that gate.',
+      "That's before {x}. I don't know how you managed, love.",
+      "It's like looking at somebody's baby pictures."
+    ],
+    week: [
+      'That was a good week. We had soup on most of it.',
+      "I remember that one. I'd lost my glasses, and they were on my head."
+    ],
+    bye: [
+      "That'll be my husband, sat out there with the engine on. Night, love.",
+      "Right. I've had four biscuits and a little cry. That's a lovely evening, that is.",
+      "Same again another night? I'll bring the soup."
+    ]
+  };
 })(globalThis.LD);

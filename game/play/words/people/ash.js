@@ -119,4 +119,48 @@
     both: "You said we could have the wall and the computer. We've got both now. I've had to make a third thing, to say which one's right."
   };
   D.TIRED.ash = "I've put a day off on the list. I'm just waiting for you to tick it.";
+
+  /* looking through the scrapbook with you, of an evening. One of each at most in an evening, and the next one along the next time.
+     sit: as you both sit down. mine: the week they first came. before: a week before that. home: a week when somebody they knew went home.
+     rab: a page about somebody they knew. never: one who went home before they came. here: one who's still here. back: a week when somebody came back.
+     gift, gifts: the presents page, if they gave you something and if they didn't. own: a week with your own words on it. seen: the things you noticed.
+     first: your photo on page one. yard: the yard as it was, before {x} was there. week: any other week. bye: when you shut the book */
+  D.LOOKING.ash = {
+    sit: [
+      "I've got eleven minutes. I've rounded it up to an evening.",
+      "Is it in date order? It is. Oh, that's lovely.",
+      "I've finished my list. I put this on it, so I could tick it off."
+    ],
+    mine: ["That's my first week. I'd still got my bank shoes on."],
+    before: ["This is before I started. Who was doing the numbers? No, don't tell me."],
+    home: [
+      "I gave {n} nine out of ten. I've never told anybody why it wasn't ten.",
+      "I had {n} in a spreadsheet. When {s} went home, I couldn't delete the row.",
+      "I've got a column for who I miss. {n}'s near the top.",
+      'When somebody left the bank, we had a cake. When {n} left, I went and sat in my car.'
+    ],
+    rab: [
+      "That's the exact face. I'd know that face in an audit.",
+      'I timed {n} once. It took {h} four minutes to decide whether to sit down.'
+    ],
+    never: ["I've got no record of ever meeting {n}. I'd have kept one."],
+    here: ["That's {n} on day one. Put that next to this morning, and there's your annual report."],
+    back: ["I haven't got a column for that one. I just remember it."],
+    gift: ["You've kept it. I can throw away the receipt. I won't, but I can."],
+    gifts: ["I could put these in a table. I'm not going to. I could, though."],
+    own: ["No spelling mistakes. I wasn't looking for any, or not at first."],
+    seen: ["I've counted the pegs out there twice, and I've never seen any of this."],
+    first: ["Four photos, and you've used all four. That's good value."],
+    yard: [
+      "That's before {x}. I remember the invoice.",
+      "If you hold the corner down, it goes faster. I've timed it.",
+      'You can see where every pound went. You never get that at a bank.'
+    ],
+    week: ['A nice tidy week. Everything came out even.', 'I remember that one. We were two buckets up.'],
+    bye: [
+      "That's eleven minutes. It was forty. I've decided not to mind.",
+      "I'll put the chair back. Then I'll go. Then I'll check I've put the chair back.",
+      "Goodnight. I've written down that this was nice."
+    ]
+  };
 })(globalThis.LD);

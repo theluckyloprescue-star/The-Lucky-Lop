@@ -3,7 +3,8 @@
    test: 1 while the practice codes are in. now: 1 shows an advert at the end of every day, to see that they work.
    Change those four with tools/ids.js, never by hand.
    play: 1 in an app made for Google Play, which does its own updates. dev: 1 while the game says "Still in development".
-   tools/app.js changes those two, only in the finished app */
+   tools/app.js changes those two, only in the finished app.
+   demo: how many days the website's copy lets you play. tools/build.js sets it, only in that copy, and no app ever stops */
 (LL => {
   LL.IDS = {
     app: 'ca-app-pub-3940256099942544~3347511713',
@@ -11,6 +12,7 @@
     test: 1,
     now: 0,
     play: 0,
-    dev: 1
+    dev: 1,
+    demo: 10
   };
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

@@ -8,6 +8,7 @@
     P = LL.Panels,
     D = globalThis.LD,
     S = globalThis.Sim,
+    { max } = Math,
     G = () => M.g;
   /* where somebody stops, and which way they look. Two people talking stay away from the gate, where visitors wait */
   const STOP = [
@@ -21,6 +22,10 @@
       [640, 318],
       [268, 304]
     ];
+  /* nobody comes through the gate on somebody else's heels, or goes out side by side */
+  let lastIn = -1e9,
+    lastOut = -1e9;
+  const APART = 6000;
   const name = k => 'by_' + k,
     find = k => W.npc(name(k)) || W.npc('h_' + k),
     face = n => {
@@ -32,6 +37,7 @@
     };
   const comeIn = (k, x, y, d) => {
     const n = W.person(name(k), D.PEOPLE[k], -8, 234);
+    lastIn = performance.now();
     n.k = k;
     n.sp = 48;
     n.ghost = 1;
@@ -46,7 +52,8 @@
     return n;
   };
   const goOut = n => {
-    if (n.leaving) return;
+    if (n.leaving || performance.now() - lastOut < 3000) return;
+    lastOut = performance.now();
     n.leaving = 1;
     n.talk = n.chat = null;
     n.say = 0;
@@ -66,9 +73,13 @@
     n.say = 1;
     const w = S.word(g, k, 1),
       why = D.PASS[k].why,
-      v = await UI.talk(k, w.t, w.a ? w.a.map(a => [a[1], D.TONE[a[0]]]) : null, { why });
-    if (w.a && v >= 0) await UI.talk(k, S.answer(g, k, w, v), null, { why });
+      bye = S.bye(g, k),
+      v = await UI.talk(k, w.a ? w.t : [...w.t, bye], w.a ? w.a.map(a => [a[1], D.TONE[a[0]]]) : null, { why });
+    if (w.a) await UI.talk(k, v >= 0 ? [].concat(S.answer(g, k, w, v), bye) : bye, null, { why });
     n.say = 0;
+    /* that's the chat they came for */
+    n.chat = null;
+    S.goesOn(g, k);
     if (g.bday !== g.day) {
       g.bday = g.day;
       S.k.you(g, 4);
@@ -96,6 +107,8 @@
       back = S.listen(g, p, p.a ? v : -1);
     if (back) await UI.talk(p.who[0], say(back));
     part();
+    /* they've said what they came to say, so they don't hang about */
+    g.about.till = Math.min(g.about.till, g.min + 25);
     M.save();
   };
   let mouth = 0;
@@ -105,16 +118,23 @@
     if (!p) return on && part();
     const l = p.who.map(find);
     if (l.some(n => !n || n.leaving || n.where !== 'yard')) return on && part();
+    /* one of them's still on the way in */
+    if (l.some(n => n.name.startsWith('by_') && !n.meet && !n.there)) return;
     const [x, y] = MEET[g.day % 3];
     l.forEach((n, i) => {
       if (n.meet) return;
       n.meet = 1;
       n.act = '';
-      n.there = 0;
-      W.walk(n, x + (i ? 15 : -15), y, () => {
+      if (Math.hypot(n.x - x - (i ? 15 : -15), n.y - y) > 4) {
+        n.there = 0;
+        W.walk(n, x + (i ? 15 : -15), y, () => {
+          n.dir = i ? 'l' : 'r';
+          n.there = 1;
+        });
+      } else {
         n.dir = i ? 'l' : 'r';
         n.there = 1;
-      });
+      }
       n.label = WORDS.folk.listenIn;
       n.chat = () => listen(p);
     });
@@ -143,13 +163,28 @@
     const g = G();
     if (!g || UI.onTitle || W.scene.id !== 'yard' || M.ending) return;
     const s = S.spOn(g),
+      a = S.about(g),
       walk = s && s.k === 'walk',
-      want = walk ? ['brenda'] : S.passing(g);
-    for (const n of [...W.npcs]) if (n.name.startsWith('by_') && !want.includes(n.k) && !n.say) goOut(n);
+      /* nobody's in two places at once */
+      want = walk ? ['brenda'] : S.passing(g).filter(k => !W.npc('giver') || !g.sale || S.thing(g).who !== k);
+    /* and whoever's nearest the gate goes first */
+    for (const n of [...W.npcs].sort((p, q) => p.x - q.x))
+      if (n.name.startsWith('by_') && !want.includes(n.k) && !n.say) goOut(n);
     if (!UI.busy())
-      want.forEach((k, i) => {
-        if (find(k)) return;
-        const [x, y, d] = walk ? [104, 238, 'r'] : STOP[(g.day * 7 + 1 + i) % 4],
+      /* whoever stands further from the gate comes first, so nobody has to squeeze past */
+      (a.chat ? [...want].sort((p, q) => S.pairAt(g, q) - S.pairAt(g, p)) : want).forEach((k, i) => {
+        if (find(k) || performance.now() - lastIn < APART) return;
+        /* one at a time. Two people who've come to talk to each other only count once */
+        if (!i && S.atGate(g)) return;
+        S.cameBy(g);
+        /* two people who've come to talk to each other go straight to where they'll stand */
+        const [mx, my] = MEET[g.day % 3],
+          j = a.who.indexOf(k),
+          [x, y, d] = walk
+            ? [104, 238, 'r']
+            : a.chat && g.min < a.till && !(g.listened || {})[a.chat]
+              ? [mx + (S.pairAt(g, k) ? 15 : -15), my, S.pairAt(g, k) ? 'l' : 'r']
+              : STOP[(g.day * 7 + 1 + max(i, j)) % 4],
           n = comeIn(k, x, y, d);
         if (!walk) return (n.chat = () => pass(n));
         n.carry = W.spr('dbask', basket);

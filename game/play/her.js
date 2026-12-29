@@ -528,6 +528,8 @@
     q.outline(INK);
     p.blit(q, 0, 0);
   };
+  /* what she sleeps on, at any size. The four-poster stays indoors */
+  LL.herBed = (p, g, X, Y, s) => bed[on(g).bed === 'poster' ? 'cushion' : on(g).bed](p, X, Y, s);
   LL.herYard = (g, put, spr) => {
     const h = on(g),
       k = h.bed === 'poster' ? 'cushion' : h.bed;
@@ -674,6 +676,7 @@
         put = now[pl] === k;
       h.set({
         title: WORDS.her.herThings,
+        help: 'ivy',
         icon: 'herthings',
         keep: 1,
         html: `<div class="tabs">${Object.keys(D.HERPLACE)

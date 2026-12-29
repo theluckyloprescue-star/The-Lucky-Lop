@@ -184,6 +184,7 @@
       l = Object.keys(D.TOOLS).filter(k => S.tool(g, k));
     return UI.open({
       title: WORDS.tools.yourTools,
+      help: 'tools',
       icon: 'broom',
       w: 46,
       html: `<div class="list">${l.map(k => `<div class="card line2"><div class="toolsm">${UI.pic('tl_' + k, k === 'broom' ? 0.8 : 1)}</div><span class="grow"><b>${D.TOOLS[k].n}</b><br><span class="soft-t">${D.TOOLS[k].does}</span></span></div>`).join('')}</div>`
@@ -209,6 +210,8 @@
     }
     if (j === 'tidy' && S.tool(g, 'broom')) {
       M.prop('broom', 0.42);
+      /* the first few times, so you know what it's for */
+      if ((g.sweeps = (g.sweeps || 0) + 1) < 4) W.say(pl.x, pl.y - 46, WORDS.main.halfTheTime, '#ffe58a');
       W.puff(x, y, 7);
       W.sparks(x, y - 3, 6, ['#fff6df', '#ffffff', '#f0cf73']);
     }

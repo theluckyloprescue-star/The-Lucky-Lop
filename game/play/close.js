@@ -29,6 +29,7 @@
     const b = box();
     b.className = 'on' + (o.cls ? ' ' + o.cls : '');
     C.ui(o.ui ? o.ui() : '');
+    if (LL.Help) LL.Help.page(o);
   };
   C.ui = html => {
     box().innerHTML = html;
@@ -84,7 +85,7 @@
     b.addEventListener('pointerdown', e => {
       A.start();
       const o = C.on;
-      if (!o || LL.Main.cut || e.target.closest('button')) return;
+      if (!o || LL.Main.cut || e.target.closest('button,input,label')) return;
       const [x, y] = at(e);
       o.pt = { id: e.pointerId, x, y, x0: x, y0: y, t: performance.now() };
       try {
@@ -235,13 +236,13 @@
     C.lamp = 2;
   };
   /* rain down a small window. n: which streaks */
-  const rain = (x, X, Y, w, h, t) => {
+  const rain = (art.rain = (x, X, Y, w, h, t) => {
     x.fillStyle = '#8fa6d8';
     for (let i = 0; i < 26; i++) {
       const u = (rnd(i, 5, 31) + t * (1.1 + rnd(i, 7, 31))) % 1;
       x.fillRect(round(X + rnd(i, 6, 31) * (w - 1)), round(Y + u * (h - 6)), 1, 5);
     }
-  };
+  });
 
   /* ---------- the advert ---------- */
   const SIS = [
@@ -254,7 +255,10 @@
     COATS['sis' + i] = c;
   });
   C.SIS = SIS;
-  const screen = (w, h) => [min(w - 130, 440), min(h - 58, 236)]; /* the computer screen, in the middle */
+  const screen = (art.screen = (w, h) => [
+    min(w - 130, 440),
+    min(h - 58, 236)
+  ]); /* the computer screen, in the middle */
   art.desk = (w, h) => {
     const [SW, SH] = screen(w, h),
       p = new Px(w, h),
@@ -437,7 +441,7 @@
     return o;
   };
 
-  /* ---------- the waiting room. No words ---------- */
+  /* ---------- the waiting room. The story says one thing, and then there's only the clock ---------- */
   art.waiting = (w, h) => {
     const p = new Px(w, h),
       ox = round((w - 427) / 2),
@@ -528,7 +532,7 @@
           for (let i = 0; i < l; i++) x.fillRect(round(X(214) + sin(a) * i), round(Y(44) - cos(a) * i), 1, 1);
         }
         const you = pic('you' + JSON.stringify(LL.Main.look) + (floor(t * 10) % 37 < 2 ? 1 : 0), () =>
-          LL.walker(LL.who({ top: 'navy', ...LL.Main.look }), 'd', 0, 'sit', 0, floor(t * 10) % 37 < 2 ? 1 : 0)
+          LL.walker(LL.me(LL.Main.look), 'd', 0, 'sit', 0, floor(t * 10) % 37 < 2 ? 1 : 0)
         );
         x.drawImage(you, X(134) - (you.width >> 1), Y(180) - you.height);
         const cr = pic('carr', () => LL.T.carrier(1));
@@ -537,7 +541,7 @@
           o.sec = floor(t);
           A.play('tick1');
         }
-        if (t > LONG + 0.6) go();
+        if (t > LONG + 0.6 && !UI.talking) go();
       },
       act: () => C.t > 2.5 && go(),
       up: (x, y, tap) => {

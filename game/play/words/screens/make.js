@@ -29,7 +29,33 @@
   smoothThatIsJust: "Smooth. That's just right.",
   nearlySmoothItWill: "Nearly smooth. It'll do nicely.",
   thatIsVeryWell: "That's very well mixed. It may be chewy.",
-  intoTheOven: 'Into the oven.',
+  /* what you can smell. The third one's when they're ready */
+  smells: [
+    'In they go. You can smell the oven.',
+    'It smells warm. Not yet.',
+    'It smells of cake.',
+    'It smells of toast.',
+    'It smells of bonfire night.'
+  ],
+  takeThemOut: 'Take it out',
+  whenDoTheyCome: 'When does it come out?',
+  ovenPicks: ['When it smells warm', 'When it smells of cake', 'When it smells of toast'],
+  stillWobbly: 'Still wobbly in the middle. Back in it goes.',
+  /* burnt, a long way off, nearly, just right */
+  outOfTheOven: [
+    "Ah. That's charcoal.",
+    "That isn't right. It'll have to do.",
+    'Nearly. Nobody will say anything.',
+    'Golden, all the way across.'
+  ],
+  /* what it's worth, next to the price on the tag */
+  fetches: [
+    "It'll go for about a third of the price.",
+    "It'll go for a bit less than the full price.",
+    "It'll go for the full price.",
+    "It'll go for a bit over the full price."
+  ],
+  goneWrong: "It's gone wrong",
   chooseThenTapEach: 'Choose, then tap each cake.',
   chooseThenTapEachPiece: 'Choose, then tap each piece.',
   putThingsOnTop: 'Put things on top wherever you like.',

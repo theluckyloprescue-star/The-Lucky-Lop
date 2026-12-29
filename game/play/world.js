@@ -79,7 +79,9 @@
   /* where to stand for a pen, how big it is, and where its little sign floats */
   W.penAt = id => {
     if (id === 'ivy') return { at: [396, 226], box: [384, 170, 88, 60], top: [424, 172] };
-    if (id === 'Q') return { at: [134, 214], box: [12, 156, 108, 88], top: [66, 154] };
+    if (id === 'Q') return { at: [214, 222], box: [92, 172, 108, 80], top: [146, 170] };
+    /* inside the new arrivals cottage */
+    if (id === 'N') return { at: [830, 718], box: [784, 666, 92, 42], top: [830, 640] };
     const [x, y] = penXY(id),
       [w, h] = dim(id);
     return { at: [x + w / 2, y + h + 14], box: [x - 4, y - 8, w + 8, h + 12], top: [x + w / 2, y - 26], low: y > 230 };
@@ -154,7 +156,7 @@
     set: (x, y, c, a) => p.set((x | 0) - ox, (y | 0) - oy, c, a),
     oval: (x, y, a, b, c, o) => p.oval(x - ox, y - oy, a, b, c, o)
   });
-  const buildGround = (se, g) => {
+  const buildGround = (se, g, lack) => {
     const own = g.own,
       p = new Px(YW, YH);
     LL.grass(p, se);
@@ -168,28 +170,31 @@
       11,
       se
     );
-    way(
-      p,
-      [
-        [SHX, 226],
-        [474, 300],
-        [470, 332]
-      ],
-      8,
-      se
-    );
-    way(
-      p,
-      [
-        [640, 228],
-        [676, 276],
-        [700, 312],
-        [701, 366],
-        [868, 430]
-      ],
-      8,
-      se
-    );
+    /* nobody has walked to her cushion or the heap yet, on the first night */
+    if (!lack) {
+      way(
+        p,
+        [
+          [SHX, 226],
+          [474, 300],
+          [470, 332]
+        ],
+        8,
+        se
+      );
+      way(
+        p,
+        [
+          [640, 228],
+          [676, 276],
+          [700, 312],
+          [701, 366],
+          [868, 430]
+        ],
+        8,
+        se
+      );
+    }
     way(
       p,
       [
@@ -216,7 +221,7 @@
     for (const [l, r] of Gr.paths(own)) way(p, l, r, se);
     for (const [l, r] of LL.Land.ways(g)) way(p, l, r, se);
     if (own.garden) p.oval(742, 496, 108, 38, LL.SEASON[se].g[3], 0.3);
-    p.oval(470, 344, 46, 15, LL.SEASON[se].g[0], 0.35);
+    if (!lack) p.oval(470, 344, 46, 15, LL.SEASON[se].g[0], 0.35);
     return p;
   };
   /* the ground past the hedge */
@@ -236,12 +241,12 @@
   const pieces = new Map();
   let whole = null,
     wholeKey = '';
-  const groundFor = (se, g) => {
+  const groundFor = (se, g, lack) => {
     const Ld = LL.Land,
       [w, h] = Ld.size(g),
       st = k => Ld.stage(g, k),
       k2 = Ld.key(g),
-      ka = 'a' + se + Gr.key(g.own, g.specs) + k2.slice(0, 2),
+      ka = 'a' + se + Gr.key(g.own, g.specs) + k2.slice(0, 2) + (lack ? 'bare' : ''),
       kb = 'b' + se + k2 + st('meadow') + w,
       kc = 'c' + se + k2 + st('field') + st('orchard') + w + h,
       key = ka + kb + kc;
@@ -255,7 +260,7 @@
     c.width = w;
     c.height = h;
     x.drawImage(
-      get(ka, () => buildGround(se, g)),
+      get(ka, () => buildGround(se, g, lack)),
       0,
       0
     );
@@ -269,7 +274,8 @@
       0,
       YH
     );
-    for (const k of [...pieces.keys()]) if (![ka, kb, kc].includes(k)) pieces.delete(k);
+    /* in the opening, the finished yard is painted while the screen's dark, and kept until the last thing's gone up */
+    for (const k of [...pieces.keys()]) if (![ka, kb, kc].includes(k) && !(lack && k + 'bare' === ka)) pieces.delete(k);
     whole = c;
     wholeKey = key;
     return c;
@@ -478,6 +484,8 @@
       se = SE[S.season(g.day)],
       own = g.own,
       st = g.style || {},
+      /* what the first delivery hasn't brought yet. 4: there's nothing for rabbits at all. 3: the pen's up. 2: there's a hutch in it. 1: there's a food store */
+      lack = W.lack ?? (S.bare(g) ? 4 : 0),
       [fullW, fullH] = LL.Land.size(g),
       near = k => LL.Land.near(g, k),
       sc = {
@@ -494,7 +502,8 @@
         ],
         lamps: []
       };
-    sc.ground = groundFor(se, g);
+    sc.ground = groundFor(se, g, lack);
+    sc.lack = lack;
     const put = (c, x, y, z = y, sh = 0, solid) => {
       sc.items.push({ c, x: round(x - c.width / 2), y: round(y - c.height + 2), z, sh, cx: x, cy: y });
       if (solid) {
@@ -538,6 +547,7 @@
         if (p) spare(sc, put, se, x, y);
         continue;
       }
+      if (lack > 3) continue;
       if (!p) {
         if ((g.build || []).some(b => b.k === 'run') && id === ['B', 'C', 'D', 'E'][S.has(g, 'run')])
           for (const [a, b] of [
@@ -587,6 +597,7 @@
         y + PH - 4,
         y + PH + 1.5
       );
+      if (lack > 2) continue;
       put(
         spr('hu' + se, () => LL.hutch(se)),
         x + 33,
@@ -610,6 +621,40 @@
           y + 72,
           14
         );
+      const over =
+        (own.cover || 0) > Object.keys(PENS).indexOf(id) ? 1 : S.weather(g).k !== 'sun' && g.tarp === g.day ? 2 : 0;
+      if (over)
+        sc.items.push({
+          c: spr('cover' + over, () => {
+            const q = new Px(PW + 6, 34);
+            if (over < 2) {
+              q.rect(1, 1, PW + 4, 31, '#d9eef6', 0.42);
+              for (let i = 4; i < PW + 2; i += 6) {
+                q.rect(i, 1, 1, 31, '#8fb6c8', 0.7);
+                q.rect(i + 1, 1, 1, 31, '#ffffff', 0.35);
+              }
+              q.rect(0, 0, PW + 6, 2, '#8c97aa');
+              q.rect(0, 31, PW + 6, 2, '#ffffff', 0.9);
+              q.rect(0, 33, PW + 6, 1, '#66718a', 0.8);
+              return q;
+            }
+            /* two bricks and a flowerpot */
+            q.rect(2, 3, PW + 2, 29, '#3c6aa8');
+            q.rect(2, 3, PW + 2, 2, '#6b95c9');
+            for (let i = 12; i < PW - 8; i += 17) q.line(i, 5, i + 6, 31, '#2d5488');
+            for (let i = 0; i < PW + 2; i += 4) q.rect(2 + i, 31 + ((i / 4) % 2), 4, 1, '#2d5488');
+            for (const x of [6, PW - 12]) {
+              q.rect(x, 1, 10, 5, '#b5533c');
+              q.rect(x, 1, 10, 1, '#d97b5f');
+            }
+            q.rect(PW / 2 - 4, 0, 9, 2, '#d98452');
+            q.rect(PW / 2 - 3, 2, 7, 6, '#c26a3c');
+            return q.outline(INK);
+          }),
+          x: x - 3,
+          y: y - 30,
+          z: y + PH + 1.8
+        });
       if ((own.shade || 0) > Object.keys(PENS).indexOf(id))
         sc.items.push({
           c: spr('sail', () => {
@@ -698,7 +743,8 @@
         0,
         0
       );
-    LL.herYard(g, put, spr);
+    if (!lack) LL.herYard(g, put, spr);
+    LL.myYard(g, put, spr, sc);
     put(
       spr('bench', () => T.bench()),
       560,
@@ -734,17 +780,18 @@
         50
       );
     }
-    put(
-      spr('heap' + (g.muckpile > 6 ? 1 : 0), () => T.heap(g.muckpile > 6 ? 1 : 0)),
-      882,
-      420,
-      420,
-      20,
-      42
-    );
-    LL.Land.stores(sc, put, se, g, spr);
+    if (!lack)
+      put(
+        spr('heap' + (g.muckpile > 6 ? 1 : 0), () => T.heap(g.muckpile > 6 ? 1 : 0)),
+        882,
+        420,
+        420,
+        20,
+        42
+      );
+    if (lack < 2) LL.Land.stores(sc, put, se, g, spr);
     LL.Land.workAt(g, put, spr);
-    if (!LL.Main || !LL.Main.barrow || LL.UI.onTitle)
+    if (!lack && (!LL.Main || !LL.Main.barrow || LL.UI.onTitle))
       put(
         spr('barrow', () => LL.barrow()),
         836,
@@ -755,7 +802,7 @@
       );
     if (LL.Land.special) LL.Land.special(put, g, spr, sc);
     if (LL.Land.tools) LL.Land.tools(put, g, spr);
-    if (se !== 'winter' && S.weather(g).k !== 'rain')
+    if (!lack && se !== 'winter' && S.weather(g).k !== 'rain')
       put(
         spr('wash', () => LL.washing()),
         ...(own.shop && own.hut && g.ch >= 4 ? [548, 412, 412] : [300, 424, 424]),
@@ -820,12 +867,10 @@
       board: [86, 128],
       trophies: [408, 128],
       computer: [248, 168],
-      phone: [196, 168],
+      phone: [212, 166],
       book: [300, 168],
-      shop: [344, 128],
-      kettle: [140, 156],
+      kettle: [140, 153],
       ivy: [420, 214],
-      quiet: [128, 216],
       door: [250, 246],
       window: [240, 128]
     });
@@ -941,8 +986,12 @@
         const p = new Px(146, 100);
         for (let r = 0; r < 3; r++) {
           const y = 26 + r * 33;
-          LD.TROPHIES.slice(r * 8, r * 8 + 8).forEach((t, i) =>
-            p.blit(T.cup(g.tro[t[0]] ? ['gold', 'silver', 'bronze'][(i + r) % 3] : 'off', t[3]), i * 17.5 - 1, y - 24)
+          LD.TROPHIES.slice(r * 9, r * 9 + 9).forEach((t, i) =>
+            p.blit(
+              T.cup(g.tro[t[0]] ? ['gold', 'silver', 'bronze'][(i + r) % 3] : 'off', t[3]),
+              round(i * 15.4) - 1,
+              y - 24
+            )
           );
           p.rect(0, y, 145, 5, INK);
           p.rect(1, y + 1, 143, 3, WOOD[3]);
@@ -954,12 +1003,6 @@
       y: 6,
       z: 1
     });
-    put(
-      spr('clip', () => T.clip()),
-      327,
-      66,
-      1
-    );
     put(
       spr('keys', () => T.keys()),
       172,
@@ -1040,47 +1083,73 @@
     }
     sc.solids.push([54, 134, 44, 12]);
     /* Ivy's corner */ LL.herOffice(g, put, spr);
+    LL.myOffice(g, put, spr, sc);
+    LL.myTins(g, put, spr);
     const iv = S.pen(g, 'ivy'),
       bi = boxOf('ivy');
     sc.ivy = { hay: bi.hay, water: bi.water, tray: bi.tray };
     if (S.pen(g, 'Q')) {
       sc.items.push({
         c: spr('qb', () => {
-          const p = new Px(108, 88);
-          p.rect(2, 16, 104, 70, INK);
-          p.rect(3, 17, 102, 68, '#e9e0cc');
+          const p = new Px(108, 80);
+          p.rect(2, 16, 104, 62, INK);
+          p.rect(3, 17, 102, 60, '#e9e0cc');
           for (let i = 0; i < 60; i++)
-            p.rect(5 + rnd(i, 7) * 96, 20 + rnd(i, 8) * 60, 3, 1, i % 3 ? '#cfc4a8' : '#f0cf73');
+            p.rect(5 + rnd(i, 7) * 96, 20 + rnd(i, 8) * 52, 3, 1, i % 3 ? '#cfc4a8' : '#f0cf73');
           p.rect(3, 2, 102, 16, '#2a2136', 0.2);
           LL.mesh(p, 3, 2, 102, 16, 0.4);
           LL.beam(p, 3, 2, 102, 2);
           return p;
         }),
-        x: 12,
-        y: 156,
-        z: 158
+        x: 92,
+        y: 172,
+        z: 174
       });
       sc.items.push({
         c: spr('qf', () => {
-          const p = new Px(108, 88);
-          for (const X of [2, 104]) LL.beam(p, X, 2, 2, 82);
-          LL.mesh(p, 3, 66, 102, 18, 0.3);
-          LL.beam(p, 3, 64, 102, 2);
-          LL.beam(p, 3, 83, 102, 2);
+          const p = new Px(108, 80);
+          for (const X of [2, 104]) LL.beam(p, X, 2, 2, 74);
+          LL.mesh(p, 3, 58, 102, 18, 0.3);
+          LL.beam(p, 3, 56, 102, 2);
+          LL.beam(p, 3, 75, 102, 2);
           return p;
         }),
-        x: 12,
-        y: 156,
-        z: 243
+        x: 92,
+        y: 172,
+        z: 251
       });
-      sc.solids.push([10, 150, 112, 96]);
+      sc.solids.push([90, 170, 112, 82]);
       put(
         spr('hide', () => T.hide()),
-        38,
-        192,
-        180,
+        118,
+        208,
+        196,
         0
       );
+      sc.items.push({
+        c: spr('qkit', () => {
+          const p = new Px(34, 24);
+          /* the notebook, on its string */
+          p.line(8, 0, 6, 5, '#8a7b63');
+          p.line(8, 0, 11, 5, '#8a7b63');
+          p.rect(2, 5, 13, 16, '#97302a');
+          p.rect(4, 6, 10, 14, '#fffaf0');
+          for (let i = 0; i < 4; i++) p.rect(5, 9 + i * 3, 7 - (i % 2) * 2, 1, '#8a7b9a');
+          for (let i = 0; i < 4; i++) p.rect(2, 7 + i * 4, 2, 1, '#e9e0cc');
+          /* the soap, in a bottle with a pump */
+          p.rect(24, 10, 8, 11, '#5bb0a0');
+          p.rect(24, 10, 2, 11, '#8fd6c6');
+          p.rect(25, 14, 6, 4, '#fffaf0');
+          p.rect(27, 7, 2, 3, '#e9e0cc');
+          p.rect(23, 5, 6, 2, '#e9e0cc');
+          p.rect(20, 21, 14, 2, '#9a6638');
+          p.outline(INK);
+          return p;
+        }),
+        x: 158,
+        y: 222,
+        z: 252
+      });
       if (S.has(g, 'quietroom'))
         sc.items.push(
           {
@@ -1106,9 +1175,9 @@
               p.outline(INK);
               return p;
             }),
-            x: 8,
-            y: 148,
-            z: 158.5
+            x: 88,
+            y: 164,
+            z: 174.5
           },
           {
             c: spr('shh', () => {
@@ -1120,9 +1189,9 @@
               p.outline(INK);
               return p;
             }),
-            x: 50,
-            y: 218,
-            z: 244
+            x: 130,
+            y: 226,
+            z: 252
           }
         );
     }
@@ -1161,9 +1230,9 @@
             for (let i = -2; i < 3; i++) p.rect(12 + i * 3, 4 + abs(i), 1, 16 - abs(i) * 2, '#5a6072', 0.35);
           })
         ),
-        134,
-        236,
-        236,
+        214,
+        248,
+        248,
         9
       );
     sc.items.sort((a, b) => a.z - b.z);
@@ -1379,8 +1448,8 @@
   });
   W.player = human(null, SHX, 190);
   W.me = look => {
-    W.player.look = LL.who({ top: 'navy', logo: 1, ...look });
-    W.player.lk = JSON.stringify(look);
+    W.player.look = LL.me(look);
+    W.player.lk = LL.meKey(look);
     for (const k of [...cache.keys()]) if (k.startsWith('me:')) cache.delete(k);
   };
   const lookKey = h => {
@@ -1420,7 +1489,10 @@
     }
     const sp = h.sp * (h.carry ? 0.62 : 1) * (h.slow || 1) * (h.path ? 1 - 0.14 * abs(vy) : 1);
     h.ft += (dt * max(0.6, min(1, m)) * sp) / 92;
-    if (abs(vx) > abs(vy) * 1.05) h.dir = vx > 0 ? 'r' : 'l';
+    /* somebody walking corner to corner on the slant faces one way the whole time, and doesn't keep changing their mind */
+    const side = h.dir === 'l' || h.dir === 'r',
+      k = h.path ? (side ? 0.75 : 1.35) : 1.05;
+    if (abs(vx) > abs(vy) * k) h.dir = vx > 0 ? 'r' : 'l';
     else h.dir = vy > 0 ? 'd' : 'u';
     const nx = h.x + vx * sp * dt,
       sc = W.scene;
@@ -1489,13 +1561,63 @@
     }
     return 1;
   };
+  /* cut the corners wherever there's nothing in the way, so nobody walks like the squares on a board */
+  const straight = (sc, x, y, l) => {
+    const open = (a, b, c, d) => {
+        const n = Math.ceil(hypot(c - a, d - b) / 3) || 1;
+        for (let i = 1; i < n; i++) {
+          const X = a + ((c - a) * i) / n,
+            Y = b + ((d - b) * i) / n;
+          if (hit(sc, X, Y) || hit(sc, X - 2, Y) || hit(sc, X + 2, Y) || hit(sc, X, Y - 2) || hit(sc, X, Y + 2))
+            return 0;
+        }
+        return 1;
+      },
+      o = [];
+    let i = 0;
+    while (i < l.length) {
+      let j = l.length - 1;
+      while (j > i && !open(x, y, ...l[j])) j--;
+      o.push(l[j]);
+      [x, y] = l[j];
+      i = j + 1;
+    }
+    return o;
+  };
+  /* nobody walks through anybody who's standing about: they step round them, behind or in front */
+  const around = (h, l) => {
+    if (h === W.player || !l.length) return l;
+    const end = l[l.length - 1],
+      still = [...W.npcs.filter(n => n !== h && n.where === W.scene.id && !n.path), W.player].filter(
+        m => hypot(m.x - end[0], m.y - end[1]) > 16 && hypot(m.x - h.x, m.y - h.y) > 16
+      ),
+      o = [];
+    let [a, b] = [h.x, h.y];
+    for (const [c, d] of l) {
+      const L = (c - a) ** 2 + (d - b) ** 2 || 1,
+        meet = [];
+      for (const m of still) {
+        const t = ((m.x - a) * (c - a) + (m.y - b) * (d - b)) / L;
+        if (t <= 0 || t >= 1) continue;
+        const Y = b + (d - b) * t;
+        if (hypot(m.x - a - (c - a) * t, m.y - Y) > 14) continue;
+        const up = Y <= m.y ? -1 : 1,
+          s = [up, -up].find(s => !hit(W.scene, m.x, m.y + s * 17));
+        if (s) meet.push([t, m.x, m.y + s * 17]);
+      }
+      meet.sort((p, q) => p[0] - q[0]);
+      o.push(...meet.map(p => [p[1], p[2]]), [c, d]);
+      [a, b] = [c, d];
+    }
+    return o;
+  };
   W.walk = (h, x, y, then) => {
     const r = W.route(W.scene, h.x, h.y, x, y);
     if (!r) {
       then && then();
       return;
     }
-    h.path = r;
+    h.path = around(h, straight(W.scene, h.x, h.y, r));
     h.tries = 0;
     h.then = then || null;
   };
@@ -1802,6 +1924,7 @@
           b.flip = q.x < b.x ? 1 : 0;
           b.pose = pick(['loaf', 'shut', 'chin']);
           b.t = 4;
+          if (b.pose === 'chin') saw('groom', b);
           if (random() < 0.4) W.hearts(b.x, b.y - 16, 1);
         });
     } else if (k === 'binky') b.binky();
@@ -1810,6 +1933,7 @@
       b.pose = k;
       b.t = { flop: 7, loaf: 5, wash: 3, stand: 2.2, front: 3 }[k];
       if (k === 'flop') W.moment(b, 'flop');
+      else if (k === 'stand') saw('stand', b);
     }
   };
   /* out in the play run: mostly doing the thing they love best */
@@ -1821,8 +1945,11 @@
     b.z0 = 0;
     if (b.hidden) b.hidden = 0;
     if (k === 'binky') return b.binky();
-    if (k === 'wander')
-      return b.go(box.x0 + random() * (box.x1 - box.x0), box.y0 + random() * (box.y1 - box.y0), random() < 0.4);
+    if (k === 'wander') {
+      const fast = random() < 0.4;
+      if (fast) saw('zoom', b);
+      return b.go(box.x0 + random() * (box.x1 - box.x0), box.y0 + random() * (box.y1 - box.y0), fast);
+    }
     const [x, y] = box[k];
     if (k === 'look')
       return b.go(x, y + 14, 0, () => {
@@ -1830,6 +1957,7 @@
         b.pose = 'stand';
         b.lift = 15;
         b.t = 5 + random() * 3;
+        saw('stand', b);
       });
     b.go(x + (random() - 0.5) * 10, y + (random() - 0.5) * 3, k === 'tube', () => {
       if (k === 'dig') {
@@ -1837,6 +1965,7 @@
         b.t = 4 + random() * 3;
         b.dig = 1;
         W.puff(b.x + 8, b.y, 3);
+        saw('dig', b);
       } else if (k === 'tube') {
         b.pose = 'loaf';
         b.t = 3 + random() * 3;
@@ -1867,16 +1996,29 @@
     if (id === 'Q')
       return {
         inside: 1,
-        x0: 34,
-        y0: 196,
-        x1: 100,
-        y1: 232,
-        hay: [98, 190],
-        water: [66, 184],
-        tray: [98, 236],
-        pile: [74, 216],
-        far: [44, 212],
-        hut: [40, 200]
+        x0: 114,
+        y0: 212,
+        x1: 180,
+        y1: 240,
+        hay: [178, 205],
+        water: [146, 200],
+        tray: [178, 244],
+        pile: [154, 226],
+        far: [124, 224],
+        hut: [120, 216]
+      };
+    if (id === 'N')
+      return {
+        x0: 818,
+        y0: 706,
+        x1: 842,
+        y1: 712,
+        hay: [838, 700],
+        water: [826, 700],
+        tray: [822, 704],
+        pile: [830, 702],
+        far: [830, 702],
+        hut: [830, 700]
       };
     const [x, y] = penXY(id);
     if (id === 'X')
@@ -2056,7 +2198,8 @@
     const g = W.g,
       L = {};
     for (const r of g.rab) {
-      if (!r.pen || S.away(r)) continue;
+      /* somebody who's still in a carrier outside isn't in their pen yet */
+      if (!r.pen || S.away(r) || r.pen === 'N' || (g.held && g.held.ids.includes(r.id))) continue;
       const at = W.where(r);
       let b = W.buns[r.id];
       if (!b || b.r !== r || b.pen !== at) {
@@ -2132,7 +2275,10 @@
   };
   W.confetti = (x, y, n = 40) => W.sparks(x, y, n, ['#ee4630', '#ffd400', '#8fd6f5', '#ff8fb0', '#6cb36a']);
   W.say = (x, y, t, c) => add({ k: words(t, c), x, y, vx: 0, vy: -9, l: 1.3, m: 1.3, top: 1 });
+  /* somebody's done something there might be a word for. newcomers.js wants to know */
+  const saw = (k, b) => W.saw && W.saw(k, b);
   W.thump = b => {
+    saw('thump', b);
     b.pose = 'side';
     b.t = 1;
     W.quake = W.calm ? 0 : 3;
@@ -2147,6 +2293,7 @@
     if (!W.scene || (b.pen && (b.pen === 'Q') !== !!W.scene.inside)) return;
     W.moments = W.moments.filter(m => m.l > 0 && m.b !== b);
     W.moments.push({ b, k, l: k === 'flop' ? 6 : 2.6 });
+    saw(k, b);
   };
 
   /* ---------- what is out there ---------- */
@@ -2201,7 +2348,29 @@
     const y = f(P.y - 24, h, s.h);
     return [f(P.x, w, s.w), W.talk && !W.focus ? max(y, P.y + 16 - h * W.talk) : y];
   };
+  /* everything holds still, with a light on whoever's done something. W.still = { b, t } */
+  const spotlight = (x, w, h) => {
+    const { b } = W.still,
+      X = b.x - floor(W.cam.x),
+      Y = b.y - 10 - (b.z || 0) - floor(W.cam.y),
+      a = min(1, W.still.t * 4),
+      R = 46 + (W.calm ? 0 : (1 - a) * 60);
+    x.fillStyle = `rgba(18,13,24,${0.5 * a})`;
+    x.beginPath();
+    x.rect(0, 0, w, h);
+    x.arc(round(X), round(Y), R, 0, 7, true);
+    x.fill('evenodd');
+    x.strokeStyle = `rgba(255,242,176,${0.9 * a})`;
+    x.lineWidth = 2;
+    x.beginPath();
+    x.arc(round(X), round(Y), R, 0, 7);
+    x.stroke();
+  };
   W.update = (dt, vx, vy) => {
+    if (W.still) {
+      W.still.t += dt;
+      return;
+    }
     W.t += dt;
     const P = W.player;
     W.quake = max(0, W.quake - dt * 12);
@@ -2230,6 +2399,19 @@
       for (const k in W.buns) {
         const b = W.buns[k];
         if ((b.pen === 'Q') === !!W.scene.inside && !b.gone) b.tick(dt);
+        /* dripping, until somebody comes with a towel */
+        if (W.damp && W.damp.includes(b.pen) && !b.hidden && !W.scene.inside && random() < dt * 2.5)
+          add({
+            x: b.x + (random() - 0.5) * 16,
+            y: b.y - 9,
+            vx: 0,
+            vy: 6,
+            l: 0.45,
+            m: 0.45,
+            c: '#cfe9ff',
+            s: 1,
+            g: 60
+          });
       }
       if (W.scene.inside || W.ivyOut) W.ivy.tick(dt);
     }
@@ -2477,7 +2659,7 @@
         }
     for (const p of home ? g.pens : []) {
       const id = p.id;
-      if (id === 'ivy' || (id === 'Q') !== !!sc.inside) continue;
+      if (id === 'ivy' || id === 'N' || (id === 'Q') !== !!sc.inside || sc.lack > 2) continue;
       const q = boxOf(id),
         n = S.inPen(g, p).length,
         J = p.j;
@@ -2770,6 +2952,7 @@
       paint(x, sc, max(0, cx), max(0, cy), ww, hh);
       x.restore();
     } else paint(x, sc, cx, cy, w, h);
+    if (W.still) spotlight(x, w, h);
     /* things that must stay readable: bubbles, words, hearts, arrows */
     for (const f of W.fx)
       if (f.top) {
@@ -2783,7 +2966,7 @@
       }
     for (const m of W.marks) {
       const c = m.c || spr('arrow', () => LL.arrow()),
-        bob = round(sin(W.t * 4 + (m.o || 0)) * 2);
+        bob = m.still ? 0 : round(sin(W.t * 4 + (m.o || 0)) * 2);
       if (!m.c) {
         const sx = m.x - cx,
           sy = m.y - cy,

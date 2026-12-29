@@ -114,4 +114,52 @@
     bus: "I don't practise on the bus any more. I just come in."
   };
   D.TIRED.sam = 'Would it be all right if I had a quiet day soon?';
+
+  /* looking through the scrapbook with you, of an evening. One of each at most in an evening, and the next one along the next time.
+     sit: as you both sit down. mine: the week they first came. before: a week before that. home: a week when somebody they knew went home.
+     rab: a page about somebody they knew. never: one who went home before they came. here: one who's still here. back: a week when somebody came back.
+     gift, gifts: the presents page, if they gave you something and if they didn't. own: a week with your own words on it. seen: the things you noticed.
+     first: your photo on page one. yard: the yard as it was, before {x} was there. week: any other week. bye: when you shut the book */
+  D.LOOKING.sam = {
+    sit: [
+      "Is it all right if I sit here? You don't have to talk. We can just look.",
+      "I was hoping you'd get the book out. I didn't like to ask.",
+      "I've made you a tea, and put it next to you. I didn't want to interrupt."
+    ],
+    mine: ["That's when I came. I walked past the gate four times first."],
+    before: ["I didn't know about this place yet. I think I'd have liked to."],
+    theirs: ["That's {n}. I'd know that face anywhere. Ringing you up was the hardest thing I've ever done."],
+    home: [
+      "I didn't cry when {n} went. I cried on the bus. It's different.",
+      "{n} used to sit with {p} back to me. That's how you know they trust you.",
+      'I still say goodnight to {n}, in my head. Is that strange?',
+      'I was nervous of {n} at first. I think {s} was nervous of me. We got there.'
+    ],
+    rab: [
+      "That's {h} exactly. You can see {s}'s still making {p} mind up.",
+      "{n} fell asleep next to me once. I didn't move for an hour. I couldn't feel my foot till Thursday."
+    ],
+    never: ['I never met {n}. {S} looks kind. Can a rabbit look kind? I think {s} does.'],
+    here: ["{n} looks so frightened there. I know that face, because I've had it."],
+    back: ['That was sad. But {s} had somewhere to come back to. That counts for a lot.'],
+    gift: ['You kept it. I nearly took it back to the shop twice.'],
+    gifts: ["That's a lot of people thinking about you. Isn't it?"],
+    own: ["I like what you wrote. I've read it twice, if that's all right."],
+    seen: ['I saw that one as well, but I thought it was only me.'],
+    first: ["You look happy in these. I always look as if I'm waiting for a bus."],
+    yard: [
+      "That's before {x}. It looks so quiet. I like it now, though.",
+      "You did all that. I don't think you stop and look at it much.",
+      'I know every bit of that path. I used to count my steps.'
+    ],
+    week: [
+      'That was a good week. All I remember is walking home, and not minding it.',
+      'I like the ordinary weeks best. Nobody had to be brave.'
+    ],
+    bye: [
+      "I'd better go. I've said a lot tonight, for me.",
+      "Thanks for letting me look. I'll shut the door quietly.",
+      "Goodnight. I'm going to walk home the long way."
+    ]
+  };
 })(globalThis.LD);

@@ -20,6 +20,14 @@
       /* not here */
     }
   };
+  /* back from another app, and the browser's dropped out of full screen: the next tap asks for it again.
+     Somebody who left full screen on purpose is left alone */
+  if (!native)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || !M.fulled || document.fullscreenElement) return;
+      M.fulled = 0;
+      addEventListener('pointerup', () => M.full(), { once: true });
+    });
   /* held upright: say so for a moment. The game itself is already lying on its side */
   const turn = document.getElementById('turn');
   let seen = 0;
@@ -50,6 +58,7 @@
     M.boot().then(() => {
       tell();
       if (LL.Store) LL.Store.boot();
+      LL.Remind.boot();
       addEventListener('resize', () => setTimeout(tell, 60));
     });
   if (LL.host && LL.host.boot) LL.host.boot(go);

@@ -710,5 +710,5 @@
       };
       C.open(o);
     });
-  LL.Wild = { tick, clear, birds: () => birds };
+  LL.Wild = { tick, clear, birds: () => birds, flying: p => rows(TIT[p]) };
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

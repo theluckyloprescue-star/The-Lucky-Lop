@@ -1,6 +1,13 @@
 /* The opening, and moving in.
    Change anything between the quote marks. Leave the ${...} parts: the game puts a name or a number there */
 (globalThis.WORDS = globalThis.WORDS || {}).opening = {
+  /* the newspaper. It's Nora's: eight pages, and two of them are about bins */
+  thePaper: 'The Paper',
+  marrow: ['Marrow', 'disqualified'],
+  hat: ['Man loses hat,', 'blames gate'],
+  binsInside: 'Bins: pages 2, 3',
+  putItDown: 'Put it down',
+  readTheMessage: 'Read the message',
   sayHello: 'Say hello',
   pickThemUp: 'Pick them up',
   putThemDown: 'Put them down',
@@ -9,6 +16,19 @@
   putHerDown: 'Put her down',
   openIt: 'Open it',
   sitDown: 'Sit down',
+  useTheComputer: 'Use the computer',
+  hayAndEverythingElse: 'Hay and Everything Else',
+  aPenAndAHutch: 'A pen and a hutch',
+  threeBalesOfHay: 'Three bales of hay',
+  aBagOfPellets: 'A bag of pellets',
+  aBoxOfGreens: 'A box of greens',
+  aSackOfLitter: 'A sack of litter',
+  inTheBasket: 'In the basket',
+  youHave: c => `You have ${c}`,
+  thatsEverything: "That's everything.",
+  orderIt: c => `Order, ${c}`,
+  comesAtNine: 'comes at 9:00',
+  buildIt: 'Build it',
   putItUp: 'Put it up',
   answerThePhone: 'Answer the phone',
   sheIsOnHer: "She's on her way. The pen by the shed is ready for her.",

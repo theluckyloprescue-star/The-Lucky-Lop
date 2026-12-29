@@ -194,11 +194,19 @@
   };
 
   /* ---------- how it looked then ---------- */
-  /* draws the yard as it was on the first day of a season, from the few facts that were kept */
-  const old = v => {
+  /* draws the whole yard as it was, from the few facts the scrapbook keeps for each week: what was built, and who lived in which run */
+  const sits = ['side', 'loaf', 'flop', 'eat', 'front', 'stand'];
+  LL.oldYard = v => {
     const g = G(),
-      was = [W.g, W.scene, W.min, W.buns, W.npcs, W.extra],
+      was = [W.g, W.scene, W.min, W.buns, W.npcs, W.extra, W.things, W.fx],
       n = S.has({ own: v.own }, 'run'),
+      pens = v.pens || {},
+      rab = Object.keys(pens).flatMap(p =>
+        pens[p].split(',').flatMap(id => {
+          const r = S.bookWho(g, id);
+          return r ? [{ id, coat: r.coat, name: r.name, pen: p, hearts: 0 }] : [];
+        })
+      ),
       q = {
         ...g,
         day: v.day,
@@ -214,103 +222,49 @@
         ribbon: {},
         save: null,
         pulled: [],
+        play: { L: [], R: [] },
         proj: { done: v.proj || {} },
         gone: g.gone.filter(r => r.day < v.day),
-        rab: [],
+        rab,
         wait: null,
         call: null,
         ch: v.ch || g.ch,
         muckpile: 0,
-        pens: ['ivy', 'A', 'B', 'C', 'D', 'E'].slice(0, 2 + n).map(id => ({ id, j: {}, muck: 0 }))
+        opening: 9,
+        pens: ['ivy', 'A', 'B', 'C', 'D', 'E']
+          .slice(0, 2 + n)
+          .map(id => ({ id, j: pens[id] ? { hay: 700, hay2: 1, water: 1, tidy: 1 } : {}, muck: 0 }))
       };
     for (const k in v.land) if (v.land[k]) q.land[k] = -99;
-    const c = document.createElement('canvas');
+    const f = document.createElement('canvas');
     try {
       W.g = q;
       W.buns = {};
       W.npcs = [];
       W.extra = [];
+      W.things = [];
+      W.fx = [];
       W.min = 720;
-      const sc = W.yardScene(1),
-        f = document.createElement('canvas');
+      const sc = W.yardScene(1);
+      W.scene = sc;
+      W.sync();
+      /* always in the same place, however many times you look */
+      Object.values(W.buns).forEach((b, i) => {
+        const o = W.boxOf(b.pen),
+          h = k => LL.rnd(v.day, i, k);
+        b.x = o.x0 + h(1) * (o.x1 - o.x0);
+        b.y = o.y0 + h(2) * (o.y1 - o.y0);
+        b.pose = sits[floor(h(3) * sits.length)];
+        b.flip = h(4) > 0.5 ? 1 : 0;
+        b.a = 1;
+      });
       f.width = sc.w;
       f.height = sc.h;
-      const x = f.getContext('2d');
-      W.paint(x, sc, 0, 0, sc.w, sc.h, { window: 0, player: 0 });
-      c.width = 660;
-      c.height = 390;
-      const y = c.getContext('2d');
-      y.fillStyle = '#17131d';
-      y.fillRect(0, 0, 660, 390);
-      y.imageSmoothingEnabled = true;
-      y.imageSmoothingQuality = 'high';
-      const k = min(660 / sc.w, 390 / sc.h);
-      y.drawImage(f, (660 - sc.w * k) / 2, (390 - sc.h * k) / 2, sc.w * k, sc.h * k);
-      f.width = f.height = 1;
+      W.paint(f.getContext('2d'), sc, 0, 0, sc.w, sc.h, { window: 0, player: 0 });
     } finally {
-      [W.g, W.scene, W.min, W.buns, W.npcs, W.extra] = was;
+      [W.g, W.scene, W.min, W.buns, W.npcs, W.extra, W.things, W.fx] = was;
     }
-    return c;
-  };
-  const SN = ['spring', 'summer', 'autumn', 'winter'],
-    name = v =>
-      v.now
-        ? 'Today'
-        : `${['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'][floor(v.n / 4)] || 'Later'} ${SN[v.n % 4]}`,
-    kept = new Map();
-  P.then = () => {
-    const g = G(),
-      l = [
-        ...(g.views || []),
-        {
-          now: 1,
-          day: g.day,
-          own: g.own,
-          land: Object.fromEntries(Object.keys(D.LAND).map(k => [k, S.hasLand(g, k) ? 1 : 0])),
-          style: g.style,
-          looks: g.looks,
-          specs: g.specs,
-          homes: g.homes,
-          ch: g.ch,
-          proj: g.proj && g.proj.done
-        }
-      ];
-    let i = 0;
-    const h = UI.open({ title: WORDS.spots.thenAndNow, icon: 'photo', w: 46, on: {} }),
-      show = async () => {
-        const v = l[i];
-        h.set({
-          keep: 1,
-          html: `<div class="then"></div>`,
-          foot:
-            `<span class="grow">${name(v)}: day ${v.day}, ${v.homes} good ${v.homes === 1 ? 'home' : 'homes'}</span>` +
-            btn('less', 'Before', '', 'soft', i ? '' : 'disabled') +
-            btn('more', 'After', '', '', i < l.length - 1 ? '' : 'disabled'),
-          on: {
-            less() {
-              i = max(0, i - 1);
-              show();
-            },
-            more() {
-              i = min(l.length - 1, i + 1);
-              show();
-            },
-            close: () => h.close()
-          }
-        });
-        const k = g.seed + ':' + v.day + (v.now ? 'n' + Object.keys(v.own).length : '');
-        await UI.wait(30);
-        if (!kept.has(k)) {
-          if (kept.size > 9) kept.clear();
-          kept.set(k, old(v));
-        }
-        const b = h.pan.querySelector('.then');
-        if (b && l[i] === v) {
-          b.innerHTML = '';
-          b.append(kept.get(k));
-        }
-      };
-    show();
+    return f;
   };
 
   /* ---------- paint. It costs what paint costs ---------- */
@@ -489,6 +443,8 @@
     books: [130, 264],
     mural: [902, 122]
   };
+  /* a finished one, for its photo in the scrapbook */
+  LL.projPic = (k, se) => DRAW[k](D.PROJECTS.find(d => d.k === k).goes.length, se);
   const LANT = [90, 190, 300, 380, 560, 660, 800, 890],
     stage = (g, k) =>
       S.projDone(g, k) ? D.PROJECTS.find(d => d.k === k).goes.length : g.proj && g.proj.k === k ? g.proj.n : -1;
@@ -635,7 +591,15 @@
         do: P.pebbles
       });
     if (S.hasLand(g, 'orchard')) {
-      if (!far(1184, 806)) add({ id: 'bench3', at: [1184, 814], r: 26, label: M.sitLabel(), icon: 'mug', do: M.rest });
+      if (!far(1184, 806))
+        add({
+          id: 'bench3',
+          at: [1184, 814],
+          r: 26,
+          label: WORDS.main.sitOnTheBench,
+          icon: 'mug',
+          do: () => M.rest('bench3')
+        });
       if (!far(1112, 648))
         add({
           id: 'apple',

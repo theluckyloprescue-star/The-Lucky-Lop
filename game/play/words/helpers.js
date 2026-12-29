@@ -66,7 +66,7 @@
     desk: {
       n: 'Phone and notes',
       lv: [1, 2, 3],
-      d: 'Answers questions, writes {x} thank-you notes a day',
+      d: 'Answers questions, sends {x} thank-you cards a day',
       s: '{x} thank-yous a day',
       pic: 'phone'
     },
@@ -115,7 +115,7 @@
   /* what you choose when a place goes quiet. It lasts for good, and you can choose each one three times */
   D.PERKS = {
     hands: ['More hands', 'One more helper can work at the same time'],
-    vet: ['Rebecca looks after you', 'Everything at the vet costs 10% less'],
+    vet: ['The vet looks after you', 'Everything at the vet costs 10% less'],
     name: ['A name people know', 'Appeals and stalls raise 15% more'],
     soft: ['Good with frightened rabbits', 'They learn to trust you 15% faster'],
     feed: ['A friend at the feed shop', 'Hay, greens, pellets and litter cost a quarter less'],

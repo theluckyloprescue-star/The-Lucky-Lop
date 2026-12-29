@@ -70,12 +70,13 @@
   /* a picture and a line next to you, for a few seconds. Nothing stops for it */
   P.caption = (pic, t, secs, about = null) => {
     who = about;
+    if (UI.heard) UI.heard('', t.replace(/<[^>]+>/g, ''));
     el = el || document.getElementById('cap');
     el.innerHTML = `${pic}<p>${t}</p>`;
     UI.paint(el);
     el.className = 'on';
     at = [W.player.x, W.player.y];
-    left = secs;
+    left = Math.max(secs * 1.3, 2.5 + t.length * 0.075);
     place();
   };
   P.capOff = () => {

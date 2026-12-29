@@ -27,6 +27,38 @@
     return { in: d, over: n - d };
   };
 
+  /* ---------- the very first order, in the opening ----------
+     Until it comes there's a handful of each in the shed, which is enough for Ivy's breakfast, and nothing for rabbits outside at all.
+     The savings are bigger by exactly what it costs, so once the van's been, a new rescue has the money it's always started with.
+     g.first: 1 is still to be ordered, 2 is on its way. It isn't there once it's come, or in a rescue from before there was one */
+  const FIRST = (S.FIRST = { hay: 3, pellets: 1, greens: 1, litter: 1 }),
+    HANDFUL = { hay: 4, pellets: 3, greens: 5, litter: 4 };
+  S.bare = g => (g.day < 2 && g.opening < 5) || !!g.first;
+  S.firstCost = g => S.shopPrice(g, 'run') + S.orderCost(g, FIRST);
+  S.firstMorning = g => {
+    const c = S.firstCost(g),
+      n = WORDS.sim.yourSavings,
+      l = g.led.find(x => x[1] === n);
+    g.first = 1;
+    g.sup = { ...HANDFUL };
+    g.cash += c;
+    if (l) l[2] += c;
+    g.week.in[n] = (g.week.in[n] || 0) + c;
+  };
+  S.firstOrder = g => {
+    if (g.first !== 1) return;
+    S.pay(g, WORDS.sim.aPenAndA, -S.shopPrice(g, 'run'));
+    S.pay(g, WORDS.sim.foodHayAndLitter, -S.orderCost(g, FIRST));
+    g.last = { ...FIRST };
+    g.first = 2;
+  };
+  S.firstHere = g => {
+    if (!g.first) return;
+    S.firstOrder(g);
+    for (const k in FIRST) S.stock(g, k, FIRST[k] * D.SUP[k].lasts, 'bought');
+    delete g.first;
+  };
+
   /* ---------- the same things in words ---------- */
   const many = (w, n) => (n === 1 ? w : w + (/x$/.test(w) ? 'es' : 's'));
   S.many = many;
@@ -162,14 +194,15 @@
   /* one at most in a day, never on top of another, and never as a surprise with no reason */
   S.leftRate = g => {
     const f = g.feed && g.feed[0];
-    return min(0.5, 0.14 + g.S * 0.0024 + g.good * 0.025 + (f && f.ok && g.day - f.day < 3 ? 0.12 : 0));
+    /* 0.63: people bring things to sell when they're asked for them, and not in the box */
+    return 0.63 * min(0.5, 0.14 + g.S * 0.0024 + g.good * 0.025 + (f && f.ok && g.day - f.day < 3 ? 0.12 : 0));
   };
   S.leftDay = g => {
     if (g.dona || !g.fundOpen || g.day < 6 || roll(g, 0) > S.leftRate(g)) return;
     const wish = (g.wish || []).length && roll(g, 1) < 0.6 ? g.wish : null,
       se = S.season(g.day),
       l = D.LEFT.map((x, i) => ({ x, i })).filter(
-        ({ x }) => (!x.se || x.se.includes(se)) && (!wish || wish.includes(x.k)) && !(x.box && g.box > 6)
+        ({ x }) => (!x.se || x.se.includes(se)) && (!wish || wish.includes(x.k))
       );
     if (!l.length) return;
     let n = roll(g, 2) * l.reduce((s, { x }) => s + x.w, 0),
@@ -229,7 +262,6 @@
       g.raised += x.cash;
       S.count(g, 'raised', x.cash);
     }
-    if (x.box) g.box = min(9, (g.box || 0) + x.box);
     if (x.you) you(g, x.you);
     if (x.well) for (const r of [g.ivy, ...g.rab]) if (!S.away(r)) well(r, x.well);
     g.good = min(6, g.good + 0.04);
@@ -251,41 +283,49 @@
     for (let i = 0; i < n; i++)
       S.owed(g, D.NEAR[(b + i) % D.NEAR.length], l[(a + i) % l.length][0], l[(a + i) % l.length][1]);
   };
+  /* who the next card's for, what they gave, and what goes inside it */
   S.noteFor = g => {
     const l = (g.givers = g.givers || []);
     if (!l.length)
       l.push({ who: WORDS.stock.theQuizTeam, gave: WORDS.stock.pounds5InCoins, ty: WORDS.stock.thankYouForThe });
-    const q = l[0],
-      all = [
-        ...new Set(
-          [...D.LEFT, ...D.GAVE.appeal.map(x => ({ ty: x[1] })), ...D.GAVE.stall.map(x => ({ ty: x[1] }))].map(
-            x => x.ty
-          )
-        )
-      ].filter(t => t !== q.ty),
-      a = floor(roll(g, 10 + (g.thanks % 7)) * all.length),
-      b = (a + 1 + floor(roll(g, 20 + (g.thanks % 7)) * (all.length - 1))) % all.length;
-    return {
-      who: q.who,
-      gave: q.gave,
-      a: S.shuffle(g, {
-        a: [
-          [q.ty, 1],
-          [all[a], 0],
-          [all[b], 0]
-        ]
-      }).a
-    };
+    return l[0];
+  };
+  /* ---------- collection tins. Each one's on a shop counter, and they come back on a Friday, to be counted ----------
+     g.tins: { day, l: [how much was in each], done } */
+  S.tinsAt = g => D.TINS.slice(0, has(g, 'tin'));
+  const inTins = g => round(has(g, 'tin') * (6 + S.fans(g) * 0.08) * (0.4 + g.trust * 0.18));
+  S.tinsDay = g => {
+    const n = has(g, 'tin');
+    if (S.wd(g.day) !== 5 || !n) return;
+    const all = inTins(g) * 100,
+      w = S.tinsAt(g).map((_, i) => 0.6 + roll(g, 40 + i) * 0.8),
+      sum = w.reduce((a, b) => a + b, 0),
+      /* to the nearest 10p, and the last one's whatever's left, so it always adds up */
+      l = w.map(x => round((all * x) / sum / 10) * 10);
+    l[n - 1] += all - l.reduce((a, b) => a + b, 0);
+    g.tins = { day: g.day, l: l.map(x => x / 100) };
+  };
+  /* they're on the desk now */
+  S.tinsHere = g => !!g.tins && g.tins.day === g.day && !g.tins.done;
+  /* n: whether you counted them, or they got counted for you at the end of the day */
+  S.tinsCount = (g, you) => {
+    const here = S.tinsHere(g),
+      a = here ? g.tins.l.reduce((x, y) => x + y, 0) : 0;
+    if (!here) return 0;
+    g.tins.done = 1;
+    S.pay(g, WORDS.sim.collectionTins, a);
+    if (you) S.tick(g, 5);
+    return a;
   };
   const noteDone = S.noteDone;
-  S.noteDone = (g, ok) => {
+  S.noteDone = g => {
     const q = (g.givers || []).shift();
-    if (ok && q && q.who !== 'Somebody') {
+    if (q && q.who !== 'Somebody') {
       const p = (g.pals = g.pals || {});
       p[q.who] = (p[q.who] || 0) + 1;
       const k = Object.keys(p);
       if (k.length > 8) delete p[k[0]];
     }
-    return noteDone(g, ok);
+    return noteDone(g);
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

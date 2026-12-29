@@ -64,7 +64,7 @@
     [0, 1, 2].map(
       i =>
         good(parse(store.get('ll.save.' + i))) ||
-        (store.get('ll.save.' + i) && good(parse(store.get('ll.week.' + i)))) ||
+        (store.get('ll.save.' + i) && M.sundays(i)[0]) ||
         (store.get('ll.save.' + i) && good(parse(store.get('ll.old.' + i)))) ||
         null
     );
@@ -86,15 +86,42 @@
   });
   M.save = () => {
     if (!g || g.over || M.slot === undefined) return;
-    const ok = store.set('ll.save.' + M.slot, JSON.stringify(M.pack()));
+    const s = JSON.stringify(M.pack());
+    let ok = store.set('ll.save.' + M.slot, s);
+    /* no room left on the phone? Today matters more than a Sunday from a month ago */
+    for (const k of OLDER.slice().reverse())
+      for (const i of [0, 1, 2])
+        if (!ok && store.get('ll.week.' + i + k)) {
+          store.del('ll.week.' + i + k);
+          ok = store.set('ll.save.' + M.slot, s);
+        }
     if (!ok && !M.warned && !document.hidden) {
       M.warned = 1;
       UI.toast(WORDS.main.yourGameCannotBe, { pic: 'cross', cls: 'bad', ms: 7000 });
     }
     return ok;
   };
-  M.keepWeek = () => store.set('ll.week.' + M.slot, JSON.stringify(M.pack()));
-  M.lastWeek = () => parse(store.get('ll.week.' + M.slot));
+  /* what's been said lately, so it can be read again. The newest last: [day, minute, who, what]. who is '' for the game and 0 for you */
+  const SAID = 70;
+  UI.heard = (who, t) => {
+    if (!g || g.over || UI.onTitle || !t) return;
+    const l = (g.said = g.said || []),
+      z = l[l.length - 1];
+    if (z && z[3] === t && z[2] === who) return;
+    l.push([g.day, Math.round(g.min), who, t.slice(0, 240)]);
+    if (l.length > SAID) l.splice(0, l.length - SAID);
+  };
+  /* the last four Sundays, newest first: ll.week.0, then ll.week.0.1 and so on. Going back to one forgets any that came after it */
+  const OLDER = ['', '.1', '.2', '.3'];
+  M.sundays = (i = M.slot) => OLDER.map(k => good(parse(store.get('ll.week.' + i + k)))).filter(Boolean);
+  M.keepWeek = () => {
+    const l = M.sundays().filter(w => w.g.day < g.day);
+    [M.pack(), ...l].slice(0, OLDER.length).forEach((w, n) => {
+      const k = 'll.week.' + M.slot + OLDER[n];
+      if (!store.set(k, JSON.stringify(w)) && n) store.del(k);
+    });
+    for (const k of OLDER.slice(l.length + 1)) store.del('ll.week.' + M.slot + k);
+  };
   M.saveSet = () => {
     store.set('ll.set', JSON.stringify(UI.set));
     A.sfx = UI.set.sfx;
@@ -105,7 +132,7 @@
   };
   M.drop = i => {
     store.del('ll.save.' + i);
-    store.del('ll.week.' + i);
+    for (const k of OLDER) store.del('ll.week.' + i + k);
     store.del('ll.old.' + i);
   };
 
@@ -158,7 +185,8 @@
       care: 'care',
       care2: 'care',
       nest: 'care',
-      ice: 'ice'
+      ice: 'ice',
+      dry: 'tidy'
     },
     WHERE = {
       water: 'water',
@@ -172,8 +200,37 @@
       care: 'far',
       care2: 'far',
       nest: 'far',
-      ice: 'pile'
+      ice: 'pile',
+      dry: 'far'
     };
+  M.SND = SND;
+  /* everybody's done, morning or evening */
+  M.roundDone = () => {
+    if (S.left(g) || M.frozen) return;
+    UI.toast(g.min >= S.DUSK ? WORDS.main.eveningRoundDoneLock : WORDS.main.morningRoundDone, {
+      cls: 'good',
+      pic: 'tick',
+      sound: 'good'
+    });
+    LL.Panels.pop('round');
+  };
+  /* after anybody in quarantine, before you touch anybody else */
+  M.wash = p => {
+    if (M.working) return;
+    M.working = 1;
+    S.wash(g);
+    P.act = 'tend';
+    P.actT = 0.9;
+    P.done = () => {
+      M.working = 0;
+      if (M.held && UI.spot && UI.spot.job === p.id && S.jobs(g, p).length) M.act();
+    };
+    A.play('water');
+    W.say(P.x, P.y - 46, WORDS.newcomers.scrubScrub, '#cfe9ff');
+    W.puff(P.x, P.y - 14, 6);
+    LL.Hints.did('wash');
+    UI.hud();
+  };
   M.job = p => {
     if (M.working) return;
     const j = S.jobs(g, p)[0];
@@ -191,7 +248,10 @@
     P.dir = p.id === 'ivy' || p.id === 'Q' ? (x > P.x ? 'r' : 'l') : 'u';
     P.done = () => {
       M.working = 0;
-      if (M.held && UI.spot && UI.spot.job === p.id && S.jobs(g, p).length) M.act();
+      if (M.held && UI.spot && UI.spot.job === p.id && S.jobs(g, p).length) {
+        LL.Hints.did('hold');
+        M.act();
+      }
     };
     const pic = {
       water: () => LL.P.rain,
@@ -200,7 +260,8 @@
       greens: () => LL.greens,
       greens2: () => LL.greens,
       tidy: () => LL.P.litter,
-      ice: () => LL.P.frost
+      ice: () => LL.P.frost,
+      dry: () => LL.P.towel
     }[j];
     const c = W.spr('toss' + j, () => (pic ? pic()() : LL.heart()));
     W.toss(c, P.x, P.y - 30, x, y - 6, () => {
@@ -211,19 +272,11 @@
     M.toolJob(j, x, y);
     if (!r.left && g.min < S.DUSK) LL.Panels.notice(p);
     if (!r.left) {
-      const eve = g.min >= S.DUSK;
       for (const n of S.inPen(g, p)) {
         const q = n.id === 'ivy' ? W.ivy : W.buns[n.id];
         if (q && !q.hidden) W.hearts(q.x, q.y - 18, 2);
       }
-      if (!S.left(g) && !M.frozen) {
-        UI.toast(eve ? WORDS.main.eveningRoundDoneLock : WORDS.main.morningRoundDone, {
-          cls: 'good',
-          pic: 'tick',
-          sound: 'good'
-        });
-        LL.Panels.pop('round');
-      }
+      M.roundDone();
     }
     UI.hud();
   };
@@ -305,12 +358,26 @@
         do: () => LL.Panels.pen(p.id)
       };
     const look = {
-        label: ivy ? WORDS.main.sitWithIvy : WORDS.main.lookIn,
-        icon: ivy ? 'paw' : 'eye',
+        label: ivy ? WORDS.main.sitWithIvy : WORDS.main.theirNotes,
+        icon: ivy ? 'paw' : 'note',
         do: () => (ivy ? LL.Panels.ivy() : LL.Panels.pen(p.id))
       },
       /* somebody in here is in the middle of something */
-      tale = !jobs.length && LL.Panels.plotIn(p);
+      tale = !jobs.length && LL.Panels.plotIn(p),
+      bad = l.find(r => r.q && r.q.now),
+      /* something to see to, and the notes are where you do it */
+      ail =
+        !ivy &&
+        l.some(
+          r =>
+            (r.ill && !r.ill.vet) || (r.sign && (r.sign.seen || (r.looked !== g.day && (r.sign.tip || g.ivy.lv >= 2))))
+        ),
+      watch = {
+        label: S.say(l.length > 1 ? WORDS.newcomers.watchThem : WORDS.newcomers.watchName, l[0]),
+        icon: 'eye',
+        watch: 1,
+        do: () => LL.Panels.kneel(p.id)
+      };
     return {
       id: 'pen' + p.id,
       at,
@@ -318,16 +385,35 @@
       r: 24,
       far: jobs.length ? M.far(jobs[0]) : 20,
       job: p.id,
-      ...(jobs.length
-        ? { label: S.JOB[jobs[0]].n, n: jobs.length, icon: 'hand', do: () => M.job(p), alt: look }
-        : tale
+      ...(S.mustWash(g, p.id)
+        ? { label: WORDS.newcomers.washYourHands, wash: 1, icon: 'soap', do: () => M.wash(p), alt: look }
+        : bad
           ? {
-              label: WORDS.plots.whatIsNDoing(tale.r.name),
+              label: S.say(WORDS.newcomers.somethingsWrongWith, bad),
               icon: 'eye',
-              do: () => LL.Panels.plot(tale.r.id),
-              alt: look
+              cls: 'red',
+              do: () => LL.Panels.rush(bad.id)
             }
-          : { ...look, label: ivy ? WORDS.main.sitWithIvy : WORDS.main.lookInOn + who(l) })
+          : jobs.length
+            ? {
+                label: jobs[0] === 'tidy' && S.tool(g, 'broom') ? WORDS.main.sweepItOut : S.JOB[jobs[0]].n,
+                n: jobs.length,
+                icon: jobs[0] === 'tidy' && S.tool(g, 'broom') ? 'broom' : 'hand',
+                do: () => M.job(p),
+                alt: look
+              }
+            : tale
+              ? {
+                  label: WORDS.plots.whatIsNDoing(tale.r.name),
+                  icon: 'eye',
+                  do: () => LL.Panels.plot(tale.r.id),
+                  alt: look
+                }
+              : ivy
+                ? look
+                : ail
+                  ? { ...look, alt: watch }
+                  : { ...watch, alt: look })
     };
   };
   M.spots = () => {
@@ -383,6 +469,7 @@
           at: [n.x, n.y + 5],
           r: 34,
           soft: 1,
+          box: n.box,
           label: n.label || WORDS.main.talkTo + S.nm(n.k),
           icon: 'talk',
           do: n.chat
@@ -399,7 +486,8 @@
     const pop = LL.Panels.popSpot();
     if (pop) add(pop);
     if (o === 'yard') {
-      for (const p of g.pens) if (p.id !== 'ivy' && p.id !== 'Q') add(penSpot(p));
+      for (const p of g.pens)
+        if (p.id !== 'ivy' && p.id !== 'Q' && p.id !== M.due && (p.id !== 'N' || S.inPen(g, p).length)) add(penSpot(p));
       add({ id: 'door', at: pl.door, r: 30, label: WORDS.main.goInside, icon: 'door', do: M.enter });
       if (S.canGo(g))
         add({
@@ -425,7 +513,7 @@
         });
       const c = S.cardDue(g),
         let1 = M.letter();
-      if (c || let1)
+      if (c || let1 || S.postIn(g))
         add({
           id: 'post',
           at: [66, 218],
@@ -433,7 +521,7 @@
           first: 1,
           label: WORDS.main.openThePost,
           icon: 'post',
-          do: () => LL.Panels.post()
+          do: () => LL.Panels.inTheBox()
         });
       if (S.canPick(g))
         add({
@@ -490,7 +578,14 @@
               icon: 'eye',
               do: () => UI.tell(g.muckpile > 6 ? WORDS.main.thatIsALot : WORDS.main.theCompostHeapIt)
             });
-        add({ id: 'bench', at: [560, 350], r: 24, label: M.sitLabel(), icon: 'mug', do: M.rest });
+        add({
+          id: 'bench',
+          at: [560, 350],
+          r: 24,
+          label: WORDS.main.sitOnTheBench,
+          icon: 'mug',
+          do: () => M.rest('bench')
+        });
       }
       if (W.ivyOut && !W.ivyRide && !pop) {
         const b = W.ivy;
@@ -498,9 +593,18 @@
           id: 'ivy',
           at: [b.x, b.y + 4],
           r: 30,
-          label: g.ivy.sat === g.day ? WORDS.main.sayHelloToIvy : WORDS.main.sitWithIvy,
+          label: S.mustWash(g, 'ivy')
+            ? WORDS.newcomers.washYourHands
+            : g.ivy.sat === g.day
+              ? WORDS.main.sayHelloToIvy
+              : WORDS.main.sitWithIvy,
           icon: 'paw',
-          do: () => (g.ivy.sat === g.day ? M.hello() : LL.Panels.ivy())
+          do: () => {
+            /* she can smell somebody new on you */
+            if (S.mustWash(g, 'ivy')) M.wash(S.pen(g, 'ivy'));
+            else if (g.ivy.sat === g.day) M.hello();
+            else LL.Panels.ivy();
+          }
         });
       }
     } else {
@@ -508,12 +612,22 @@
       if (!W.ivyAway && !pop) add(penSpot(iv));
       const q = S.pen(g, 'Q');
       if (q) add(penSpot(q));
-      add({ id: 'door', at: op.door, r: 24, label: WORDS.main.goOutside, icon: 'door', do: M.leave });
+      const out = W.npcs.some(n => n.talk && n.where === 'yard' && !n.leaving);
+      add({
+        id: 'door',
+        at: op.door,
+        r: out ? 34 : 24,
+        label: out ? WORDS.main.somebodysOutside : WORDS.main.goOutside,
+        icon: 'door',
+        cls: out ? 'red' : '',
+        do: M.leave
+      });
       if (g.call)
         add({
           id: 'phone',
           at: op.phone,
           r: 40,
+          box: [180, 108, 30, 4],
           first: 1,
           label: WORDS.main.answerThePhone,
           icon: 'phone',
@@ -525,10 +639,21 @@
           id: 'phone',
           at: op.phone,
           r: 24,
+          box: [180, 108, 30, 4],
           label: WORDS.main.ringBack,
           icon: 'phone',
           n: g.voice.length,
           do: () => LL.Panels.phone(g.voice[0])
+        });
+      if (S.tinsHere(g))
+        add({
+          id: 'tins',
+          at: [LL.TINS[0], LL.TINS[1] + 8],
+          r: 28,
+          first: 1,
+          label: WORDS.stock.countTheTins,
+          icon: 'tin',
+          do: () => LL.Panels.tins()
         });
       if (g.stashDue)
         add({
@@ -544,15 +669,27 @@
         id: 'pc',
         at: op.computer,
         r: 26,
+        box: [225, 90, 46, 20],
         label: WORDS.main.useTheComputer,
         icon: 'hand',
+        n: LL.Panels.unseen(g),
+        dot: 1,
         do: () => LL.Panels.computer()
       });
-      add({ id: 'book', at: op.book, r: 26, label: WORDS.main.moneyBook, icon: 'coin', do: () => LL.Panels.money() });
-      add({ id: 'shop', at: op.shop, r: 24, label: 'Upgrades', icon: 'star', do: () => LL.Panels.shop() });
+      add({
+        id: 'book',
+        at: op.book,
+        r: 26,
+        box: [287, 114, 34, 0],
+        label: WORDS.main.moneyBook,
+        icon: 'coin',
+        do: () => LL.Panels.money()
+      });
+      LL.Panels.youSpots(g, add);
       add({
         id: 'board',
-        at: S.pen(g, 'Q') ? [126, 146] : op.board,
+        at: [112, 152],
+        arrow: [34, 152],
         r: 34,
         box: [18, 30, 136, 60],
         label: WORDS.main.theBigPlan,
@@ -572,24 +709,29 @@
         id: 'kettle',
         at: op.kettle,
         r: 26,
+        tiny: 1,
+        box: [128, 70, 24, 22],
         label: g.tea ? WORDS.main.theKettleIsEmpty : WORDS.main.makeTea,
         icon: 'mug',
         do: M.tea
       });
       LL.Panels.momSpots(g, add);
+      const pal = S.bookWith(g);
       add({
         id: 'scrap',
-        at: S.pen(g, 'Q') ? [46, 148] : [76, 160],
-        r: 26,
-        box: [54, 122, 44, 26],
-        label: WORDS.main.theScrapbook,
+        at: [76, 158],
+        r: 16,
+        tiny: 1,
+        box: [54, 122, 44, 28],
+        label: pal ? WORDS.scrap.withSomebody(S.nm(pal)) : WORDS.main.theScrapbook,
         icon: 'photo',
-        do: () => LL.Panels.scrap()
+        do: () => LL.Panels.scrap(pal && 'with', pal)
       });
-      add({ id: 'keys', at: [172, 158], r: 14, label: WORDS.main.lockUpForThe, icon: 'key', do: () => M.lockUp() });
+      add({ id: 'keys', at: [172, 163], r: 14, label: WORDS.main.lockUpForThe, icon: 'key', do: () => M.lockUp() });
       if (LL.herPoster(g) && !W.ivyAway && !W.ivyBusy && g.min >= 1080 && g.tucked !== g.day)
         add({ id: 'tuck', at: [424, 240], r: 34, first: 1, label: WORDS.main.tuckHerIn, icon: 'moon', do: M.tuck });
-      if (S.has(g, 'fitout')) add({ id: 'rug', at: [292, 242], r: 13, label: M.sitLabel(), icon: 'mug', do: M.rest });
+      if (S.has(g, 'fitout'))
+        add({ id: 'rug', at: [292, 242], r: 13, label: M.sitLabel(), icon: 'mug', do: () => M.rest() });
     }
     return L;
   };
@@ -620,6 +762,11 @@
         bd = d;
         b = s;
       }
+    }
+    /* the scrapbook's on the table under the big plan. Whichever's nearer gets the big button, and the other one gets the small one */
+    if (b && (b.id === 'scrap' || b.id === 'board')) {
+      const o = M.spots().find(s => s.id === (b.id === 'scrap' ? 'board' : 'scrap'));
+      if (o && !b.alt && P.y < 190 && P.x < 140) b = { ...b, alt: o };
     }
     /* Ivy has come to see you: she gets the big button if you have not gone anywhere, and whatever you are standing at gets the small one */
     const pop = LL.Panels.popSpot();
@@ -659,7 +806,8 @@
   /* sit down until something happens. Time runs on, and stops for anything that needs you */
   M.sitLabel = () =>
     g.min < S.DUSK ? WORDS.main.sitUntil1600 : g.min < S.END - 60 ? WORDS.main.sitUntil2000 : WORDS.main.sitForAWhile;
-  M.rest = async () => {
+  /* seat: which bench. You see the view from it, in bench.js. There's no view from the rug, so there you just sit */
+  M.rest = async seat => {
     const n = S.left(g);
     if (n || (g.call && !S.chatty(g.call)) || g.wait || g.door) {
       const v = await UI.ask(
@@ -678,12 +826,20 @@
     P.dir = 'd';
     A.play('care');
     const comes = W.scene.id === 'yard' && LL.Panels.pop('bench');
+    let said = '';
     if (g.rested !== g.day) {
       g.rested = g.day;
       g.you = min(100, g.you + 8);
-      if (!comes) UI.toast(D.IDLE[g.day % D.IDLE.length], { pic: 'paw' });
+      if (seat) said = D.IDLE[g.day % D.IDLE.length];
+      else UI.toast(D.IDLE[g.day % D.IDLE.length], { pic: 'paw' });
     }
-    M.waiting = { to: g.min < S.DUSK ? S.DUSK : S.END - 60, call: g.call, n: W.npcs.filter(n => n.talk).length };
+    M.waiting = {
+      to: g.min < S.DUSK ? S.DUSK : S.END - 60,
+      call: g.call,
+      n: W.npcs.filter(n => n.talk).length,
+      seat,
+      said: W.ivyOut && !comes ? said : ''
+    };
     const b = W.ivy;
     if (b && !comes && !W.ivyBusy && (W.scene.inside ? !W.ivyOut : W.ivyOut))
       b.go(P.x + 36, P.y + 3, 0, () => {
@@ -692,12 +848,15 @@
         b.t = 20;
       });
   };
-  M.getUp = why => {
+  M.getUp = async why => {
     M.waiting = null;
+    if (LL.Bench.on) await LL.Bench.shut();
     if (P.act === 'sit') P.act = '';
     P.keep = '';
     if (why) UI.toast(why, { pic: 'sun' });
   };
+  /* you're looking at the view, and nothing's on top of it */
+  const view = () => LL.Bench.on && M.waiting && !UI.stack.length && !UI.talking && !UI.hold;
   /* the allotment buys what the rabbits leave behind */
   M.bag = () => {
     if (M.working) return;
@@ -764,7 +923,8 @@
   const walkIn = (id, look, o = {}) => {
     let n = W.npc(id);
     if (n && !n.leaving) return n;
-    if (n) W.gone(id);
+    /* the last one's still on the way out. They carry on, and this one's somebody else */
+    if (n) n.name = id + '~';
     n = W.person(id, look, -8, 230 + (o.dy || 0));
     n.ghost = 1;
     n.path = [[o.x || 430, 230 + (o.dy || 0)]];
@@ -775,7 +935,8 @@
       n.label = o.label;
       o.then && o.then(n);
     };
-    if (o.now) {
+    /* you can't see them walk up from in here, so by the time you've heard they're there */
+    if (o.now || W.scene.inside) {
       n.path = null;
       n.x = o.x || 430;
       n.then();
@@ -783,6 +944,7 @@
     }
     return n;
   };
+  M.walkIn = walkIn;
   M.off = (id, then) => {
     const n = W.npc(id);
     if (!n) return then && then();
@@ -938,16 +1100,19 @@
       const t = D.TROPHIES.find(x => x[0] === e.id);
       UI.toast('Trophy: ' + e.n, { cls: 'trophy', html: UI.cup(t, 1), sound: 'trophy', ms: 3600 });
       if (W.scene.inside) W.refresh();
-    } else if (k === 'arrive') M.bring(e);
-    else if (k === 'voice') UI.toast(WORDS.main.missedCallRingBack, { pic: 'phone', cls: 'bad', sound: 'no' });
+    } else if (k === 'arrive') {
+      if (S.rabbit(g, e.ids[0]) && S.rabbit(g, e.ids[0]).handed) return M.handed(e);
+      g.held = { ids: e.ids, pen: e.pen };
+      M.bring();
+    } else if (k === 'voice') UI.toast(WORDS.main.missedCallRingBack, { pic: 'phone', cls: 'bad', sound: 'no' });
     else if (k === 'app')
       UI.toast(e.back ? WORDS.main.aFamilyHasWritten : WORDS.main.aFamilyWouldLike, { pic: 'people', sound: 'yes' });
     else if (k === 'booked') {
       const a = g.apps.find(x => x.id === e.id);
       if (a) UI.toast(WORDS.main.tomorrow1400A(D.FAMILIES[a.fam][0]), { pic: 'house', cls: 'good' });
     } else if (k === 'back') {
-      W.refresh();
-      LL.Panels.back(e);
+      g.held = { ids: e.ids, pen: (S.rabbit(g, e.ids[0]) || {}).pen, back: e };
+      M.bring();
     } else if (k === 'promise') UI.toast(WORDS.main.promiseKeptShowPeople, { pic: 'tick', cls: 'good', sound: 'good' });
     else if (k === 'built') LL.Panels.siteNews(e);
     else if (k === 'ivy') LL.Panels.ivyUp(e.lv);
@@ -967,6 +1132,8 @@
       const a = g.apps.find(x => x.id === e.id);
       if (a) M.family(a);
     } else if (k === 'beat') M.visitor();
+    else if (k === 'sale') M.giver();
+    else if (k === 'saleoff') M.giverGone();
     else if (k === 'visit') {
       A.play('bell');
       UI.toast(WORDS.main.theVetIsHere, { pic: 'talk' });
@@ -977,6 +1144,7 @@
       g.stashDue = 1;
       UI.toast(WORDS.main.somethingIsMissingIvy, { pic: 'paw' });
     } else if (NEWS[k]) NEWS[k](e);
+    else if (LL.YOUNEWS[k]) LL.YOUNEWS[k](e);
   };
   const nameOf = id => {
       const r = S.rabbit(g, id);
@@ -1126,51 +1294,96 @@
           }
         }, 60);
     });
-  /* somebody walks in with a carrier */
-  M.bring = e => {
+  /* somebody walks in with a carrier, puts it down by the right pen, and waits there until you've come over. now: they're already there.
+     g.held is who's in it. It's the same for a family who've brought somebody back */
+  M.bring = now => {
+    const h = g.held,
+      l = h ? h.ids.map(id => S.rabbit(g, id)).filter(Boolean) : [];
+    if (!l.length) {
+      g.held = null;
+      return;
+    }
+    if (W.npc('bring') && !W.npc('bring').leaving) return;
+    W.sync();
+    const s = l[0].star,
+      back = h.back,
+      look = back
+        ? famLook(back.fam)
+        : s === 'nutmeg'
+          ? D.PEOPLE.walker
+          : s === 'bramble'
+            ? D.PEOPLE.sam
+            : famLook(l[0].name.length * 3 + g.day),
+      q = S.isQuar(h.pen),
+      X = h.pen === 'X',
+      cot = h.pen === 'N',
+      [x, y] = q ? [420, 70] : W.penXY(h.pen),
+      lo = y > 230,
+      at = cot ? [812, 724] : X ? [x - 14, 312] : lo ? [x - 12, 300] : [x + 60, q ? 166 : y + 108],
+      /* the cottage is past the hedge, and there's only one way through that */
+      way = cot
+        ? [
+            [480, 230],
+            [480, 724]
+          ]
+        : [[at[0], 230]],
+      n = W.person('bring', look, -8, 230);
+    n.ghost = 1;
+    /* nobody's in that pen till the carrier's open, whatever the list says */
+    M.due = h.pen;
+    n.sp = cot ? 130 : 96;
+    n.carry = W.spr('carr0', () => T.carrier(0));
+    if (!now) {
+      A.play(W.scene.inside ? 'knock' : 'bell');
+      UI.toast(
+        W.scene.inside
+          ? back
+            ? WORDS.main.aKnockSomebodysBack
+            : WORDS.main.aKnockWithACarrier
+          : back
+            ? WORDS.main.hereComesSomebodyBack
+            : WORDS.main.hereComesSomebodyWith,
+        { pic: 'carrier', ms: 4200, if: () => g && g.held === h }
+      );
+    }
+    if (X || cot) W.refresh();
+    const there = () => {
+      n.dir = lo ? 'r' : 'u';
+      const c = { k: 'carrier', scene: 'yard', c: n.carry, x: n.x + (lo ? 26 : -26), y: n.y + 2 };
+      n.carry = null;
+      /* they put it down, and you kneel and open it */
+      W.extra.push(c);
+      A.play('drop');
+      W.puff(c.x, c.y, 4);
+      n.label = back ? WORDS.main.seeWhatHappened : WORDS.main.openTheCarrier;
+      n.talk = async () => {
+        const run = M.run;
+        n.talk = null;
+        M.due = 0;
+        if (g.held === h) g.held = null;
+        W.sync();
+        for (const r of l) if (W.buns[r.id] && !r.q) W.puff(W.buns[r.id].x, W.buns[r.id].y - 4, 4);
+        await (back ? LL.Panels.back(back) : LL.Panels.arrive(h));
+        if (run !== M.run) return;
+        if (cot || back) W.refresh();
+        W.extra = W.extra.filter(x => x !== c);
+        n.leaving = 1;
+        n.path = [...way.slice().reverse(), [-14, 230]];
+        n.then = () => (W.npcs = W.npcs.filter(x => x !== n));
+      };
+    };
+    if (now || W.scene.inside) {
+      [n.x, n.y] = at;
+      return there();
+    }
+    n.path = [...way, at];
+    n.then = there;
+  };
+  /* somebody at the gate has just given you a rabbit. Nobody else needs to walk in with one */
+  M.handed = async e => {
     const l = e.ids.map(id => S.rabbit(g, id)).filter(Boolean);
     if (!l.length) return;
     W.sync();
-    if (W.scene.inside) return LL.Panels.arrive(e);
-    if (l[0].handed) return M.handed(e, l);
-    const s = l[0].star,
-      look = s === 'nutmeg' ? D.PEOPLE.walker : s === 'bramble' ? D.PEOPLE.sam : famLook(l[0].name.length * 3 + g.day),
-      q = e.pen === 'Q',
-      X = e.pen === 'X',
-      [x, y] = q ? [420, 70] : W.penXY(e.pen),
-      lo = y > 230,
-      n = W.person('bring', look, -8, 230);
-    n.ghost = 1;
-    n.sp = 96;
-    n.carry = W.spr('carr0', () => T.carrier(0));
-    if (!q) for (const r of l) W.buns[r.id].gone = 1;
-    A.play('bell');
-    UI.toast(WORDS.main.hereComesSomebodyWith, { pic: 'carrier' });
-    const at = X ? [x - 14, 312] : lo ? [x - 12, 300] : [x + 60, q ? 166 : y + 108];
-    if (X) W.refresh();
-    n.path = [[at[0], 230], at];
-    n.then = async () => {
-      n.dir = lo ? 'r' : 'u';
-      n.carry = null;
-      for (const r of l) {
-        const b = W.buns[r.id];
-        if (b) {
-          b.gone = 0;
-          W.puff(b.x, b.y - 4, 4);
-        }
-      }
-      A.play('hop');
-      await M.quiet();
-      await LL.Panels.arrive(e);
-      n.path = [
-        [at[0], 230],
-        [-14, 230]
-      ];
-      n.then = () => W.gone('bring');
-    };
-  };
-  /* somebody at the gate has just given you a rabbit. Nobody else needs to walk in with one */
-  M.handed = async (e, l) => {
     const hide = n => {
       for (const r of l) if (W.buns[r.id]) W.buns[r.id].gone = n;
     };
@@ -1179,8 +1392,10 @@
     const c = W.extra.find(x => x.k === 'carrier');
     if (c) W.puff(c.x, c.y - 6, 5);
     W.extra = W.extra.filter(x => x !== c);
-    hide(0);
-    A.play('hop');
+    if (!l[0].q) {
+      hide(0);
+      A.play('hop');
+    }
     return LL.Panels.arrive(e);
   };
   /* put people back where they were after loading */
@@ -1190,7 +1405,10 @@
     M.staff(1);
     if (g.wait) M.visitor(1);
     if (g.door) M.asker(1);
-    for (const a of g.apps) if (a.st === 'booked' && a.when <= g.day && g.min >= 840) M.family(a, 1);
+    M.giver(1);
+    M.postie(1);
+    for (const a of S.famHere(g)) M.family(a, 1);
+    if (g.held) M.bring(1);
     if (g.visit === g.day && g.min >= S.VISIT && !g.q.some(e => e.k === 'visit'))
       walkIn('vet', D.PEOPLE.vet, { now: 1, x: 446, label: WORDS.main.showTheVetRound, talk: () => LL.Panels.visit() });
   };
@@ -1221,9 +1439,21 @@
   };
   M.lockUp = async late => {
     if (M.cut || M.ending) return;
+    /* nobody goes to bed with a rabbit in a carrier outside, or a family still waiting to take somebody home */
+    const no = !late && S.cantLeave(g);
+    if (no) {
+      const a = S.famHere(g)[0];
+      return UI.tell(
+        no === 'held'
+          ? WORDS.main.somebodysStillOutside
+          : WORDS.main.isStillWaiting(D.FAMILIES[a.fam][0], (S.rabbit(g, a.r[0]) || {}).name)
+      );
+    }
     if (!late) {
       const u = [],
-        n = S.left(g);
+        n = S.left(g),
+        bad = S.rushIn(g);
+      if (bad) u.push(low(S.say(WORDS.newcomers.somethingsWrongWith, bad)));
       if (n) u.push(n + (n > 1 ? WORDS.main.jobsAre2 : WORDS.main.jobIs2) + WORDS.main.notDone);
       if (g.plan && g.plan.day === g.day && g.min <= S.goAt(g.plan.k)[1])
         u.push('the ' + low(D.EVENTS[g.plan.k].n) + WORDS.main.isStillToCome);
@@ -1243,6 +1473,7 @@
     }
     M.ending = 1;
     M.cut = 1;
+    if (!late) LL.Hints.did('home');
     if (late === 1) UI.toast(WORDS.main.itIsNineOclock, { pic: 'moon' });
     A.play('night');
     await M.fade(1);
@@ -1289,11 +1520,13 @@
     P.keep = '';
     P.carry = null;
     W.ivyIn = 0;
+    LL.Panels.vanTick(1);
     W.go('office', 250, 228);
     P.dir = 'u';
     M.settle();
     if (S.wd(g.day) === 0) M.keepWeek();
     M.save();
+    if (LL.Demo.over(g)) return LL.Demo.done();
     A.play('morning');
     M.cut = 1;
     await M.fade(0);
@@ -1326,6 +1559,8 @@
 
   /* ---------- starting, loading, stopping ---------- */
   M.begin = async (slot, st) => {
+    /* the website's demo has ten days in it */
+    if (LL.Demo.over(st.g)) return LL.Demo.end(st);
     M.run++;
     M.waiting = null;
     M.working = 0;
@@ -1340,8 +1575,13 @@
     LL.Count.told();
     W.nobody = 0;
     W.focus = null;
+    W.lack = null;
+    /* a rescue from before the photo booth kept how you look next to it, not in it */
+    const was = !st.g.me;
     M.g = g = W.g = S.check(st.g);
-    M.look = st.look;
+    if (was) S.lookIn(g, st.look);
+    M.look = g.me.look;
+    LL.Help.start(g);
     W.me(M.look);
     W.buns = {};
     W.tidy(1);
@@ -1362,6 +1602,7 @@
     UI.reset();
     W.npcs = [];
     W.extra = [];
+    LL.Panels.vanTick(1);
     if (g.ended && g.eve) {
       W.min = g.eve.at || 1200;
       LL.Away.sleep();
@@ -1383,11 +1624,12 @@
     if (g.min <= S.OPEN + 1) LL.Panels.morning();
     else UI.toast(WORDS.main.welcomeBackDayMin(S.dayName(g.day), S.clock(g.min)), { pic: 'paw' });
   };
-  M.newGame = (slot, look, mode) => {
+  /* me: your name, your look and your photos, from the booth */
+  M.newGame = (slot, me, mode) => {
     M.drop(slot);
     const s = S.newGame({ mode });
-    s.look = look;
-    M.begin(slot, { g: s, look });
+    Object.assign(s.me, me);
+    M.begin(slot, { g: s });
   };
   /* the yard behind the title is your own, as you left it, on a quiet evening */
   M.ownYard = () => {
@@ -1459,7 +1701,7 @@
     W.ivy = null;
     W.ivyAway = 0;
     W.ivyBusy = 0;
-    W.me(M.look || { skin: 'd', hair: 'brown', style: 'short' });
+    W.me(M.look || S.LOOK);
     W.go('yard', 428, 350);
     P.act = 'sit';
     P.dir = 'r';
@@ -1505,12 +1747,12 @@
         let d = hypot(s.at[0] - wx, s.at[1] - 8 - wy);
         if (
           s.box &&
-          wx > s.box[0] - 4 &&
-          wx < s.box[0] + s.box[2] + 4 &&
-          wy > s.box[1] - 24 &&
-          wy < s.box[1] + s.box[3] + 6
+          wx > s.box[0] - (s.tiny ? 6 : 4) &&
+          wx < s.box[0] + s.box[2] + (s.tiny ? 6 : 4) &&
+          wy > s.box[1] - (s.tiny ? 2 : 24) &&
+          wy < s.box[1] + s.box[3] + (s.tiny ? 2 : 6)
         )
-          d = 6;
+          d = s.tiny ? 4 : 6;
         if (s.arrow) d = min(d, hypot(s.arrow[0] - wx, s.arrow[1] - 18 - wy));
         if (s.first) d -= 10;
         if (d < bd) {
@@ -1518,6 +1760,12 @@
           hit = s;
         }
       }
+    /* the gate itself. On a stall day it's how you set off. Any other day there's nowhere to go yet */
+    const gate = W.scene.id === 'yard' && wx > 10 && wx < 56 && wy > 178 && wy < 212;
+    if (gate && (!hit || bd > 18 || hit.id === 'seegate')) {
+      hit = sp.find(s => s.id === 'gate') || null;
+      if (!hit) UI.toast(WORDS.main.villageComingSoon, { pic: 'gate', ms: 3200 });
+    }
     P.stuck = 0;
     M.want = hit ? hit.id : null;
     if (hit) {
@@ -1539,9 +1787,9 @@
       return;
     }
     const inside =
-      ['computer', 'phone', 'board', 'ivy', 'Q'].includes(w) || (w === 'door' && !W.scene.inside)
+      ['computer', 'phone', 'board', 'ivy', 'Q', 'tins'].includes(w) || (w === 'door' && !W.scene.inside)
         ? 1
-        : ['visitor', 'gate', 'bench', 'heap', 'make', 'special', 'tool', 'A', 'B', 'C', 'D', 'E', 'X'].includes(w)
+        : ['visitor', 'gate', 'bench', 'heap', 'make', 'special', 'tool', 'A', 'B', 'C', 'D', 'E', 'X', 'N'].includes(w)
           ? 0
           : -1;
     let want = w;
@@ -1567,6 +1815,7 @@
           computer: 'pc',
           phone: 'phone',
           board: 'board',
+          tins: 'tins',
           make: 'make',
           visitor: null,
           gate: 'gate',
@@ -1679,6 +1928,7 @@
       else if (k === 'snap') M.snap();
       else if (k === 'job') {
         const t = UI.shown[+b.dataset.v];
+        LL.Hints.did('line');
         if (t) M.goTo(t);
       } else if (!UI.busy()) {
         A.play('tap');
@@ -1710,7 +1960,7 @@
         if (k === 'escape') UI.back();
         return;
       }
-      if (!g) return;
+      if (!g && !LL.Close.on) return;
       if (LL.Close.on) {
         if (k === 'escape') LL.Close.back();
         else if (go && !(document.activeElement && document.activeElement.closest('#close button')) && !e.repeat) {
@@ -1815,6 +2065,13 @@
           : M.frozen
             ? []
             : S.todo(g);
+  const redDot = () => {
+    const p = new LL.Px(11, 11);
+    p.oval(5, 5, 5, 5, '#fff8e4');
+    p.oval(5, 5, 4, 4, '#ee4630');
+    p.rect(3, 3, 2, 2, '#ff9a86');
+    return p;
+  };
   const marks = () => {
     W.marks = [];
     if (!g || W.scene.away) return;
@@ -1841,12 +2098,15 @@
         else if (n.chat && n.k && S.canTell(g, n.k)) ic('what', n.x, n.y - 52, 1, 'h' + n.name);
       }
     const late = (g.min > 640 && g.min < S.DUSK) || g.min > 1090;
+    W.damp = S.getsWet(g).map(p => p.id);
     for (const p of g.pens) {
       const inn = p.id === 'ivy' || p.id === 'Q';
       if (inn !== !!W.scene.inside || !S.inPen(g, p).length) continue;
       const j = S.jobs(g, p)[0],
         [x, y] = W.penAt(p.id).top,
-        bad = S.inPen(g, p).find(r => (r.sign && (r.sign.seen || r.sign.tip)) || (r.ill && !r.ill.vet));
+        bad = S.inPen(g, p).find(
+          r => (r.sign && (r.sign.seen || r.sign.tip)) || (r.ill && !r.ill.vet) || (r.q && (r.q.now || g.day > r.q.by))
+        );
       if (bad && (!j || (W.t | 0) % 3 === 0)) ic('bang', x, y, 0, 'pen' + p.id);
       else if (j) ic(j, x, y, x * 0.01, 'pen' + p.id);
       else if (LL.Panels.plotIn(p)) ic('what', x, y, x * 0.01, 'pen' + p.id);
@@ -1855,11 +2115,44 @@
     if (o === 'yard') {
       if (g.call) ic('ring', 480, 36, 0, 'door');
       if (S.canGo(g) || S.canMorn(g)) W.marks.push({ x: 44, y: 196, id: 'gate' });
-      if (S.cardDue(g) || M.letter()) ic('bang', 66, 172, 0, 'post');
+      if (S.cardDue(g) || M.letter() || S.postIn(g)) ic('bang', 66, 172, 0, 'post');
     } else {
       if (g.call) ic('ring', 196, W.scene.phoneAt[1] - 22, 0, 'phone');
+      if (W.npcs.some(n => n.talk && n.where === 'yard' && !n.leaving)) ic('talk', 250, 214, 1, 'door');
+      /* something new on the computer */
+      if (LL.Panels.unseen(g)) W.marks.push({ x: 272, y: 84, id: 'pc', still: 1, c: W.spr('pcdot', redDot) });
       if (g.stashDue) ic('what', 446, 196, 0, 'stash');
+      if (S.tinsHere(g)) ic('what', LL.TINS[0], LL.TINS[1] - 34, 0, 'tins');
+      if (S.parcels(g).length) ic('what', 290, 220, 0, 'parcel');
     }
+  };
+
+  /* ---------- the gate: whoever's done here goes home, whatever happened, and whoever should be here is ---------- */
+  const COMING = ['arrive', 'back', 'knock', 'goodbye', 'beat', 'sale', 'postie', 'visit'];
+  let gateT = 0;
+  const gateTick = dt => {
+    if ((gateT += dt) < 1.5) return;
+    gateT = 0;
+    if (g.out.length || UI.busy()) return;
+    if (S.rainFirst(g) && W.scene.id === 'yard' && !S.atGate(g) && !M.cut && !M.frozen) return void LL.Panels.rain();
+    const fam = S.famHere(g),
+      on = {
+        asker: !!g.door,
+        visitor: !!g.wait && !M.letter(),
+        visitor2: !!g.wait && !M.letter(),
+        vet: g.visit === g.day,
+        bring: !!g.held,
+        giver: !!g.sale && g.sale.st === 'here',
+        postie: !!g.mail && g.mail.st === 'here'
+      };
+    for (const n of [...W.npcs]) {
+      if (n.leaving || !n.talk) continue;
+      if (n.name in on ? !on[n.name] : /^fam/.test(n.name) && !fam.some(a => 'fam' + a.id === n.name)) M.off(n.name);
+    }
+    if (on.asker && !W.npc('asker')) M.asker(1);
+    else if (on.visitor && !W.npc('visitor')) M.visitor(1);
+    else if (on.bring && !W.npc('bring')) M.bring(1);
+    else if (fam.length && !W.npcs.some(n => /^fam/.test(n.name))) M.family(fam[0], 1);
   };
 
   /* ---------- the loop ---------- */
@@ -1885,25 +2178,31 @@
         : 0;
     if (!UI.talking) for (const n of W.npcs) n.say = 0;
     if (play) {
-      if (!busy && !M.cut && !M.frozen && !M.ending && !LL.Hints.on) {
+      if ((!busy || view()) && !M.cut && !M.frozen && !M.ending) {
         if (g.min < S.END) {
           /* sitting on the bench makes the day go by, but not while Ivy is there */
-          clock += dt * (M.waiting && !LL.Panels.popOn() ? 40 : 2.8);
+          clock += dt * (view() ? 12 : M.waiting && !LL.Panels.popOn() ? 40 : 2.4);
           if (clock >= 1) {
             const n = clock | 0;
             clock -= n;
             S.tick(g, n);
           }
           M.staffTick(dt);
-          LL.Panels.momTick(dt);
-          LL.Panels.folkTick(dt);
-          LL.Panels.popTick(dt);
+          if (!view()) {
+            LL.Panels.momTick(dt);
+            LL.Panels.folkTick(dt);
+            LL.Panels.popTick(dt);
+          }
+          LL.Panels.vanTick();
         }
-        if (g.out.length) M.happen(g.out.shift());
+        if (g.out.length && !(COMING.includes(g.out[0].k) && W.npcs.some(n => n.leaving && !/^by_/.test(n.name))))
+          M.happen(g.out.shift());
+        gateTick(dt);
         M.hours();
       }
-      const gap = g.min - W.min;
-      W.min = gap < 0 || gap > 900 ? g.min : W.min + min(gap, max(dt * 3.2, gap * dt * 3));
+      const now = W.g.min,
+        gap = now - W.min;
+      W.min = gap < 0 || gap > 900 ? now : W.min + min(gap, max(dt * 3.2, gap * dt * 3));
       P.slow = g.you < 20 ? 0.72 : 1;
     }
     M.toolTick(dt);
@@ -1914,8 +2213,8 @@
     if (M.waiting) {
       const q = M.waiting;
       if (
-        (busy && !LL.Panels.popOn()) ||
-        M.cut ||
+        (busy && !LL.Panels.popOn() && !view()) ||
+        (M.cut && !LL.Bench.on) ||
         !play ||
         P.path ||
         P.act !== 'sit' ||
@@ -1923,6 +2222,7 @@
         W.npcs.filter(n => n.talk).length > q.n
       )
         M.getUp();
+      else if (q.seat && !LL.Bench.on && !busy && !M.cut && !LL.Panels.popDue()) LL.Bench.open(q.seat, q.said);
       else if (g.min >= q.to) M.getUp(q.to === S.DUSK ? WORDS.main.fourOclockTimeFor : WORDS.main.itIsGettingLate);
     }
     if (busy && P.path && !M.cut) {
@@ -1936,7 +2236,9 @@
       W.focus.x = 404 + Math.sin(t / 9000) * 10;
       W.focus.y = 262 + Math.sin(t / 13000) * 8;
     }
+    LL.Help.step(dt);
     LL.Hints.step(dt);
+    LL.Remind.step(dt);
     if (play && !busy && !M.cut) {
       find();
       marks();
@@ -2016,8 +2318,7 @@
   };
 
   M.boot = async () => {
-    const bar = $('load').querySelector('i'),
-      msg = $('load').querySelector('p');
+    const bar = $('load').querySelector('i');
     Object.assign(UI.set, parse(store.get('ll.set')) || {});
     if (matchMedia('(prefers-reduced-motion: reduce)').matches && !store.get('ll.set')) UI.set.calm = 1;
     LL.Count.start();
@@ -2031,14 +2332,13 @@
         .filter(Boolean)
         .sort((a, b) => b.at - a.at)[0] || {}
     ).look;
-    W.me(M.look || { skin: 'd', hair: 'brown', style: 'short' });
-    const steps = [...W.prewarm()].length || 1;
-    let n = 0;
-    msg.textContent = WORDS.main.ivyIsGettingReady;
-    bar.style.width = '30%';
+    W.me(M.look || S.LOOK);
+    /* the pictures that take longest, drawn now so nothing sticks later */
+    for (const x of W.prewarm()) void x;
+    bar.style.width = '92%';
     await UI.wait(20);
     await M.title();
-    bar.style.width = '70%';
+    bar.style.width = '96%';
     await UI.wait(20);
     W.draw(ctx);
     bar.style.width = '100%';

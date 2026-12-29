@@ -178,7 +178,7 @@
     const on = {};
     if (W.scene && W.scene.id === 'yard' && g.opening >= 9)
       for (const r of g.rab) {
-        if (!r.pen || r.pen === 'Q' || S.away(r) || on[r.pen]) continue;
+        if (!r.pen || S.isQuar(r.pen) || r.q || S.away(r) || on[r.pen]) continue;
         const n = S.isOut(g, r) ? '' : S.plotThing(g, r);
         if (!n || !LL.PROPS[n] || CLOSE.includes(n)) continue;
         const q = W.boxOf(r.pen),
@@ -235,7 +235,7 @@
   P.plotSoon = () => (clock = 9);
   /* is there a bit of a story to see in this run? */
   P.plotIn = p => {
-    const x = p.id === 'Q' || p.id === 'ivy' ? null : list.find(x => x.r.pen === p.id);
+    const x = S.isQuar(p.id) || p.id === 'ivy' ? null : list.find(x => x.r.pen === p.id);
     return x && G().rab.includes(x.r) && !S.jobs(G(), p).length ? x : null;
   };
 

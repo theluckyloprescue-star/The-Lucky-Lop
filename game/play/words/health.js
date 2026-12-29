@@ -178,6 +178,10 @@
       ok: 'You noticed in time. {S} is on the mend.',
       bad: 'Few or no droppings needs a vet straight away.',
       why: "New places can upset a rabbit's tummy.",
+      whys: {
+        heat: "It's been too hot in there, and {s} went off {p} hay.",
+        fur: '{S} swallowed a lot of fur, moulting. A good brush helps.'
+      },
       now: 1
     },
     flies: {
@@ -206,6 +210,10 @@
       ok: 'Medicine, rest, and a much quieter nose.',
       bad: 'Trouble breathing is an emergency. Go now.',
       why: 'It was damp, and the bedding was old.',
+      whys: {
+        wet: "{S}'d been sitting in the rain. There's no cover on that run.",
+        damp: "It's been wet out, and the damp got in. The roof could do with some insulation."
+      },
       now: 1
     }
   };

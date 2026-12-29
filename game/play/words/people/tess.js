@@ -124,4 +124,51 @@
     fifth: 'I got the fifth one right today. It really was a sulk. I still said sorry.'
   };
   D.TIRED.tess = 'I fell asleep on my notes. I\'ve got "hay" printed on my face.';
+
+  /* looking through the scrapbook with you, of an evening. One of each at most in an evening, and the next one along the next time.
+     sit: as you both sit down. mine: the week they first came. before: a week before that. home: a week when somebody they knew went home.
+     rab: a page about somebody they knew. never: one who went home before they came. here: one who's still here. back: a week when somebody came back.
+     gift, gifts: the presents page, if they gave you something and if they didn't. own: a week with your own words on it. seen: the things you noticed.
+     first: your photo on page one. yard: the yard as it was, before {x} was there. week: any other week. bye: when you shut the book */
+  D.LOOKING.tess = {
+    sit: [
+      "Yes, please. I've been looking at pictures of feet all day.",
+      "I've got an essay to finish, so I'm completely free.",
+      "Can I test myself? You turn over, and I'll guess what they weighed."
+    ],
+    mine: ["Oh no, that's my first week. I had my stethoscope on back to front."],
+    before: ['This was before me. Who was checking their teeth? I need to know.'],
+    home: [
+      '{n}! Perfect teeth. I still think about those teeth.',
+      'I told {n} all my exam answers. {S} never once said I was wrong.',
+      "I wasn't going to get attached to {n}. I'd written it in my notes and everything.",
+      "I listened to {n}'s heart every week. I could pick it out of a crowd."
+    ],
+    rab: [
+      "Bright eyes, clean nose, good coat. Sorry. I can't switch it off.",
+      "I've got a photo of {n} in my textbook. It's so I know where I'm up to."
+    ],
+    never: ["I've read {n}'s notes so many times that I feel like we've met."],
+    here: ["{n} looks so tense there. You should've seen {h} this morning. Flat out, feet everywhere."],
+    back: ['It happens more than people think. {S} was all right, though. You made sure of it.'],
+    gift: ["You've still got it! I chose that when I should've been revising."],
+    gifts: ["I got a thermometer for my birthday. I was thrilled. It wasn't even one for people."],
+    own: ["That's better than any of my essays. It's got an ending."],
+    seen: ['I missed all of these. I was probably reading about worms.'],
+    first: ["You've got good teeth. Sorry. It's all I see now."],
+    yard: [
+      "That's before {x}! It looks so little.",
+      'Go back one. I want to see where everybody lived.',
+      "It's like looking at an X-ray. That's all the bones of it."
+    ],
+    week: [
+      'I had an exam that week. I came here after. It helped more than the exam did.',
+      "That's a nice quiet week. Rebecca says I'll be living on those."
+    ],
+    bye: [
+      "I've got to go. I've got knees at nine.",
+      "I'm going to dream about that. It'll make a change from the clipboard.",
+      "Thanks. I needed that. I've been on my own with a skeleton all day."
+    ]
+  };
 })(globalThis.LD);

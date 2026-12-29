@@ -59,6 +59,7 @@
       .join('');
     const h = UI.open({
       title: `${S.dayName(g.day)}, ${se} ${S.sd(g.day)}`,
+      help: 'jobs',
       icon: w.k,
       w: 48,
       html: `<div class="cols"><div class="gap"><p class="big">${WORDS.day.stillToDo}</p>${todo || `<p>${WORDS.day.nothingAtAllEnjoy}</p>`}</div>

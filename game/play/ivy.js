@@ -18,10 +18,10 @@
     pick = a => a[(random() * a.length) | 0];
 
   /* ---------- hands and things ---------- */
-  const SLEEVE = ['#141a33', '#1f2a4d', '#2f3e6b', '#4a5c8d', '#6f82ad'],
-    CUFF = ['#0f1428', '#1a2340', '#27335a', '#3b4a78', '#5a6c99'];
-  /* your hand, in your own skin, on a sleeve long enough to reach the edge of the screen */
-  art.hand = skin =>
+  const SLEEVE = ['#141a33', '#1f2a4d', '#2f3e6b', '#4a5c8d', '#6f82ad'];
+  /* your hand, in your own skin, on a sleeve long enough to reach the edge of the screen. on: what you're wearing on top.
+     The sleeve's made of the same thing, and your arm's bare if it's a short one */
+  art.hand = (skin, on) =>
     soft(460, 256, p => {
       const H = skin.slice(0, 5),
         Y = 154,
@@ -48,8 +48,14 @@
         0.35
       );
       for (let i = 0; i < n; i++) arm.push([118 + i * 24, 24 + Y - i * 11.6, 24, 15 + i * 0.7, -0.46]);
-      p.part(t => t.soft(arm, SLEEVE, { k: 9, depth: 11 }), INK, 0.8);
-      p.part(t => t.soft([[102, 33 + Y, 6, 15, -0.5]], CUFF, { k: 2, depth: 4 }), INK, 0.7);
+      const bare = on && on.short,
+        cloth = on ? on.arms || on.a : SLEEVE,
+        c = bare ? H : cloth;
+      p.part(t => {
+        t.soft(arm, c, { k: 9, depth: 11 });
+        if (on && !bare && !on.arms) LL.weave(t, c, on.f, 100, 30 + Y, 6);
+      }, INK, 0.8);
+      if (!bare) p.part(t => t.soft([[102, 33 + Y, 6, 15, -0.5]], [INK, ...c.slice(0, 4)], { k: 2, depth: 4 }), INK, 0.7);
     });
   const WOODY = ['#6b3f28', '#8f5a38', '#b57a45', '#d9a463', '#f0c98a'];
   art.brush = () =>
@@ -241,7 +247,7 @@
       moult = S.moult(g),
       NEED = moult ? 7 : 4,
       again = !first && (S.ivyDay(g).done || (g.ivy.sat === g.day && g.day > 2)),
-      skin = LL.who(M.look).skin;
+      skin = LL.me(M.look).skin;
     v.back = v.mood.k === 'no' ? 1 : 0;
     v.say = v.mood.t;
     if (v.mood.why === 'sleep') {
@@ -664,7 +670,7 @@
           v.pr = floor(t / 0.9);
           A.play('purr');
         }
-        const H = pic('hand' + skin.join(), () => art.hand(skin));
+        const H = pic('hand' + skin.join() + M.look.on.top, () => art.hand(skin, LL.cut(M.look.on.top)));
         if (v.offer) {
           const u = min(1, v.offer.t / 0.7),
             X = cx + 40 + (1 - u) * 90,

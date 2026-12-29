@@ -10,7 +10,7 @@
     se = g => S.season(g.day),
     sd = g => S.sd(g.day),
     wet = (g, d = g.day) => ['rain', 'snow'].includes(S.weather(g, d).k);
-  const fit = r => !S.away(r) && !r.kits && !r.ill && !(r.rest > 0);
+  const fit = r => !S.away(r) && !r.q && !r.kits && !r.ill && !(r.rest > 0);
 
   /* ---------- the special days ---------- */
   /* line: on the list in the corner. t: when in the day. dry: only out of the rain. gap: days before it can come round again. mins: what it takes */
@@ -144,7 +144,7 @@
     for (const r of [g.ivy, ...g.rab]) if (q && !S.away(r) && !r.ill) well(r, 1);
     return q;
   };
-  S.photoList = g => g.rab.filter(r => fit(r) && r.pen !== 'Q' && r.pen !== 'X');
+  S.photoList = g => g.rab.filter(r => fit(r) && !S.isQuar(r.pen) && r.pen !== 'X');
   /* l: who is where, and who was looking. Kept in the scrapbook, and the newest one goes up on the wall */
   S.photoDone = (g, l) => {
     done(g, 'photo');

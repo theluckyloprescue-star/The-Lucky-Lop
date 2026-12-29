@@ -8,14 +8,14 @@
     D = globalThis.LD,
     { round, floor, sin, min, max, abs } = Math;
   const X = (LL.Weather = {});
-  const SKY = {
+  const SKY = (X.SKY = {
     sun: ['#7cc6ee', '#9ad5f3', '#bce4f7'],
     hot: ['#6fbdec', '#93d0f0', '#d8ecf0'],
     cloud: ['#9fb4c4', '#b3c4d1', '#c9d6df'],
     rain: ['#8595a6', '#98a8b6', '#aebbc6'],
     frost: ['#9cc4e2', '#bcd8ec', '#e4eff7'],
     snow: ['#b4c3d1', '#c8d4df', '#dfe8ef']
-  };
+  });
   const rgb = (a, k = 1) => `rgba(${a.map(v => round(max(0, min(1, v)) * 255)).join(',')},${k})`;
   /* what it is like out there at this moment. a: the colour of the light, dark: 0 in full day, about half at night */
   X.now = () => {
@@ -110,7 +110,7 @@
     );
   };
   /* frost catching the light */
-  const glint = (x, X0, Y0, w, h, t) => {
+  const glint = (X.glint = (x, X0, Y0, w, h, t) => {
     x.fillStyle = '#ffffff';
     for (let i = 0; i < min(60, (w * h) / 620); i++) {
       const s = sin(t * 1.4 + i * 2.7);
@@ -123,7 +123,7 @@
         x.fillRect(a, b - 1, 1, 3);
       }
     }
-  };
+  });
 
   /* ---------- through a window ---------- */
   /* trees and a hedge across a wide view, bushes across a small one */

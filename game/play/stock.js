@@ -168,7 +168,7 @@
     }
   };
 
-  /* ---------- the store: what there is, how long it lasts, and more of it ---------- */
+  /* ---------- the food shop, on the computer: what there is, how long it lasts, and more of it ---------- */
   const FACT = {
     hay: [WORDS.stock.rabbitsNeedHayAll, WORDS.stock.ifThereIsNone],
     greens: [WORDS.stock.freshGreensEveryDay, WORDS.stock.withoutThemEverybodyIs],
@@ -184,18 +184,6 @@
   P.supplies = (h, set) => {
     const g = G(),
       l = {};
-    if (!h) {
-      h = UI.open({ title: WORDS.stock.theFoodStore, icon: 'bale', w: 50, on: {} });
-      set = (title, icon, html, on, foot = '', keep, back) =>
-        h.set({
-          title,
-          icon,
-          html,
-          keep,
-          foot: (back ? btn('back', 'Back', '', 'soft') : '') + '<span class="grow"></span>' + foot,
-          on: { close: () => h.close(), back, ...on }
-        });
-    }
     const leave = t => {
       h.close();
       W.refresh();
@@ -207,7 +195,7 @@
         n = Object.values(l).reduce((a, b) => a + b, 0),
         f = S.orderCost(g, l, 1);
       set(
-        WORDS.stock.theFoodStore,
+        WORDS.panels.foodStore,
         'bale',
         `<div class="list">${Object.keys(D.SUP)
           .map(k => {
@@ -311,6 +299,33 @@
     return h;
   };
 
+  /* going to the store itself: what's left, and nothing else. More comes from the computer, under Shopping */
+  P.larder = () => {
+    const g = G();
+    once('larder');
+    return UI.open({
+      title: WORDS.stock.theFoodStore,
+      help: 'order',
+      icon: 'bale',
+      w: 42,
+      html: `<div class="list">${Object.keys(D.SUP)
+        .map(k => {
+          const u = D.SUP[k],
+            d = S.daysLeft(g, k),
+            lo = S.supLow(g, k) && !S.coming(g, k);
+          return `<div class="card line2">${pic(u.pic, 1)}<span class="grow"><b>${u.n}</b><br>${S.amount(g, k)}. ${comes(g, k) ? `<span class="soft-t">${comes(g, k)}</span>` : ''}</span><span class="${lo ? 'bad-t' : 'soft-t'}">${d < 1 ? WORDS.stock.lessThanADay : cap(S.days(min(99, floor(d)))) + ' left'}</span></div>`;
+        })
+        .join('')}</div>`,
+      foot:
+        `<span class="grow soft-t mid">${WORDS.stock.moreComesFromThe}</span>` + btn('close', WORDS.stock.rightThen),
+      on: {
+        close(v, b, h) {
+          h.close();
+        }
+      }
+    }).wait;
+  };
+
   /* ---------- the box ---------- */
   const got = (o, g) => {
     const x = o.x;
@@ -321,7 +336,6 @@
         : `${WORDS.stock.inTheStoreNow(S.amount(g, k))} ${cap(S.days(min(99, floor(S.daysLeft(g, k)))))}.`;
     }
     if (x.cash) return gbp(x.cash) + WORDS.stock.forTheRescue;
-    if (x.box) return WORDS.stock.thingsToSellBox(g.box);
     return x.well ? WORDS.stock.everybodyHasSomethingNew : WORDS.stock.thatHasCheeredYou;
   };
   P.leftBox = () => {
@@ -333,6 +347,7 @@
     A.play('note');
     return UI.open({
       title: WORDS.stock.leftAtTheGate,
+      help: 'gifts',
       icon: 'box',
       w: 36,
       html: `<div class="row"><div class="mid" style="width:7em;flex:none">${pic(x.pic, 2.2)}</div><div class="grow gap"><p>${cap(x.t)}${WORDS.stock.andACard}</p><div class="notecard"><p>"${q.say}"</p><p class="right soft-t">${q.who}</p></div></div></div>`,
@@ -357,13 +372,13 @@
     const g = G(),
       h = UI.open({ title: WORDS.stock.theBoxByThe, icon: 'box', w: 44, on: {} }),
       show = keep => {
-        const no = S.canSell(g),
-          w = (g.wish = g.wish || []);
+        const w = (g.wish = g.wish || []);
         h.set({
           title: WORDS.stock.theBoxByThe,
+          help: 'gifts',
           icon: 'box',
           keep,
-          html: `<div class="card line2">${pic('box')}<span class="grow">${WORDS.stock.thingsToSell} <b>${g.box || 0}</b> <span class="soft-t">${no ? no + '.' : WORDS.stock.sellOneOnlineToday}</span></span>${no ? '' : btn('sell', WORDS.stock.sellOne, '20 min')}</div><p style="margin-top:.5em">${WORDS.stock.whatWouldHelpMost} <span class="soft-t">${WORDS.stock.chooseUpToThree}</span></p><div class="grid3" style="margin-top:.2em">${Object.keys(
+          html: `<p>${WORDS.stock.whatWouldHelpMost} <span class="soft-t">${WORDS.stock.chooseUpToThree}</span></p><div class="grid3" style="margin-top:.2em">${Object.keys(
             D.WISH
           )
             .map(k =>
@@ -382,9 +397,6 @@
               h.close();
               M.save();
             },
-            sell() {
-              P.sell(h, () => show());
-            },
             wish(k) {
               if (w.includes(k)) g.wish = w.filter(x => x !== k);
               else {
@@ -401,6 +413,110 @@
     return h.wait;
   };
 
+  /* ---------- the first time it rains with somebody out in it ---------- */
+  P.rain = async () => {
+    const g = G(),
+      run = M.run,
+      pens = S.getsWet(g),
+      r = S.inPen(g, pens[0])[0],
+      no = S.canBuy(g, 'cover'),
+      say = t => S.say(t, r);
+    g.rainAt = g.day;
+    M.save();
+    const b = W.buns[r.id],
+      v = await UI.tell(
+        [say(WORDS.stock.itsRainingAnd), say(WORDS.stock.theHutchIsDry)],
+        [
+          [WORDS.stock.backOfTheStore, WORDS.stock.costsNothing],
+          [WORDS.stock.orderARainCover, no ? no + '.' : gbp(S.shopPrice(g, 'cover')) + WORDS.stock.upTomorrow, '', no],
+          [WORDS.stock.getATowel, WORDS.stock.anHourOfDry]
+        ]
+      );
+    if (run !== M.run) return;
+    if (b && !b.hidden) W.hearts(b.x, b.y - 18, 1);
+    if (v === 0) {
+      S.tarp(g);
+      W.refresh();
+      A.play('hammer');
+      await UI.tell(WORDS.stock.anOldTarpaulin);
+    } else if (v === 1) {
+      P.build('cover');
+      await UI.tell(WORDS.stock.untilThen);
+    } else await UI.tell(WORDS.stock.coldIsFine);
+    if (run !== M.run) return;
+    UI.hud();
+    M.save();
+  };
+
+  /* ---------- collection tins, on a stool by the desk every Friday until they're counted ---------- */
+  LL.TINS = [366, 172];
+  LL.myTins = (g, put, spr) => {
+    const n = S.tinsHere(g) ? g.tins.l.length : 0;
+    if (!n) return;
+    put(
+      spr('tins' + n, () => {
+        const p = new LL.Px(46, 40);
+        p.rect(4, 26, 38, 4, LL.WOOD[3]);
+        p.rect(4, 26, 38, 1, LL.WOOD[4]);
+        p.rect(8, 30, 3, 9, LL.WOOD[2]);
+        p.rect(35, 30, 3, 9, LL.WOOD[2]);
+        const w = min(14, 28 / max(1, n));
+        for (let i = 0; i < n; i++) {
+          const x = round(23 - ((n - 1) * w) / 2 + i * w);
+          p.rect(x - 5, 13, 10, 13, '#ee4630');
+          p.rect(x - 5, 13, 2, 13, '#ff7a5c');
+          p.rect(x - 5, 17, 10, 5, '#fff6df');
+          p.rect(x - 2, 18, 3, 3, '#a93325');
+          p.rect(x - 5, 12, 10, 1, '#ffa48c');
+          p.rect(x - 2, 12, 4, 1, LL.INK);
+          p.rect(x + 5, 13, 1, 13, LL.INK);
+          p.rect(x - 6, 13, 1, 13, LL.INK);
+        }
+        return p.outline(LL.INK);
+      }),
+      LL.TINS[0],
+      LL.TINS[1],
+      LL.TINS[1],
+      10
+    );
+  };
+  P.tins = () => {
+    const g = G();
+    if (!S.tinsHere(g)) return;
+    const l = g.tins.l,
+      at = S.tinsAt(g),
+      too = D.TINTOO[(g.day * 5) % D.TINTOO.length],
+      odd = g.day % l.length,
+      sum = l.reduce((a, b) => a + b, 0);
+    A.play('coin');
+    return UI.open({
+      title: WORDS.stock.whatWasInThe,
+      help: 'raise',
+      icon: 'tin',
+      w: 40,
+      close: false,
+      html: `<div class="list">${l
+        .map(
+          (a, i) =>
+            `<div class="card line2">${pic('tin', 0.8)}<span class="grow"><b>${cap(at[i] || at[0])}</b>${i === odd ? `<br><span class="soft-t">${WORDS.stock.andInWithIt(too)}</span>` : ''}</span><b>${LL.money(a)}</b></div>`
+        )
+        .join('')}</div>`,
+      foot:
+        `<span class="grow big">${WORDS.stock.allTogether}: ${LL.money(sum)}</span>` +
+        btn('put', WORDS.stock.putItAway),
+      on: {
+        put(v, b, h) {
+          S.tinsCount(g, 1);
+          h.close();
+          W.refresh();
+          A.play('spend');
+          UI.toast(gbp(sum) + WORDS.stock.forTheRescue, { pic: 'coin', cls: 'good' });
+          M.save();
+        }
+      }
+    }).wait;
+  };
+
   /* what you can press in the yard */
   P.storeSpots = (g, add) => {
     const worst = Object.keys(D.SUP)
@@ -412,10 +528,10 @@
       r: 27,
       soft: worst ? 0 : 1,
       label: worst
-        ? WORDS.stock.orderN(D.SUP[worst].n.toLowerCase().replace(' box', '').replace('paper ', ''))
+        ? WORDS.stock.isLow(D.SUP[worst].n.replace(' box', ''), worst === 'pellets')
         : WORDS.stock.lookInTheStore,
       icon: worst ? D.SUP[worst].pic : 'bale',
-      do: () => P.supplies()
+      do: () => P.larder()
     });
     if (g.fundOpen)
       add({
@@ -428,23 +544,4 @@
         do: () => P.leftBox()
       });
   };
-  LL.Hints.add([
-    {
-      k: 'box',
-      t: () => WORDS.stock.theFlagIsUp,
-      when: g => g.dona && W.scene.id === 'yard',
-      done: g => !g.dona,
-      at: () => [L.BOX[0], L.BOX[1] - 34],
-      know: g => g.stats.gifts > 0
-    },
-    {
-      k: 'store',
-      t: () => WORDS.stock.theShelvesAreGetting,
-      when: g =>
-        g.opening >= 9 && W.scene.id === 'yard' && Object.keys(D.SUP).some(k => S.supLow(g, k) && !S.coming(g, k)),
-      done: g => g.stats.orders,
-      at: () => [L.STORE[0], L.STORE[1] - 54],
-      know: g => g.stats.orders > 0
-    }
-  ]);
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

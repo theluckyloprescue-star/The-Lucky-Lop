@@ -2,7 +2,7 @@
    Change anything between the quote marks. Leave the ${...} parts: the game puts a name or a number there */
 (globalThis.WORDS = globalThis.WORDS || {}).ivy = {
   frenchLop: 'French Lop',
-  notThisWeekThe: 'Not this week. Rebecca said',
+  notThisWeekThe: 'Not this week. The vet said',
   ivyLeftHalfHer: 'Ivy left half her hay last night. Too many treats.',
   holdOutTheLeaf: 'Hold out the leaf',
   stayForAWhile: 'Stay for a while',

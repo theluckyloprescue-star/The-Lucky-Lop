@@ -27,6 +27,8 @@
     return 1;
   };
   P.popOn = () => on && on.st !== 'over';
+  /* or on her way */
+  P.popDue = () => !!(due || on);
   /* can she come? Not if the phone is ringing, somebody is waiting, it is late, or she is in the other place */
   const free = g => {
     const b = W.ivy,
@@ -79,7 +81,7 @@
   };
   const come = () => {
     const b = W.ivy,
-      to = beside(b, on.wide),
+      to = on.x.door ? [W.OPLACE.door[0], W.OPLACE.door[1] - 8] : beside(b, on.wide),
       me = on;
     if (!to || on.tries++ > 3) return drop();
     const q = W.route(W.scene, b.x, b.y, ...to) || [];
@@ -101,7 +103,7 @@
       p = W.player,
       x = on.x;
     /* you had moved on by the time she got there, so she comes after you */
-    if (hypot(p.x - b.x, p.y - b.y) > 86) return come();
+    if (!x.door && hypot(p.x - b.x, p.y - b.y) > 86) return come();
     b.flip = b.x > p.x ? 1 : 0;
     b.pose = x.p === 'nap' ? 'shut' : x.p;
     b.t = 999;
@@ -135,7 +137,7 @@
       on.t += dt;
       if (on.st === 'here') {
         const d = hypot(W.player.x - b.x, W.player.y - b.y);
-        if (d > FAR) leave();
+        if (d > FAR && !on.x.door) leave();
         else if (on.t > WAITS || g.min >= S.END - 10) leave(1);
       } else if (on.st === 'over' && on.t > 5) drop();
       else if (on.st === 'come' && on.t > 14) drop();

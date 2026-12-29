@@ -36,7 +36,13 @@
     const vw = innerWidth,
       vh = innerHeight,
       touch = matchMedia('(pointer: coarse)').matches,
-      up = vh > vw * 1.02;
+      up = vh > vw * 1.02,
+      box = document.activeElement;
+    /* the keyboard has come up over the bottom of the screen. Leave everything where it is until the typing's done */
+    if (box && /^(INPUT|TEXTAREA)$/.test(box.tagName) && box.type !== 'range' && V.vw === vw && vh < V.vh) {
+      box.addEventListener('blur', () => setTimeout(UI.fit, 350), { once: true });
+      return;
+    }
     let w = vw,
       h = vh,
       x = 0,
@@ -55,6 +61,7 @@
     V.x = x;
     V.y = y;
     V.vw = vw;
+    V.vh = vh;
     const dpr = (V.dpr = window.devicePixelRatio || 1);
     G.style.width = w + 'px';
     G.style.height = h + 'px';
@@ -226,6 +233,7 @@
     h.set = (p = {}) => {
       if (p.title !== undefined) {
         o.head = o.help = o.foot = '';
+        o.nobox = 0;
       }
       Object.assign(o, p);
       if (p.on) h.on = p.on;
@@ -233,7 +241,7 @@
         y = p.keep && b ? b.scrollTop : 0;
       h.pan.innerHTML =
         (o.title !== undefined && o.title !== null
-          ? `<header>${o.icon ? UI.pic(o.icon, UI.fit1(o.icon, 26)) : ''}<h2>${o.title}</h2>${o.head || ''}${o.help ? `<button data-a="help" data-v="${o.help}" class="soft q" aria-label="What is this?">?</button>` : ''}${o.close === false ? '' : `<button data-a="close" aria-label="Close">${UI.pic('cross')}</button>`}</header>`
+          ? `<header>${o.icon ? UI.pic(o.icon, UI.fit1(o.icon, 26)) : ''}<h2>${o.title}</h2>${o.head || ''}${o.help ? `<button data-a="help" data-v="${o.help}" class="soft q${LL.Help && LL.Help.dot(o.help) ? ' dot1' : ''}" aria-label="What is this?">?</button>` : ''}${o.close === false ? '' : `<button data-a="close" aria-label="Close">${UI.pic('cross')}</button>`}</header>`
           : '') +
         `<div class="body">${o.html || ''}</div><div class="cue"><button data-a="down" class="soft" aria-label="More below">${UI.pic('down')}</button></div>` +
         (o.foot ? `<footer>${o.foot}</footer>` : '');
@@ -256,6 +264,7 @@
       n.addEventListener('scroll', UI.cue, { passive: true });
       if (y) n.scrollTop = y;
       o.draw && o.draw(h.pan, h);
+      if (LL.Help) LL.Help.page(h);
       requestAnimationFrame(() => {
         UI.cue();
         UI.place();
@@ -299,6 +308,7 @@
         return;
       }
       if (k === 'help') {
+        b.classList.remove('dot1');
         A.play('page');
         return LL.Panels.book(v);
       }
@@ -419,7 +429,7 @@
       close: o.close,
       icon: o.icon,
       veil: o.veil,
-      html: `${o.pic || ''}<p>${text}</p>`,
+      html: `${o.pic || ''}<p>${text}</p>${o.more || ''}`,
       foot: opts
         .map(
           (x, i) =>
@@ -434,6 +444,9 @@
     }).wait;
 
   /* ---- people talking. lines: strings, or [who, string]. Resolves with the number of the answer picked ---- */
+  /* everything that's said, and every message, so it can be read again later. main.js keeps it. who: a name, nothing for the game itself, 0 for you */
+  UI.heard = null;
+  const heard = (who, t) => UI.heard && UI.heard(who, String(t).replace(/<[^>]+>/g, ''));
   UI.talk = (who, lines, opts, o = {}) =>
     new Promise(done => {
       const box = $('talk'),
@@ -464,6 +477,7 @@
       const show = () => {
         const [w, t] = list[i];
         cur = w;
+        heard(w === 'ivy' ? 'Ivy' : w ? (UI.look(w) || {}).n || o.name || '' : '', t);
         full = t;
         shown = 0;
         const iv = w === 'ivy',
@@ -541,6 +555,7 @@
           !(Array.isArray(opts[k]) && opts[k][3])
         ) {
           A.play('tap');
+          heard(0, Array.isArray(opts[k]) ? opts[k][0] : opts[k]);
           me.end(k);
         }
       };
@@ -654,6 +669,9 @@
     const at = !busy ? 0 : UI.top() && UI.top().o.quiet ? -1 : queue.findIndex(q => q[1].now);
     if (at < 0 || !queue.length) return;
     const [text, o] = queue.splice(at, 1)[0];
+    if (!o.re) heard('', text);
+    /* one that has to wait for a page to close is still only said once */
+    o.re = 1;
     live++;
     const t = UI.paint(
       UI.el(
@@ -689,7 +707,8 @@
           pump();
         }, 300);
       },
-      o.ms || Math.max(2400, 1100 + text.length * 52)
+      /* long enough to read it twice */
+      Math.max(o.ms || 0, 3600, 1900 + text.length * 75)
     );
   });
 
@@ -753,7 +772,7 @@
               : (s.alt
                   ? `<button class="two soft" data-h="alt">${UI.pic(s.alt.icon || 'eye')}<span>${s.alt.label}</span></button>`
                   : '') +
-                `<button class="one ${s.cls || ''}" data-h="act">${UI.pic(s.icon || 'hand', UI.fit1(s.icon || 'hand', 24))}<span>${s.label}</span>${s.n > 1 ? `<span class="n">${s.n}</span>` : ''}</button>`)
+                `<button class="one ${s.cls || ''}" data-h="act">${UI.pic(s.icon || 'hand', UI.fit1(s.icon || 'hand', 24))}<span>${s.label}</span>${s.n > (s.dot ? 0 : 1) ? `<span class="n">${s.n}</span>` : ''}</button>`)
     );
     aside();
   };

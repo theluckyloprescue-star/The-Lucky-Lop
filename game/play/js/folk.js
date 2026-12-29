@@ -24,7 +24,8 @@
     if (t.k) g.beats['ill_' + t.k] = g.day;
     if (o) S.fx(g, o[2], null, D.VETHI);
   };
-  const known = (g, k) => S.metOn(g, k) > 0 && g.day - S.metOn(g, k) > 1;
+  /* on the day the vet comes to look round, she's not dropping by as well */
+  const known = (g, k) => S.metOn(g, k) > 0 && g.day - S.metOn(g, k) > 1 && !(k === 'vet' && g.visit === g.day);
 
   /* when each job gets done, in minutes of the day. The phone is answered in the office, so nobody meets them in the yard */
   S.HOURS = {
@@ -108,13 +109,26 @@
   /* the people who should be in the yard now, on their way past */
   S.passing = g => {
     const a = S.about(g);
-    return !quiet(g) && !wet(g) && g.min >= a.at - (a.chat ? 25 : 0) && g.min < a.till ? a.who : [];
+    return !quiet(g) && !wet(g) && g.min >= a.at - (a.chat ? 25 : 0) && g.min < a.till
+      ? a.who.filter(k => !(a.off || []).includes(k))
+      : [];
   };
+  /* you've had your chat, so they say goodbye and go */
+  S.goesOn = (g, k) => {
+    const a = S.about(g);
+    a.off = [...new Set([...(a.off || []), k])];
+  };
+  S.bye = (g, k) => D.BYE[k][floor(dice(g, 30 + S.FOLK.indexOf(k)) * D.BYE[k].length)];
   /* two people who are talking now, and have not been listened to yet */
   S.chatNow = g => {
     const a = S.about(g);
     if (!a.chat || g.min < a.at || g.min >= a.till || (g.listened || {})[a.chat]) return null;
     return D.PAIRS.find(p => p.id === a.chat) || null;
+  };
+  /* which of the two somebody is: 0 stands on the left */
+  S.pairAt = (g, k) => {
+    const p = D.PAIRS.find(p => p.id === S.about(g).chat);
+    return p ? p.who.indexOf(k) : 0;
   };
   /* you have listened. v: which answer you gave, if they asked you something */
   S.listen = (g, p, v = -1) => {

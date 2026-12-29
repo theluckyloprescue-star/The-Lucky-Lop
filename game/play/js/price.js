@@ -9,7 +9,7 @@
     { min, max, round } = Math,
     clamp = (v, a, b) => max(a, min(b, v));
 
-  /* lo to hi is what you may choose, a to b is the good range, d is what a rescue from before prices were yours starts with */
+  /* lo to hi is what you may choose, halfway from a to b is what most places charge, d is what a rescue from before prices were yours starts with */
   D.PRICES = {
     fee: {
       n: WORDS.prices.adoptionFee,
@@ -26,9 +26,9 @@
     },
     cup: {
       n: WORDS.prices.aCupcake,
-      lo: 0.25,
-      hi: 3,
-      step: 0.25,
+      lo: 0.5,
+      hi: 2.5,
+      step: 0.1,
       a: 1,
       b: 1.5,
       who: 'brenda',
@@ -37,9 +37,9 @@
     },
     slice: {
       n: WORDS.prices.aSliceOfCake,
-      lo: 0.5,
+      lo: 0.8,
       hi: 4,
-      step: 0.25,
+      step: 0.1,
       a: 1.5,
       b: 2.5,
       who: 'brenda',
@@ -50,7 +50,7 @@
       n: WORDS.prices.aWholeCake,
       lo: 4,
       hi: 20,
-      step: 1,
+      step: 0.5,
       a: 8,
       b: 12,
       who: 'brenda',
@@ -60,9 +60,9 @@
     bits: {
       n: WORDS.prices.oddsAndEnds,
       per: 'each',
-      lo: 0.5,
-      hi: 5,
-      step: 0.5,
+      lo: 0.8,
+      hi: 4,
+      step: 0.1,
       a: 1.5,
       b: 2.5,
       who: 'keith',
@@ -71,21 +71,31 @@
     },
     card: {
       n: WORDS.prices.aHandmadeCard,
-      lo: 0.5,
+      lo: 0.8,
       hi: 4,
-      step: 0.5,
+      step: 0.1,
       a: 1.5,
       b: 2.5,
       who: 'brenda',
       say: 'made',
       pic: 'card'
     },
-    pot: { n: WORDS.prices.aPaintedPot, lo: 1, hi: 8, step: 0.5, a: 2.5, b: 4, who: 'keith', say: 'made', pic: 'pot' },
+    pot: {
+      n: WORDS.prices.aPaintedPot,
+      lo: 1,
+      hi: 6.5,
+      step: 0.25,
+      a: 2.5,
+      b: 4,
+      who: 'keith',
+      say: 'made',
+      pic: 'pot'
+    },
     herb: {
       n: WORDS.prices.aPotOfHerbs,
       lo: 1,
-      hi: 8,
-      step: 0.5,
+      hi: 6.5,
+      step: 0.25,
       a: 2.5,
       b: 4,
       who: 'keith',
@@ -96,20 +106,20 @@
       n: WORDS.prices.aStringOfBunting,
       lo: 2,
       hi: 15,
-      step: 1,
+      step: 0.5,
       a: 6,
       b: 9,
       who: 'brenda',
       say: 'made',
       pic: 'flags'
     },
-    toy: { n: WORDS.prices.aRabbitToy, lo: 1, hi: 9, step: 0.5, a: 3, b: 5, who: 'keith', say: 'made', pic: 'toy' },
+    toy: { n: WORDS.prices.aRabbitToy, lo: 1.5, hi: 8, step: 0.25, a: 3, b: 5, who: 'keith', say: 'made', pic: 'toy' },
     night: {
       n: WORDS.prices.aTicket,
       per: WORDS.prices.forEachPerson,
-      lo: 1,
-      hi: 12,
-      step: 1,
+      lo: 2,
+      hi: 10,
+      step: 0.5,
       a: 4,
       b: 6,
       who: 'sam',
@@ -119,8 +129,8 @@
     tea: {
       n: WORDS.prices.teaAndABiscuit,
       lo: 1,
-      hi: 6,
-      step: 0.5,
+      hi: 5.5,
+      step: 0.25,
       a: 2,
       b: 3.5,
       who: 'brenda',
@@ -135,56 +145,77 @@
   const mid = k => (D.PRICES[k].a + D.PRICES[k].b) / 2,
     own = g => (g.price = g.price || {});
   S.tag = (g, k) => own(g)[k];
+  /* what people round here think is fair. It's a bit more or a bit less in every rescue, so nobody can look the answer up */
+  const NO = Object.keys(D.PRICES);
+  S.fair = (g, k) => (k === 'fee' ? mid(k) : mid(k) * (0.9 + 0.2 * hash(g.seed, 901, NO.indexOf(k))));
+  const ratio = (g, k) => S.priceOf(g, k) / S.fair(g, k);
   S.priceOf = (g, k) => own(g)[k] ?? D.PRICES[k].d ?? mid(k);
   S.fee = g => S.priceOf(g, 'fee');
-  S.priceStart = k => {
-    const p = D.PRICES[k];
-    return round((p.d ?? mid(k)) / p.step) * p.step;
-  };
+  /* it starts too low, so where it ends up is always something you chose */
+  S.priceStart = (g, k) => Math.ceil(S.zones(g, k)[0] / D.PRICES[k].step) * D.PRICES[k].step;
   S.unset = (g, l) => l.filter(k => own(g)[k] === undefined);
+  /* what you make at the crafting table keeps the price you first gave it */
+  S.kept = k => !!D.MADE[k];
+  /* the green moved in 0.20.0. Anything a rescue had already priced for good, and that isn't in the green any more, gets asked about once more */
+  S.priceAgain = g => {
+    if (g.fairer) return;
+    g.fairer = 1;
+    for (const k in g.price || {}) if (S.kept(k) && S.priceMood(g, k, g.price[k]) !== 2) delete g.price[k];
+  };
   S.setPrice = (g, k, v) => {
     const p = D.PRICES[k],
       was = own(g)[k];
-    g.price[k] = clamp(round(v / p.step) * p.step, p.lo, p.hi);
+    g.price[k] = clamp(round(round(v / p.step) * p.step * 100) / 100, p.lo, p.hi);
     if (was !== g.price[k]) {
       g.priced = g.priced || {};
       g.priced[k] = g.day;
     }
   };
+  /* how a price feels to the people paying it. On the hard way, a bit over what's fair feels like a lot over */
+  const feels = (g, r) => (r > 1 ? 1 + (r - 1) * S.way(g).dear : r);
+  /* where the bar changes colour: red, orange, green, orange, red */
+  S.zones = (g, k) => {
+    if (k === 'fee') return [45, 55, 65, 80];
+    const f = S.fair(g, k),
+      d = S.way(g).dear;
+    return [0.7, 0.91, 1 + 0.09 / d, 1 + 0.3 / d].map(x => x * f);
+  };
   /* 0 far too low, 1 low, 2 good, 3 high, 4 far too high */
-  S.priceMood = (k, v) => {
-    const p = D.PRICES[k];
-    if (k === 'fee') return v < 40 ? 0 : v < p.a ? 1 : v <= p.b ? 2 : v <= 85 ? 3 : 4;
-    const r = v / mid(k);
-    return v >= p.a && v <= p.b ? 2 : r < 0.6 ? 0 : r < 1 ? 1 : r < 1.5 ? 3 : 4;
+  S.priceMood = (g, k, v) => {
+    const [a, b, c, d] = S.zones(g, k),
+      e = 0.001;
+    return v < a - e ? 0 : v < b - e ? 1 : v <= c + e ? 2 : v <= d + e ? 3 : 4;
   };
-  S.priceSay = (k, v) => D.PRICESAY[D.PRICES[k].say][S.priceMood(k, v)];
-  /* what the takings are worth at this price, next to the middle of the good range */
-  const CURVE = [
-    [0.5, 0.6],
-    [0.58, 0.7],
-    [0.75, 0.9],
-    [0.83, 0.95],
-    [1, 1],
-    [1.17, 1.1],
-    [1.25, 1.12],
-    [1.33, 0.98],
-    [1.42, 0.82],
-    [1.58, 0.6],
-    [1.75, 0.45],
-    [2.2, 0.25]
+  S.priceSay = (g, k, v) => D.PRICESAY[D.PRICES[k].say][S.priceMood(g, k, v)];
+  /* the chance that somebody buys it, next to what's fair. Everything cheap goes. Past the green it drops quickly */
+  const SELL = [
+    [0.91, 1],
+    [1, 0.95],
+    [1.09, 0.86],
+    [1.2, 0.7],
+    [1.3, 0.56],
+    [1.45, 0.36],
+    [1.7, 0.18],
+    [2.2, 0.07]
   ];
-  const along = x => {
-    if (x <= CURVE[0][0]) return (CURVE[0][1] * x) / 0.5;
-    for (let i = 1; i < CURVE.length; i++)
-      if (x <= CURVE[i][0]) {
-        const [a, b] = CURVE[i - 1],
-          [c, d] = CURVE[i];
-        return b + ((d - b) * (x - a)) / (c - a);
+  const sells = r => {
+    if (r <= SELL[0][0]) return 1;
+    for (let i = 1; i < SELL.length; i++)
+      if (r <= SELL[i][0]) {
+        const [a, b] = SELL[i - 1],
+          [c, d] = SELL[i];
+        return b + ((d - b) * (r - a)) / (c - a);
       }
-    return CURVE[CURVE.length - 1][1];
+    return SELL[SELL.length - 1][1];
   };
-  S.pull = (g, k) => along(S.priceOf(g, k) / mid(k));
+  /* what the takings come to on an ordinary day. The best of it's in the middle of the green, not at the top */
+  S.worth = (g, r) => r * sells(feels(g, r)) * 1.1;
+  S.pull = (g, k) => S.worth(g, ratio(g, k));
+  /* over the green, how it goes depends on who turns up: some days you get away with it, and some days you don't. It evens out */
+  S.luck = (g, k, n = 0) => {
+    const s = clamp((feels(g, ratio(g, k)) - 1.09) / 0.25, 0, 1) * 0.5;
+    return s ? (hash(g.seed, g.day, 430 + n) < 0.5 ? 1 + s : 1 - s) : 1;
+  };
   const SHARE = {
     cake: [
       ['cup', 0.35],
@@ -195,27 +226,27 @@
     night: [['night', 1]]
   };
   S.stallPull = (g, k) => (SHARE[k] || []).reduce((n, [x, s]) => n + S.pull(g, x) * s, 0) || 1;
-  S.stallRatio = (g, k) => (SHARE[k] || []).reduce((n, [x, s]) => n + (S.priceOf(g, x) / mid(x)) * s, 0) || 1;
-  /* the chance that one thing you made is sold: cheap things always go */
-  S.willSellAt = r => min(1, along(r) / r);
-  S.willSell = (g, k) => S.willSellAt(S.priceOf(g, k) / mid(k));
-  S.worth = r => along(r);
+  S.stallRatio = (g, k) => (SHARE[k] || []).reduce((n, [x, s]) => n + ratio(g, x) * s, 0) || 1;
+  S.stallLuck = (g, k) => (SHARE[k] || []).reduce((n, [x, s], i) => n + S.luck(g, x, i) * s, 0) || 1;
+  /* the chance that one thing you made is sold */
+  S.willSellAt = (g, r) => sells(feels(g, r));
+  S.willSell = (g, k) => S.willSellAt(g, ratio(g, k));
 
   /* what was sold, and what came home. It adds up to the takings, and the rest was in the tin */
   S.soldList = (g, k, take) => {
-    const l = (SHARE[k] || []).map(([x, s]) => {
+    const l = (SHARE[k] || []).map(([x, s], i) => {
       const p = S.priceOf(g, x),
         n = Math.floor((take * s) / p),
-        w = S.willSell(g, x);
-      return { k: x, p, n, left: w < 0.97 ? max(1, round(n / w) - n) : 0, out: S.priceOf(g, x) / mid(x) < 0.7 };
+        w = min(1, S.willSell(g, x) * min(1, S.luck(g, x, i)));
+      return { k: x, p, n, left: w < 0.85 ? max(1, round(n / w) - n) : 0, out: ratio(g, x) < 0.7 };
     });
     return { l, tin: round((take - l.reduce((a, x) => a + x.n * x.p, 0)) * 100) / 100 };
   };
   /* after a stall, people talk about what it cost */
   S.stallTalk = (g, k) => {
-    const r = S.stallRatio(g, k),
-      soft = g.mode === 'gentle' ? 0.5 : 1;
-    if (r > 1.34) {
+    const r = feels(g, S.stallRatio(g, k)),
+      soft = S.way(g).talk;
+    if (r > 1.3) {
       g.steep = g.day;
       g.good = max(0, g.good - 0.5 * soft);
       return -1;
@@ -226,17 +257,17 @@
     }
     return 0;
   };
-  S.steepNow = g => (g.steep && g.day - g.steep < 15 ? (g.mode === 'gentle' ? 0.92 : 0.85) : 1);
+  S.steepNow = g => (g.steep && g.day - g.steep < 15 ? S.way(g).steep : 1);
 
   /* ---------- the adoption fee ---------- */
   /* bad: how many more people write in without thinking. few: how many good families never write. week: what the village thinks of it. kind: how glad they are that it is low */
   S.feeFx = g => {
     const f = S.fee(g),
-      s = g.mode === 'gentle' ? 0.5 : 1;
+      s = S.way(g).talk;
     return {
-      bad: f < 50 ? min(0.6, (50 - f) * 0.03) * s : 0,
-      few: (f <= 60 ? 0 : f <= 75 ? (f - 60) * 0.007 : 0.105 + (f - 75) * 0.035) * s,
-      week: f > 75 ? (f - 75) * 0.01 * s : 0,
+      bad: f < 55 ? min(0.6, (55 - f) * 0.025) * s : 0,
+      few: (f <= 60 ? 0 : f <= 65 ? (f - 60) * 0.007 : 0.035 + (f - 65) * 0.02) * s,
+      week: f > 80 ? (f - 80) * 0.0125 * s : 0,
       kind: f >= 45 && f < 62 ? min(0.35, (62 - f) * 0.03) : 0
     };
   };
@@ -289,8 +320,9 @@
   S.jar = g => {
     const u = g.save && D.SHOP[g.save];
     if (!u || g.ch > 5) return null;
-    const have = min(u.price, S.spareCash(g));
-    return { k: g.save, n: u.n, price: u.price, have, full: have >= u.price, f: have / u.price };
+    const price = S.shopPrice(g, g.save),
+      have = min(price, S.spareCash(g));
+    return { k: g.save, n: u.n, price, have, full: have >= price, f: have / price };
   };
   S.jarDay = g => {
     if (g.save && !D.SHOP[g.save]) g.save = null;

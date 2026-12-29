@@ -93,6 +93,17 @@
     p.rect(3, y + 5, 9, 2, d);
   };
   P.cloud = mk(15, 13, p => cl(p, 2));
+  /* something to wash your hands with, and the bubbles */
+  P.soap = mk(16, 15, p => {
+    p.rect(2, 6, 8, 8, '#5bb0a0');
+    p.rect(2, 6, 2, 8, '#8fd6c6');
+    p.rect(3, 9, 6, 3, '#fffaf0');
+    p.rect(5, 3, 2, 3, '#e9e0cc');
+    p.rect(1, 1, 7, 2, '#e9e0cc');
+    p.oval(12.5, 5.5, 2, 2, '#bfe6f7');
+    p.rect(12, 4, 1, 1, '#ffffff');
+    p.oval(13, 11, 1.6, 1.6, '#bfe6f7');
+  });
   P.rain = mk(15, 15, p => {
     cl(p, 1, '#dfe6ee', '#9fb0c4');
     for (const x of [4, 7, 10]) p.rect(x, 10 + (x % 2), 1, 3, '#4aa3d8');
@@ -178,22 +189,49 @@
     },
     0
   );
-  P.thump = mk(16, 11, p => {
-    p.oval(8, 7, 6.4, 3, '#a9a3a8');
-    p.oval(5, 4, 4, 2.6, '#c9c4c8');
-    p.rect(2, 9, 12, 1, '#7d7780');
-    p.rect(12, 1, 1, 2, '#ffd400');
-    p.rect(14, 3, 1, 2, '#ffd400');
+  /* a big back foot, coming down hard */
+  P.thump = mk(19, 17, p => {
+    const [FUR, PALE, PAD] = ['#b9aeb6', '#ddd4da', '#f09aad'];
+    p.oval(9.5, 10, 4.6, 6, FUR);
+    p.oval(9.5, 5, 5.2, 3, FUR);
+    p.rect(5, 1, 2, 3, FUR);
+    p.rect(8, 0, 3, 3, FUR);
+    p.rect(12, 1, 2, 3, FUR);
+    p.rect(6, 3, 1, 9, PALE);
+    p.oval(9.5, 11, 2.4, 3, PAD);
+    for (const [x, y] of [
+      [5, 4],
+      [8, 3],
+      [10, 3],
+      [13, 4]
+    ])
+      p.rect(x, y, 1, 2, PAD);
   });
-  P.thump0 = mk(
-    16,
-    11,
-    p => {
-      p.oval(8, 7, 6.4, 3, '#d9c9ac');
-      p.oval(5, 4, 4, 2.6, '#d9c9ac');
-    },
-    0
-  );
+  /* Ivy's face, for her review: in colour for each one she's given, and faded for the rest */
+  const ivyFace = on => p => {
+    const [EAR, IN, HEAD, LIGHT, EYE, NOSE] = on
+      ? ['#6f6974', '#8d8690', '#b9b2ba', '#dcd6dc', INK, '#e8718a']
+      : ['#cdbb98', '#d6c6a6', '#e6d8bb', '#efe4cc', '#a8936c', '#bda983'];
+    p.oval(9, 7, 5.4, 5.6, HEAD);
+    p.oval(9, 10, 4.4, 3.6, LIGHT);
+    p.rect(8, 2, 2, 4, LIGHT);
+    for (const s of [0, 1]) {
+      const X = (x, w) => (s ? 18 - x - w : x);
+      p.rect(X(3, 4), 1, 4, 3, EAR);
+      p.rect(X(1, 4), 3, 4, 7, EAR);
+      p.rect(X(1, 3), 10, 3, 2, EAR);
+      p.rect(X(2, 1), 5, 1, 4, IN);
+      p.rect(X(5, 2), 6, 2, 2, EYE);
+      if (on) {
+        p.rect(X(5, 1), 6, 1, 1, '#ffffff');
+        p.rect(X(6, 1), 11, 1, 1, '#ffb3c1');
+      }
+    }
+    p.rect(8, 9, 2, 1, NOSE);
+    p.rect(7, 11, 4, 1, on ? '#7d7780' : NOSE);
+  };
+  P.ivyOn = mk(18, 14, ivyFace(1));
+  P.ivyOff = mk(18, 14, ivyFace(0), 0);
   P.tick = mk(13, 11, p => {
     p.line(2, 5, 5, 8, '#43855a');
     p.line(2, 6, 5, 9, '#43855a');
@@ -441,6 +479,38 @@
       p.rect(44, 4, 2, 28, WOOD[2]);
       p.oval(25, 30, 18, 2.6, '#33714a');
     });
+  /* a clear sheet with ribs in it, on two posts */
+  P.cover = () =>
+    thing(50, 34, p => {
+      for (let j = 0; j < 11; j++) p.rect(3 + j * 0.4, 5 + j, 44 - j * 0.8, 1, '#cfe8f2', 0.85);
+      for (let x = 6; x < 46; x += 5) p.rect(x, 5, 1, 11, '#8fb6c8');
+      p.rect(3, 4, 44, 2, '#8c97aa');
+      p.rect(4, 15, 42, 1, '#ffffff');
+      p.rect(5, 6, 2, 26, WOOD[2]);
+      p.rect(43, 6, 2, 26, WOOD[2]);
+    });
+  P.towel = () =>
+    thing(30, 18, p => {
+      p.rect(2, 4, 26, 5, '#8fd6f5');
+      p.rect(2, 4, 26, 1, '#d5eef7');
+      p.rect(2, 9, 26, 6, '#6fb9dc');
+      p.rect(2, 11, 26, 1, '#ffffff');
+      p.rect(2, 6, 26, 1, '#ffffff');
+      for (let x = 3; x < 28; x += 3) p.rect(x, 15, 1, 2, '#d5eef7');
+    });
+  P.tarp = () =>
+    thing(44, 22, p => {
+      p.rect(3, 5, 38, 13, '#3c6aa8');
+      p.rect(3, 5, 38, 2, '#6b95c9');
+      for (const x of [8, 19, 30]) p.line(x, 6, x + 4, 17, '#2d5488');
+      for (const [x, y] of [
+        [5, 7],
+        [38, 7],
+        [5, 15],
+        [38, 15]
+      ])
+        p.rect(x, y, 2, 2, '#d3d9dd');
+    });
   P.fan = () =>
     thing(30, 38, q => {
       q.rect(13, 20, 4, 14, '#8c97aa');
@@ -566,13 +636,19 @@
     p.rect(19, 21, 4, 1, '#a8741c');
   });
   P.appThanks = app('#8fd6f5', p => p.blit(P.note(), 4, 6));
-  P.appPrices = app('#6cb36a', p => {
-    p.rect(6, 8, 18, 15, INK);
-    p.rect(7, 9, 16, 13, '#fffaf0');
-    p.rect(7, 20, 16, 2, '#e3d3b0');
-    LL.text(p, '£1', 9, 10, '#a93325');
-    p.rect(14, 4, 2, 5, '#7a5a4a');
+  /* a shopping bag, and a star */
+  P.shopbag = mk(18, 20, p => {
+    p.rect(5, 0, 8, 1, INK);
+    p.rect(4, 1, 1, 5, INK);
+    p.rect(13, 1, 1, 5, INK);
+    p.rect(0, 5, 18, 15, INK);
+    p.rect(1, 6, 16, 13, '#fffaf0');
+    p.rect(1, 17, 16, 2, '#e3d3b0');
+    p.rect(4, 9, 10, 5, '#ffd400');
+    p.rect(4, 9, 10, 1, '#fff2a0');
   });
+  P.appShops = app('#e06c8a', p => p.blit(P.shopbag(), 6, 5));
+  P.appBuild = app('#5aa0c8', p => p.blit(P.star(), 7, 7));
   P.appList = app('#e99a3f', p => {
     p.rect(8, 6, 15, 20, WOOD[2]);
     p.rect(10, 9, 11, 15, '#fffaf0');
@@ -762,11 +838,16 @@
     p.rect(31, 21, 8, 1, '#22503f');
     for (const x of [18, 22, 28, 31]) p.rect(x, 26, 2, 3, '#6aa57a');
   });
+  /* Ivy, looking out. The window's bars are behind her, and she's got her feet on the sill */
   N.ivy = dark(p => {
-    p.rect(16, 6, 24, 22, '#8ccb5d');
-    p.rect(18, 8, 20, 18, '#22503f');
-    p.blit(LL.rabbit('ivy', 'front', 0.7, { eyes: 'half' }), 11, -4);
-    p.rect(27, 8, 2, 18, '#8ccb5d', 0.8);
+    const q = LL.rabbit('ivy', 'front', 0.6, { eyes: 'half' });
+    p.rect(20, 11, 34, 21, '#8ccb5d');
+    p.rect(22, 13, 30, 19, '#4f8a67');
+    p.rect(36, 13, 2, 19, '#8ccb5d');
+    p.rect(22, 19, 30, 2, '#8ccb5d');
+    p.blit(q, 37 - (q.w >> 1), 32 - q.h);
+    p.rect(18, 30, 37, 3, '#a5d684');
+    p.rect(18, 32, 37, 1, '#6aa57a');
   });
   N.nothing = dark(p => {
     p.oval(30, 24, 2, 1, '#a5d684');

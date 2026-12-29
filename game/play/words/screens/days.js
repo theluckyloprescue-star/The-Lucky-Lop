@@ -35,7 +35,8 @@
   theGoodBroom: 'The good broom',
   lookWhatWasBehind: 'Look what was behind the shelves.',
   thatIsAProper: "That's a proper broom. They don't make them any more.",
-  itReachesFurtherSo: 'It reaches further, so you can tidy a run from the path. Leaves are no trouble at all.',
+  itReachesFurtherSo:
+    'It comes out by itself when you clean a pen, and does it in half the time. Leaves are no trouble at all.',
   theLongSpoutedCan: 'The long-spouted can',
   youCannotGrowThings: "You can't grow things with a jug.",
   longSpoutYouWill: "Long spout. You won't have to bend. I've thought about this.",
@@ -49,11 +50,10 @@
   youWillBeDoing: "You'll be doing the last round in the dark.",
   thisWasMyFathers: "This was my father's. It's never once gone out.",
   itLightsItselfAt: 'It lights itself at dusk and goes round with you.',
-  theVetsOldBag: "Rebecca's old bag",
+  theVetsOldBag: "The vet's old bag",
   iHaveANew: 'I have a new one. This one has had a good life.',
   youNoticeThingsYou: 'You notice things. You may as well have a proper light to do it by.',
-  aLittleLightAnd:
-    'A little light and a magnifying glass. When you check somebody over, they put up with it for longer.',
+  aLittleLightAnd: 'A little light and a magnifying glass. Checking somebody over takes half as long.',
   headBack: 'Head back',
   walkOn: 'Walk on',
   greensForDinnersFrom: a => `Greens for ${a} dinners, from the lane.`,

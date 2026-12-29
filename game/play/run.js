@@ -30,15 +30,32 @@
     if (S.chatty(c)) return P.chat(c);
     if (c.k !== 'call') return P.advice(c);
     const d = S.callOf(c),
-      me = M.callLook(c),
-      /* a line, or [0, line] for the storyteller */
-      line = x => (Array.isArray(x) ? `<p class="soft-t">${x[1]}</p>` : `<p>${x}</p>`);
-    const asked = new Set(),
-      facts = [];
-    let kind = 0;
-    const lines = [...d.open];
-    if (d.pair) facts.push(S.callFact(g, c, 'pair'));
+      me = M.callLook(c);
+    /* what you've already asked. They keep it if they ring back, so you never have to ask the same thing twice */
+    const asked = new Set(c.heard || []),
+      B = d.bun || {},
+      knows = k => d.ask.some((q, i) => q[2] === k && asked.has(i)),
+      /* more than one rabbit? 2 when you know there are two of them, 1 when you only know there are some */
+      many = () => d.many || (d.pair || (B.pair && knows('pair')) ? 2 : B.pair ? 1 : 0),
+      notes = () => [
+        ...(d.pair ? [S.callFact(g, c, 'pair')] : []),
+        ...[...asked].map(i => d.ask[i] && S.callNote(g, c, d.ask[i])).filter(Boolean)
+      ];
+    /* you: what you just asked. they: what they said, with [0, line] for the storyteller */
+    const heard = () => {
+      if (!UI.heard) return;
+      if (you) UI.heard(0, you);
+      for (const x of [].concat(they))
+        UI.heard(
+          Array.isArray(x) ? '' : gate ? WORDS.run.somebodyIsAtThe : WORDS.run.onThePhone,
+          (Array.isArray(x) ? x[1] : x).replace(/<[^>]+>/g, '')
+        );
+    };
+    let you = '',
+      they = d.open,
+      ready = 0;
     const h = UI.open({
+      help: 'phone',
       title:
         d.title ||
         (c.due
@@ -60,19 +77,26 @@
         ask(v) {
           asked.add(+v);
           S.tick(g, 1);
-          lines.length = 0;
-          lines.push([0, d.ask[v][0]], d.ask[v][1]);
-          const f = d.ask[v][2] && !c.star && S.callFact(g, c, d.ask[v][2]);
-          if (f) facts.push(f);
-          show();
+          you = d.ask[v][0];
+          they = [d.ask[v][1]];
+          turn();
         },
         kind() {
-          kind = 1;
+          asked.add('kind');
           S.kindCall(g, c);
-          lines.length = 0;
-          lines.push([0, d.kind[0]], d.kind[1]);
-          show();
+          you = d.kind[0];
+          they = [d.kind[1]];
+          turn();
           A.play('heart');
+        },
+        /* you say when you've heard enough, and you can go back and ask one more thing */
+        ready() {
+          ready = 1;
+          turn();
+        },
+        more() {
+          ready = 0;
+          turn();
         },
         go(v) {
           const o = S.callDo(g, c, v);
@@ -89,37 +113,72 @@
             title: o.ok === 1 ? WORDS.run.goodCall : o.ok ? WORDS.run.thatWillDo : WORDS.run.ohDear,
             icon: o.ok ? 'tick' : 'cross',
             w: 34,
-            html: `<div class="row" style="align-items:flex-start">${frame(face(me))}<div class="grow gap"><p>${o.back}</p><p class="big">${o.say}</p>${o.at ? `<p class="soft-t">${gate ? WORDS.run.theyHaveGoneTo(S.clock(o.at), o.crate ? WORDS.run.toTheSpareCrate : '') : WORDS.run.arrivingAtAboutAt(S.clock(o.at), o.crate ? WORDS.run.toTheSpareCrate : '')}</p>` : ''}${o.list ? `<p class="soft-t">${WORDS.run.theyAreOnThe}</p>` : ''}${o.fav !== undefined ? `<p class="soft-t">${WORDS.run.favoursLeftYouGet(o.fav)}</p>` : ''}</div></div>`,
+            html: `<div class="row" style="align-items:flex-start">${frame(face(me))}<div class="grow gap"><p>${o.back}</p><p class="big">${o.say}</p>${o.at ? `<p class="soft-t">${gate ? WORDS.run.theyHaveGoneTo(S.clock(o.at)) : WORDS.run.arrivingAtAboutAt(S.clock(o.at))}</p>` : ''}${o.list ? `<p class="soft-t">${WORDS.run.theyAreOnThe}</p>` : ''}${o.fav !== undefined ? `<p class="soft-t">${WORDS.run.favoursLeftYouGet(o.fav)}</p>` : ''}</div></div>`,
             foot: btn('close', WORDS.run.carryOn)
           });
           M.save();
         }
       }
     });
-    const hint = g.ch > 1 && once('phone2'),
+    const /* a new page, so a second tap that was meant for the last one doesn't press anything on this one */
+      turn = () => {
+        c.heard = [...asked];
+        h.born = Date.now();
+        heard();
+        show();
+      },
       show = () => {
-        const free = S.freePens(g),
-          crate = S.canCrate(g),
-          hw = S.hayWith(g, d.pair ? 2 : 1),
+        const free = S.newPen(g),
+          next = S.callNext(d, asked),
+          wait = S.holdOf(g, c),
+          two = many(),
+          know = notes(),
+          /* who they are, and what they've told you. This side stays put */
+          side = `<div class="who"><div class="row">${frame(face(me, UI.short ? 0.65 : 1))}${ready && next.length ? btn('more', WORDS.run.askOneMoreThing, '', 'soft') : ''}</div><div class="jot"><b>${WORDS.run.whatYouKnow}</b>${know.map(f => `<p class="${f.bad ? 'bad' : f.good ? 'good' : ''}">${f.t}</p>`).join('') || (hint || g.day < 21 ? `<p class="soft-t">${hint ? WORDS.run.someCallersCanWait : WORDS.run.whatTheyTellYou}</p>` : '')}</div></div>`;
+        if (!ready) {
+          /* somebody who can't wait doesn't have to, if there's anywhere to put them */
+          const now =
+            !d.only && free && (d.now || c.due || (knows('hold') && wait < 1))
+              ? btn('go', WORDS.run.bringNow(two ? 'them' : B.sex === 'boy' ? 'him' : 'her'), '', '', 'data-v="take"')
+              : '';
+          return h.set({
+            html: `<div class="meet">${side}<div class="gap">${you ? `<p class="soft-t">${UI.esc(you)}</p>` : ''}<div class="said"><div class="bub">${they
+              .filter(x => !Array.isArray(x))
+              .map(x => `<p>${x}</p>`)
+              .join('')}</div></div>${they
+              .filter(Array.isArray)
+              .map(x => `<p class="soft-t">${x[1]}</p>`)
+              .join(
+                ''
+              )}<div class="gap low">${next.length ? `<p class="soft-t">${next.includes('kind') ? WORDS.run.youCouldSay : WORDS.run.youCouldAsk}</p>${next.map(i => (i === 'kind' ? btn('kind', '"' + d.kind[0] + '"', '', 'soft') : btn('ask', d.ask[i][0], '', 'soft', `data-v="${i}"`))).join('')}` : ''}<div class="row end">${now}${asked.size ? (d.only ? btn('go', WORDS.run.bringHerHere, '', '', 'data-v="take"') : btn('ready', WORDS.run.thatIsAllINeed, '', now ? 'soft' : '')) : ''}</div></div></div></div>`
+          });
+        }
+        const hw = S.hayWith(g, d.pair ? 2 : 1),
           feed = !d.ans && hw[1] < 9 && hw[1] < hw[0] ? WORDS.run.hayWouldLastNot(S.days(hw[1]), hw[0]) : '',
+          mins = d.cost ? WORDS.run.n20MinutesAnd + gbp(d.cost) : '20 minutes',
           an = d.ans || {
-            take:
-              (free.length
-                ? cap(UI.list(free.slice(0, 2).map((p, i) => (i ? low(P.penName(p.id)) : P.penName(p.id))))) +
-                  (free.length > 1 ? WORDS.run.areFree : WORDS.run.isFree)
-                : crate
-                  ? WORDS.run.noPenIsFree
-                  : WORDS.run.thereIsNowhereToPut) + (free.length || crate ? feed : ''),
-            help: WORDS.run.noPenNeededIt + (d.cost ? WORDS.run.n20MinutesAnd + gbp(d.cost) : '20 minutes'),
-            list: WORDS.run.onlyIfTheyCan + (g.list.length ? WORDS.run.waitingAlready(g.list.length) : ''),
+            take: free ? WORDS.run.isFree(P.penName(free.id)) + feed : S.newNo(g),
+            help: !knows('keep')
+              ? WORDS.run.noPenNeededIt + mins
+              : S.needOf(g, c) === 'help'
+                ? WORDS.run.theyWantTo + mins
+                : WORDS.run.theyCannotKeep(two),
+            list:
+              (!knows('hold')
+                ? WORDS.run.onlyIfTheyCan
+                : wait < 1
+                  ? WORDS.run.theyCannotWait
+                  : WORDS.run.theyCanWait(S.days(wait))) +
+              (g.list.length ? WORDS.run.waitingAlready(g.list.length) : ''),
             refer: g.fav ? WORDS.run.usesAFavourYou(g.fav) : WORDS.run.youHaveNoFavours,
             no: WORDS.run.itCostsTrustIf
           },
           o = (k, t, no, c2) => row('go', k, t, an[k], no ? an[k] : '', { c: c2 || 'soft' });
         h.set({
-          html: `<div class="cols"><div class="gap" style="flex:1.12"><div class="row" style="align-items:flex-start">${frame(face(me))}<div class="grow">${lines.map(line).join('')}</div></div><div class="chips">${facts.map(fact).join('') || (asked.size || g.day > 20 ? '' : `<span class="soft-t">${hint ? WORDS.run.someCallersCanWait : WORDS.run.askBeforeYouAnswer}</span>`)}</div><div class="grid2">${d.ask.map((q, i) => btn('ask', q[0], '', 'soft', `data-v="${i}" ${asked.has(i) ? 'disabled' : ''} style="line-height:1.05"`)).join('')}${d.kind && !kind ? btn('kind', '"' + d.kind[0] + '"', '', 'soft', 'style="line-height:1.05"') : ''}</div></div><div class="list"><p class="soft-t">${WORDS.run.whatIsBestFor}</p>${d.only ? o('take', WORDS.run.bringHerHere, 0, '') : o('take', WORDS.run.weWillTake + (d.pair ? 'them both' : WORDS.run.theRabbit) + ' in', !free.length && !crate, free.length ? '' : 'soft') + o('help', WORDS.run.helpThemKeepThe) + o('list', WORDS.run.putThemOnThe) + o('refer', WORDS.run.askAnotherRescue, !g.fav) + (g.ch > 1 || !free.length ? o('no', WORDS.run.sayNoKindly) : '')}</div></div>`
+          html: `<div class="meet">${side}<div class="gap"><p class="big">${two ? WORDS.run.whatIsBestForThem : WORDS.run.whatIsBestFor}</p><div class="list">${o('take', WORDS.run.weWillTake + (two > 1 ? 'them both' : two ? 'them' : WORDS.run.theRabbit) + ' in', !free, '') + o('help', two > 1 ? WORDS.run.helpThemKeepBoth : two ? WORDS.run.helpThemKeepAll : WORDS.run.helpThemKeepThe) + o('list', WORDS.run.putThemOnThe) + o('refer', WORDS.run.askAnotherRescue, !g.fav) + (g.ch > 1 || !free ? o('no', WORDS.run.sayNoKindly) : '')}</div></div></div>`
         });
       };
+    heard();
     show();
     return h.wait;
   };
@@ -151,7 +210,6 @@
   MO.list = (h, page, again) => {
     const g = G(),
       no = S.listNo(g),
-      crate = !S.freePens(g).length,
       l = g.list.slice().sort((a, b) => a.by - b.by);
     page(
       WORDS.run.waitingList,
@@ -161,7 +219,7 @@
             .map(e => {
               const n = e.by - g.day,
                 two = S.callOf(e.c).pair;
-              return `<div class="card"><div class="line2"><span class="grow">${S.short(e.c)}</span><span class="${n < 2 ? 'bad-t' : 'soft-t'}">${n < 1 ? WORDS.run.needsAnAnswerToday : n === 1 ? WORDS.run.canWaitUntilTomorrow : WORDS.run.canWaitUntil + S.dayName(e.by)}</span></div><div class="row"><div class="chips grow">${two ? chip(WORDS.run.twoRabbits) : ''}${e.c.star ? '' : fact(S.callFact(g, e.c, 'ill')) + fact(S.callFact(g, e.c, 'vet'))}</div>${btn('ref', WORDS.run.askAFavour, g.fav + ' left', 'soft', `data-v="${e.id}" ${g.fav ? '' : 'disabled'}`)}${btn('take', no ? no : crate ? WORDS.run.useTheSpareCrate : WORDS.run.ringThemThereIs, '', crate ? 'soft' : '', `data-v="${e.id}" ${no ? 'disabled' : ''}`)}</div></div>`;
+              return `<div class="card"><div class="line2"><span class="grow">${S.short(e.c)}</span><span class="${n < 2 ? 'bad-t' : 'soft-t'}">${n < 1 ? WORDS.run.needsAnAnswerToday : n === 1 ? WORDS.run.canWaitUntilTomorrow : WORDS.run.canWaitUntil + S.dayName(e.by)}</span></div><div class="row"><div class="chips grow">${two ? chip(WORDS.run.twoRabbits) : ''}${e.c.star ? '' : fact(S.callFact(g, e.c, 'ill')) + fact(S.callFact(g, e.c, 'vet'))}</div>${btn('ref', WORDS.run.askAFavour, g.fav + ' left', 'soft', `data-v="${e.id}" ${g.fav ? '' : 'disabled'}`)}${btn('take', no || WORDS.run.ringThemThereIs, '', '', `data-v="${e.id}" ${no ? 'disabled' : ''}`)}</div></div>`;
             })
             .join('')}</div>`
         : `<p>${WORDS.run.nobodyIsWaitingWhen}</p>`,
@@ -191,8 +249,7 @@
         }
       },
       '',
-      1,
-      'list'
+      1
     );
   };
 
@@ -216,8 +273,7 @@
         }
       },
       g.help.length ? `<span>${WORDS.run.workingOfOnMax(on, max)}</span>` : '',
-      1,
-      'help'
+      1
     );
     const pickDuty = k => {
       const x = S.helper(g, k),
@@ -276,7 +332,13 @@
             'trip',
             r.id,
             who([r, S.partner(g, r)].filter(Boolean)),
-            (J.ill ? J.ill.map(x => D.ILL[x.ill.k].n).join(', ') : WORDS.run.jabsAndNeutering) + ', ' + gbp(J.c),
+            (J.ill
+              ? J.ill.map(x => D.ILL[x.ill.k].n).join(', ')
+              : J.look
+                ? WORDS.newcomers.aFirstLook
+                : WORDS.run.jabsAndNeutering) +
+              ', ' +
+              (J.look ? WORDS.newcomers.about + gbp(J.c) : gbp(J.c)),
             no && no !== WORDS.life.notEnoughMoneyYet ? no : '',
             { end: bunny(r, 'side', 0.6) }
           );
@@ -437,8 +499,7 @@
             }
           },
           btn('send', WORDS.run.sendIt, p.size + ' of 3', '', p.size === 3 ? '' : 'disabled'),
-          k,
-          'money'
+          k
         );
         h.best = l.map((x, i) => (S.factGood(g, x) ? i : -1)).filter(i => i >= 0);
       };
@@ -556,11 +617,14 @@
     });
     return p;
   };
+  LL.mapPic = mapPic;
   MO.map = (h, page, again) => {
     const g = G(),
       l = S.places(g),
       n = S.mapSteps(g),
-      lap = S.canLap(g);
+      lap = S.canLap(g),
+      /* near the end it's the page about the quiet phone, once you know how the map works */
+      about = () => (g.ch > 4 && LL.Help.seen(g, 'map') ? 'quiet' : 'map');
     page(
       cap(D.REGIONS[g.region || 0].n.replace(/^The/, 'the')),
       'house',
@@ -586,7 +650,7 @@
       },
       '',
       0,
-      'quiet'
+      about()
     );
     const a = h.pan.querySelector('.art');
     a.append(mapPic(g).canvas());
@@ -632,52 +696,10 @@
             },
             '',
             keep,
-            'quiet'
+            about()
           );
       show();
     };
-  };
-
-  /* ---------- the handbook: one page at a time, and only what you have met ---------- */
-  P.book = id => {
-    const g = G(),
-      l = D.BOOK.filter(b => !g || b[2] <= g.ch),
-      seen = g ? g.pages : {},
-      h = UI.open({ title: 'Handbook', icon: 'note', w: 48, on: {} }),
-      list = () =>
-        h.set({
-          title: 'Handbook',
-          icon: 'note',
-          html: `<div class="grid3">${btn('care', WORDS.run.realCareFacts, '', 'green')}${l.map(b => btn('go', b[1] + (g && g.ch > 1 && b[2] === g.ch && !seen[b[0]] ? ' <b>new</b>' : ''), '', 'soft', `data-v="${b[0]}" style="line-height:1.1"`)).join('')}</div>${g && g.ch < 5 ? `<p class="soft-t" style="margin-top:.4em">${WORDS.run.morePagesArriveAs}</p>` : ''}`,
-          on: { go: show, care }
-        }),
-      show = v => {
-        const i = l.findIndex(b => b[0] === v),
-          b = l[i];
-        if (!b) return list();
-        if (g) seen[v] = seen[v] || g.day;
-        h.set({
-          title: b[1],
-          icon: 'note',
-          html: `${b[4] ? `<div class="row" style="align-items:flex-start"><div>${bunny({ id: b[4] }, 'front', 1.65)}</div><div class="grow gap">` : '<div class="gap">'}${b[3].map((t, j) => `<p class="${j ? '' : 'big'}">${t}</p>`).join('')}</div>${b[4] ? '</div>' : ''}`,
-          foot:
-            btn('all', WORDS.run.allPages, '', 'soft') +
-            '<span class="grow"></span>' +
-            (l[i + 1] ? btn('go', 'Next: ' + low(l[i + 1][1]), '', 'soft', `data-v="${l[i + 1][0]}"`) : '') +
-            btn('close', WORDS.run.gotIt),
-          on: { all: list, go: show }
-        });
-      },
-      care = () =>
-        h.set({
-          title: WORDS.run.realCareFacts,
-          icon: 'heart4',
-          html: `<div class="grid2">${D.TIPS.map(t => `<div class="card"><p class="bad-t">${t[0]}</p><p>${t[1]}</p></div>`).join('')}</div><p class="soft-t" style="margin-top:.5em">${WORDS.run.allOfThisComes}</p>`,
-          foot: btn('all', WORDS.run.allPages, '', 'soft'),
-          on: { all: list }
-        });
-    id === 'care' ? care() : id ? show(id) : list();
-    return h;
   };
 
   /* ---------- things to look at in the yard, once they are built ---------- */

@@ -26,45 +26,6 @@
     }
   };
 
-  /* donated things to sell online: name, note, what similar ones fetch, three prices, which is right.
-     The note always gives the answer: something wrong means less, better than usual means more */
-  D.SELL = [
-    ['A teapot', 'The lid is missing.', 'With a lid, they sell for £9.', [2, 6, 12], 1],
-    [
-      'A jigsaw, 1,000 pieces',
-      'Brenda has counted them. All there.',
-      'When nobody has counted, they sell for £4.',
-      [2, 4, 7],
-      2
-    ],
-    ['A garden gnome', "He's facing away from you.", 'Gnomes like him sell for £7.', [2, 7, 15], 1],
-    ['A bread maker', 'Boxed. Never used. It was a present.', 'Used ones sell for £9.', [4, 9, 14], 2],
-    ['A desk lamp', 'It works if you hold the switch.', 'Lamps that behave sell for £10.', [5, 10, 14], 0],
-    ['A box of paperbacks', 'Eleven books. One has no last page.', 'A dozen good ones sell for £8.', [2, 6, 11], 1],
-    ['A wool blanket', 'Made by hand. Very warm.', 'Shop ones sell for £8.', [3, 8, 13], 2],
-    ['A cuckoo clock', 'The cuckoo is always late.', 'Cuckoos who are on time sell for £14.', [2, 9, 18], 1],
-    ['Four mugs', 'All the same, for once.', 'A set of four sells for £6.', [1, 6, 14], 1],
-    [
-      'A kitchen radio',
-      "It gets one station. It's a good one.",
-      'Ones that get them all sell for £11.',
-      [6, 11, 16],
-      0
-    ],
-    ['A picnic basket', 'Never opened. It always rained.', 'Used ones sell for £8.', [3, 8, 12], 2],
-    ['A bird table', "The white bits aren't paint.", 'Clean ones sell for £11.', [2, 8, 16], 1],
-    ['A pair of wellies', 'Both are left feet.', 'Proper pairs sell for £8.', [2, 8, 12], 0],
-    ['A painting of a horse', 'It might be a dog.', 'Pictures like it sell for £10.', [3, 10, 25], 1],
-    [
-      'An old typewriter',
-      "It's got every key. Even the odd ones.",
-      'With a few keys gone, they sell for £8.',
-      [3, 8, 15],
-      2
-    ],
-    ['A toaster', 'Two slots. Both work.', 'Toasters like it sell for £6.', [1, 6, 15], 1]
-  ];
-
   /* ---------- the car boot stall. keen: hold = really wants it, half = open to a deal, sell = about to walk off ---------- */
   D.STALL = [
     ['a lamp shaped like a goose', 6, 3, 'My gran had one just like it.', 'hold'],
@@ -338,6 +299,26 @@
     ["That'll do nicely.", "That'll sell.", "Keith nodded at it. That's high praise."],
     ['Lovely. You nearly kept it.', 'Brenda has asked for one.', "That's going at the front of the table."]
   ];
+  /* when it's gone wrong */
+  D.MADEBAD = {
+    bake: [
+      "The middle's all right, if you dig.",
+      "It's sunk. So have you, a bit.",
+      "Brenda's opened a window. She hasn't said anything."
+    ],
+    craft: [
+      "It isn't what you had in mind.",
+      "One side of it's fine. Show people that side.",
+      'It looks as if somebody sat on it. Nobody did.'
+    ]
+  };
+  /* what somebody says when they buy it anyway */
+  D.BADHEARD = [
+    '"I\'ll have it. Nobody else is going to."',
+    '"It\'s for a good cause. It must be."',
+    '"My brother won\'t notice."',
+    '"I like the ones that went wrong."'
+  ];
   D.CARDSAY = ['Thank you', 'Happy birthday', 'Get well soon', 'Just because'];
   D.BANDSAY = [
     'They know four songs. This is one of them.',
@@ -345,5 +326,21 @@
     'A rabbit in the nearest run has lain down to listen.',
     "It's a bit fast. Nobody minds."
   ];
-  D.PRICEWORD = ['Far too low', 'A bit low', 'A good price', 'A bit high', 'Far too high'];
+  /* the colour the price is in, in words */
+  D.PRICEWORD = {
+    fee: [
+      "Too many who haven't thought",
+      "A few who haven't thought",
+      'Plenty of good families',
+      "Some good families can't",
+      'Hardly anybody'
+    ],
+    sell: [
+      "It'll all go, for pennies",
+      "It'll all go",
+      'Most of it should go',
+      'A gamble. It might not go',
+      "Most of it won't go"
+    ]
+  };
 })(globalThis.LD);

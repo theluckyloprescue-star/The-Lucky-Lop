@@ -24,8 +24,10 @@
         : (g.made || []).length >= D.MOST
           ? WORDS.make.theBoxIsFull
           : '';
-  /* q: 1 has character, 2 good, 3 lovely */
-  S.madeIt = (g, k, q, o, by) => {
+  /* q: 0 it went wrong, 1 has character, 2 good, 3 lovely. What each one fetches, next to the price you chose */
+  S.QUAL = [0.35, 0.7, 1, 1.25];
+  /* wait: the time it took hasn't gone yet, because you're still looking at what you've made. S.madeTime spends it */
+  S.madeIt = (g, k, q, o, by, wait) => {
     const u = D.MADE[k],
       m = { k, q, n: u.n, day: g.day };
     if (o) m.o = o;
@@ -34,14 +36,20 @@
     if (!by) g.makeDay = g.day;
     g.stats.made = (g.stats.made || 0) + 1;
     if (u.cost) S.pay(g, WORDS.make.bakingAndCraftThings, -u.cost);
-    if (!by) S.tick(g, 45);
-    return D.MADESAY[q - 1][g.stats.made % 3];
+    if (!by && !wait) S.tick(g, 45);
+    return (q ? D.MADESAY[q - 1] : D.MADEBAD[u.bake ? 'bake' : 'craft'])[g.stats.made % 3];
+  };
+  /* three quarters of an hour goes by. Anybody who'd have rung or knocked in the middle of it does it a few seconds after you're back */
+  S.madeTime = g => {
+    const to = g.min + 45;
+    for (const e of g.q) if (['ring', 'knock'].includes(e.k) && e.t <= to) e.t = to + 20;
+    S.tick(g, 45);
   };
   /* the quick way, for somebody helping, or a pretend player */
-  S.craft = (g, by) => {
+  S.craft = (g, by, q = 2) => {
     const l = Object.keys(D.MADE).filter(k => !S.madeNo(g, k)),
       k = l[deal(g, 'make', 97) % l.length];
-    S.madeIt(g, k, 2, null, by);
+    S.madeIt(g, k, q, null, by);
     return k;
   };
   /* sold in the last week: people have one already, so it goes for a little less */
@@ -87,10 +95,10 @@
     let money = 0;
     l.forEach((m, i) => {
       const p = S.priceOf(g, m.k),
-        ok = hash(g.seed, g.day, 400 + i) < S.willSell(g, m.k) * (m.q < 2 ? 0.85 : 1);
+        ok = hash(g.seed, g.day, 400 + i) < S.willSell(g, m.k);
       let got = 0;
       if (ok) {
-        got = p * m.n * (m.q > 2 ? 1.2 : 1) * S.lately(g, m.k);
+        got = p * m.n * S.QUAL[m.q] * S.lately(g, m.k);
         g.made = g.made.filter(x => x !== m);
       } else if (D.MADE[m.k].bake) g.made = g.made.filter(x => x !== m);
       money += got;

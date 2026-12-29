@@ -141,4 +141,51 @@
     spuds: 'You took my side in the matter of the potatoes. I have not forgotten it. I have made a note of the date.'
   };
   D.TIRED.pemberton = 'I find I am rather worn out. I blame the filing.';
+
+  /* looking through the scrapbook with you, of an evening. One of each at most in an evening, and the next one along the next time.
+     sit: as you both sit down. mine: the week they first came. before: a week before that. home: a week when somebody they knew went home.
+     rab: a page about somebody they knew. never: one who went home before they came. here: one who's still here. back: a week when somebody came back.
+     gift, gifts: the presents page, if they gave you something and if they didn't. own: a week with your own words on it. seen: the things you noticed.
+     first: your photo on page one. yard: the yard as it was, before {x} was there. week: any other week. bye: when you shut the book */
+  D.LOOKING.pemberton = {
+    sit: [
+      'I shall sit down, if I may. I have washed my hands.',
+      'I see that you have stuck them in straight. Very nearly straight.',
+      'I have brought my magnifying glass. One likes to be thorough.'
+    ],
+    mine: ['That was the week I called about the thumping. I have grown rather fond of it.'],
+    before: ['This was before we had been introduced. I heard most of it through the wall.'],
+    home: [
+      '{n} had beautiful manners. I have thought of {h} on several Tuesdays.',
+      'I did not say goodbye to {n} properly. I nodded, and I believe that {s} understood.',
+      '{n} once sat on my shoe for a quarter of an hour. I did not need the shoe.',
+      'I do hope that somebody is speaking to {n} in whole sentences.'
+    ],
+    rab: [
+      'A very good likeness. {S} looked exactly like that whenever I was talking.',
+      'I do not have favourites. If I did, I should ask you to stop at this page.'
+    ],
+    never: ['I was never introduced to {n}. I believe that I heard {h}, however.'],
+    here: ['How anxious {s} looks. I am happy to say that {s} ignored me completely this morning.'],
+    back: ['That was a difficult week. You were very kind to {h}. I ought to have said so at the time.'],
+    gift: ['You have kept it. I still have the receipt, in case you did not care for it.'],
+    gifts: ['What a great many kindnesses. Have they all been thanked? In writing?'],
+    own: ['You have a very clear hand. I shall say no more, except that it is a pleasure to read.'],
+    seen: ['You notice a great deal. I had thought that I was the only one.'],
+    first: ['I see that you are pulling a face. I shall look at the other three.'],
+    yard: [
+      'This must be before {x}. One would hardly know the place.',
+      'I can see all of this from my window. One does not look, of course. One glances.',
+      'I have a photograph of my own street in 1961. It has changed a good deal less.'
+    ],
+    week: [
+      'A most satisfactory week. I made a note of it at the time.',
+      'I remember it well. Somebody had left the gate open. I closed it.'
+    ],
+    bye: [
+      'It is late. I must go home, to nobody in particular.',
+      'Thank you. I do not often look back. It was not as bad as I had expected.',
+      'Goodnight. I shall see myself out. I know about the step.'
+    ]
+  };
 })(globalThis.LD);

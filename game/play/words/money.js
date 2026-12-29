@@ -15,7 +15,7 @@
     ['night', 'Big Night', 'Hold a music night', 'rose', 2],
     ['green', 'Green Fingers', 'Pick your first crop', 'ears'],
     ['promise', 'Promise Kept', 'Show people what their money bought', 'cup'],
-    ['thanks', 'Thank You', 'Write 10 thank-you notes', 'rose'],
+    ['thanks', 'Thank You', 'Send 10 thank-you cards', 'rose'],
     ['forty', 'Forty Friends', 'Reach 40 monthly sponsors', 'cup', 2],
     ['grown', 'Home Grown', 'A season without buying greens', 'ears'],
     ['rainy', 'Rainy Day', 'Save £1,000', 'cup'],
@@ -26,7 +26,8 @@
     ['asleep', 'Fast Asleep', 'Ivy sleeps on your feet', 'cup'],
     ['photo', 'Photographer', 'Take 12 photos', 'rose'],
     ['stash', 'All of Ivy', "Find everything in Ivy's stash", 'ears'],
-    ['phone', 'The Quiet Phone', 'Finish the story', 'cup', 5]
+    ['phone', 'The Quiet Phone', 'Finish the story', 'cup', 5],
+    ['lingo', 'You Speak Rabbit', 'Fill the phrasebook', 'ears']
   ];
 
   /* ---------- the five chapters ---------- */
@@ -44,7 +45,8 @@
     money: {
       t: 'The bank has written to you',
       d: "You've owed money for five days.",
-      goal: 'Get back above £0 in 7 days.'
+      goal: 'Get back above £0 in 7 days.',
+      hard: { d: "You've owed money for three days.", goal: 'Get back above £0 in 5 days.' }
     },
     trust: {
       t: 'The council has written to you',
@@ -94,7 +96,7 @@
   D.FACTS = {
     raised: ['£{x} raised by local people'],
     kept: ['{x} rabbits helped to stay in their own homes', '{x} rabbit helped to stay in its own home'],
-    thanks: ['{x} thank-you notes, written by hand', '{x} thank-you note, written by hand'],
+    thanks: ['{x} thank-you cards, made by hand', '{x} thank-you card, made by hand'],
     homes: ['{x} good homes found', '{x} good home found'],
     pairs: ['{x} pairs of friends made', '{x} pair of friends made'],
     helpers: ['{x} people who help every week', '{x} person who helps every week'],
@@ -133,7 +135,7 @@
       k: 'three',
       s: 5
     },
-    thanks: { t: 'Write {x} thank-you notes', x: [3, 4, 4, 5, 5], k: 'notes', s: 3 },
+    thanks: { t: 'Send {x} thank-you cards', x: [3, 4, 4, 5, 5], k: 'notes', s: 3 },
     phone: { t: 'Answer {x} calls, by phone or at the gate', x: [3, 4, 5, 5, 4], k: 'calls', s: 4 },
     spot: { t: 'Spot {x} problems yourself', one: 'Spot a problem yourself', x: [1, 2, 2, 2, 2], k: 'spotted', s: 4 },
     friends: { t: 'Hold {x} bonding sessions', x: [3, 3, 4, 4, 4], k: 'bonded', s: 5, ch: 2 },

@@ -647,6 +647,7 @@
       at: 'any',
       in: 'office',
       p: 'back',
+      door: 1,
       when: 'rain',
       d: "It's tipping it down. Ivy's sitting in the doorway, so that you can't go out in it.",
       s: "You didn't want to go out in it. You tell her that she's very wise.",

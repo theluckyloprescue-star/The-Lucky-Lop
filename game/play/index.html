@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<title>The Lucky Lop: Rescue Management Game</title>
+<title>The Lucky Lop: Rabbit Rescue</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="description" content="Run a small rabbit rescue with a very large, very bossy rabbit called Ivy. A free game for a real rescue.">
 <meta name="theme-color" content="#2a2136">
@@ -25,7 +25,22 @@
   <div id="catch"></div>
   <div id="talk"></div>
   <div id="toasts"></div>
-  <div id="load"><img src="icons/icon-192.png" alt="" width="96" height="96" onerror="this.remove()"><p>Loading</p><div class="track"><i></i></div></div>
+  <!-- the picture's made by tools/make_load.js. data-files is how many scripts there are below, for the bar: tools/words.js checks it -->
+  <div id="load" data-files="181"><img src="dusk.png" alt="" onload="this.className='on'" onerror="this.remove()"><p>Ivy's getting ready. Don't rush her.</p><div class="track"><i></i></div></div>
+  <script>
+  /* before anything else has loaded: the right size of picture, the right way up, and a bar that counts what's really arrived */
+  (d => {
+    var g = d.getElementById('game'), l = d.getElementById('load'), i = l.querySelector('img'), b = l.querySelector('i'), n = 0,
+      w = innerWidth, h = innerHeight, k = window.devicePixelRatio || 1;
+    if (h > w * 1.02 && matchMedia('(pointer: coarse)').matches) {
+      g.style.cssText = 'width:' + h + 'px;height:' + w + 'px;transform:translateX(' + w + 'px) rotate(90deg)';
+      w = innerHeight; h = innerWidth;
+    }
+    l.style.setProperty('--p', Math.max(1, Math.round(((15.4 + Math.min(5.4, Math.max(-2, (Math.min(w / 780, h / 360) - 1) * 5.2))) * k) / 10)) / k + 'px');
+    i.style.width = (660 * Math.max(1, Math.round((Math.min(w, h) * k) / 300), Math.ceil((w * k) / 660), Math.ceil((h * k) / 350))) / k + 'px';
+    d.addEventListener('load', e => { if (e.target.src && e.target.localName === 'script') b.style.width = Math.min(90, (++n / l.dataset.files) * 90) + '%'; }, true);
+  })(document);
+  </script>
 </div>
 <div id="turn" role="status"><div class="ph"></div><div>Turn your phone sideways</div></div>
 <script src="art.js"></script>
@@ -46,9 +61,13 @@
 <script src="words/stall.js"></script>
 <script src="words/online.js"></script>
 <script src="words/handbook.js"></script>
+<script src="words/help.js"></script>
 <script src="words/places.js"></script>
 <script src="words/money.js"></script>
 <script src="words/gifts.js"></script>
+<script src="words/wardrobe.js"></script>
+<script src="words/presents.js"></script>
+<script src="words/called.js"></script><script src="words/scrapbook.js"></script>
 <script src="words/people/ivy.js"></script>
 <script src="words/people/ivy-visits.js"></script>
 <script src="words/people/brenda.js"></script>
@@ -62,10 +81,15 @@
 <script src="words/people/maureen.js"></script>
 <script src="words/people/oddy.js"></script>
 <script src="words/people/rebecca.js"></script>
+<script src="words/people/denise.js"></script>
 <script src="words/together.js"></script>
 <script src="words/people/paul.js"></script>
+<script src="words/newcomers.js"></script>
+<script src="words/phrasebook.js"></script>
 <script src="words/visitors.js"></script>
 <script src="words/phone.js"></script>
+<script src="words/asking.js"></script><script src="words/post.js"></script><script src="words/remind.js"></script>
+<script src="words/screens/asking.js"></script><script src="words/screens/thump.js"></script><script src="words/screens/cards.js"></script><script src="words/screens/post.js"></script><script src="words/screens/remind.js"></script>
 <script src="words/screens/away.js"></script>
 <script src="words/screens/care.js"></script>
 <script src="words/screens/close.js"></script>
@@ -74,6 +98,7 @@
 <script src="words/screens/days.js"></script>
 <script src="words/screens/folk.js"></script>
 <script src="words/screens/grow.js"></script>
+<script src="words/screens/help.js"></script>
 <script src="words/screens/her.js"></script>
 <script src="words/screens/hers.js"></script>
 <script src="words/screens/hints.js"></script>
@@ -84,9 +109,11 @@
 <script src="words/screens/main.js"></script>
 <script src="words/screens/make.js"></script>
 <script src="words/screens/moments.js"></script>
+<script src="words/screens/newcomers.js"></script>
 <script src="words/screens/notice.js"></script>
 <script src="words/screens/opening.js"></script>
 <script src="words/screens/out.js"></script>
+<script src="words/screens/demo.js"></script>
 <script src="words/screens/panels.js"></script>
 <script src="words/screens/plots.js"></script>
 <script src="words/screens/places.js"></script>
@@ -107,14 +134,15 @@
 <script src="words/screens/visits.js"></script>
 <script src="words/screens/wild.js"></script>
 <script src="words/screens/yard.js"></script>
+<script src="words/screens/you.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/life.js"></script>
 <script src="js/stock.js"></script><script src="js/price.js"></script>
 <script src="js/make.js"></script>
 <script src="js/land.js"></script>
 <script src="js/ivy.js"></script>
-<script src="js/little.js"></script><script src="js/hers.js"></script><script src="js/moments.js"></script><script src="js/days.js"></script><script src="js/talk.js"></script><script src="js/folk.js"></script><script src="js/calls.js"></script><script src="js/visits.js"></script><script src="js/plots.js"></script>
-<script src="people.js"></script>
+<script src="js/little.js"></script><script src="js/hers.js"></script><script src="js/moments.js"></script><script src="js/days.js"></script><script src="js/talk.js"></script><script src="js/folk.js"></script><script src="js/calls.js"></script><script src="js/visits.js"></script><script src="js/plots.js"></script><script src="js/you.js"></script><script src="js/newcomers.js"></script><script src="js/book.js"></script><script src="js/asking.js"></script><script src="js/post.js"></script><script src="js/gate.js"></script>
+<script src="cloth.js"></script><script src="people.js"></script>
 <script src="things.js"></script>
 <script src="props.js"></script>
 <script src="faces.js"></script>
@@ -127,9 +155,13 @@
 <script src="ui.js"></script>
 <script src="close.js"></script>
 <script src="main.js"></script>
-<script src="hints.js"></script>
+<script src="hints.js"></script><script src="bench.js"></script>
+<script src="scenes.js"></script>
 <script src="opening.js"></script>
+<script src="someday.js"></script>
 <script src="panels.js"></script>
+<script src="booth.js"></script>
+<script src="wardrobe.js"></script>
 <script src="care.js"></script>
 <script src="run.js"></script>
 <script src="staff.js"></script>
@@ -138,10 +170,12 @@
 <script src="ivy.js"></script>
 <script src="prices.js"></script>
 <script src="sites.js"></script>
-<script src="rooms.js"></script>
-<script src="spots.js"></script><script src="stock.js"></script><script src="make.js"></script><script src="her.js"></script><script src="moments.js"></script><script src="wild.js"></script><script src="scrap.js"></script><script src="days.js"></script><script src="folk.js"></script><script src="tools.js"></script><script src="notice.js"></script><script src="visits.js"></script><script src="plots.js"></script>
-<script src="out.js"></script>
-<script src="ids.js"></script><script src="store.js"></script><script src="count.js"></script>
+<script src="rooms.js"></script><script src="newcomers.js"></script>
+<script src="spots.js"></script><script src="stock.js"></script><script src="make.js"></script><script src="her.js"></script><script src="moments.js"></script><script src="wild.js"></script><script src="snaps.js"></script><script src="scrap.js"></script><script src="days.js"></script><script src="folk.js"></script><script src="thump.js"></script><script src="asking.js"></script><script src="cards.js"></script><script src="post.js"></script><script src="tools.js"></script><script src="notice.js"></script><script src="visits.js"></script><script src="plots.js"></script>
+<script src="helpart.js"></script>
+<script src="help.js"></script>
+<script src="out.js"></script><script src="remind.js"></script>
+<script src="ids.js"></script><script src="demo.js"></script><script src="store.js"></script><script src="count.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

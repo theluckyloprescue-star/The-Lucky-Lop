@@ -10,7 +10,7 @@
       max: 1,
       aisle: 'Homes',
       pic: 'shelf',
-      d: 'Floor, shelves, lights and a quiet pen for newcomers.',
+      d: 'Floor, shelves, lights and a quarantine pen for newcomers.',
       gain: 'Room for one more rabbit or pair',
       goal: 1
     },
@@ -41,7 +41,7 @@
       max: 4,
       aisle: 'Fundraising',
       pic: 'tin',
-      d: 'Sits on a shop counter. Emptied every Friday.',
+      d: 'Sits on a shop counter in the village. They all come back on Friday, and you count them at your desk.',
       gain: 'About £10 a week each'
     },
     stall: {
@@ -71,17 +71,27 @@
       price: 40,
       ch: 1,
       max: 3,
-      aisle: 'Cooling',
+      aisle: 'Weather',
       pic: 'shade',
       d: 'Keeps the sun off one run all day.',
       gain: 'One run stays cool in very hot weather'
+    },
+    cover: {
+      n: 'Rain cover',
+      price: 15,
+      ch: 1,
+      max: 5,
+      aisle: 'Weather',
+      pic: 'cover',
+      d: 'A clear roof for one run. The light gets in, and the rain stays out.',
+      gain: 'One run stays dry in rain and snow'
     },
     fan: {
       n: 'Fan',
       price: 35,
       ch: 1,
       max: 1,
-      aisle: 'Cooling',
+      aisle: 'Weather',
       pic: 'fan',
       d: 'Moves air round the shed. Never aimed at a rabbit.',
       gain: 'The shed stays cool in very hot weather'
@@ -122,7 +132,7 @@
       price: 160,
       ch: 2,
       max: 1,
-      aisle: 'Cooling',
+      aisle: 'Weather',
       pic: 'roll',
       d: 'Cooler in summer, warmer in winter.',
       gain: 'The shed never needs cooling'
@@ -162,7 +172,7 @@
       price: 450,
       ch: 3,
       max: 1,
-      aisle: 'Cooling',
+      aisle: 'Weather',
       pic: 'aircon',
       d: 'Costs £5 a day in summer.',
       gain: 'Everybody stays cool'
@@ -193,7 +203,7 @@
     price: 260
   });
   Object.assign(U.quietroom, {
-    d: 'Warm, dim and peaceful, next to the quiet pen.',
+    d: 'Warm, dim and peaceful, next to the quarantine pen.',
     gain: 'Poorly rabbits get better a third faster'
   });
   Object.assign(U.office, { gain: 'Supplies order themselves' });

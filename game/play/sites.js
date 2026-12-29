@@ -18,7 +18,7 @@
     { min, max, round, hypot, random } = Math;
   const SPEC = S.SPEC,
     seNow = () => D.SEASONS[S.season(G().day)],
-    priceOf = k => D.SHOP[k].price;
+    priceOf = k => S.shopPrice(G(), k);
 
   /* ---------- pictures of what could stand here ---------- */
   const art = (P.siteArt = (k, w = 150, h = 112, s = 1, look) => {
@@ -86,6 +86,8 @@
       put((k === 'shop' ? LL.shopHouse : k === 'garden' ? Gr.arch : Ld[k] || Gr[k])(se, D.LOOKS[k] ? lk : undefined));
     return p;
   };
+  /* the same, for a photo in the scrapbook: whatever the season was then */
+  LL.sitePic = (k, w, h, se) => draw(k, w, h, se, S.lookOf(G(), k));
   /* the four-poster, for the office and for the page */
   LL.poster = () =>
     thing(84, 74, p => {
@@ -129,6 +131,7 @@
       if (l.length > 1) {
         const h = UI.open({
           title: WORDS.sites.somethingSpecialCouldGo,
+          help: 'spec',
           icon: 'heart4',
           w: 44,
           html: `<div class="grid${l.length}">${l.map(x => `<button class="soft sitepick" data-a="go" data-v="${x}">${art(x, 116, 104)}<span>${D.SHOP[x].n}</span><small>${D.SHOP[x].gain}</small></button>`).join('')}</div>`,
@@ -151,6 +154,7 @@
       wait = u.days || 1;
     const h = UI.open({
       title: u.n,
+      help: S.SPEC.includes(k) ? 'spec' : 'land',
       icon: 'heart4',
       w: 42,
       html: `<div class="row site" style="align-items:flex-start"><div class="pic1">${art(k)}</div><div class="grow gap"><div class="line2" style="align-items:flex-start">${face('brenda', 0.6)}<span class="grow">${D.SITESAY[k] || u.d}</span></div><p class="good-t">${u.gain}</p>${after(g, k)}${no && !no.startsWith('Costs') ? `<p class="bad-t">${no}</p>` : ''}</div></div>`,
@@ -158,7 +162,7 @@
         btn('close', WORDS.sites.notYet, '', 'soft') +
         '<span class="grow"></span>' +
         btn('save', save ? WORDS.sites.stopSaving : WORDS.sites.saveForIt, '', 'soft') +
-        `<button data-a="buy" ${no ? 'disabled' : ''}>${k === 'field' ? WORDS.sites.buyIt : WORDS.sites.buildIt} <small>${gbp(u.price)}</small></button>`,
+        `<button data-a="buy" ${no ? 'disabled' : ''}>${k === 'field' ? WORDS.sites.buyIt : WORDS.sites.buildIt} <small>${gbp(priceOf(k))}</small></button>`,
       on: {
         save() {
           saveFor(k);
@@ -205,7 +209,9 @@
     UI.toast(
       o.wait
         ? WORDS.sites.readyNB(u.n, o.wait > 1 ? 'in ' + (D.NUM[o.wait] || o.wait).toLowerCase() + ' days' : 'tomorrow')
-        : u.n + ' bought.',
+        : k === 'tin'
+          ? WORDS.stock.itsOnTheCounter(S.tinsAt(g).pop())
+          : u.n + ' bought.',
       { cls: 'good', now: 1, pic: 'tick' }
     );
     M.builders();
@@ -224,11 +230,13 @@
       help = S.lendNo(g, k);
     const h = UI.open({
       title: u.n,
+      help: 'build',
+      nobox: 1,
       icon: 'tools',
       w: 36,
       html: `<div class="row"><div class="pic1">${art(k)}</div><div class="grow gap"><p class="big">${[WORDS.sites.pegsStringAndA, WORDS.sites.theFloorIsDown, WORDS.sites.thereIsAFrame][at ? at.at : 0]}</p><p>${WORDS.sites.readyA(d > 1 ? 'in ' + D.NUM[d].toLowerCase() + ' days' : 'tomorrow')}</p>${b.lent ? `<p class="soft-t">${WORDS.sites.youHaveLentA}</p>` : ''}</div></div>`,
       foot:
-        (can ? btn('undo', WORDS.sites.changeYourMind, gbp(u.price) + ' back', 'soft') : '') +
+        (can ? btn('undo', WORDS.sites.changeYourMind, gbp(priceOf(k)) + ' back', 'soft') : '') +
         '<span class="grow"></span>' +
         (help
           ? btn('close', WORDS.sites.leaveThemToIt)
@@ -238,7 +246,7 @@
           S.undo(g, k);
           h.close();
           A.play('coin');
-          UI.toast(WORDS.sites.backNoHarmDone(gbp(u.price)), { pic: 'coin', now: 1 });
+          UI.toast(WORDS.sites.backNoHarmDone(gbp(priceOf(k))), { pic: 'coin', now: 1 });
           W.refresh();
           M.builders();
           M.save();
@@ -352,6 +360,7 @@
       no = S.canBuy(g, j.k);
     const h = UI.open({
       title: WORDS.sites.theJar,
+      help: 'jar',
       icon: 'jar',
       w: 40,
       html: `<div class="row" style="align-items:flex-start"><div class="pic1">${art(j.k)}</div><div class="grow gap"><p class="big">${u.n}</p>${UI.prog(j.have, j.price, 'gold')}<p>${WORDS.sites.ofHavePrice(gbp(j.have), gbp(j.price))}</p><p class="soft-t">${WORDS.sites.aWeekOfHay(gbp(week))}</p>${j.full && no ? `<p class="bad-t">${no}</p>` : ''}</div></div>`,
@@ -359,7 +368,7 @@
         btn('close', WORDS.sites.putItDown, '', 'soft') +
         '<span class="grow"></span>' +
         btn('other', WORDS.sites.saveForSomethingElse, '', 'soft') +
-        (j.full && !no ? btn('buy', j.k === 'field' ? WORDS.sites.buyIt : WORDS.sites.buildIt, gbp(u.price)) : ''),
+        (j.full && !no ? btn('buy', j.k === 'field' ? WORDS.sites.buyIt : WORDS.sites.buildIt, gbp(j.price)) : ''),
       on: {
         other() {
           h.close();
@@ -374,7 +383,8 @@
   };
 
   /* ---------- everything you can save for ---------- */
-  P.shop = tab => {
+  /* on the computer, or straight from a sign in the yard. on: the computer, back: how to get out of here again */
+  P.shop = (tab, on, back) => {
     const g = G();
     const T = [...D.AISLES, WORDS.sites.yourStyle];
     tab = T.includes(tab) ? tab : T.includes(g.tab) ? g.tab : 'Homes';
@@ -407,18 +417,24 @@
           : all && u.max > 1
             ? WORDS.sites.youHaveAll + u.max
             : no;
-      return `<div class="card ${dim ? 'dim' : ''}"><div class="row" style="align-items:flex-start"><span class="thumb ${big ? 'big2' : ''}">${big ? art(k, 112, 100, 0.62) : pic(u.pic, 0.9)}</span><div class="grow"><p class="ttl"><span>${u.n}${own && own < u.max ? ` <span class="soft-t">${WORDS.sites.youHaveOwn(own)}</span>` : ''}</span>${no ? `<span class="${dear ? '' : 'soft-t'}">${dear ? gbp(u.price) : right}</span>` : ''}</p><p class="soft-t">${u.d}</p><p class="good-t">${u.gain}</p></div></div>${all || (wait && !S.canUndo(g, k)) ? '' : `<div class="row end" style="margin-top:.3em">${wait ? btn('undo', WORDS.sites.changeYourMind, gbp(u.price) + ' back', 'soft', `data-v="${k}"`) : dim && !u.lux ? '' : btn('save', g.save === k ? 'Saving' : WORDS.sites.saveForIt, '', g.save === k ? 'green' : 'soft', `data-v="${k}"`) + (no ? '' : btn('buy', big ? WORDS.sites.buildIt : 'Buy', gbp(u.price), '', `data-v="${k}"`))}</div>`}</div>`;
+      return `<div class="card ${dim ? 'dim' : ''}"><div class="row" style="align-items:flex-start"><span class="thumb ${big ? 'big2' : ''}">${big ? art(k, 112, 100, 0.62) : pic(u.pic, 0.9)}</span><div class="grow"><p class="ttl"><span>${u.n}${own && own < u.max ? ` <span class="soft-t">${WORDS.sites.youHaveOwn(own)}</span>` : ''}</span>${no ? `<span class="${dear ? '' : 'soft-t'}">${dear ? gbp(priceOf(k)) : right}</span>` : ''}</p><p class="soft-t">${u.d}</p><p class="good-t">${u.gain}</p></div></div>${all || (wait && !S.canUndo(g, k)) ? '' : `<div class="row end" style="margin-top:.3em">${wait ? btn('undo', WORDS.sites.changeYourMind, gbp(priceOf(k)) + ' back', 'soft', `data-v="${k}"`) : dim && !u.lux ? '' : btn('save', g.save === k ? 'Saving' : WORDS.sites.saveForIt, '', g.save === k ? 'green' : 'soft', `data-v="${k}"`) + (no ? '' : btn('buy', big ? WORDS.sites.buildIt : 'Buy', gbp(priceOf(k)), '', `data-v="${k}"`))}</div>`}</div>`;
     };
-    const h = UI.open({ title: 'Upgrades', icon: 'star', w: 52, on: {} }),
+    const h = on || UI.open({ title: 'Upgrades', help: 'build', icon: 'star', w: 52, on: {} }),
       show = keep => {
         g.tab = tab;
         const j = S.jar(g),
           style = tab === WORDS.sites.yourStyle;
         h.set({
+          title: 'Upgrades',
+          help: 'build',
+          icon: 'star',
           keep,
+          foot: back ? btn('back', 'Back', '', 'soft') : '',
           head: `${j ? `<button class="soft jarchip" data-a="jar">${pic('jar', 0.8)}<span>${WORDS.sites.ofHavePrice(gbp(j.have), gbp(j.price))}</span></button>` : ''}<span class="big">${gbp(Math.floor(g.cash))}</span>`,
-          html: `<div class="tabs">${T.map(t => `<button data-a="tab" data-v="${t}" class="${t === tab ? 'on' : ''}">${t}</button>`).join('')}</div>${LL.Hints.line('save', WORDS.sites.pickOneThingTo)}${style ? P.styleHTML() : `<div class="grid2">${list(tab).map(card).join('')}</div>`}`,
+          html: `<div class="tabs">${T.map(t => `<button data-a="tab" data-v="${t}" class="${t === tab ? 'on' : ''}">${t}</button>`).join('')}</div>${style ? P.styleHTML() : `<div class="grid2">${list(tab).map(card).join('')}</div>`}`,
           on: {
+            back,
+            close: () => h.close(),
             jar() {
               h.close();
               P.jar();
@@ -670,6 +686,8 @@
     }
     for (const k in IN) {
       if (!S.has(g, k) || (SPEC.includes(k) && !Ld.at(g, k))) continue;
+      /* while somebody new is in there, it's their pen you're standing at */
+      if (k === 'cottage' && g.rab.some(r => r.pen === 'N' && !S.away(r)) && !(g.ribbon && g.ribbon[k])) continue;
       const [x, y] = Ld.at(g, k),
         w = Ld.WIDE[k],
         bow = g.ribbon && g.ribbon[k],

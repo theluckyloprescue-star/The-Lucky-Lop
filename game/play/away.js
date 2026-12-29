@@ -606,6 +606,7 @@
       p.line(12, 9, 21, 4, '#8a5a30');
       p.rect(20, 1, 3, 4, '#6b3a1e');
     });
+  LL.T.guitar = guitar;
   const tamb = () =>
     thing(14, 14, p => {
       p.oval(7, 7, 5, 5, '#d5a946');

@@ -294,6 +294,7 @@
     },
     {
       d: '{S} hides in the box.',
+      ph: 'hide',
       a: [['Wait outside', 1], ['Tip the box up'], ['Reach in']],
       w: 'Hiding is normal. The box is {p} safe place.',
       first: 1,
@@ -301,18 +302,21 @@
     },
     {
       d: 'Thump! {S} stares at the gate.',
+      ph: 'thump',
       a: [['Look round calmly', 1], ['Thump back'], ['Stroke {h}']],
       w: 'A thump means "I think there\'s danger".',
       pose: 'front'
     },
     {
       d: '{S} nudges your hand with {p} nose.',
+      ph: 'nudge',
       a: [['Move away'], ['Stroke {p} forehead', 1], ['Lift {h} up']],
       w: 'A nudge means "notice me".',
       pose: 'side'
     },
     {
       d: '{S} rubs {p} chin on your knee.',
+      ph: 'chin',
       a: [['Wipe it off'], ['Let {h}', 1], ['Call the vet']],
       w: 'That means "this is mine". You\'re {p} now.',
       her: 1,
@@ -320,6 +324,7 @@
     },
     {
       d: '{S} falls over sideways and lies there.',
+      ph: 'flop',
       a: [['Call the vet'], ['Sit quietly', 1], ['Stand {h} up']],
       w: "That's a flop. {S} feels safe with you.",
       late: 1,
@@ -327,6 +332,7 @@
     },
     {
       d: 'You stroke {h}. {P} teeth chatter softly.',
+      ph: 'purr',
       a: [['Carry on', 1], ['Stop at once'], ['Check {p} teeth']],
       w: "That's a rabbit purr. Loud grinding means pain.",
       late: 1,
@@ -334,6 +340,7 @@
     },
     {
       d: '{S} grinds {p} teeth loudly, hunched up.',
+      ph: 'grind',
       a: [['Carry on'], ['Offer a treat'], ['Call the vet', 1]],
       w: 'Loud and hunched can mean pain. You were right to ring.',
       pose: 'loaf',
@@ -341,6 +348,7 @@
     },
     {
       d: '{S} jumps, twists and lands facing backwards.',
+      ph: 'binky',
       a: [['Call the vet'], ['Enjoy it', 1], ['Catch {h}']],
       w: 'A binky. Pure happiness.',
       late: 1,
@@ -355,12 +363,14 @@
     },
     {
       d: '{S} sits up tall on {p} back legs.',
+      ph: 'stand',
       a: [['Tell {h} off'], ['Wait and see', 1], ['Grab {h}']],
       w: '{S} is looking for danger, or for lunch.',
       pose: 'front'
     },
     {
       d: '{S} digs at your sleeve, very fast.',
+      ph: 'dig',
       a: [['Shout'], ['Offer the dig box', 1], ['Go home']],
       w: 'Digging is natural. Give {h} something of {p} own to dig.',
       pose: 'side'
@@ -380,6 +390,7 @@
     },
     {
       d: '{S} runs in circles round your feet.',
+      ph: 'circle',
       a: [['Stand still', 1], ['Run too'], ['Shut {h} in']],
       w: "Excitement. Don't step on {h}.",
       pose: 'hop1'
@@ -390,7 +401,7 @@
   const FX = {
     bossy: 'Harder to find a friend for',
     digger: 'Bored without a dig box',
-    shy: 'Slow to trust. Happiest in the quiet pen',
+    shy: 'Slow to trust. Happiest somewhere quiet',
     clumsy: 'Hurts {p} feet easily',
     greedy: 'Eats half as much again',
     cuddly: 'Quick to trust you',
@@ -586,6 +597,8 @@
     },
     {
       d: '{b} washes {a}, once, very quickly.',
+      ph: 'groom',
+      know: "That's grooming. It's how friends say so.",
       a: [['Say nothing', 1], ['Cheer'], ['Swap them round']],
       w: 'Washing each other is as good as it gets.'
     },
@@ -596,6 +609,9 @@
     },
     {
       d: 'They circle each other, faster and faster.',
+      ph: 'circle',
+      know: "That's circling, but it's too fast to be friendly.",
+      other: 1,
       a: [['Slide a board between them', 1], ['Put your hand in'], ['Wait and see']],
       w: 'Fast circles can turn into a fight. Never use your hand.',
       bad: 1
@@ -622,6 +638,8 @@
     },
     {
       d: '{a} flops down next to {b}.',
+      ph: 'flop',
+      know: "That's a flop. Nobody does that next to somebody they're scared of.",
       a: [["Don't move at all", 1], ['Join in'], ['Take {a} away']],
       w: "Flat out, beside a stranger. That's trust."
     }
@@ -656,7 +674,7 @@
     ill: ['Getting better', "First the vet. Then one small job, every day, until it's done.", 'heal'],
     spread: [
       "It's spread",
-      'Some things pass to the next pen. The quiet pen is the safest place for somebody new.',
+      "Some things pass to the next pen. That's why somebody new has the quarantine pen to themselves.",
       'ill'
     ],
     spon: ['A monthly sponsor', 'Somebody wants to follow one rabbit, and give a little every month.', 'spon'],
@@ -667,7 +685,7 @@
   };
 
   /* ---------- sitting with somebody in particular ---------- */
-  const T = (d, ok, no1, no2, w, pose) => ({ d, a: [[ok, 1], [no1], [no2]], w, pose: pose || 'side' });
+  const T = (d, ok, no1, no2, w, pose, ph) => ({ d, a: [[ok, 1], [no1], [no2]], w, pose: pose || 'side', ph });
   D.OWNMOM = {
     bossy: [
       T(
@@ -691,7 +709,9 @@
         'Fetch the dig box',
         'Hold the mat down',
         'Tell {h} off',
-        "You can't stop a digger. You can only choose the hole."
+        "You can't stop a digger. You can only choose the hole.",
+        'side',
+        'dig'
       ),
       T(
         '{n} has soil on {p} nose, and looks proud.',
@@ -708,7 +728,8 @@
         'Look behind the hay',
         'Say boo',
         "It's easier to be brave when nobody's watching.",
-        'loaf'
+        'loaf',
+        'hide'
       ),
       T(
         "One ear appears from the tunnel. It's {n}'s.",
@@ -776,7 +797,8 @@
         'Try to catch {h}',
         'Block the way',
         'Eleven laps. A personal best.',
-        'hop1'
+        'hop1',
+        'zoom'
       ),
       T(
         '{n} stops dead, and shakes {p} ears at you.',

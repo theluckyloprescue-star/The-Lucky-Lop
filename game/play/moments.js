@@ -750,7 +750,7 @@
           q.up = 90 + sin(t * 0.8) * 6;
           for (const k in W.buns) {
             const b = W.buns[k];
-            if (!b.hidden && !b.hops.length && abs(b.x - q.x) < 160 && b.pen !== 'Q') {
+            if (!b.hidden && !b.hops.length && abs(b.x - q.x) < 160 && !S.isQuar(b.pen)) {
               b.pose = 'stand';
               b.t = 1;
               b.flip = q.x < b.x ? 1 : 0;

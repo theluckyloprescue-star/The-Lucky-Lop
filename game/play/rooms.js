@@ -135,7 +135,19 @@
     p.rect(x + w - 11, y, 2, h, '#ee4630');
     p.rect(x, y + h - 1, w, 1, '#8a6428');
   };
-  LL.rooms = { page, room, who, bun, hearts, light, planked, table, bale };
+  LL.rooms = {
+    page,
+    room,
+    who,
+    bun,
+    hearts,
+    light,
+    planked,
+    table,
+    bale,
+    meadow: (...a) => meadow(...a),
+    nest: (...a) => nest(...a)
+  };
 
   /* ---------- the play run: sit on the grass and watch ---------- */
   const DIG = () =>
@@ -351,6 +363,7 @@
         l.sort((a, b) => (S.playNo(g, a) ? 1 : 0) - (S.playNo(g, b) ? 1 : 0));
         h.set({
           title: WORDS.rooms.thePlayRun,
+          help: 'play',
           icon: 'run',
           html: `${out
             .map(s => {
@@ -966,7 +979,7 @@
         });
         x.drawImage(b, cx - 35, 22);
         if (open || t0) {
-          who(x, { top: 'navy', logo: 1, ...M.look }, cx + 64, f + 30, t, { dir: 'd', say: t - t0 < 3 && lesson >= 0 });
+          who(x, M.you(), cx + 64, f + 30, t, { dir: 'd', say: t - t0 < 3 && lesson >= 0 });
           kids.forEach((k, i) => {
             const X = cx - 132 + (i % 5) * 66 + (i > 4 ? 33 : 0),
               Y = h - 12 - (i > 4 ? 40 : 0) - 8;

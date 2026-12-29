@@ -119,4 +119,51 @@
     only: 'Only rabbit poo, you said. It got a second at the show, that did.'
   };
   D.TIRED.keith = "My back's gone out, and it's not said when it'll be home.";
+
+  /* looking through the scrapbook with you, of an evening. One of each at most in an evening, and the next one along the next time.
+     sit: as you both sit down. mine: the week they first came. before: a week before that. home: a week when somebody they knew went home.
+     rab: a page about somebody they knew. never: one who went home before they came. here: one who's still here. back: a week when somebody came back.
+     gift, gifts: the presents page, if they gave you something and if they didn't. own: a week with your own words on it. seen: the things you noticed.
+     first: your photo on page one. yard: the yard as it was, before {x} was there. week: any other week. bye: when you shut the book */
+  D.LOOKING.keith = {
+    sit: [
+      'IS THAT THE BOOK? Sorry. Is that the book?',
+      'Shift that chair round. My knee wants to look as well.',
+      "You do the pages. I've got compost on me."
+    ],
+    mine: ["That's when I came about the muck! Best heap I'd ever met."],
+    before: ["That's before my time, is that. I was over the lane with too many courgettes."],
+    home: [
+      "{n}! I told that rabbit things I haven't told my wife.",
+      "I gave {n} a bit of parsley for the journey. It didn't last to the gate.",
+      "Never interrupted me once, didn't {n}. You don't get that at the allotment.",
+      "I hear {n}'s got a better garden than mine now. I'm not bothered. I'm a bit bothered."
+    ],
+    rab: [
+      "Look at the ears on {h}. That's a listener, that is.",
+      "{n} had the top off my best carrot. I wasn't even cross. I was honoured."
+    ],
+    never: ["Who's this? {n}? Nobody told me about {n}. Did {s} like kale?"],
+    here: ["That's never {n}! {S} looks worried to death. Now {s} pinches my bootlaces."],
+    back: ['That was a rotten week. You were out there first thing, though, same as ever.'],
+    gift: ["That's off me, that is! Is it holding up?"],
+    gifts: ["You've done well there. I got pickled onions for my birthday, and they were my own onions."],
+    own: ["You've written something! Read it out. LOUDER."],
+    seen: ['How do you see all this? I walked into the gate this morning.'],
+    first: ['Ha! Look at your face! Go on, do that one again.'],
+    yard: [
+      "That's before {x}! Nothing but grass. Good grass, mind.",
+      'I looked over that hedge and I thought, muck. And I was right.',
+      "Look at it then, and look at it now. That's compost, is that."
+    ],
+    week: [
+      'Good week, that. My knee was hardly any bother.',
+      "I'd got a blister, that week. Do you want to hear about it? No? Turn over, then."
+    ],
+    bye: [
+      "I'm off home, while my knee still knows the way. NIGHT! Sorry.",
+      "That's made my week, that has. I'm off to tell the compost.",
+      "My wife'll think I've got lost. I'll tell her I've been reading."
+    ]
+  };
 })(globalThis.LD);

@@ -807,7 +807,8 @@
         'cottage',
         spr('cot' + se + look('cottage'), () => L.cottage(se, look('cottage')))
       );
-      const r = S.cotNew(g)[0];
+      /* whoever's in there, looking out of the window. Not while they're still in the carrier */
+      const r = (LL.Main || {}).due !== 'N' && (g.rab.find(r => r.pen === 'N' && !S.away(r)) || S.cotNew(g)[0]);
       if (r)
         sc.items.push({
           c: spr('cotr' + JSON.stringify(r.coat), () => {

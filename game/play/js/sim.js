@@ -73,7 +73,9 @@
 
   /* words: {n} name, {s} she, {S} She, {h} her, {p} her (belonging), {P}, {f} friend */
   S.say = (t, r, f) => {
-    const m = r && r.sex === 'boy';
+    const m = r && r.sex === 'boy',
+      /* somebody you've only heard about on the phone hasn't got one of these yet */
+      kind = (r && D.TRAITS[r.trait]) || {};
     return t.replace(
       /\{(\w+)\}/g,
       (_, k) =>
@@ -89,9 +91,9 @@
           fit: r
             ? r.ever || r.old
               ? WORDS.sim.aFamilyWhoCan
-              : r.pair && D.TRAITS[r.trait].fit === 'calm'
+              : r.pair && kind.fit === 'calm'
                 ? WORDS.sim.aCalmHome
-                : D.FIT[D.TRAITS[r.trait].fit]
+                : D.FIT[kind.fit]
             : ''
         })[k]
     );
@@ -100,9 +102,85 @@
     g.out.push({ k, ...o });
   };
   const note = (g, t, o = {}) => out(g, 'note', { t, ...o });
-  const gentle = g => (g.mode === 'gentle' ? 0.5 : 1);
+  /* how hard it is, chosen on the back of the photo strip. Every number that depends on it is here.
+     trust, you: how hard it hits when people lose faith in you, or when a day wears you out. take: what a stall or an appeal brings in.
+     vet: Rebecca's bills. bill: power, water and phone. up: what upgrades and land cost. ill: how often rabbits come down with something.
+     dear: how quickly people walk away from anything over a fair price. talk, steep: how much the village minds your prices, and for how long it stays away. start: what you begin with.
+     debt: days of owing money before the bank writes. days: how long you've got after that. whip: the village helps out, once. safe: it can't close.
+     post: how many of the postman's parcels turn up. Under 1, letters don't bring you any supporters either */
+  const WAYS = (S.WAYS = {
+    gentle: {
+      trust: 0.5,
+      you: 0.6,
+      take: 1.2,
+      vet: 0.85,
+      bill: 1,
+      up: 1,
+      ill: 1,
+      dear: 1,
+      talk: 0.5,
+      steep: 0.92,
+      start: 500,
+      debt: 5,
+      days: 7,
+      whip: 1,
+      safe: 1,
+      post: 1
+    },
+    real: {
+      trust: 1,
+      you: 1,
+      take: 1,
+      vet: 1,
+      bill: 1,
+      up: 1,
+      ill: 1,
+      dear: 1,
+      talk: 1,
+      steep: 0.85,
+      start: 500,
+      debt: 5,
+      days: 7,
+      whip: 1,
+      safe: 0,
+      post: 1
+    },
+    hard: {
+      trust: 1.1,
+      you: 1,
+      take: 0.95,
+      vet: 1.15,
+      bill: 2.3,
+      up: 1.25,
+      ill: 1.25,
+      dear: 1.6,
+      talk: 1.25,
+      steep: 0.8,
+      start: 350,
+      debt: 3,
+      days: 5,
+      whip: 0,
+      safe: 0,
+      post: 0.35
+    }
+  });
+  /* the hard way got harder in 0.17.1. A rescue that was started before then keeps the numbers it began with: that's what g.tough is for */
+  const HARD1 = {
+    ...WAYS.hard,
+    trust: 1.1,
+    take: 0.95,
+    vet: 1.15,
+    bill: 2,
+    up: 1,
+    ill: 1,
+    dear: 1,
+    talk: 1.25,
+    steep: 0.8,
+    start: 350
+  };
+  const way = (S.way = g => (g.mode === 'hard' && !g.tough ? HARD1 : WAYS[g.mode] || WAYS.real));
   const trust = (g, n, why) => {
-    if (n < 0) n *= gentle(g);
+    if (n < 0) n *= way(g).trust;
     g.trust = clamp(g.trust + n, 0, 5);
     if (why) g.why.push([n > 0 ? 1 : -1, why, Math.abs(n)]);
   };
@@ -110,7 +188,7 @@
     r.well = clamp(r.well + n, 0, 100);
   };
   const you = (g, n) => {
-    g.you = clamp(g.you + (n < 0 ? n * (g.mode === 'gentle' ? 0.6 : 1) : n), 0, 100);
+    g.you = clamp(g.you + (n < 0 ? n * way(g).you : n), 0, 100);
   };
   S.pay = (g, n, a) => {
     a = Math.round(a * 100) / 100;
@@ -130,21 +208,28 @@
   };
   const has = (g, k) => g.own[k] || 0;
   S.has = has;
-  S.k = { has, out, note, trust, well, you, deal, pick, gentle };
+  S.k = { has, out, note, trust, well, you, deal, pick };
   D.NUM = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
   S.rabbit = (g, id) => (id === 'ivy' ? g.ivy : g.rab.find(r => r.id === id));
   /* somebody you have looked after, wherever they are now */
   S.anybody = (g, id) =>
     S.rabbit(g, id) || (g.lost && g.lost.id === id ? g.lost : null) || g.gone.find(r => r.id === id) || null;
   S.pen = (g, id) => g.pens.find(p => p.id === id);
+  /* the quarantine pen in the shed, and the one in the new arrivals cottage */
+  S.isQuar = id => id === 'Q' || id === 'N';
   S.inPen = (g, p) => (p.id === 'ivy' ? [g.ivy] : g.rab.filter(r => r.pen === p.id));
-  /* the quiet pen first: it is the best place for somebody new */
+  /* the quarantine pen last: it's kept for somebody new, whenever there's anywhere else to go */
   S.freePens = g =>
     g.pens
       .filter(
-        p => p.id !== 'ivy' && !p.wait && !p.spare && !S.inPen(g, p).length && !g.booked.some(b => b.pen === p.id)
+        p =>
+          !['ivy', 'N'].includes(p.id) &&
+          !p.wait &&
+          !p.spare &&
+          !S.inPen(g, p).length &&
+          !g.booked.some(b => b.pen === p.id)
       )
-      .sort((a, b) => (b.id === 'Q') - (a.id === 'Q'));
+      .sort((a, b) => (a.id === 'Q') - (b.id === 'Q'));
   S.freePen = g => S.freePens(g)[0];
   S.canCrate = g => !g.pens.some(p => p.spare && S.inPen(g, p).length) && !g.booked.some(b => b.pen === 'X');
   S.spare = g => {
@@ -159,20 +244,28 @@
   S.partner = (g, r) => r.pair && g.rab.find(x => x.id === r.pair);
 
   /* ---------- a new game ---------- */
-  const pen = (id, kind) => ({ id, kind, j: {}, muck: 0 });
+  const pen = (S.k.pen = (id, kind) => ({ id, kind, j: {}, muck: 0 }));
+  /* what a last-chance letter says. The bank gives you less time if you've picked the hard way */
+  S.lastChance = (g, k) => ({ ...D.LETTERS[k], ...(g.mode === 'hard' ? D.LETTERS[k].hard : null) });
   S.newGame = (o = {}) => {
-    const seed = o.seed ?? (Math.random() * 1e9) | 0;
+    const seed = o.seed ?? (Math.random() * 1e9) | 0,
+      tough = o.mode === 'hard' ? 1 : 0,
+      start = way({ ...o, tough }).start;
     const g = {
       ...S.fresh(),
       v: 2,
       seed,
       r: seed ^ 0x5bd1,
       mode: o.mode || 'real',
+      ...(tough ? { tough } : null),
       day: 1,
       op: 2,
       min: 1290,
-      cash: 500,
+      cash: start,
+      /* the first twenty are you, your mum and the neighbours, so they don't count as supporters. S0 is how many that is */
       S: 20,
+      S0: 20,
+      fairer: 1,
       trust: 3,
       good: 5,
       you: 100,
@@ -237,8 +330,8 @@
       cards: [],
       today: { miss: 0, wrong: 0, right: 0 }
     };
-    g.led.push([1, WORDS.sim.yourSavings, 500]);
-    g.week.in[WORDS.sim.yourSavings] = 500;
+    g.led.push([1, WORDS.sim.yourSavings, start]);
+    g.week.in[WORDS.sim.yourSavings] = start;
     for (const p of g.pens) p.j = {};
     return g;
   };
@@ -255,6 +348,7 @@
     greens2: { n: WORDS.sim.eveningGreens },
     wound2: { n: WORDS.sim.checkTheStitches },
     ice: { n: WORDS.sim.coolThePen, am: 1 },
+    dry: { n: WORDS.sim.dryThemOff, am: 1 },
     care: { n: WORDS.sim.dailyCare, am: 1 },
     care2: { n: WORDS.sim.eveningCare }
   });
@@ -270,16 +364,30 @@
     if (n.some(r => r.rest > 0)) l.push('wound');
     if (n.some(r => r.kits)) l.push('nest');
     if (S.weather(g).k === 'hot' && !S.cooled(g, p)) l.push('ice');
+    if (S.rainsOn(g, p)) l.push('dry');
     if (n.some(r => r.ill && r.ill.vet)) l.push('care');
     l.push('hay2', 'greens2');
     if (n.some(r => r.rest > 0)) l.push('wound2');
     if (n.some(r => r.ill && r.ill.vet && D.ILL[r.ill.k].twice)) l.push('care2');
     return l;
   };
+  /* rain, or snow, coming in through the mesh. One cover does one run. Indoors is always dry */
+  S.open = (g, p) => p.id.length === 1 && 'ABCDE'.includes(p.id) && 'ABCDE'.indexOf(p.id) >= has(g, 'cover');
+  S.rainsOn = (g, p, d = g.day) => d > 2 && ['rain', 'snow'].includes(S.weather(g, d).k) && S.open(g, p);
+  /* anybody sitting out in it who hasn't been seen to yet */
+  S.getsWet = g => g.pens.filter(p => S.jobs(g, p).includes('dry'));
+  /* the first time, you're asked what you'd like to do about it */
+  S.rainFirst = g => g.opening >= 9 && !g.rainAt && S.getsWet(g).length > 0;
+  /* the old tarpaulin from the back of the store: every run at once, for today only */
+  S.tarp = g => {
+    for (const p of S.getsWet(g)) p.j.dry = g.min;
+    g.tarp = g.day;
+    S.tick(g, 20);
+  };
   /* one shade sail covers one run. A fan, or an insulated roof, looks after the shed */
   S.cooled = (g, p) =>
     has(g, 'aircon') > 0 ||
-    (p.id === 'ivy' || p.id === 'Q'
+    (p.id === 'ivy' || S.isQuar(p.id)
       ? has(g, 'fan') > 0 || has(g, 'insulation') > 0
       : 'ABCDE'.indexOf(p.id) < has(g, 'shade') && p.id.length === 1 && 'ABCDE'.includes(p.id));
   S.allJobs = wants;
@@ -346,7 +454,8 @@
     const r = use(g, p, j);
     if (!r.ok) return r;
     you(g, -1.1);
-    S.tick(g, g.you < 20 ? 11 : S.JOBMIN);
+    /* the good broom does a pen in half the time */
+    S.tick(g, Math.round((g.you < 20 ? 11 : S.JOBMIN) * (j === 'tidy' && S.tool(g, 'broom') ? 0.5 : 1)));
     return { ok: 1, left: S.jobs(g, p).length };
   };
   S.JOBMIN = 8;
@@ -456,12 +565,10 @@
     if (g.min >= 720) p.j.greens = 1;
     if (g.min >= 900) p.j.greens2 = p.j.hay2 = 1;
     g.today.newbie = 1;
+    /* somebody new has a page of their own, in newcomers.js, and nothing shows till Rebecca's seen them */
     for (const r of list)
-      if (!r.star || r.star === 'nutmeg' || r.star === 'biscuit') {
-        if (r.star === 'nutmeg') r.sign = { k: 'nails', d: 0 };
-        else if (!r.ill && rnd(g) < (g.ch > 1 ? 0.34 : 0.42))
-          r.sign = { k: pick(g, ['nails', 'ears', 'nails', 'mat']), d: 0 };
-      }
+      if (!r.star && !r.q && !r.ill && rnd(g) < (g.ch > 1 ? 0.34 : 0.42))
+        r.sign = { k: pick(g, ['nails', 'ears', 'nails', 'mat']), d: 0 };
     out(g, 'arrive', { ids: list.map(r => r.id), pen: p.id });
     return p;
   };
@@ -536,7 +643,7 @@
       (quick ? 0.36 : [0.05, 0.25, 0.5, 0.78][right]) *
       (has(g, 'comfort') ? 1.2 : 1) *
       (r.hearts >= 3 ? 0.75 : 1) *
-      (r.trait === 'shy' ? (r.pen === 'Q' ? 1.05 : 0.85) : r.trait === 'cuddly' ? 1.15 : 1) *
+      (r.trait === 'shy' ? (S.isQuar(r.pen) ? 1.05 : 0.85) : r.trait === 'cuddly' ? 1.15 : 1) *
       (1 + S.knows(r) * 0.08) *
       (1 + S.perk(g, 'soft') * 0.15) *
       (r.pen === 'X' ? 0.6 : 1) *
@@ -563,23 +670,24 @@
   /* no questions, just company. A smaller step, and you learn nothing new */
   S.sitQuiet = (g, id) => S.sitDone(g, id, 1, 1);
 
-  /* the nine-point check: find the row that is wrong */
+  /* the nine-point check. dot: 1 is something small you can put right here, 2 is one for the vet */
   S.look = (g, id) => {
     const r = S.rabbit(g, id),
       s = r.sign && D.SIGNS[r.sign.k];
     r.looked = g.day;
-    g.lookMiss = 0;
-    S.tick(g, 8);
-    return D.NINE.map(k => ({ k, t: S.say(s && s.row === k ? s.find : pick(g, D.LOOKOK[k]), r) }));
+    S.tick(g, S.tool && S.tool(g, 'bag') ? 4 : 8);
+    return D.NINE.map(k => ({
+      k,
+      t: S.say(s && s.row === k ? s.find : pick(g, D.LOOKOK[k]), r),
+      dot: s && s.row === k ? (S.grave(r) ? 2 : 1) : 0
+    }));
   };
+  S.grave = r => /\bvet\b/.test(D.SIGNS[r.sign.k].a.find(x => x[1])[0]);
   S.lookPick = (g, id, row) => {
     const r = S.rabbit(g, id),
       s = r.sign && D.SIGNS[r.sign.k];
     if (row === null) {
-      if (s) {
-        g.lookMiss = 9;
-        return { miss: 1 };
-      }
+      if (s) return { miss: 1 };
       r.hearts !== undefined && (r.hearts = Math.min(5, r.hearts + 0.05));
       g.today.right++;
       return { fine: 1 };
@@ -594,10 +702,7 @@
       }
       return { found: 1, s };
     }
-    g.lookMiss = (g.lookMiss || 0) + 1;
-    g.today.wrong++;
-    S.tick(g, 8);
-    return { normal: 1, stop: g.lookMiss >= (S.tool && S.tool(g, 'bag') ? 4 : 2) };
+    return { normal: 1 };
   };
   S.price = (g, r) => {
     const s = D.SIGNS[r.sign.k],
@@ -920,6 +1025,8 @@
     p.muck = 0;
     out(g, 'back', {
       ids: l.map(r => r.id),
+      fam: a.fam,
+      fee: a.fee,
       why: S.say(
         (l.length > 1 && D.BRING2[a.ret]) || D.BRING[a.ret],
         { ...l[0], name: l.map(r => r.name).join(' and ') },
@@ -956,7 +1063,7 @@
     if (k === 'run' && has(g, 'run') >= (chNow(g) > 1 ? 4 : 2)) return 'Chapter 2';
     const big = u.price >= 100 && S.bigJob(g);
     if (big) return 'After ' + S.k.the(D.SHOP[big].n);
-    if (g.cash < u.price) return WORDS.sim.costsPounds + u.price;
+    if (g.cash < S.shopPrice(g, k)) return WORDS.sim.costsPounds + S.shopPrice(g, k);
     return '';
   };
   /* one big job at a time: there is only one of whoever is building it */
@@ -984,9 +1091,15 @@
     garden: 1
   };
   S.SLOW = SLOW;
+  /* what something on the upgrades page costs in this rescue, in round numbers */
+  S.shopPrice = (g, k) => {
+    const p = D.SHOP[k].price,
+      n = p * way(g).up;
+    return n === p ? p : n < 50 ? Math.round(n) : Math.round(n / 5) * 5;
+  };
   S.buy = (g, k) => {
     const u = D.SHOP[k];
-    S.pay(g, u.n, -u.price);
+    S.pay(g, u.n, -S.shopPrice(g, k));
     S.tick(g, 5);
     if (g.save === k) {
       g.save = null;
@@ -1004,13 +1117,14 @@
   S.undo = (g, k) => {
     if (!S.canUndo(g, k)) return 0;
     g.build = g.build.filter(b => b.k !== k);
-    S.pay(g, D.SHOP[k].n + WORDS.sim.changedYourMind, D.SHOP[k].price);
+    S.pay(g, D.SHOP[k].n + WORDS.sim.changedYourMind, S.shopPrice(g, k));
     return 1;
   };
   S.install = (g, k) => {
     g.own[k] = has(g, k) + 1;
     if (k === 'greensbed') g.bedDay = g.day;
-    const id = k === 'run' ? ['B', 'C', 'D', 'E'][has(g, 'run') - 1] : k === 'fitout' ? 'Q' : null;
+    /* Q is the quarantine pen in the shed, and N is the one in the new arrivals cottage */
+    const id = k === 'run' ? ['B', 'C', 'D', 'E'][has(g, 'run') - 1] : { fitout: 'Q', cottage: 'N' }[k];
     if (id && !S.pen(g, id)) g.pens.push(pen(id, k === 'run' ? 'run' : 'quiet'));
     if (g.promise && g.promise.why === k && !g.promise.met) {
       g.promise.met = g.day;
@@ -1083,34 +1197,7 @@
     (D.EVENTS[k].spend + (has(g, 'stall') ? 0.8 : 0)) *
     S.stallPull(g, k) *
     (1 + S.perk(g, 'name') * 0.15) *
-    (g.mode === 'gentle' ? 1.2 : 1);
-  /* quiet hours: sell one donated thing a day, make things for the stall, bag up the muck */
-  S.canSell = g =>
-    !g.fundOpen
-      ? WORDS.sim.notYet
-      : g.soldDay === g.day
-        ? WORDS.sim.oneADayIs
-        : !(g.box > 0)
-          ? WORDS.sim.theBoxIsEmpty
-          : '';
-  S.sellItem = g => {
-    if (g.item === undefined || g.item === null) g.item = deal(g, 'sell', D.SELL.length);
-    return D.SELL[g.item];
-  };
-  S.sell = (g, i) => {
-    const it = S.sellItem(g),
-      r = Math.sign(it[4] - i);
-    g.soldDay = g.day;
-    if (r >= 0) {
-      g.box--;
-      g.item = null;
-      g.raised += it[3][i];
-      S.count(g, 'raised', it[3][i]);
-      g.money = [...(g.money || []), { day: g.day + 1, n: WORDS.sim.donatedThingsSold, a: it[3][i] }];
-    }
-    S.tick(g, 20);
-    return { r, a: it[3][i] };
-  };
+    way(g).take;
   S.sacks = g => (g.beats.keith ? Math.min(3, Math.floor((g.muckpile || 0) / 4)) : 0);
   S.bag = g => {
     const n = S.sacks(g);
@@ -1206,7 +1293,8 @@
   /* by = the helper who ran it while you stayed here */
   S.eventDone = (g, q, by) => {
     const p = g.plan,
-      base = Math.round(p.n * S.spend1(g, p.k) * (0.3 + q * 0.85) * (p.leaf ? 0.9 : 1)),
+      lucky = S.stallLuck(g, p.k),
+      base = Math.round(p.n * S.spend1(g, p.k) * (0.3 + q * 0.85) * (p.leaf ? 0.9 : 1) * lucky),
       sold = S.soldList(g, p.k, base),
       mk = S.madeSell(g, p.k),
       made = mk.money,
@@ -1236,7 +1324,7 @@
       S.jump(g, p.k === 'night' ? END - 1 : 780);
     }
     g.today.right += q > 0.66 ? 1 : 0;
-    return { n: p.n, money, made, list: mk.l, sold, talk, spend: S.spend1(g, p.k), q, why: p.why, late: p.late };
+    return { n: p.n, money, made, list: mk.l, sold, talk, lucky, spend: S.spend1(g, p.k), q, why: p.why, late: p.late };
   };
   /* people give less if you keep asking */
   S.willing = g => 0.4 + Math.min(6, g.good) * 0.11;
@@ -1260,7 +1348,7 @@
         things.push({
           k,
           n: D.WHY[k],
-          c: k === 'morning' ? S.mornCost(g) : D.SHOP[k].price,
+          c: k === 'morning' ? S.mornCost(g) : S.shopPrice(g, k),
           pic: k === 'morning' ? 'carrier' : D.SHOP[k].pic
         });
     }
@@ -1291,7 +1379,7 @@
         (0.1 + q * q * 1.05) *
         S.willing(g) *
         (1 + S.perk(g, 'name') * 0.15) *
-        (g.mode === 'gentle' ? 1.2 : 1)
+        way(g).take
     );
   S.canAppeal = g => {
     const d = 7 - g.day + (g.lastAppeal || -9);
@@ -1432,7 +1520,7 @@
   S.vowed = (g, r) =>
     g.promise && !g.promise.met && g.promise.why === 'vet' && (g.promise.at === r.id || g.promise.at === r.pair);
 
-  /* ---------- small things: tea, photos, Thump, thank-you notes, the garden, the post ---------- */
+  /* ---------- small things: tea, photos, Thump, thank-you cards, the garden, the post ---------- */
   S.tea = g => {
     if (g.tea) return 0;
     g.tea = 1;
@@ -1448,8 +1536,6 @@
     g.photos++;
     g.album.push({ k, n: r.name, sex: r.sex, coat: r.coat, day: g.day, id: g.uid++ });
     if (g.album.length > 8) g.album.shift();
-    (g.shots = g.shots || []).push({ k, n: r.name, coat: r.coat, day: g.day });
-    if (g.shots.length > 48) g.shots.shift();
     if (g.photos >= 12) S.trophy(g, 'photo');
     return g.album[g.album.length - 1];
   };
@@ -1460,12 +1546,24 @@
     return S.shuffle(g, { a: l.map((t, i) => [S.say(t, { name: ph.n, sex: ph.sex, trait: 'bossy' }), i ? 0 : 1]) }).a;
   };
   /* a post about somebody you know well brings families for them, and people who will pay for their hay */
-  S.post = (g, ph, ok) => {
+  /* how many people follow you on Thump. Nobody to begin with, and thousands by the end: it goes up with your supporters, only faster.
+     The more there are, the more thumps, comments and answers you get */
+  S.follow = g => {
+    const n = s => Math.round(s ** 1.8 / 25);
+    return g.S0 ? Math.max(0, n(g.S) - n(g.S0)) : Math.max(3, n(g.S));
+  };
+  /* how many supporters it says you've got. A new rescue starts at nought. One from before 0.20.0 keeps the number it had */
+  S.supporters = g => Math.max(0, Math.round(g.S - (g.S0 || 0)));
+  /* how many people say something, out of how many see it */
+  S.replies = n => [3, 40, 150, 600, 2500].filter(x => n >= x).length;
+  /* t: what you wrote */
+  S.post = (g, ph, ok, t) => {
     g.album = g.album.filter(x => x !== ph);
     g.posted = g.day;
     g.posts = (g.posts || 0) + 1;
     S.tick(g, 10);
-    const r = ph.n === 'Ivy' ? null : g.rab.find(x => x.name === ph.n && !x.away);
+    const r = ph.n === 'Ivy' ? null : g.rab.find(x => x.name === ph.n && !x.away),
+      was = S.follow(g);
     let sp = 0;
     if (ok) {
       g.S += r && r.trait === 'chatty' ? 2.6 : 1.4;
@@ -1484,9 +1582,26 @@
       g.S = Math.max(5, g.S - 0.8);
       g.today.wrong++;
     }
-    const likes = Math.round(g.S * (ok ? 1.6 + rnd(g) : 0.4) + 3);
-    g.feed = [{ n: ph.n, k: ph.k, coat: ph.coat, day: g.day, likes, ok }, ...(g.feed || [])].slice(0, 6);
-    return { likes, ok, sp, r };
+    const f = S.follow(g),
+      likes = Math.min(f, Math.round(f * (ok ? 0.2 + 0.16 * rnd(g) : 0.06) + 2));
+    g.feed = [{ n: ph.n, k: ph.k, coat: ph.coat, day: g.day, likes, ok, t, f }, ...(g.feed || [])].slice(0, 6);
+    return { likes, ok, sp, r, more: f - was };
+  };
+  /* what people have written under one of your posts so far. Half of it comes the same day, and the rest by the day after.
+     l: the ones you can read. more: how many others there are, once you've got a lot of followers */
+  S.under = (g, f) => {
+    const l = D.COMMENTS[f.ok ? (D.COMMENTS[f.k] ? f.k : 'flop') : 'wrong'],
+      from = Math.floor(hash(g.seed, f.day, f.n.length + 5) * l.length),
+      step = l.length % 3 ? 3 : 2,
+      n = f.f || S.follow(g),
+      all = 1 + S.replies(n),
+      old = g.day > f.day;
+    return {
+      l: Array.from({ length: old ? all : Math.ceil(all / 2) }, (_, i) => l[(from + i * step) % l.length]).map(
+        ([who, t]) => [who, t.replace(/\{n\}/g, f.n)]
+      ),
+      more: n < 600 ? 0 : Math.round(n * (old ? 0.012 : 0.006))
+    };
   };
   /* one question a day, and never one you have already got right */
   S.nextAsk = g => {
@@ -1522,17 +1637,16 @@
     }
     return { ok, say: d[2] };
   };
-  S.noteDone = (g, ok) => {
+  /* a thank-you card's gone. There's no getting one wrong */
+  S.noteDone = g => {
     S.tick(g, 8);
     g.owe = Math.max(0, (g.owe || 0) - 1);
-    if (ok) {
-      g.thanks++;
-      S.count(g, 'notes');
-      g.good = Math.min(6, g.good + 0.13);
-      g.S += 0.3;
-      g.today.right++;
-      if (g.thanks >= 10) S.trophy(g, 'thanks');
-    } else g.today.wrong++;
+    g.thanks++;
+    S.count(g, 'notes');
+    g.good = Math.min(6, g.good + 0.13);
+    g.S += 0.3;
+    g.today.right++;
+    if (g.thanks >= 10) S.trophy(g, 'thanks');
     return g.owe;
   };
   S.canPick = g => g.bedDay && S.season(g.day) !== 3 && g.day - g.bedDay >= 4 && g.day - (g.picked || 0) >= 3;
@@ -1772,7 +1886,7 @@
         l = [S.star(g, 'bramble'), S.star(g, 'wilf')];
         g.beats.sam1 = g.day;
       } else l = S.bunsOf(g, e.c || { i: 1 });
-      S.arrive(g, l, e.pen);
+      S.newcomer(g, l, e.pen);
     } else if (k === 'deliver') {
       for (const x in e.l) S.stock(g, x, e.l[x] * D.SUP[x].lasts, e.why || (e.free ? 'gift' : 'bought'), e.free);
       if (e.why === 'appeal') S.vowMet(g, 'hay');
@@ -1796,6 +1910,8 @@
       g.wait = e.id;
       out(g, 'beat', { id: e.id });
     } else if (k === 'visit') out(g, 'visit', {});
+    else if (k === 'sale') S.saleHere(g) && out(g, 'sale', {});
+    else if (k === 'saleoff') S.saleOff(g) && out(g, 'saleoff', {});
     else if (k === 'post') {
       S.pay(g, e.n, e.a);
       out(g, 'money', { n: e.n, a: e.a });
@@ -1829,7 +1945,7 @@
     return 1;
   };
   S.beatFor = g => {
-    if (g.beats.phone && !g.beats.sam && g.day >= 4 && S.freePen(g)) return null;
+    if (g.beats.phone && !g.beats.sam && g.day >= 4 && S.newPen(g)) return null;
     const f = (g.force || []).find(x => x.day <= g.day);
     if (f) {
       g.force = g.force.filter(x => x !== f);
@@ -1847,8 +1963,11 @@
       if (r !== undefined) g.twr = r;
       return b || null;
     }
-    return D.BEATS.find(b => beatOk(g, b)) || S.twistFor(g);
+    return D.BEATS.find(b => beatOk(g, b)) || S.present(g) || S.twistFor(g);
   };
+  /* has anybody shown you the stall yet? It's on the computer, under raising money */
+  S.stallKnown = g =>
+    !!(g.plan || g.lastEvent || g.sale || g.askedFor || g.stats.made || (g.pages && g.pages.app_fund));
   S.beatDone = (g, id, fx) => {
     const r = S.isTwist(id) && g.twr && S.anybody(g, g.twr);
     g.wait = null;
@@ -1875,7 +1994,7 @@
         trust(g, 0.05);
       },
       biscuit: () => {
-        S.arrive(g, [S.star(g, 'biscuit')]);
+        S.newcomer(g, [S.star(g, 'biscuit')]);
       },
       letter1: () => {
         g.S += 3;
@@ -1887,10 +2006,25 @@
     if (fx && X[fx.does]) X[fx.does]();
     if (id === 'brenda') {
       g.fundOpen = 1;
-      g.box = 2;
     }
     if (id === 'maureen') g.freeHay = 1;
     g.twr = null;
+  };
+
+  /* what a well looked after rabbit can still go down with, on the hard way: a chest in the damp, or a tummy when it's hot or they're moulting.
+     A dry roof, a cool pen and a good brush all make it less likely */
+  S.catches = (g, r) => {
+    const w = S.weather(g).k,
+      p = S.pen(g, r.pen),
+      why =
+        w === 'hot' && !S.cooled(g, p)
+          ? 'heat'
+          : (w === 'rain' || w === 'snow') && (S.open(g, p) || (!'ABCDE'.includes(p.id) && !has(g, 'insulation')))
+            ? 'damp'
+            : r.coat.fur > 1.8 && S.season(g.day) % 2 === 0 && !(r.brushed && g.day - r.brushed < 10)
+              ? 'fur'
+              : '';
+    return why && rnd(g) < 0.15 * (way(g).ill - 1) ? why : '';
   };
 
   /* what today holds */
@@ -1926,14 +2060,19 @@
     /* reasons for problems: warm and dirty, missed hay, new places, moulting, claws that keep growing */
     const wet = S.weather(g).k === 'rain',
       hotd = ['hot', 'sun'].includes(S.weather(g).k) && S.season(d) === 1;
+    let unwell = g.rab.some(r => r.sign && D.SIGNS[r.sign.k].now);
     for (const r of g.rab) {
-      if (r.sign || r.kits || S.away(r)) continue;
+      if (r.sign || r.kits || r.q || S.away(r)) continue;
       const p = S.pen(g, r.pen),
         m = p ? p.muck : 1,
-        x = rnd(g) * (has(g, 'quietroom') ? 1.5 : 1);
-      let k = null;
+        x = (rnd(g) * (has(g, 'quietroom') ? 1.5 : 1)) / way(g).ill;
+      let k = null,
+        why;
       if (r.missHay) k = x < 0.4 ? 'gut' : null;
-      else if (m >= 3)
+      else if (r.damp && x < 0.3) {
+        k = 'chest';
+        why = 'wet';
+      } else if (m >= 3)
         k = hotd
           ? x < 0.45
             ? 'flies'
@@ -1946,9 +2085,15 @@
       else if (d - r.day >= 1 && d - r.day <= 3 && x < (r.pen === 'Q' || has(g, 'cottage') ? 0.05 : 0.1)) k = 'drops';
       else if (r.coat.fur > 1.8 && S.season(d) % 2 === 0 && x < 0.05 && !(r.brushed && d - r.brushed < 10)) k = 'mat';
       else if (d - Math.max(r.day, r.trim || 0) > 17 && x < 0.07) k = 'nails';
-      r.missHay = 0;
+      /* the hard way: even somebody who's well looked after can go down with something. There's always a reason, and something that makes it less likely */
+      else if (way(g).ill > 1 && !unwell && d - r.day > 3) {
+        why = S.catches(g, r);
+        k = why && (why === 'damp' ? 'chest' : 'drops');
+        unwell = !!k;
+      }
+      r.missHay = r.damp = 0;
       if (k) {
-        r.sign = { k, d: 0 };
+        r.sign = why ? { k, d: 0, why } : { k, d: 0 };
         if (k === 'nails') r.trim = d;
       }
     }
@@ -1956,7 +2101,6 @@
     S.priceDay(g);
     S.jarDay(g);
     S.landDay(g);
-    S.keepView(g);
     const quiet = S.quietReady(g);
     if (quiet) at(1000, 'win');
     /* people and calls. Better kept rabbits all over the county mean a quieter phone */
@@ -1972,13 +2116,13 @@
       at(640, 'ring', { c: { k: 'call', star: 'first' } });
       S.beat(g, 'phone');
       star = 1;
-    } else if (d >= 4 && !g.beats.sam && S.freePen(g)) {
+    } else if (d >= 4 && !g.beats.sam && S.newPen(g)) {
       at(620, 'ring', { c: { k: 'call', star: 'sam' } });
       S.beat(g, 'sam');
       star = 1;
     } else if (b) at(b.id === 'letter1' ? 600 : 570 + ((d * 37) % 5) * 20, 'beat', { id: b.id });
     S.askers(g, at, star, quiet);
-    const near = g.rab.filter(r => !r.away && r.jabs && r.neut && !r.ill && r.hearts >= 2.2),
+    const near = g.rab.filter(r => !r.away && !r.q && r.jabs && r.neut && !r.ill && r.hearts >= 2.2),
       open = g.apps.filter(a => (a.st === 'new' || a.st === 'fixing') && near.some(r => !!r.pair === !!a.pair)).length;
     for (let i = 0; i < (near.length > 3 ? 2 : 1); i++)
       if (near.length && open + i < 1 + near.length) {
@@ -2031,6 +2175,7 @@
         }
     if (g.bedDay && d - (g.lastGreens || g.bedDay) >= 14 && d - g.bedDay >= 14) S.trophy(g, 'grown');
     S.leftDay(g);
+    S.saleDay(g, at);
     S.herDay(g);
     if (g.visit === d) at(S.VISIT, 'visit');
     if (d > 3 && g.stash.length < D.STASH.length && rnd(g) < 0.24) at(780, 'stash');
@@ -2106,6 +2251,8 @@
       g.twr = null;
     }
     for (const a of g.apps) if (a.st === 'booked' && a.when <= g.day) a.when = g.day + 1;
+    /* nobody reads a form again once the family's had a week, unless the rabbit's on the way back. Keeping them all would fill the phone up after a few years */
+    g.apps = g.apps.filter(a => a.st !== 'home' || a.ret || g.day - a.homeDay < 7);
     if (g.plan && g.plan.day <= g.day) {
       g.good = Math.max(0, g.good - 1);
       trust(g, -0.15, WORDS.sim.youDidNotTurn);
@@ -2134,6 +2281,10 @@
         well(r, -4 * ((m.includes('greens') ? 1 : 0) + (m.includes('greens2') ? 1 : 0)));
         if (m.includes('tidy') && p.muck > 1) well(r, -6);
         if (m.includes('ice')) well(r, -22);
+        if (m.includes('dry')) {
+          well(r, -10);
+          r.damp = 1;
+        }
         if (!m.length) well(r, 4);
         if (m.includes('wound') && m.includes('wound2') && r.rest > 0) {
           r.rest = 2;
@@ -2149,6 +2300,7 @@
         (m.includes('greens2') ? 0.03 : 0) +
         (m.includes('tidy') ? 0.04 : 0) +
         (m.includes('ice') ? 0.15 : 0) +
+        (m.includes('dry') ? 0.05 : 0) +
         (m.includes('care') ? 0.04 : 0);
       S.illNight(g, p, m);
     }
@@ -2182,15 +2334,15 @@
           g.rab = g.rab.filter(x => x !== r);
           g.S += 6;
           trust(g, 0.25, WORDS.sim.aWholeLitterSafe);
-          note(g, WORDS.sim.cloverAndHerBabies);
+          note(g, S.say(WORDS.sim.andHerBabies, r));
           g.beats.litter = g.day;
         }
       }
     /* money in and out */
     S.pay(g, WORDS.sim.powerWaterAndPhone, -S.bills(g));
     if (has(g, 'aircon') && S.season(g.day) === 1) S.pay(g, WORDS.sim.airCon, -5);
-    if (S.wd(g.day) === 5 && has(g, 'tin'))
-      S.pay(g, WORDS.sim.collectionTins, Math.round(has(g, 'tin') * (6 + S.fans(g) * 0.08) * (0.4 + g.trust * 0.18)));
+    /* nobody's counted the tins, so it's done now */
+    S.tinsCount(g);
     if (S.wd(g.day) === 0 && g.day > 7 && g.update && g.day - g.update < 15)
       S.pay(g, WORDS.sim.giftsByPost, Math.round(S.fans(g) * 0.35 * (g.trust / 3)));
     g.good = Math.min(6, g.good + 0.16);
@@ -2258,7 +2410,7 @@
       bad: bad.length,
       trust: [T.wasTrust, g.trust],
       cash: [T.wasCash, g.cash],
-      sup: [T.wasS, g.S],
+      sup: [Math.max(0, T.wasS - (g.S0 || 0)), Math.max(0, g.S - (g.S0 || 0))],
       why: g.why.slice(),
       review,
       late,
@@ -2287,7 +2439,7 @@
         g.low = 0;
         sum.saved = le.k;
       } else if (fin === -1) {
-        if (g.mode === 'gentle') {
+        if (way(g).safe) {
           g.letter = null;
           g.debt = 0;
           if (le.k === 'money') g.cash = Math.max(g.cash, 40);
@@ -2300,19 +2452,19 @@
         }
       }
     } else {
-      const k = g.debt >= 5 ? 'money' : g.trust < 0.5 ? 'trust' : (g.low || 0) >= 2 ? 'rabbits' : null;
+      const k = g.debt >= way(g).debt ? 'money' : g.trust < 0.5 ? 'trust' : (g.low || 0) >= 2 ? 'rabbits' : null;
       if (k && !(k === 'rabbits' && g.rab.length < 2 && g.ivy.well > 40)) {
         g.letters++;
-        g.letter = { k, day: g.day, until: g.day + 7, good: 0, no: g.letters };
-        if (k === 'money' && g.letters === 1 && (g.homes > 0 || g.trust >= 2.5)) {
+        g.letter = { k, day: g.day, until: g.day + (k === 'money' ? way(g).days : 7), good: 0, no: g.letters };
+        if (k === 'money' && way(g).whip && g.letters === 1 && (g.homes > 0 || g.trust >= 2.5)) {
           S.pay(g, WORDS.sim.villageWhipRound, 120);
           g.letter.whip = 1;
         }
         sum.letter = k;
       }
     }
-    if (g.debt === 1) sum.warn = WORDS.sim.youOweMoneyRaise;
-    else if (g.debt === 3) sum.warn = WORDS.sim.twoMoreDaysIn;
+    if (g.debt && way(g).debt - g.debt === 2) sum.warn = WORDS.sim.twoMoreDaysIn;
+    else if (g.debt === 1) sum.warn = WORDS.sim.youOweMoneyRaise;
     else if (g.trust < 1.2 && !g.letter) sum.warn = WORDS.sim.peopleAreLosingTrust;
     g.pens = g.pens.filter(p => !p.spare || S.inPen(g, p).length);
     sum.close = S.close(g);
@@ -2334,6 +2486,8 @@
       l.push([D.SHOP[g.build.find(b => b.day <= d).k].n + WORDS.sim.willBeReady, '']);
     if (g.plan && g.plan.day === d) l.push([D.EVENTS[g.plan.k].n, WORDS.sim.leaveBy + S.goAt(g.plan.k)[4]]);
     if (g.visit === d) l.push([WORDS.sim.theVetsVisit + S.VISITAT, WORDS.sim.finishTheRoundFirst]);
+    if (g.sale && g.sale.st === 'coming' && g.sale.day === d)
+      l.push([WORDS.asking.isBringing(S.giver(g), S.thing(g).n, WORDS.asking.tomorrow), '']);
     for (const a of g.apps) {
       if (a.st === 'booked' && a.when === d)
         l.push([
@@ -2361,7 +2515,13 @@
         S.chatty(g.call) ? 0 : 2
       );
     if (g.door) add(WORDS.sim.somebodyIsAtTheGate, 'visitor', 2);
+    if (g.held) add(g.held.back ? WORDS.sim.somebodysBroughtBack : WORDS.sim.seeWhoIsInThe, 'visitor', 2);
+    for (const a of S.famHere(g).slice(0, 1)) {
+      const r = S.rabbit(g, a.r[0]);
+      if (r) add(WORDS.sim.sayGoodbyeTo + r.name, 'visitor', 2);
+    }
     if (g.wait) add(WORDS.sim.somebodyIsAtThe, 'visitor', 1);
+    if (g.mail && g.mail.st === 'here') add(WORDS.post.seeThePostman, 'visitor', 0);
     if (g.plan && g.plan.day === g.day && g.min <= S.goAt(g.plan.k)[1])
       add(
         D.EVENTS[g.plan.k].n + WORDS.sim.leaveBy2 + S.goAt(g.plan.k)[4],
@@ -2393,6 +2553,9 @@
         break;
       }
     if (g.voice.length) add(WORDS.sim.ringBackAMissed, 'phone', 1);
+    if (g.rainAt && !has(g, 'cover') && g.pens.some(p => S.rainsOn(g, p) && S.inPen(g, p).length))
+      add(WORDS.sim.keepTheRainOff, 'computer', 0);
+    if (S.tinsHere(g)) add(WORDS.sim.countTheTins, 'tins', 1);
     const sg = g.rab.find(r => r.sign && !r.sign.seen && r.looked !== g.day);
     if (sg && sg.sign.tip) add(sg.sign.tip + WORDS.sim.isWorriedAbout + sg.name, sg.pen, 2);
     else if (sg && g.ivy.lv >= 2) add(WORDS.sim.ivyIsStaringAt + sg.name, sg.pen, 1);
@@ -2405,7 +2568,7 @@
         'computer',
         1
       );
-    const v = g.rab.find(r => (!r.jabs || !r.neut) && !r.kits && !r.ill && !S.away(r));
+    const v = g.rab.find(r => (!r.jabs || !r.neut) && !r.q && !r.away && !r.kits && !r.ill && !S.away(r));
     if (v) add(v.name + WORDS.sim.needsTheVetPounds + S.vetCost(g, v), v.pen, 0);
     if (S.canVisit(g)) add(WORDS.sim.askForTheVets, 'board', 1);
     if (g.promise)
@@ -2413,19 +2576,22 @@
         ? add(WORDS.sim.promiseKeptShowPeople, 'computer', 0)
         : g.promise.by - g.day < 5 &&
           add(WORDS.sim.youPromised2 + S.whyName(g.promise), 'computer', g.promise.by - g.day < 2 ? 2 : 1);
-    if (g.fundOpen && !g.plan && g.cash < 260 && S.wd(g.day) < 6)
+    if (g.fundOpen && S.stallKnown(g) && !g.plan && g.cash < 260 && S.wd(g.day) < 6)
       add(WORDS.sim.planSomethingForSaturday, 'computer', 0);
-    if (g.owe > 1) add(WORDS.sim.writeThankYouNotes + g.owe, 'computer', 0);
+    if (g.owe > 1) add(WORDS.sim.makeThankYouCards + g.owe, 'computer', 0);
     const s = g.rab.find(r => r.sat !== g.day && r.hearts < 3 && !S.away(r));
     if (s) add(WORDS.sim.sitWith + s.name, s.pen, 0);
     if (g.ivy.sat !== g.day) add(WORDS.sim.sitWithIvy, 'ivy', 0);
-    if (g.min < DUSK) {
-      if (!S.canSell(g)) add(WORDS.sim.sellADonatedThing, 'computer', 0);
+    /* nothing about the stall until you've seen what a stall is */
+    if (g.fundOpen && !S.stallKnown(g)) add(WORDS.sim.seeHowTheStall, 'computer', 0);
+    else if (g.min < DUSK) {
+      if (!S.canSell(g)) add(WORDS.asking.sellThe(S.thing(g).the), 'computer', 0);
+      else if (g.sale && g.sale.st === 'here') add(WORDS.asking.seeWhat(S.giver(g)), 'visitor', 1);
+      else if (!S.canAskFor(g) || (g.sale && g.sale.st === 'asked')) add(WORDS.sim.askForThingsTo, 'computer', 0);
       if (!S.canMake(g)) add(WORDS.sim.makeSomethingForThe, 'make', 0);
       if (S.sacks(g)) add(WORDS.sim.bagUpTheMuck, 'heap', 0);
     }
     if (g.min >= DUSK && !S.left(g)) add(WORDS.sim.allDoneLockUp, 'door', 0);
-    else if (!l.length) add(WORDS.sim.allQuietSitOn, 'bench', 0);
     return l.sort((a, b) => b.u - a.u);
   };
   /* the opening was told differently before. Anybody part way through it starts the new one, or carries on from the sign */
@@ -2441,6 +2607,8 @@
     else if (g.opening < 6) g.opening = 5;
   };
   S.check = g => {
+    /* cards start clean now, so there's no last one to keep */
+    delete g.cardLook;
     reopen(g);
     /* tidy up old saves, and start the next day if the game was closed on the evening page */ const f = S.fresh(),
       /* from before people rang for a chat: they already know Rebecca */
@@ -2455,6 +2623,7 @@
       g.specs = S.SPEC.filter(k => has(g, k));
     }
     if (!g.price) g.price = g.homes || g.beats.app1 || g.stats.raised ? { fee: 60 } : {};
+    S.priceAgain(g);
     if (g.plan && typeof g.plan.made === 'number') {
       g.made = [];
       for (let i = 0; i < g.plan.made; i++) g.made.push({ k: 'pot', q: 2, n: 1, day: g.day });
@@ -2466,7 +2635,7 @@
     g.album = g.album || [];
     g.night = g.night || [];
     g.later = g.later || [];
-    if (g.box === undefined) g.box = g.fundOpen ? 2 : 0;
+    S.boxGone(g);
     for (const r of g.rab) {
       r.know = r.know || (r.hearts > 1 ? { t: 1 } : {});
       r.tale = r.tale || 0;

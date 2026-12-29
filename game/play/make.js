@@ -774,30 +774,56 @@
     const t = LL.toyPic(o.t || 'ball');
     return { t };
   };
+  /* one that went wrong. Baking's burnt, and anything else leans over */
+  const sorry = (p, burnt) => {
+    const d = p.d.slice(),
+      { w, h } = p;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4,
+          from = burnt ? x : x - round((h - y) * 0.16) + 2,
+          j = (y * w + from) * 4,
+          on = from >= 0 && from < w;
+        for (let c = 0; c < 4; c++) p.d[i + c] = on ? d[j + c] : 0;
+        /* the plate stays white */
+        if (burnt && min(p.d[i], p.d[i + 1], p.d[i + 2]) < 180) for (let c = 0; c < 3; c++) p.d[i + c] *= 0.45;
+      }
+    return p;
+  };
   LL.madePic = m =>
-    W.spr('made:' + JSON.stringify([m.k, m.o || 0, m.n]), () => {
+    W.spr('made:' + JSON.stringify([m.k, m.o || 0, m.n, m.q === 0 ? 1 : 0]), () => {
       const p = small(m);
-      if (!p.t) return p;
+      if (!p.t) return m.q === 0 ? sorry(p, D.MADE[m.k].bake) : p;
       const c = p.t,
         q = new Px(c.width, c.height),
         d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
       for (let i = 0; i < d.length; i++) q.d[i] = d[i];
-      return q;
+      return m.q === 0 ? sorry(q) : q;
     });
 
   /* ---------- hold, and let go in the good patch ---------- */
-  /* o.u goes from 0 to 1 while a finger is down. The patch is the green part. Letting go early is fine, once */
+  /* o.u goes from 0 to 1 while a finger is down. The patch is the green part, and it's never in quite the same place twice. Letting go early is fine, twice */
   const PATCH = [0.62, 0.82],
+    /* a: the soonest it can start, room: how much it moves about. Up against it has a smaller one, and Gentle a bigger one */
+    aim = (n, a, room, size = 1) => {
+      const g = M.g;
+      PATCH[0] = a + S.hash(g.seed, g.day, 720 + n) * room;
+      PATCH[1] = PATCH[0] + { gentle: 0.2, hard: 0.12 }[g.mode] * size || PATCH[0] + 0.16 * size;
+    },
     meter = (x, cx, y, u, on) => {
       const w = 176;
       x.fillStyle = INK;
       x.fillRect(round(cx - w / 2 - 2), y - 2, w + 4, 16);
       x.fillStyle = '#fff6df';
       x.fillRect(round(cx - w / 2), y, w, 12);
-      x.fillStyle = '#b9dfa0';
-      x.fillRect(round(cx - w / 2 + w * (PATCH[0] - 0.08)), y, round(w * 0.36), 12);
-      x.fillStyle = '#5fa75a';
-      x.fillRect(round(cx - w / 2 + w * PATCH[0]), y, round(w * (PATCH[1] - PATCH[0])), 12);
+      const bit = (c, a, b) => {
+        x.fillStyle = c;
+        x.fillRect(round(cx - w / 2 + w * a), y, round(cx - w / 2 + w * b) - round(cx - w / 2 + w * a), 12);
+      };
+      bit('#f2a03c', PATCH[0] - 0.1, PATCH[0]);
+      bit('#5fa75a', PATCH[0], PATCH[1]);
+      bit('#f2a03c', PATCH[1], min(1, PATCH[1] + 0.1));
+      if (PATCH[1] < 0.9) bit('#d8432f', PATCH[1] + 0.1, 1);
       x.fillStyle = '#ffffff';
       x.globalAlpha = 0.4;
       x.fillRect(round(cx - w / 2), y, w, 3);
@@ -808,7 +834,9 @@
       x.fillStyle = on ? '#ffd400' : '#ffffff';
       x.fillRect(X - 1, y - 3, 3, 18);
     };
-  const mark = u => (u >= PATCH[0] && u <= PATCH[1] ? 3 : u > PATCH[0] - 0.12 && u < PATCH[1] + 0.1 ? 2 : 1);
+  /* 3 in the green, 2 in the orange, 1 past that, and 0 when it's gone all the way */
+  const mark = u =>
+    u >= PATCH[0] && u <= PATCH[1] ? 3 : u > PATCH[0] - 0.1 && u < PATCH[1] + 0.1 ? 2 : u < 0.98 ? 1 : 0;
 
   /* ---------- the steps ---------- */
   const dough = {
@@ -928,6 +956,9 @@
     };
     const hold = (text, o) => ({
       hold: 1,
+      start() {
+        aim(st.i, 0.48, 0.26);
+      },
       say: () => st.say || (UI.set.calm ? o.calm : text),
       ui: () => (UI.set.calm ? `<div class="c-bm">${o.pick.map((t, i) => word('pickh', i, 0, t)).join('')}</div>` : ''),
       draw: o.draw,
@@ -949,14 +980,14 @@
         if (!st.on || st.over) return;
         st.on = 0;
         const q = mark(st.u);
-        if (st.u < PATCH[0] - 0.12 && st.early < 2) {
+        if (st.u < PATCH[0] - 0.1 && st.early < 2) {
           st.early++;
           A.play('tap');
           return say(st.u < 0.08 ? WORDS.make.keepYourFingerDown : o.soon);
         }
         st.over = 1;
-        finish(st.u < PATCH[0] ? 2 : q);
-        A.play(q === 3 ? 'good' : 'yes');
+        finish(q);
+        A.play(q === 3 ? 'good' : q > 1 ? 'yes' : 'no');
         say(q === 3 ? o.good : st.u > PATCH[1] ? o.late : o.near);
         setTimeout(() => {
           if (C.on !== me || run !== M.run) return;
@@ -968,11 +999,11 @@
         pickh(i) {
           if (st.over) return;
           st.over = 1;
-          st.u = [0.3, 0.72, 0.97][+i];
-          const q = [2, 3, 1][+i];
+          st.u = [PATCH[0] * 0.5, (PATCH[0] + PATCH[1]) / 2, 0.97][+i];
+          const q = [1, 3, 0][+i];
           finish(q);
-          A.play(q === 3 ? 'good' : 'yes');
-          say(q === 3 ? o.good : q === 2 ? o.near : o.late);
+          A.play(q === 3 ? 'good' : 'no');
+          say(q === 3 ? o.good : q ? o.near : o.late);
           setTimeout(() => {
             if (C.on !== me || run !== M.run) return;
             st.over = 0;
@@ -1123,25 +1154,73 @@
           if (!UI.set.calm) meter(x, w / 2, round(h * 0.33), st.u, st.on);
         }
       });
+      /* nobody tells you when. It changes colour, and you can smell it */
+      const smell = () => {
+          const u = st.u,
+            [a, b] = PATCH;
+          return u < a * 0.55 ? 0 : u < a ? 1 : u <= b ? 2 : u <= b + 0.12 ? 3 : 4;
+        },
+        out = q => {
+          st.over = 1;
+          finish(q);
+          if (!q) st.burnt = 1;
+          A.play(q === 3 ? 'good' : q > 1 ? 'yes' : 'no');
+          say(WORDS.make.outOfTheOven[q]);
+          setTimeout(() => {
+            if (C.on !== me || run !== M.run) return;
+            st.over = 0;
+            next();
+          }, 1500);
+        };
       const oven = {
         bare: 1,
-        say: () => WORDS.make.intoTheOven,
-        ui: () => '',
+        say: () => st.say || (UI.set.calm ? WORDS.make.whenDoTheyCome : WORDS.make.smells[st.nose || 0]),
+        ui: () =>
+          st.over
+            ? ''
+            : `<div class="c-bm">${UI.set.calm ? WORDS.make.ovenPicks.map((t, i) => word('picko', i, 0, t)).join('') : C.btn('oven', WORDS.make.takeThemOut, 'main')}</div>`,
         start() {
           A.play('door');
+          st.nose = 0;
+          aim(st.i, 0.44, 0.2, 0.95);
         },
-        tick() {
-          if (st.t > 2.6 && !st.rang) {
-            st.rang = 1;
-            A.play('bell');
+        tick(dt) {
+          if (st.over || UI.set.calm) return;
+          st.u = min(1, st.u + dt / 9);
+          if (st.u >= 1) return out(0);
+          const n = smell();
+          if (n !== st.nose) {
+            st.nose = n;
+            st.say = '';
+            redraw();
           }
-          if (st.t > 3.1) next();
         },
-        tap() {
-          st.t = max(st.t, 2.6);
+        on: {
+          oven() {
+            if (st.over) return;
+            const u = st.u,
+              [a, b] = PATCH;
+            if (u < a - 0.08 && st.early < 2) {
+              st.early++;
+              A.play('tap');
+              /* opening the door lets the heat out */
+              st.u = max(0, u - 0.03);
+              return say(WORDS.make.stillWobbly);
+            }
+            out(u < a - 0.08 ? 1 : u < a ? 2 : u <= b ? 3 : u <= b + 0.12 ? 2 : 1);
+          },
+          picko(i) {
+            if (st.over) return;
+            st.u = [PATCH[0] * 0.5, (PATCH[0] + PATCH[1]) / 2, 0.98][+i];
+            out([1, 3, 0][+i]);
+          }
         },
         draw(x, w, h, t) {
-          const q = clamp(st.t / 2.4),
+          const [a, b] = PATCH,
+            u = st.u,
+            /* 0 to 5: how far it's risen. The colour goes on after that */
+            q = clamp(u / a),
+            shade = u < a * 0.55 ? 0 : u < a ? 1 : u <= b ? 2 : u <= b + 0.12 ? 3 : u < 0.95 ? 4 : 5,
             O = pic('oven', () =>
               soft(236, 150, p => {
                 p.rect(2, 2, 232, 146, '#fffaf0');
@@ -1165,10 +1244,10 @@
             );
           put(x, O, cx(w), h - 14);
           const Y = h - 46,
-            g1 = pic('rise' + k + floor(q * 5), () =>
+            g1 = pic('rise' + k + floor(q * 5) + shade, () =>
               soft(140, 46, p => {
                 const r = floor(q * 5) / 5,
-                  c = q > 0.6 ? '#d99a55' : dough[k][0];
+                  c = [dough[k][0], '#ecc583', '#d99a55', '#a9692f', '#6e4322', '#35231c'][shade];
                 if (k === 'cup')
                   for (let i = 0; i < 6; i++) {
                     p.rect(6 + i * 22, 30, 18, 12, '#c98f4a');
@@ -1182,10 +1261,23 @@
               })
             );
           x.drawImage(g1, round(cx(w) - 70), round(Y - 44));
-          if (q < 1) {
+          if (!st.over) {
             x.fillStyle = 'rgba(255,190,90,' + (0.08 + 0.05 * sin(t * 6)) + ')';
             x.fillRect(round(cx(w) - 92), h - 114, 184, 82);
           }
+          /* smoke, once it's catching */
+          if (shade > 3)
+            for (let i = 0; i < 9; i++) {
+              const s = (t * 0.5 + i * 0.37) % 1,
+                r = round(4 + s * 9);
+              x.fillStyle = `rgba(90,84,96,${0.4 * (1 - s)})`;
+              x.fillRect(
+                round(cx(w) - 70 + ((i * 53) % 140) + sin(t * 2 + i) * 5 - r / 2),
+                round(h - 78 - s * 70),
+                r,
+                r
+              );
+            }
         }
       };
       return [mix, stir, oven];
@@ -1808,13 +1900,13 @@
     /* ---- the end: what you have made, and where it goes ---- */
     const done = async () => {
       const q = st.q,
-        words = S.madeIt(g, k, q, look);
-      W.min = max(W.min, g.min - 45);
+        words = S.madeIt(g, k, q, look, '', 1);
       M.save();
-      A.play('trophy');
+      A.play(q ? 'trophy' : 'no');
       steps.push({
         end: 1,
-        say: () => `<b>${['', WORDS.make.itHasCharacter, 'Good', 'Lovely'][q]}.</b> ${words}`,
+        say: () =>
+          `<b>${[WORDS.make.goneWrong, WORDS.make.itHasCharacter, 'Good', 'Lovely'][q]}.</b> ${words} <span class="soft-t">${WORDS.make.fetches[q]}</span>`,
         ui: () =>
           `<div class="c-br"><button class="big1" data-c="box"><span>${WORDS.make.putItInThe}<small>${WORDS.make.ofThingsForThe(g.made.length, D.MOST)}</small></span></button></div>`,
         on: {
@@ -1825,13 +1917,16 @@
             if (run !== M.run) return;
             await P.priceFirst([k], 'made');
             if (run !== M.run) return;
+            S.madeTime(g);
+            W.min = max(W.min, g.min - 45);
+            M.save();
             W.refresh();
             P.pop(u.bake ? 'bake' : 'craft');
             UI.toast(WORDS.make.readyForTheStall(D.MADE[k].t), { img: 'good_' + k, pic: 'good_' + k });
           }
         },
         draw: last.draw || (() => {}),
-        spark: 1
+        spark: q > 0
       });
       st.i = steps.length - 1;
       st.t = 0;
@@ -1904,7 +1999,12 @@
         }
         const s = step();
         s.tick && s.tick(dt);
-        step().draw(x, w, h, t, dt);
+        /* a burnt one stays burnt, however much icing goes on it */
+        if (st.burnt && !st.over && 'filter' in x) {
+          x.filter = 'brightness(.5) sepia(.25)';
+          step().draw(x, w, h, t, dt);
+          x.filter = 'none';
+        } else step().draw(x, w, h, t, dt);
         if (step().spark) {
           if (sparks.length < 14 && st.t < 1.4)
             sparks.push([w / 2 + (Math.random() - 0.5) * 220, h * 0.72 - Math.random() * 100, 0]);
@@ -2113,6 +2213,7 @@
       );
     const h = UI.open({
       title: WORDS.make.whatWillYouMake,
+      help: 'make',
       icon: 'good_card',
       w: 54,
       html: `<div class="cols"><div><p class="big">${WORDS.make.atTheTable}</p>${l

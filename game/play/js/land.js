@@ -204,7 +204,8 @@
   const arr = S.arrive;
   S.arrive = (g, list, pen) => {
     const p = arr(g, list, pen);
-    if (p && has(g, 'cottage')) {
+    /* somebody new gets their first night in the cottage only if that's where they've gone */
+    if (p && has(g, 'cottage') && (!list[0].q || p.id === 'N')) {
       for (const r of list) r.cot = g.day;
       for (const j of S.allJobs(g, p)) p.j[j] = g.min;
     }
@@ -275,7 +276,7 @@
     const w = S.weather(g).k,
       n = max(3, round((5 + min(80, S.fans(g)) * 0.05) * (w === 'rain' ? 0.7 : w === 'sun' ? 1.1 : 1) * S.steepNow(g))),
       p = S.priceOf(g, 'tea'),
-      sold = max(1, round(n * S.willSell(g, 'tea'))),
+      sold = max(1, min(n, round(n * S.willSell(g, 'tea') * S.luck(g, 'tea', 9)))),
       money = sold * p + round(n * 0.4) * 1,
       guests = [];
     S.pay(g, WORDS.land.teaRoomMilkAnd, -4);
@@ -304,7 +305,7 @@
       });
     you(g, 4);
     S.tick(g, 90);
-    return { n, sold, money, guests, high: S.priceMood('tea', p) > 2 };
+    return { n, sold, money, guests, high: S.priceMood(g, 'tea', p) > 2 };
   };
   S.schoolNo = g =>
     !has(g, 'class')
@@ -366,25 +367,6 @@
   /* ---------- seeing how far you have come ---------- */
   /* an apple tree for every ten good homes, and a painted pebble for every rabbit */
   S.trees = g => min(9, Math.floor(g.homes / 10));
-  /* one picture of the yard from the first day of each season, kept very small: it is drawn again when somebody looks */
-  S.keepView = g => {
-    const v = (g.views = g.views || []),
-      n = Math.floor((g.day - 1) / 14);
-    if (v.some(x => x.n === n)) return;
-    v.push({
-      n,
-      day: g.day,
-      own: { ...g.own },
-      land: Object.fromEntries(Object.keys(D.LAND).map(k => [k, S.hasLand(g, k) ? 1 : 0])),
-      style: { ...g.style },
-      looks: { ...(g.looks || {}) },
-      specs: [...(g.specs || [])],
-      homes: g.homes,
-      ch: g.ch,
-      proj: { ...((g.proj && g.proj.done) || {}) }
-    });
-    if (v.length > 16) v.splice(1, 1);
-  };
   /* somebody goes home while they are out playing: the other half carries on */
   const bye = S.goodbye;
   S.goodbye = (g, a) => {

@@ -218,6 +218,19 @@
       tone(N(55), t + 1.7, 2.2, 0.12);
       tone(N(67), t + 1.7, 1.6, 0.04);
     },
+    /* Denise's van. It was an ice-cream van, and the tune's a bit tired */
+    cone: t =>
+      [79, 76, 79, 84, 83, 79, 76, 72].forEach((n, i) => {
+        const at = t + i * 0.17 + (i > 4 ? 0.05 : 0);
+        tone(N(n) * 1.008, at, 0.34, 0.05, 'triangle');
+        tone(N(n + 12) * 0.996, at, 0.2, 0.018);
+      }),
+    /* a message, and a van coming in backwards */
+    ping: t => {
+      pluck(84, t, 0.12, 0.3);
+      pluck(91, t + 0.1, 0.12, 0.45);
+    },
+    beep: t => tone(988, t, 0.3, 0.028, 'square'),
     knock: t =>
       [0, 0.14, 0.28].forEach(d => {
         tone(190, t + d, 0.07, 0.2, 'sine', 120);

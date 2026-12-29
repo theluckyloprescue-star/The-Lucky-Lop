@@ -230,7 +230,7 @@
       opts: [
         {
           you: 'Bring him in',
-          small: 'Needs a pen, or the spare crate',
+          small: 'Needs the quarantine pen',
           them: [[0, "Keith carries him in himself. He's already told him about the courgettes."]],
           fx: { guest: { from: "spent two nights in Keith's bathroom", hearts: 0.7, well: 50 } }
         },

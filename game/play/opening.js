@@ -1,4 +1,6 @@
-/* The Lucky Lop: how it all starts. An advert, a night at the vet, a sign. The words are in js/data.js, and the owner approves them.
+/* The Lucky Lop: how it all starts. The paper, a message, a night at the vet's, an idea, a delivery and a sign.
+   The words are D.OPEN in words/callers.js, and the owner approves them. The pictures are in close.js and scenes.js.
+   Until the van's been, there's nothing in the yard for rabbits: S.bare in js/stock.js.
    It never says what happened to her sisters, and nothing in the game may */
 (LL => {
   const M = LL.Main,
@@ -12,7 +14,7 @@
   const P = W.player,
     spr = W.spr,
     G = () => M.g,
-    YOU = (M.you = () => ({ ...M.look, top: 'navy', n: 'You' }));
+    YOU = (M.you = () => ({ me: { ...M.look, on: { ...M.look.on } }, n: 'You' }));
   const carrier = o => spr('carr' + o, () => T.carrier(o));
 
   /* straw on the shed floor, and who is lying on it */
@@ -86,11 +88,20 @@
         });
       });
 
-    /* 1. late one evening, an advert */
+    /* 1. an evening in with the paper, and then a message */
     if (g.opening < 1) {
+      if (!g.someday) {
+        await M.someday();
+        if (!live()) return;
+      }
       night(1290, 'office', 250, 180, 'u');
       M.cut = 1;
       M.mood = 'title';
+      await scene(C.paper);
+      if (!live()) return;
+      M.cut = 1;
+      await M.fade(1);
+      if (!live()) return;
       await scene(C.advert);
       if (!live()) return;
       M.cut = 1;
@@ -194,7 +205,9 @@
       await UI.wait(1500);
       if (!live()) return;
       M.cut = 0;
-      await UI.talk(YOU(), [O.vet], [[WORDS.opening.ringTheVet, '', 'red']]);
+      await UI.tell(O.five);
+      if (!live()) return;
+      await UI.talk(YOU(), [O.wrong], [[WORDS.opening.ringTheVet, '', 'red']]);
       if (!live()) return;
       A.play('pick');
       M.cut = 1;
@@ -205,7 +218,7 @@
       g.opening = 3;
       M.save();
     }
-    /* out into the rain, and 4. the waiting room */
+    /* out into the rain, 4. the waiting room, and then the vet's room, where there's only Ivy */
     if (g.opening < 4) {
       night(1290, 'yard', 480, 176, 'd');
       W.npcs = [];
@@ -224,7 +237,17 @@
       if (!live()) return;
       P.path = null;
       P.carry = null;
-      await scene(C.waiting);
+      const over = scene(C.waiting);
+      await UI.wait(1900);
+      if (!live()) return;
+      await UI.tell(O.serious);
+      if (!live()) return;
+      await over;
+      if (!live()) return;
+      M.cut = 1;
+      await M.fade(1);
+      if (!live()) return;
+      await scene(C.table);
       if (!live()) return;
       M.cut = 1;
       await M.fade(1);
@@ -246,7 +269,7 @@
       await UI.wait(900);
       M.cut = 0;
       if (!live()) return;
-      await UI.talk(YOU(), [O.home]);
+      await UI.talk(YOU(), [O.justUs]);
       if (!live()) return;
       await task(O.carryHer, 'office', 378, 218, WORDS.opening.putHerDown, {
         icon: 'carrier',
@@ -313,6 +336,7 @@
       P.act = '';
       g.day = 2;
       S.startDay(g);
+      S.firstMorning(g);
       g.out = [];
       W.min = g.min;
       W.ivyBusy = 0;
@@ -326,12 +350,14 @@
       if (!live()) return;
       M.cut = 0;
     }
-    /* 6. the next morning: breakfast, a leaf, and the sign */
-    if (g.opening < 6) {
+    /* 6. the next morning: breakfast, a leaf, and an idea */
+    if (g.opening < 6 && g.first !== 2) {
       W.ivyAway = 0;
       M.mood = null;
-      M.round = O.breakfast;
-      UI.toast(O.next, { pic: 'sun' });
+      if (S.jobs(g, iv).length) {
+        M.round = O.breakfast;
+        UI.toast(O.next, { pic: 'sun' });
+      }
       await new Promise(r => {
         const t = setInterval(() => {
           if (!live() || !S.jobs(g, iv).length) {
@@ -355,7 +381,179 @@
         await UI.wait(700);
         if (!live()) return;
       }
-      await UI.talk(YOU(), [O.enough]);
+      /* 7. everything a rescue needs, from the computer. A rescue from before there was a first order has it all already */
+      if (g.first) {
+        await UI.tell(O.idea);
+        if (!live()) return;
+        await task(O.order, 'office', ...W.OPLACE.computer, WORDS.opening.useTheComputer, { icon: 'pc', face: 'u' });
+        if (!live()) return;
+        M.cut = 1;
+        await M.fade(1);
+        if (!live()) return;
+        await scene(C.order);
+        if (!live()) return;
+        M.save();
+        M.cut = 1;
+        await UI.wait(300);
+        await M.fade(1);
+        if (!live()) return;
+        C.clear();
+      }
+    }
+    /* 8. nine o'clock, and somebody's reversing through the gate */
+    if (g.opening < 6 && g.first === 2) {
+      M.mood = null;
+      S.jump(g, 540);
+      g.out = [];
+      W.min = g.min;
+      W.ivyAway = 0;
+      W.ivyIn = 1;
+      W.npcs = [];
+      P.act = '';
+      P.carry = null;
+      /* the yard as it's going to be takes a moment to paint, so it's painted now, while the screen's dark */
+      W.lack = 0;
+      W.yardScene();
+      W.lack = null;
+      W.go('yard', 452, 198);
+      P.dir = 'l';
+      const van = { k: 'van', scene: 'yard', c: spr('wagon', T.wagon), x: -70, y: 256, z: 256 };
+      W.extra = [van];
+      W.focus = { x: 220, y: 240 };
+      W.snap();
+      M.cut = 1;
+      await M.fade(0);
+      if (!live()) return;
+      UI.toast(O.morning, { pic: 'sun' });
+      const beep = setInterval(() => A.play('beep'), 620);
+      A.play('beep');
+      await C.slide(van, 96, 2900);
+      clearInterval(beep);
+      if (!live()) return;
+      A.play('door');
+      const n = W.person('driver', D.PEOPLE.driver, 66, 240);
+      n.ghost = 1;
+      n.sp = 96;
+      await UI.wait(350);
+      if (!live()) return;
+      await new Promise(r => {
+        n.path = [
+          [150, 240],
+          [168, 244]
+        ];
+        n.then = r;
+        setTimeout(r, 2600);
+      });
+      if (!live()) return;
+      n.dir = 'r';
+      /* out it all comes */
+      for (const [k, c, x, y, snd] of [
+        ['panels', T.panels, 196, 282, 'drop'],
+        ['hutch', () => LL.hutch('spring'), 252, 282, 'drop'],
+        ['bale', LL.bale, 290, 276, 'hay'],
+        ['bale', LL.bale, 298, 290, 'hay'],
+        ['bale', LL.bale, 294, 264, 'hay'],
+        ['box', T.cardbox, 222, 296, 'drop'],
+        ['box', T.cardbox, 328, 290, 'drop']
+      ]) {
+        n.act = 'tend';
+        n.actT = 0.3;
+        W.extra.push({ k: 'pile', what: k, scene: 'yard', c: spr('first' + k, c), x, y });
+        W.puff(x, y, 4);
+        A.play(snd);
+        await UI.wait(k === 'bale' ? 210 : 330);
+        if (!live()) return;
+      }
+      W.focus = null;
+      M.cut = 0;
+      await task(O.van, 'yard', 204, 246, WORDS.opening.sayHello, { icon: 'talk', mx: 168, my: 218, face: 'l' });
+      if (!live()) return;
+      n.say = 1;
+      await UI.talk('driver', O.driver, [[O.saidIt]]);
+      if (!live()) return;
+      await UI.talk('driver', O.driver2);
+      if (!live()) return;
+      n.say = 0;
+      /* the van goes by itself, while you get on with it */
+      n.path = [
+        [150, 240],
+        [66, 240]
+      ];
+      n.then = () => {
+        W.gone('driver');
+        A.play('door');
+        C.slide(van, -90, 2300).then(() => {
+          W.extra = W.extra.filter(q => q !== van);
+        });
+      };
+      const take = k => {
+        W.extra = W.extra.filter(q => q.what !== k);
+      };
+      take('panels');
+      P.carry = spr('firstpanels', T.panels);
+      A.play('lift');
+      await task(O.build, 'yard', 314, 212, WORDS.opening.buildIt, {
+        icon: 'hammer',
+        snd: 'hammer',
+        mx: 314,
+        my: 176,
+        face: 'u'
+      });
+      if (!live()) return;
+      /* up it goes, and everything else finds its place */
+      P.carry = null;
+      P.act = 'tend';
+      P.actT = 1.1;
+      W.puff(314, 190, 6);
+      M.cut = 1;
+      W.focus = { x: 420, y: 190 };
+      await UI.wait(520);
+      if (!live()) return;
+      for (const [lack, x, y, snd, gone, ms] of [
+        [3, 314, 190, 'hammer', '', 760],
+        [2, 288, 140, 'drop', 'hutch', 620],
+        [1, 559, 146, 'hay', 'bale', 620],
+        [0, 470, 348, 'drop', 'box', 420]
+      ]) {
+        W.lack = lack;
+        take(gone);
+        W.refresh();
+        W.puff(x, y, 8);
+        W.sparks(x, y - 22, 10);
+        A.play(snd);
+        await UI.wait(ms);
+        if (!live()) return;
+      }
+      W.extra = W.extra.filter(q => q === van);
+      S.firstHere(g);
+      W.lack = null;
+      W.focus = null;
+      P.act = '';
+      M.save();
+      /* somebody wants to see what all that was about */
+      const b = W.ivy;
+      W.ivyIn = 0;
+      W.ivyOut = 1;
+      W.ivyBusy = 1;
+      b.x = 480;
+      b.y = 160;
+      b.hops = [];
+      await new Promise(r => {
+        b.go(466, 222, 0, () => b.go(346, 216, 0, r));
+        setTimeout(r, 7000);
+      });
+      if (!live()) return;
+      b.flip = 0;
+      b.pose = 'front';
+      b.t = 99;
+      P.dir = 'r';
+      await UI.wait(500);
+      if (!live()) return;
+      M.cut = 0;
+    }
+    /* 9. the sign */
+    if (g.opening < 6) {
+      await UI.talk(YOU(), [O.ready]);
       if (!live()) return;
       M.cut = 1;
       await M.fade(1);
@@ -424,7 +622,7 @@
         g.call.until = 9999;
         await UI.tell(O.ring);
         if (!live()) return;
-        await task(WORDS.opening.answerThePhone, 'office', 196, 166, WORDS.opening.answerThePhone, {
+        await task(WORDS.opening.answerThePhone, 'office', ...W.OPLACE.phone, WORDS.opening.answerThePhone, {
           icon: 'phone',
           cls: 'red',
           snd: 'pick'
@@ -464,10 +662,18 @@
     W.ivyBusy = 0;
     W.ivyIn = 0;
     W.ivyOut = 0;
+    W.lack = null;
+    W.focus = null;
+    /* it might have been showing how the rescue could look one day */
+    W.g = g;
+    W.buns = {};
+    /* the same money and the same food in the shed as somebody who saw it all */
     if (g.day < 2) {
       g.day = 2;
       S.startDay(g);
+      S.firstMorning(g);
     }
+    S.firstHere(g);
     g.out = [];
     const p = S.pen(g, 'ivy');
     for (const j of ['water', 'hay', 'greens', 'tidy']) if (!p.j[j]) S.doJob(g, p, j);

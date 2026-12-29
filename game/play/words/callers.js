@@ -2,6 +2,41 @@
    Change anything between the quote marks. {n} is the rabbit's name, {s} she or he, {S} the same with a capital, {h} her or him, {p} her or his, {P} the same with a capital */
 (D => {
   /* ---------- the opening. The owner approves these words before anyone else sees them. It never says what happened ---------- */
+  /* before the story starts: a look at how it could be one day, and how you get there. at is where to look, who is about */
+  D.SOMEDAY = {
+    say: [
+      { at: [420, 200], t: ['One day, The Lucky Lop could look like this.'] },
+      {
+        at: [300, 440],
+        t: ["It goes in chapters. Do what each one asks, pass the vet's visit, and you're on to the next."]
+      },
+      { at: [1010, 420], t: ['Each chapter brings more rabbits, more room for them, and people who want to help.'] },
+      {
+        at: [300, 700],
+        t: ["You'll raise the money as you go. Whatever you buy goes up in the yard, and it stays there."]
+      },
+      { at: [420, 200], t: ['But every rescue starts somewhere. This one starts with an empty shed.'] }
+    ],
+    who: [
+      ['brenda', 505, 236, 'l'],
+      ['keith', 382, 232, 'u'],
+      ['donor', 212, 230, 'u'],
+      ['femi', 640, 232, 'u'],
+      ['sam', 128, 508, 'u'],
+      ['mum', 166, 512, 'l'],
+      ['maureen', 330, 512, 'r'],
+      ['dave', 372, 510, 'l'],
+      ['teacher', 1010, 478, 'u'],
+      ['owner', 1050, 480, 'u'],
+      ['tess', 1128, 478, 'u'],
+      ['olu', 860, 440, 'r'],
+      ['robin', 90, 742, 'u'],
+      ['nora', 205, 750, 'r'],
+      ['ash', 240, 752, 'l'],
+      ['callum', 370, 742, 'u']
+    ]
+  };
+
   D.OPEN = {
     ad: ['Five rabbits. All sisters.', "I can't cope any more.", 'Please, can somebody help them?'],
     answer: 'I have an empty shed. Bring them to me.',
@@ -13,21 +48,31 @@
     carry: 'Carry them into the shed',
     water: 'Give them some water',
     hay: 'Give them some hay',
-    vet: 'They need a vet. Now.',
-    home: "Come on, Ivy. Let's get you home.",
+    five: "Five rabbits needed your help. Some don't look very well.",
+    wrong: "Something isn't right. Let's get you some help.",
+    serious: 'The vet examines all five rabbits. This looks serious.',
+    justUs: "It's just me and you now, Ivy. We'll be okay... Won't we?",
     carryHer: 'Carry her into the shed',
     open: 'Open the carrier',
     sit: 'Sit with her',
     next: 'The next morning',
     breakfast: 'Give Ivy her breakfast',
     leaf: ['You hold out a dandelion leaf.', 'She takes it, then looks for the rest.'],
-    enough: 'Enough.',
+    idea: ['You hardly slept all night, thinking of all the rabbits who need help...', 'And then you had an idea.'],
+    order: 'Order what a rescue needs',
+    morning: 'Later that morning',
+    van: "There's a van at the gate",
+    driver: ['Morning! One pen, one hutch, and a lot of hay.', "What's it all for, then?"],
+    saidIt: "I'm opening a rabbit rescue.",
+    driver2: ['Are you? Right.', "I'd better learn the way, then."],
+    build: 'Put the pen up',
+    ready: "We can do this, Ivy. Let's open our rescue.",
     sign: 'Put the sign up out front',
     chin: "Ivy rubs her chin on the sign. So now it's hers.",
     ring: 'The phone is ringing in the shed. Somebody saw the sign.'
   };
 
-  /* ---------- the two calls everybody gets. Four questions, then one of four answers. No answer is a trap: each says what it does ---------- */
+  /* ---------- the two calls everybody gets. Questions first, one or two at a time, and then one of four answers. No answer is a trap: each says what it does ---------- */
   D.CALLS = {
     first: {
       who: 'walker',
@@ -37,12 +82,17 @@
         "There's one in the supermarket car park. She's by the trolleys."
       ],
       ask: [
-        ['Is she hurt?', "No, she's all right. She's eating a leaflet."],
-        ['Has she got a name?', "I've been calling her Nutmeg. She hasn't said not to."],
-        ['Can you bring her here?', "I can. She's already in the box. She got in to see what was in it."],
+        ['Is she hurt?', "No, she's all right. She's eating a leaflet.", 'Not hurt'],
+        ['Has she got a name?', "I've been calling her Nutmeg. She hasn't said not to.", 'Called Nutmeg, for now'],
         [
           'Is anybody looking for her?',
-          "I asked in the shop, and they put a message out. All we got was a man who'd lost his wife."
+          "I asked in the shop, and they put a message out. All we got was a man who'd lost his wife.",
+          "Nobody's looking for her"
+        ],
+        [
+          'Can you bring her here?',
+          "I can. She's already in the box. She got in to see what was in it.",
+          'In a box, ready to go'
         ]
       ],
       ans: {
@@ -57,6 +107,7 @@
     },
     sam: {
       who: 'sam',
+      many: 2,
       title: "Sam couldn't cope",
       open: [
         "Hi. Sorry. I've got two rabbits, and I can't look after them any more.",
@@ -64,15 +115,19 @@
       ],
       kind: ["I'm glad you rang.", "Are you? I thought you'd be cross."],
       ask: [
-        ['Do they live together?', 'Yeah. Bramble and Wilf. They sleep in a heap.'],
+        ['What are they like?', "She's in charge, and he leans on her.", "She's the boss"],
+        ['Are they eating?', "Like it's a race.", 'Both eating well'],
+        [
+          "What's happened?",
+          "I lost my job, and then the flat. I've not been sleeping much. They have.",
+          'Lost the job, then the flat'
+        ],
+        ['Do they live together?', 'Yeah. Bramble and Wilf. They sleep in a heap.', 'Bramble and Wilf, a pair'],
         [
           "Have they been to the vet's?",
           "Wilf's been neutered. Bramble hasn't. They've not had their jabs, either.",
-          'neut'
-        ],
-        ['Are they eating?', "Like it's a race."],
-        ['What are they like?', "She's in charge, and he leans on her."],
-        ["What's happened?", "I lost my job, and then the flat. I've not been sleeping much. They have."]
+          "Only Wilf's neutered"
+        ]
       ],
       ans: {
         take: 'They stay together, always',
@@ -95,7 +150,12 @@
      fix   the kindest answer: take, help or list. alt: another good one
      hold  how many days they can manage. cost: what helping them costs you
      open  what they say first. [0, '...'] is the storyteller
-     ask   [what you ask, what they say, and which fact it gets you: hold, keep, ill, vet or pair]
+     many  more than one rabbit: 2 for two of them, 1 for some. Only for the wording, and only when there's no bun with pair in it
+     now   1: they sound worried from the start, so "Bring her now" is there from the start
+     ask   [what you ask, what they say, and what goes in your notes].
+           Keep them in twos. The second of each two only comes up once you've asked the first, so it can carry on from the answer.
+           The notes are either a few words of your own, or one of the facts the game works out by itself: hold, keep, ill, vet or pair.
+           With a fact and some words, the words are what you see
      why   what comes of the kindest answer
      bun   who turns up, and tale: the past, as it comes out
      Keep them in this order, and put new ones at the end: a saved game remembers people by their place in the list ---------- */
@@ -109,10 +169,14 @@
         "I love her, but I think I'm going to have to give her up."
       ],
       ask: [
-        ['Where does she live?', 'In a hutch, in the kitchen. It was the biggest one they had.'],
-        ['Has she got a rabbit friend?', "No. She's got me, and I'm asleep. I was, anyway."],
+        [
+          'Where does she live?',
+          'In a hutch, in the kitchen. It was the biggest one they had.',
+          'In a hutch in the kitchen'
+        ],
+        ['Has she got a rabbit friend?', "No. She's got me, and I'm asleep. I was, anyway.", 'No rabbit friend'],
         ['Would you like to keep her?', "I'd love to. I'd just like to do it with my eyes shut.", 'keep'],
-        ['Is she neutered?', 'Yes, she had it done last year.']
+        ['Is she neutered?', 'Yes, she had it done last year.', 'Neutered']
       ],
       why: "She isn't naughty, she's bored stiff. Give her a run three metres by two, and a friend to chase round it. Then nobody will be biting anything at two in the morning."
     },
@@ -126,14 +190,18 @@
         "I only went in for the trowel. He looked at me as if I should've knocked."
       ],
       ask: [
-        ['Is he hurt?', "No, he's fine. He's had a packet of radish seeds."],
+        [
+          'Have you asked next door?',
+          "I've asked the whole road. Somebody offered me a tortoise.",
+          "Nobody's lost him"
+        ],
         [
           'Can you keep him safe for now?',
           "Oh, yes. He's made himself at home. I've moved the mower out for him.",
           'hold'
         ],
-        ['Have you asked next door?', "I've asked the whole road. Somebody offered me a tortoise."],
-        ["What's he like?", "Bossy. I've stopped going in without a reason."]
+        ['Is he hurt?', "No, he's fine. He's had a packet of radish seeds.", 'Not hurt'],
+        ["What's he like?", "Bossy. I've stopped going in without a reason.", 'Bossy']
       ],
       why: "Nobody's missing him. He'd better come here, and then somebody can get at their trowel.",
       bun: {
@@ -158,9 +226,9 @@
       ],
       ask: [
         ['When do you move?', "Not for three weeks, but I've packed already. I pack when I'm upset.", 'hold'],
-        ['Is she neutered?', "Yes, and she's had her jabs. She's got her own little card."],
         ['Have you asked the landlord nicely?', 'Are you allowed to ask them?', 'keep'],
-        ["What's she like?", "She licks the telly when the snooker's on."]
+        ["What's she like?", "She licks the telly when the snooker's on.", 'Likes the snooker'],
+        ['Is she neutered?', "Yes, and she's had her jabs. She's got her own little card.", 'Neutered, jabs done']
       ],
       why: "You write to the landlord together, and you put a photo in. The answer comes back in capitals, and it's YES."
     },
@@ -168,15 +236,20 @@
       ch: 1,
       hold: 6,
       fix: 'help',
+      many: 2,
       open: [
         "Our two have fallen out. There's fur up the curtains.",
         "We think one of them's got to go, only we can't agree which."
       ],
       ask: [
-        ['Are they neutered?', 'No. Should they be? Hang on. He says he told me that.'],
-        ['Is anybody hurt?', "No. They're a bit bald in places, but so are the curtains."],
-        ['Are they apart now?', "Since Tuesday. One of them's in the bath.", 'hold'],
-        ['Did they use to get on?', 'For ages. They used to share a slipper. It all started this month.']
+        [
+          'Did they use to get on?',
+          'For ages. They used to share a slipper. It all started this month.',
+          'They got on until this month'
+        ],
+        ['Are they neutered?', 'No. Should they be? Hang on. He says he told me that.', "Neither of them's neutered"],
+        ['Is anybody hurt?', "No. They're a bit bald in places, but so are the curtains.", "Nobody's hurt"],
+        ['Are they apart now?', "Since Tuesday. One of them's in the bath.", 'hold']
       ],
       why: "It's their age. They stay apart, they both get neutered, and then they start again slowly, somewhere new. Nobody has to go."
     },
@@ -184,19 +257,20 @@
       ch: 1,
       hold: 0,
       fix: 'take',
+      now: 1,
       open: [
         'There was a box by our bins this morning, and it moved.',
         "It's a rabbit. Somebody had taped the lid down."
       ],
       ask: [
+        ['Is she hurt?', "I don't think so. She's just very, very still.", 'ill'],
+        ['Is she eating?', "She's had some of my lunch. She left the tomato.", 'Eating a bit'],
         [
           'Is she warm and dry now?',
           "She's in my best towel. I can't have her here, though. I've got two dogs, and they know.",
           'hold'
         ],
-        ['Is she eating?', "She's had some of my lunch. She left the tomato."],
-        ['Can you bring her over?', "I can be there by two. I'll tell work it's the dentist."],
-        ['Is she hurt?', "I don't think so. She's just very, very still.", 'ill']
+        ['Can you bring her over?', "I can be there by two. I'll tell work it's the dentist.", 'Could be here by two']
       ],
       why: "Nobody's coming back for her. That's what you're for.",
       bun: {
@@ -221,10 +295,18 @@
         "It's his rabbit. They won't let him have his rabbit."
       ],
       ask: [
-        ["Who's feeding him?", 'I am. I go before work, and then after tea. He always looks past me for Grandad.'],
+        [
+          "Who's feeding him?",
+          'I am. I go before work, and then after tea. He always looks past me for Grandad.',
+          'Fed twice a day'
+        ],
         ['Can you keep going for a bit?', 'About a week. Then my shifts change.', 'hold'],
         ["Has he been to the vet's?", "Grandad's kept every card since he was born. They're in order.", 'vet'],
-        ['Would your grandad like a photo?', "Would he? He'd have it on the wall by dinner."]
+        [
+          'Would your grandad like a photo?',
+          "Would he? He'd have it on the wall by dinner.",
+          'Grandad would love a photo'
+        ]
       ],
       why: "He'll be all right for a week, and then there'll be room. You've promised Grandad a photo.",
       bun: {
@@ -249,10 +331,14 @@
         "That's what you do, isn't it? You ring somebody."
       ],
       ask: [
-        ['Who looks after him now?', 'I do. We watch the news together. He goes out for the weather.'],
-        ['Is he well?', "He's in better shape than I am."],
+        [
+          'Who looks after him now?',
+          'I do. We watch the news together. He goes out for the weather.',
+          'They watch the news together'
+        ],
+        ['Has he got a rabbit friend?', "He's got me. Oh, I see. No.", 'No rabbit friend'],
         ['Do you want to give him up?', 'No! Do I not have to?', 'keep'],
-        ['Has he got a rabbit friend?', "He's got me. Oh, I see. No."]
+        ['Is he well?', "He's in better shape than I am.", 'Very well']
       ],
       why: "He never did have to go. He's stopping where he is, and he's getting a friend to watch the news with."
     },
@@ -261,12 +347,21 @@
       hold: 10,
       gate: 1,
       fix: 'help',
+      many: 1,
       open: ['The man said they were two girls.', "There are seven of them now, and I'd like a word with the man."],
       ask: [
-        ['Are the babies warm and fed?', "Their mum's doing all that. I just stand there."],
-        ['Is the dad still in with her?', "Yes. He's been ever so supportive. Is that bad?"],
-        ['Can you cope for now?', "I've taken the week off. I've told work it's twins.", 'hold'],
-        ['How old are they?', 'Four days. They look like thumbs.']
+        [
+          'Are the babies warm and fed?',
+          "Their mum's doing all that. I just stand there.",
+          'The babies are warm and fed'
+        ],
+        ['How old are they?', 'Four days. They look like thumbs.', 'Four days old'],
+        [
+          'Is the dad still in with her?',
+          "Yes. He's been ever so supportive. Is that bad?",
+          "Dad's still in with them"
+        ],
+        ['Can you cope for now?', "I've taken the week off. I've told work it's twins.", 'hold']
       ],
       why: "Dad moves out today, and he goes to the vet's, before there are fourteen of them. Mum and the babies stay where it's quiet."
     },
@@ -274,23 +369,28 @@
       ch: 1,
       hold: 0,
       fix: 'take',
+      now: 1,
       open: [
         "There's a white rabbit in the park, all on her own, and a spaniel's just seen her.",
         "I'm stood in front of her with my arms out. People are looking."
       ],
       ask: [
-        ['Is anybody with her?', "Only me, and a man shouting 'Leave it'. I don't think he means me."],
         [
           'Can you get her into a box?',
           "She's got in my bag. She's sat on my sandwiches. I've got to be at work in an hour.",
           'hold'
         ],
-        ['How long has she been there?', 'Since Monday, the dog walkers say.'],
         [
           'Is she hurt?',
           "I don't think so, but there's nothing of her. She weighs about the same as the sandwiches.",
           'ill'
-        ]
+        ],
+        [
+          'Is anybody with her?',
+          "Only me, and a man shouting 'Leave it'. I don't think he means me.",
+          "Nobody's with her"
+        ],
+        ['How long has she been there?', 'Since Monday, the dog walkers say.', 'There since Monday']
       ],
       why: "A pet rabbit can't live in a park. She's coming straight here, sandwiches and all.",
       bun: {
@@ -318,11 +418,16 @@
       ask: [
         ['Do you want her to go?', 'No. I cried in the bread aisle about it. They had to get me a chair.', 'keep'],
         [
-          'Where does she live?',
-          "In the spare room, with her friend. There's a cot in there now. They've both been in it."
+          'Could anybody lend you a hand?',
+          'My sister keeps offering. I thought she was just being nice.',
+          "There's a sister who'd help"
         ],
-        ['Could anybody lend you a hand?', 'My sister keeps offering. I thought she was just being nice.'],
-        ['Has she had her jabs?', "Yes, they both have. It's the one thing I've not forgotten."]
+        [
+          'Where does she live?',
+          "In the spare room, with her friend. There's a cot in there now. They've both been in it.",
+          'Lives with a friend'
+        ],
+        ['Has she had her jabs?', "Yes, they both have. It's the one thing I've not forgotten.", 'Both had their jabs']
       ],
       why: "Plenty of people have both. The sister's doing the evenings. It turns out she meant it."
     },
@@ -338,16 +443,21 @@
       ],
       ask: [
         [
-          'Can he stop with you for a bit?',
+          'Have you rung your flatmate?',
+          "He's changed his number. I tried it eleven times, to be sure.",
+          "The flatmate can't be found"
+        ],
+        [
+          'Can the rabbit stop with you for a bit?',
           "A week's fine. He's got my bed. I'm on the sofa, because he snores.",
           'hold'
         ],
         [
           'Is he all right with you?',
-          "I think so. I looked it all up. There's more of his food in the house than mine."
+          "I think so. I looked it all up. There's more of his food in the house than mine.",
+          'Well looked after'
         ],
-        ['Have you rung your flatmate?', "He's changed his number. I tried it eleven times, to be sure."],
-        ['Is he eating?', "Hay, greens, and one of my slippers. I've let him have the other one."]
+        ['Is he eating?', "Hay, greens, and one of my slippers. I've let him have the other one.", 'Eating well']
       ],
       why: "He's all right where he is for a week. You'll ring when there's a pen.",
       bun: {
@@ -368,10 +478,14 @@
       fix: 'help',
       open: ["He's weed on the new sofa.", 'He did it twice, and he looked at me all the way through.'],
       ask: [
-        ['Is he neutered?', "No. Would it help? I'll get it done tomorrow. I'll have it done myself."],
-        ['How old is he?', "Nearly one. We'd got a little cake planned."],
+        ['How old is he?', "Nearly one. We'd got a little cake planned.", 'Nearly one'],
+        ['Is he neutered?', "No. Would it help? I'll get it done tomorrow. I'll have it done myself.", 'Not neutered'],
         ['Do you still want him?', 'More than I want the sofa.', 'keep'],
-        ['Has he got a rabbit friend?', 'Not yet. We were going to ask you about that, before the sofa.']
+        [
+          'Has he got a rabbit friend?',
+          'Not yet. We were going to ask you about that, before the sofa.',
+          'No rabbit friend'
+        ]
       ],
       why: "He's a teenager. Getting him neutered stops most of that. It won't do anything for the sofa."
     },
@@ -379,6 +493,7 @@
       ch: 1,
       hold: 0,
       fix: 'take',
+      now: 1,
       open: [
         "I clean houses, for when somebody's moved out. This one's got a rabbit in it.",
         "She's in the kitchen. They've left her, and a mop."
@@ -386,9 +501,14 @@
       ask: [
         [
           'How long has she been on her own?',
-          "They went on Saturday. I didn't know what to do, so I've cleaned the oven."
+          "They went on Saturday. I didn't know what to do, so I've cleaned the oven.",
+          'On her own since Saturday'
         ],
-        ['Has she got any water?', 'She has now. She drank the lot, and then she looked at me till I filled it again.'],
+        [
+          'Has she got any water?',
+          'She has now. She drank the lot, and then she looked at me till I filled it again.',
+          "She's had a good drink"
+        ],
         [
           'Is anybody coming back for her?',
           'I rang the landlord, and he laughed. The new people get the keys tonight.',
@@ -419,10 +539,14 @@
         "It isn't an accident, either. He looks at the tray first."
       ],
       ask: [
-        ['Where is the tray?', 'By the back door. He goes in the corner, by the fridge.'],
-        ["What's in it?", "Nothing. Why, what's meant to be in it?"],
-        ['Is he neutered?', 'Yes, in the spring. He was very brave about it, and I had to sit down.'],
-        ['Is that the only problem?', "Yes. He's lovely. He's the only one in our house who comes when I call.", 'keep']
+        ['Where is the tray?', 'By the back door. He goes in the corner, by the fridge.', 'Goes by the fridge instead'],
+        ["What's in it?", "Nothing. Why, what's meant to be in it?", "The tray's empty"],
+        [
+          'Is that the only problem?',
+          "Yes. He's lovely. He's the only one in our house who comes when I call.",
+          'keep'
+        ],
+        ['Is he neutered?', 'Yes, in the spring. He was very brave about it, and I had to sit down.', 'Neutered']
       ],
       why: 'You tell them to put the tray where he goes, and not where they wish he would. Paper litter in the bottom, and hay on the top.'
     },
@@ -436,7 +560,11 @@
         "I won't lie to you. It isn't going well."
       ],
       ask: [
-        ['Who looks after her?', "Me, when I remember, and I don't always remember. There, I've said it."],
+        [
+          'Who looks after her?',
+          "Me, when I remember, and I don't always remember. There, I've said it.",
+          'Gets forgotten about'
+        ],
         [
           'Would you like to keep her?',
           "No. I've thought about it. She ought to have somebody who'd say yes to that.",
@@ -473,11 +601,20 @@
         'All I ever do is pick him up.'
       ],
       ask: [
-        ['Does he like being picked up?', 'Well, no. He bites me. It sounds bad when you say it like that.'],
-        ['Is he all right the rest of the time?', "He's lovely. He follows me round. He came in the bathroom."],
+        [
+          'Does he like being picked up?',
+          'Well, no. He bites me. It sounds bad when you say it like that.',
+          'Hates being picked up'
+        ],
         [
           'What does he do if you sit on the floor?',
-          "He sits on my feet, and I can't get up. I've been late for things."
+          "He sits on my feet, and I can't get up. I've been late for things.",
+          'Likes people on the floor'
+        ],
+        [
+          'Is he all right the rest of the time?',
+          "He's lovely. He follows me round. He came in the bathroom.",
+          'Lovely the rest of the time'
         ],
         ['Do you want to keep him?', "Of course I do. I'd just like my thumb back.", 'keep']
       ],
@@ -530,9 +667,13 @@
       ],
       ask: [
         ['Would you like to keep her?', "Yes. Course I would. I'm just so ashamed of it.", 'keep'],
-        ['Is she sore?', "I think it pulls. She won't let me near it, and I don't blame her.", 'ill'],
-        ['Have you tried a groomer?', 'Are there groomers? For rabbits?'],
-        ['Can you manage for now?', 'For a few days, yes.', 'hold']
+        ['Can you manage for now?', 'For a few days, yes.', 'hold'],
+        [
+          'Is she sore?',
+          "I think it pulls. She won't let me near it, and I don't blame her.",
+          "Her coat's one big knot"
+        ],
+        ['Have you tried a groomer?', 'Are there groomers? For rabbits?', 'Never been to a groomer']
       ],
       why: "You pay half the groomer's bill. After that it's ten minutes a day, with the telly on."
     },
@@ -547,10 +688,10 @@
         "I went to the vet's, and I stood outside for a bit. I didn't go in."
       ],
       ask: [
-        ['Would you like to keep him?', "Some days he's the only one I talk to.", 'keep'],
-        ["How bad's the eye?", "It's weepy, and he won't open it.", 'ill'],
+        ["How bad's the eye?", "It's weepy, and he won't open it.", 'One weepy eye'],
         ['Can it wait?', "Not long. He's gone quiet, and he's never quiet.", 'hold'],
-        ['Is he eating?', 'Yes, all of it. He even had the label.']
+        ['Would you like to keep him?', "Some days he's the only one I talk to.", 'keep'],
+        ['Is he eating?', 'Yes, all of it. He even had the label.', 'Eating well']
       ],
       why: "You ring the vet's, and tell Steph to put it on your bill. He'll be home tonight, with his drops."
     },
@@ -564,10 +705,10 @@
         "He wasn't at the meeting. He was under the sink."
       ],
       ask: [
-        ['Can he stay a bit longer?', "Another week or so. I'll keep the recorders away from him.", 'hold'],
         ['Do you want to keep him?', "I'd love to, but he needs a rabbit, and he's got thirty children.", 'keep'],
-        ["Has he been to the vet's?", "He's neutered. Nobody seems to know about his jabs, so I'd say no.", 'vet'],
-        ["What's he like?", "Patient. He's heard the seven times table more than any rabbit alive."]
+        ['Can he stay a bit longer?', "Another week or so. I'll keep the recorders away from him.", 'hold'],
+        ["What's he like?", "Patient. He's heard the seven times table more than any rabbit alive.", 'Very patient'],
+        ["Has he been to the vet's?", "He's neutered. Nobody seems to know about his jabs, so I'd say no.", 'vet']
       ],
       why: "He can hang on till there's room. Class 3 are making him a leaving card. He's on it twice.",
       bun: {
@@ -590,8 +731,12 @@
       open: ['We got him for Easter, as a surprise.', 'It turns out nobody in our house likes surprises.'],
       ask: [
         ['Would you like to keep him?', "No. We should've thought about it, and we didn't.", 'keep'],
-        ['Where does he live?', 'In a hutch, by the back door. He watches us have our tea.'],
         ['How long can he stay?', "A few days. We go away on Friday, and I can't leave him with my dad again.", 'hold'],
+        [
+          'Where does he live?',
+          'In a hutch, by the back door. He watches us have our tea.',
+          'In a hutch by the back door'
+        ],
         ['Is he well?', 'He falls over a lot. We thought he was doing it on purpose.', 'ill']
       ],
       why: "They've been straight with you. He can have somebody who planned him this time.",
@@ -616,12 +761,17 @@
       ],
       ask: [
         [
+          'Does she belong to anybody?',
+          'We asked, over the microphone. Somebody thought it was the raffle.',
+          'keep',
+          "Nobody's claimed her"
+        ],
+        [
           'Is she safe there for now?',
           "For now. The brass band's on Friday, and I wouldn't wish that on anybody.",
           'hold'
         ],
-        ['Does she belong to anybody?', 'We asked, over the microphone. Somebody thought it was the raffle.', 'keep'],
-        ['Is she eating?', "She's had half a hamper. She left the chutney."],
+        ['Is she eating?', "She's had half a hamper. She left the chutney.", 'Eating well'],
         ['Does she look well?', "One of her eyes is weepy. She's got a lot of presence, though.", 'ill']
       ],
       why: "Nobody's claimed her, and she can't live under a stage. Not with a brass band on it.",
@@ -647,10 +797,10 @@
         "My neighbour says it's good for them. My neighbour's got a boy."
       ],
       ask: [
-        ['What would it be good for?', "Do you know, she didn't say."],
+        ['What would it be good for?', "Do you know, she didn't say.", 'No good reason for it'],
+        ['Where would the babies go?', 'I thought you might know some people.', 'Nowhere for the babies to go'],
         ['Do you want to keep her?', 'Oh, yes. She runs the place.', 'keep'],
-        ['Where would the babies go?', 'I thought you might know some people.'],
-        ['Is she neutered?', 'Not yet, no.', 'vet']
+        ['Is she neutered?', 'Not yet, no.', 'Not neutered yet']
       ],
       why: "It isn't good for them. You show them your waiting list, and they read it to the bottom. She's booked in to be neutered on Tuesday."
     },
@@ -665,13 +815,13 @@
       ],
       ask: [
         ['When are you off?', "Two weeks on Friday. I've learnt how to order a sandwich.", 'hold'],
-        ['Has he had his jabs?', "All of them, and he's neutered. I've made you a folder.", 'vet'],
         [
           'Could he not go with you?',
           "We asked the vet, and she said she'd rather he didn't. I've been upset about it for a month.",
           'keep'
         ],
-        ["What's he like?", "Hungry. He's always just had his tea, and he'll tell you he hasn't."]
+        ["What's he like?", "Hungry. He's always just had his tea, and he'll tell you he hasn't.", 'Always hungry'],
+        ['Has he had his jabs?', "All of them, and he's neutered. I've made you a folder.", 'vet']
       ],
       why: "There's plenty of time. He'll come when you've got the room, with his folder.",
       bun: {
@@ -696,10 +846,14 @@
         "I've put it off twice already, because of her."
       ],
       ask: [
-        ['Do you want her back afterwards?', "Of course I do. She's who I'm getting well for.", 'keep'],
-        ['Who lives near you?', "There's a lady at number 6. We nod."],
         ['When do you go in?', "Monday. They've sent me a list. It says to bring slippers.", 'hold'],
-        ['Is she easy to look after?', 'She sleeps, and she eats, and she likes to have the quiz on.']
+        ['Do you want her back afterwards?', "Of course I do. She's who I'm getting well for.", 'keep'],
+        [
+          'Is she easy to look after?',
+          'She sleeps, and she eats, and she likes to have the quiz on.',
+          'Easy to look after'
+        ],
+        ['Who lives near you?', "There's a lady at number 6. We nod.", "There's a lady at number 6"]
       ],
       why: "You ring the lady at number 6. She's got a key now, and a list. They've already watched one quiz."
     },
@@ -712,10 +866,10 @@
         "I work from home. I'm ringing you from the end of the garden, with my arm up."
       ],
       ask: [
+        ['What else has he got to chew?', "Nothing. Is that what I've done wrong?", 'Nothing to chew'],
+        ['Where are your wires?', 'Everywhere. Mostly at about rabbit height.', 'Wires everywhere'],
         ['Do you want to keep him?', "Yes. He comes to all my meetings. He's better at them than I am.", 'keep'],
-        ['What else has he got to chew?', "Nothing. Is that what I've done wrong?"],
-        ['Where are your wires?', 'Everywhere. Mostly at about rabbit height.'],
-        ['Is he neutered?', 'Yes. This is him calmed down.']
+        ['Is he neutered?', 'Yes. This is him calmed down.', 'Neutered']
       ],
       why: "You tell them to put the wires up high, and to give him apple twigs and a big box of hay. He's been put in charge of security."
     },
@@ -725,10 +879,10 @@
       fix: 'help',
       open: ['I wanted a cuddly one, and she just sits there.', "She looks at me like I've come to read the meter."],
       ask: [
+        ['Do you pick her up?', 'Every night, for a cuddle. She goes stiff as a board.', 'Goes stiff when picked up'],
+        ['Where do you sit?', "On the sofa. She's on the floor.", 'Sits up on the sofa'],
         ['Do you want to keep her?', "I do. I just don't think she wants to keep me.", 'keep'],
-        ['Where do you sit?', "On the sofa. She's on the floor."],
-        ['Do you pick her up?', 'Every night, for a cuddle. She goes stiff as a board.'],
-        ['Is she eating?', 'Yes, but ever so quietly.']
+        ['Is she eating?', 'Yes, but ever so quietly.', 'Eating, very quietly']
       ],
       why: 'You tell them to get down on the floor, and stay there. You hear them do it. Then, a bit later, very quietly, you hear "She\'s on my leg."'
     },
@@ -741,7 +895,7 @@
       fix: 'list',
       open: ["We bought two sisters. It turns out one of them's a Kevin.", "We've got nine now."],
       ask: [
-        ['Is Kevin on his own now?', "He's been to the vet's. He isn't speaking to us."],
+        ['Is Kevin on his own now?', "He's been to the vet's. He isn't speaking to us.", "Kevin's been to the vet's"],
         [
           'How many can you keep?',
           "Seven. My wife's made a chart. There are two left over, and they're always together.",
@@ -776,10 +930,11 @@
       ask: [
         [
           'How long has she been there?',
-          "All year. She's been £35, and then £20, and now she's got a yellow sticker on."
+          "All year. She's been £35, and then £20, and now she's got a yellow sticker on.",
+          'In the shop all year'
         ],
-        ['Is she well?', "Her feet are sore. It's a wire floor. I've put my jumper in there.", 'ill'],
         ['When do they want the cage?', 'By the end of the week.', 'hold'],
+        ['Is she well?', "Her feet are sore. It's a wire floor. I've put my jumper in there.", 'ill'],
         ['Could you have her?', 'I live in a caravan. I did measure it.', 'keep']
       ],
       why: "She's waited long enough. She can come today, and the jumper can come with her.",
@@ -809,8 +964,8 @@
       ],
       ask: [
         ['Would you like to keep him?', "I would. I've sold the bike. I just can't keep on doing it.", 'keep'],
-        ['What does he need?', 'Soft food, and a dentist. A very small one.', 'ill'],
         ['Can he wait?', "A few days. I'm getting good at mashing.", 'hold'],
+        ['What does he need?', 'Soft food, and a dentist. A very small one.', 'ill'],
         ['Has he had his jabs?', "Yes, and he's neutered. I did all that first.", 'vet']
       ],
       why: "He'll need a special sort of home, and that might take a while. He's got this one till then.",
@@ -832,15 +987,16 @@
       ch: 4,
       hold: 1,
       fix: 'take',
+      now: 1,
       open: [
         "Her head's gone right over to one side.",
         "The vet says she can get better, but it'll be weeks, and somebody's got to be there. I work nights."
       ],
       ask: [
         ['Has a vet seen her today?', "Yes. She's had her medicine. She just can't be left.", 'ill'],
-        ['Would you like to keep her?', "I'd like her to get better. I've worked out I can't have both.", 'keep'],
+        ["What's she like?", 'She still runs the house. She just does it in circles.', 'Still runs the house'],
         ['Can you manage tonight?', "Tonight, yes. I've rung in sick.", 'hold'],
-        ["What's she like?", 'She still runs the house. She just does it in circles.']
+        ['Would you like to keep her?', "I'd like her to get better. I've worked out I can't have both.", 'keep']
       ],
       why: "It'll be weeks of work, and it's all for one rabbit. That's all right. That's what you do.",
       bun: {
@@ -867,9 +1023,9 @@
         "It's Mum's rabbit. He's eleven. Who's going to want one that's eleven?"
       ],
       ask: [
-        ['Is he well?', "He creaks. The vet calls him a marvel, and he's let it go to his head.", 'ill'],
         ['Could your sister not have him?', 'It was three to one. He abstained.', 'keep'],
         ['Can he wait a week?', "He's very good at waiting. He's had eleven years of my mum getting ready.", 'hold'],
+        ['Is he well?', "He creaks. The vet calls him a marvel, and he's let it go to his head.", 'ill'],
         ['Has he had his jabs?', 'Every year since he was born.', 'vet']
       ],
       why: "You do, for a start. He can come as soon as there's a pen.",
@@ -898,9 +1054,9 @@
       ],
       ask: [
         ['How long have you got?', "Five days. I've already given the kettle away.", 'hold'],
-        ['Are they a pair?', "They weren't. Then everybody else went, and they moved in together.", 'pair'],
         ['Do they need the vet?', "No, that's all done. We did that before anything.", 'vet'],
-        ['What are they like?', "Ordinary. That was always the trouble. They're lovely."]
+        ['Are they a pair?', "They weren't. Then everybody else went, and they moved in together.", 'pair'],
+        ['What are they like?', "Ordinary. That was always the trouble. They're lovely.", 'Ordinary, and lovely']
       ],
       why: "You don't even look at how many pens you've got. Of course you'll have them.",
       bun: {
@@ -1078,6 +1234,7 @@
       {
         o: ["I've found one on the canal path.", "{S} came right up to me, as if we'd got an appointment."],
         f: 'found on the canal path',
+        lost: 1,
         t: [
           '{n} likes to know where the gates are.',
           '{n} has stopped checking the gates. {S} checks the greens.',
@@ -1161,8 +1318,70 @@
           '{n} scratched at the ground, looked under it, and seemed satisfied.',
           "{n} slept in till seven. {S}'s retired."
         ]
+      },
+      /* lost: 1 is somebody who's turned up. Whoever's ringing doesn't know a thing about them, and sometimes there's a family out looking */
+      {
+        o: ["There's a rabbit in my greenhouse.", "I haven't got a rabbit. I've hardly got a greenhouse, now."],
+        f: 'found in a greenhouse, behind the watering can',
+        lost: 1,
+        t: [
+          '{n} likes it warm. {S} sits wherever the sun is, and says nothing.',
+          "It rained all day. {n} watched it, and didn't once ask to go out.",
+          '{n} went out in the drizzle, got wet, and seemed to think it was worth it.'
+        ]
+      },
+      {
+        o: ["A rabbit's just walked into the library.", "{S}'s in Gardening. I've had to close Gardening."],
+        f: 'found in the library, in Gardening',
+        lost: 1,
+        t: [
+          "{n} goes still when it's quiet. {S}'s listening.",
+          'You read {n} the back of the hay bag. {S} stayed to the end.',
+          '{n} turned over a page of your notebook, with {p} teeth.'
+        ]
+      },
+      {
+        o: ["We've got one on the bowling green.", "{S} won't shift, and there's a match at two."],
+        f: 'found on a bowling green, ten minutes before a match',
+        lost: 1,
+        t: [
+          '{n} only sits on the flattest bit.',
+          'Somebody rolled a ball past. {n} watched it all the way.',
+          "{n} nudged the ball back. You've played four times since."
+        ]
+      },
+      {
+        o: [
+          'I opened the garage, and there was a rabbit in it.',
+          "It's been locked since Sunday. I don't know which of us was more surprised."
+        ],
+        f: 'found in a locked garage',
+        lost: 1,
+        t: [
+          '{n} jumps at the sound of a key.',
+          'You dropped your keys, and {n} only looked up.',
+          '{n} meets you at the gate now. {S} knows the sound of your keys.'
+        ]
       }
     ],
+    /* what somebody says about a rabbit they've only just met, in the same order as the questions under q */
+    lost: {
+      keep: [
+        "I'd love to, but {s} isn't mine. And I've got two cats.",
+        "{S} must belong to somebody. I'd only get fond of {h}.",
+        "I want {h} to go home. I just don't know where that is."
+      ],
+      vet: [
+        "I've no idea. We only met this morning.",
+        "{S} hasn't said.",
+        "How would I know? We've only just been introduced."
+      ],
+      ill: [
+        "{S} seems all right. {S}'s eaten my sandwich.",
+        '{S} looks better than I do.',
+        "Not that I can see. {S} won't hold still."
+      ]
+    },
     /* what you ask them: one of each comes up */
     q: {
       hold: ['How long can you manage?', 'Can {s} stay where {s} is for a bit?', 'Can it wait?'],

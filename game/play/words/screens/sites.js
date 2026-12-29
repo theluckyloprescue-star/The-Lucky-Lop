@@ -35,7 +35,6 @@
   yourStyle: 'Your style',
   youHaveAll: 'You have all ',
   youHaveOwn: own => `(you have ${own})`,
-  pickOneThingTo: 'Pick one thing to save for. It goes on the jar by the shed door.',
   paintCostsPounds10: 'Paint costs £10.',
   paintAndTrimmings: 'Paint and trimmings',
   lovelyDayForIt: 'Lovely day for it.',

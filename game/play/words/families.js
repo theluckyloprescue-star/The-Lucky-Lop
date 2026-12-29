@@ -32,6 +32,8 @@
   D.FORM = {
     friend: {
       q: 'Rabbit friend?',
+      rule: "A rabbit needs another rabbit for company. People, cats and guinea pigs are lovely, but they don't count.",
+      rule2: "Two rabbits who are bonded stay together, always. They're all the company they need.",
       g: ['Yes, {f}, a rabbit', 'Yes, one rabbit, {f}', '{f}. Rabbit. Very lonely'],
       b: [
         {
@@ -65,6 +67,9 @@
     },
     neut: {
       q: 'Friend neutered?',
+      rule: 'Both rabbits need to be neutered before they live together. Boys can still be fertile for up to six weeks after.',
+      rule2:
+        "Everybody in the pen needs to be neutered. Ours already are, so all you need to know is whether there's another rabbit.",
       g: ['Yes, last spring', 'Yes, two years ago', 'Boy, done three months ago', 'Girl, spayed in the summer'],
       b: [
         {
@@ -91,6 +96,7 @@
     },
     jabs: {
       q: 'Yearly boosters?',
+      rule: 'Boosters every year, all their lives, whether they live indoors or out.',
       g: ['Yes, every year', "Yes, it's on the calendar", 'Yes, our vet sends a card'],
       b: [
         { t: 'No, they live indoors', w: 'Indoor rabbits need boosters every year too.', f: 'Yes, every year', d: 1 },
@@ -105,6 +111,7 @@
     },
     fox: {
       q: 'Safe from foxes?',
+      rule: "Strong welded mesh, a roof, and a proper lock. Chicken wire's too thin, and a fox can nudge a hook open. Living indoors is fine too.",
       g: [
         'Mesh roof and two locks',
         'Welded mesh, roof, floor, lock',
@@ -135,6 +142,7 @@
     },
     space: {
       q: 'Living space?',
+      rule: 'At least 3m x 2m for two rabbits, all day and night, and never in a conservatory or a greenhouse.',
       g: [
         '3m x 2m, all day and night',
         '4m x 2m run, joined to a shed',
@@ -271,6 +279,7 @@
   /* ---------- families: a new row from chapter 2, and one for special rabbits ---------- */
   D.FORM.why = {
     q: 'Why a rabbit?',
+    rule: "Everybody at home needs to want a rabbit, with an adult in charge. They live for 8 to 12 years, and they're never a surprise.",
     ch: 2,
     g: ['{f} is lonely', "We've got the time, and the room", 'We grew up with rabbits', "We've wanted this for years"],
     b: [

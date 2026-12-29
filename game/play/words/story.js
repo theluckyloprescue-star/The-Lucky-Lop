@@ -11,9 +11,9 @@
       from: 3,
       who: 'brenda',
       title: 'Somebody from number nine',
-      why: 'She saw you carrying hay on your own',
+      why: "She's been watching from her landing",
       say: [
-        "You want to lift that from underneath, love. You'll do your back in.",
+        'Only you, is it? All these rabbits, and only you?',
         "I'm Brenda. I'm at number nine. I've been watching you off my landing for three days, and I can't stand it any longer.",
         'Do you want a hand?'
       ],
@@ -21,19 +21,22 @@
         {
           tone: 'kind',
           you: "Yes, please. I've no idea what I'm doing.",
-          them: ['Nobody has, love. You just have to look busy.', [0, 'She picks up the other end of the bale.']]
+          them: [
+            'Nobody has, love. You just have to look busy.',
+            [0, "She rolls her sleeves up. She's brought her own gloves."]
+          ]
         },
         {
           tone: 'funny',
           you: 'Three days? You could have brought a chair.',
-          them: ["There's a chair on the landing already. And a flask.", 'Right. Where does this go?']
+          them: ["There's a chair on the landing already. And a flask.", 'Right. Where do you want me?']
         },
         {
           tone: 'blunt',
           you: 'I can manage.',
           them: [
             'I can see that.',
-            [0, 'She stands there until you put it down. Then she picks up the other end.'],
+            [0, "She stands there until you've run out of things to say. Then she puts her gloves on."],
             "There. Now we're managing."
           ],
           fx: { mind: { brenda: ['manage', 12] } }
@@ -171,7 +174,7 @@
       opts: [
         {
           tone: 'kind',
-          you: 'She can have the quiet pen.',
+          you: "She can have the quietest pen we've got.",
           small: 'Uses one pen for about 8 days',
           them: [
             "Good. Lots of hay, and don't keep peeping. She'll only feed them for a few minutes a day, and that's normal. People ring me up about it in tears."
@@ -252,7 +255,7 @@
     {
       id: 'biscuit',
       from: 13,
-      free: 1,
+      room: 1,
       homes: 1,
       who: 'walker',
       title: 'Asleep in a wheelbarrow',
@@ -266,14 +269,14 @@
         {
           tone: 'kind',
           you: 'Bring him in. Wheelbarrow and all.',
-          small: 'Biscuit takes one pen',
+          small: 'He goes in quarantine first',
           them: ["I've been calling him Biscuit. He had half of one on him.", [0, "He doesn't wake up until teatime."]],
           fx: 'biscuit'
         },
         {
           tone: 'funny',
           you: 'Do you go out looking for them?',
-          small: 'Biscuit takes one pen',
+          small: 'He goes in quarantine first',
           them: ['No! I just walk about, and there they are. The dogs are as surprised as I am.'],
           fx: 'biscuit'
         }
@@ -1171,7 +1174,7 @@
         {
           tone: 'kind',
           you: 'Of course they can.',
-          small: 'A pair. Needs a pen, or the spare crate',
+          small: 'A pair. Needs the quarantine pen',
           them: ["I should've asked their names. They haven't got any. I never used to give them any."],
           fx: {
             arr: {

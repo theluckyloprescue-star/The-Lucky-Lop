@@ -1,11 +1,12 @@
-/* The gentle hints at the beginning.
-   Change anything between the quote marks. Leave the ${...} parts: the game puts a name or a number there */
+/* The reminders: something you've been shown, but haven't done for a week. Eight words at most, and they never stop the game.
+   Change anything between the quote marks */
 (globalThis.WORDS = globalThis.WORDS || {}).hints = {
-  tapWhereYouWant: 'Tap where you want to go, or drag to walk.',
-  clickWhereYouWant: 'Click where you want to go, or use the arrow keys.',
-  pressTheButtonFor: 'Press the button for each job. Hold it to keep going.',
-  heartsAreTrustSit: 'Hearts are trust. Sit with them to earn more.',
-  theMugIsYour: 'The mug is your energy. Sit down for a bit.',
-  thisIsYourList: "This is your list. Tap a line, and you'll walk there.",
-  lockUpWhenYou: "Lock up when you're ready. The key is by the desk."
+  sitWithSomebody: 'Spend time together, and earn more hearts.',
+  theMugIsLow: "Your mug's nearly empty. Have a sit down.",
+  lockUpWhenYou: "All done. Lock up whenever you're ready.",
+  theFlagIsUp: "The flag's up. Somebody's left you something.",
+  theShelvesAreLow: 'The shelves are low. Order on the computer.',
+  holdTheButton: 'Hold the button down to do the lot.',
+  tapALine: "Tap a line, and you'll walk there.",
+  sitOnTheBench: 'When things are quiet, you can sit on the bench to kill time.'
 };

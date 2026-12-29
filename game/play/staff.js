@@ -10,7 +10,7 @@
     G = () => M.g;
   const id = k => 'h_' + k;
   const pick = a => a[(random() * a.length) | 0],
-    pens = g => g.pens.filter(p => p.id !== 'ivy' && p.id !== 'Q' && S.inPen(g, p).length);
+    pens = g => g.pens.filter(p => p.id !== 'ivy' && !S.isQuar(p.id) && S.inPen(g, p).length);
   /* the places somebody goes while doing a job: x, y, which way they face, what they do, for how long */
   const places = (g, h) => {
     const nth = max(0, g.help.indexOf(h)),
@@ -25,7 +25,7 @@
     if (h.duty === 'eyes') return l.length ? l.map(p => at(p, 'sit', 5)) : [[o.sign[0] + 34, o.sign[1], 'd', '', 5]];
     if (h.duty === 'sit') {
       const r = g.rab
-          .filter(r => !r.kits && !S.away(r) && r.pen !== 'Q' && r.pen !== 'X')
+          .filter(r => !r.kits && !S.away(r) && !r.q && !S.isQuar(r.pen) && r.pen !== 'X')
           .sort((a, b) => a.hearts - b.hearts)[0],
         p = r && S.pen(g, r.pen);
       return p ? [at(p, 'sit', 16)] : [[o.bench[0] - 34, o.bench[1] + 2, 'd', '', 9]];

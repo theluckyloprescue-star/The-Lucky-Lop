@@ -10,7 +10,6 @@
   afterADay: 'after a day',
   oneForEveryRabbit: 'One for every rabbit who went home. The children who come to visit paint them.',
   putItBack: 'Put it back',
-  thenAndNow: 'Then and now',
   aNewColour: 'A new colour',
   howItIsNow: 'How it is now',
   thatWillDo: "That'll do",

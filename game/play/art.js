@@ -248,7 +248,8 @@ const LL = (() => {
   };
   const INK = '#2a2136';
 
-  /* pose: side | front | back | loaf | flop | hop1 | hop2 | eat ; s = scale ; t = animation phase */
+  /* pose: side | front | back | loaf | flop | stand | wash | scratch | hop1 | hop2 | eat ; s = scale ; o = the small changes that make it move:
+     wink shuts one eye halfway (from the front), and paw lifts a front foot by that much (from the side) */
   function rabbit(coat, pose = 'side', s = 1, o = {}) {
     const c = typeof coat === 'string' ? COATS[coat] : coat,
       r = n => R[c[n]] || R.white,
@@ -467,6 +468,7 @@ const LL = (() => {
       else muzzle(-13.2 + hy);
       if (c.big && big) ring(4.5 * hw, -18.2 + hy);
       eyeAt(-4.5 * hw, -18.2 + hy, 0.5, null);
+      if (o.wink) o = { ...o, eyes: 'half' };
       eyeAt(4.5 * hw, -18.2 + hy, -0.5, c.eye2);
       nose(0, -14.8 + hy);
       whisk(-3.4 * hw, -13.2 + hy, -1);
@@ -627,8 +629,10 @@ const LL = (() => {
     } else {
       const h1 = pose === 'hop1',
         h2 = pose === 'hop2',
+        itch = pose === 'scratch',
+        paw = o.paw || 0,
         lift = h1 ? -5 : h2 ? -1.5 : 0,
-        hy = lift - br + (o.nod || 0),
+        hy = lift - br + (o.nod || 0) + (itch ? 1.6 + (o.dip || 0) * 0.5 : 0),
         sx = h1 ? 2.5 : 0;
       p.soft([E(-13.5 * bw - sx, -6.4 + lift, 3, 3)], R.cream, fo({ fur: 2.6, depth: 3 * S }));
       if (h1) p.soft([E(-14, -3 + lift * 0.2, 5, 1.8, -0.5)], r('feet'), fo({ depth: 3 * S, fur: 0 }));
@@ -650,8 +654,17 @@ const LL = (() => {
           0.7
         );
       else {
-        p.part(t => t.soft([E(-4, -1.6, 6.2, 1.9)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, 0.7);
-        p.part(t => t.soft([E(8, -1.7, 3.6, 1.9)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, 0.7);
+        if (!itch) p.part(t => t.soft([E(-4, -1.6, 6.2, 1.9)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, 0.7);
+        p.part(
+          t =>
+            t.soft(
+              [E(8 + paw * 0.4, -1.7 - paw, 3.6 - paw * 0.2, 1.9, paw * 0.16)],
+              r('feet'),
+              fo({ depth: 3 * S, fur: 0 })
+            ),
+          line,
+          0.7
+        );
       }
       if (c.ear === 'up' || c.ear === 'half') {
         up(6.2, -25 + hy, h1 ? -0.8 : -0.32, 7, 0, 1);
@@ -688,6 +701,21 @@ const LL = (() => {
           h1 ? -0.9 : -0.12 - (o.sway || 0),
           7 + hang * 1.5
         );
+      if (itch) {
+        /* a back foot, right up behind the ear */
+        const q = o.dip || 0;
+        p.part(
+          t =>
+            t.soft(
+              [E(-1.6 + q * 0.5, -10.6 - q * 0.4, 5.4, 2.5, -0.72), E(3.4 + q, -15.4 - q, 3.5, 1.8, -0.5)],
+              r('feet'),
+              fo({ depth: 3 * S, fur: 0 })
+            ),
+          line,
+          0.8
+        );
+        if (!o.eyes) o = { ...o, eyes: 'happy' };
+      }
       eyeAt(11.4, -16.2 + hy);
       profile(17 + hang * 0.7, -14.2 + hy);
     }

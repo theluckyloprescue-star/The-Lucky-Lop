@@ -36,7 +36,7 @@
   S.optNo = (g, b, i, deep) => {
     const o = b.opts[i];
     if (o.when && !o.when(g, S, S.whom(g))) return WORDS.talk.notNow;
-    if (o[2] && o[2].guest && !S.room1(g)) return WORDS.life.thereIsNowhereTo;
+    if (o[2] && o[2].guest && S.newNo(g)) return S.newNo(g);
     if (o[2] && o[2].board && !S.freePens(g).length) return WORDS.life.thereIsNowhereTo;
     return optNo(g, b, i, deep);
   };
@@ -148,7 +148,7 @@
     full: g => !S.freePens(g).length,
     hay: g => S.daysLeft(g, 'hay') < 3 && !S.coming(g, 'hay'),
     stall: g => !!g.plan && g.plan.day === g.day + 1 && g.plan.k !== 'night',
-    noshade: g => S.season(g.day) === 1 && g.pens.some(p => p.id.length === 1 && p.id !== 'Q' && !S.cooled(g, p)),
+    noshade: g => S.season(g.day) === 1 && g.pens.some(p => p.id.length === 1 && !S.isQuar(p.id) && !S.cooled(g, p)),
     pair: g => g.rab.some(r => r.pair && !S.away(r)),
     rota: g => !!g.beats.rota,
     jar: g => !!g.save,
@@ -164,11 +164,13 @@
     funny: g => g.known === 'funny',
     strict: g => g.known === 'strict'
   };
+  /* some of them are about one rabbit in particular */
+  S.ABOUT = {};
   const line = (g, x) => {
     const o = typeof x === 'string' ? { t: x } : x,
       t = [].concat(o.t),
       w = o.now || o.if;
-    return { id: S.mark(t.join()), t, a: o.a, now: !!o.now, ok: !w || S.NOW[w](g) };
+    return { id: S.mark(t.join()), t, a: o.a, now: !!o.now, ok: !w || S.NOW[w](g), r: S.ABOUT[w] && S.ABOUT[w](g) };
   };
   /* past = 1 when they are only on their way past, and not here to work. bare = 1 for one line to put on a page, with
      nothing to answer and nothing that is only true in the yard */
@@ -200,7 +202,10 @@
       gone = S.goneLately(g),
       ill = here.find(r => r.ill && r.ill.vet),
       names = t =>
-        S.say(t.replace('{gone}', gone ? gone.name : '').replace('{ill}', ill ? ill.name : ''), r || { name: '' });
+        S.say(
+          t.replace('{gone}', gone ? gone.name : '').replace('{ill}', ill ? ill.name : ''),
+          x.r || r || { name: '' }
+        );
     h[x.id] = low + 1;
     h.last = x.id;
     return { t: x.t.map(names), a: x.a };
@@ -217,14 +222,12 @@
 
   /* ---------- a rabbit somebody has brought with them. It is the same rabbit every time you see them ---------- */
   S.guest = (g, k) => (k ? g.guests[k] || (g.guests[k] = S.make(g, { ...D.GUESTS[k], ill: null })) : null);
-  /* room for one more, even if it is only the spare crate */
-  S.room1 = g => S.freePens(g).length > 0 || S.canCrate(g);
   S.guestIn = (g, k, how) => {
     const r = S.guest(g, k);
     delete g.guests[k];
     Object.assign(r, { day: g.day, in: g.day, from: how.from, hearts: how.hearts, well: how.well, handed: 1 });
     if (g.ch > 1) S.sicken(g, r, 'fear');
-    return S.arrive(g, [r]);
+    return S.newcomer(g, [r]);
   };
 
   /* what an answer does, on top of the money, the time and the rest of it in life.js */

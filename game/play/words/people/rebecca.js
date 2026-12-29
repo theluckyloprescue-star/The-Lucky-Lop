@@ -52,7 +52,7 @@
     { now: 'gone', t: "{gone} went home? Good. That's one less thing to think about in the bath." },
     { now: 'ill', t: "{ill} is doing all right, you know. I wouldn't say so if it wasn't true. I'm not that nice." },
     {
-      now: 'fresh',
+      now: 'unseen',
       t: "You've got a new one. Keep them away from the others until I've had a look. I know you know. It's a habit."
     },
     { now: 'tired', t: "You look worse than my last patient, and he's a whippet." },

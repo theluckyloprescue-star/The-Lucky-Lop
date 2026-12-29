@@ -39,7 +39,7 @@
   S.plotPart = (g, r) => {
     const k = S.plotKey(g, r),
       P = D.PLOTS[k];
-    if (!P || S.away(r) || S.isOut(g, r) || !r.pen || r.pen === 'Q' || g.opening < 9 || g.day < 2) return -1;
+    if (!P || S.away(r) || S.isOut(g, r) || !r.pen || S.isQuar(r.pen) || r.q || g.opening < 9 || g.day < 2) return -1;
     if (r.ill || (r.sign && r.sign.seen)) return -1;
     const q = r.plot || { i: 0, day: Math.max(r.day || 0, r.in || 0) || g.day, ans: {} },
       n = P.parts.length;
@@ -65,7 +65,7 @@
   };
   /* is there something to see in this run? Only once the jobs there are done */
   S.plotIn = (g, p) => {
-    if (!p || p.id === 'Q' || p.id === 'ivy' || S.jobs(g, p).length) return null;
+    if (!p || S.isQuar(p.id) || p.id === 'ivy' || S.jobs(g, p).length) return null;
     return S.plotToday(g).find(x => x.r.pen === p.id) || null;
   };
 

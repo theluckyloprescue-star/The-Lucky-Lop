@@ -100,4 +100,50 @@
     carpark: "I've changed you in my phone. You're Rabbit Shed, brackets, nice."
   };
   D.TIRED.femi = "I got up at six today. Six. That's a lie-in. Something's wrong.";
+
+  /* looking through the scrapbook with you, of an evening. One of each at most in an evening, and the next one along the next time.
+     sit: as you both sit down. mine: the week they first came. before: a week before that. home: a week when somebody they knew went home.
+     rab: a page about somebody they knew. never: one who went home before they came. here: one who's still here. back: a week when somebody came back.
+     gift, gifts: the presents page, if they gave you something and if they didn't. own: a week with your own words on it. seen: the things you noticed.
+     first: your photo on page one. yard: the yard as it was, before {x} was there. week: any other week. bye: when you shut the book */
+  D.LOOKING.femi = {
+    sit: [
+      "Pass it here. I've washed the dog off. Most of the dog.",
+      "I ought to be in bed. I'm up at five. Go on, one more look.",
+      'The dogs are outside, with their noses under the door. Take no notice.'
+    ],
+    mine: ["That's me! Ten to six in the morning. You looked at me as if I'd come to read the meter."],
+    found: ['Nutmeg! I found her, you know. In a car park, sat there like she was waiting for a lift.'],
+    home: [
+      '{n}! I always came in smelling of dog, and {s} never once held it against me.',
+      "I'd have had {n} myself. I'd have needed a bigger house, and different dogs.",
+      "I drove home with the radio off when {n} went. That's how I knew.",
+      'I bet nobody gets {n} up at five now. Good for {h}.'
+    ],
+    rab: [
+      "That's {h} all over. One eye on you, and one on the hay.",
+      'I told Gravy all about {n}. He had to go and lie down.'
+    ],
+    here: ['Is that {n}? {S} walked past me this morning as if I was a gatepost.'],
+    back: ['I remember that. Nobody said much, did they? We just got {p} bed ready.'],
+    gift: ["Hey, that's mine! I mean, it's yours. I mean, I gave you it."],
+    gifts: ['All I ever get given is sticks.'],
+    own: ['You should write a book. Oh. This is a book.'],
+    seen: ["I'm out there at five every day, and I've never seen that. What time are you up?"],
+    first: ["Which one's your passport photo? Please say it's that one."],
+    yard: [
+      "That's before {x}. I'd forgotten you could see right across.",
+      "I've walked round the outside of that so many times, I'm surprised there isn't a groove.",
+      'It looked big then. How did it look big?'
+    ],
+    week: [
+      'That was the week Duke ate my glove. No, the other Duke.',
+      "I was up at five every day that week. I'm always up at five. Carry on."
+    ],
+    bye: [
+      "Right, that's me. I'm up in seven hours. Six. I'm up in six hours.",
+      "That's done me good. I'm going to go and tell the dogs.",
+      "I'll go out quietly. The dogs won't, so sorry in advance."
+    ]
+  };
 })(globalThis.LD);

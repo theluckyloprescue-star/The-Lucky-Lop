@@ -53,7 +53,7 @@
   /* one of yours who likes people */
   const friendly = g =>
     g.rab
-      .filter(r => !r.away && !r.kits && !r.ill && !r.pair && r.pen && r.pen.length === 1 && r.hearts >= 1)
+      .filter(r => !r.away && !r.q && !r.kits && !r.ill && !r.pair && r.pen && r.pen.length === 1 && r.hearts >= 1)
       .sort((a, b) => b.hearts - a.hearts)[0];
 
   D.TWISTS.push(
@@ -172,7 +172,7 @@
         {
           tone: 'kind',
           you: "You brought him here. That's the bit that counts.",
-          small: 'Needs a pen, or the spare crate',
+          small: 'Needs the quarantine pen',
           them: [
             "Can I come and see him? When he's stopped being cross with me?",
             [0, 'She comes every Sunday. He keeps his back to her for the first two.']
@@ -186,7 +186,7 @@
         {
           tone: 'funny',
           you: 'Did he catch the bouquet?',
-          small: 'Needs a pen, or the spare crate',
+          small: 'Needs the quarantine pen',
           them: ['He ducked.', [0, "She laughs. It's the first time she has since she got here."]],
           fx: {
             guest: { from: 'bought for one afternoon, for some wedding photos', hearts: 0.4, well: 55 },
@@ -197,7 +197,7 @@
         {
           tone: 'blunt',
           you: "I'm not the one you should be saying sorry to.",
-          small: 'Needs a pen, or the spare crate',
+          small: 'Needs the quarantine pen',
           them: ['No.', [0, 'She bends down and says it to the carrier. You leave them to it for a minute.']],
           fx: { guest: { from: 'bought for one afternoon, for some wedding photos', hearts: 0.6, well: 55 } }
         },
@@ -446,7 +446,7 @@
         },
         {
           you: "Of course I can. Let's find him a pen.",
-          small: 'Needs a pen, or the spare crate',
+          small: 'Needs the quarantine pen',
           them: [
             'Can I come and see him? I can come every day. I can come twice on Saturdays.',
             [0, 'He goes home with his coat undone. He keeps looking inside it.']
@@ -495,7 +495,7 @@
         },
         {
           you: 'Come in, both of you.',
-          small: 'Needs a pen, or the spare crate',
+          small: 'Needs the quarantine pen',
           them: [
             [0, "He sorts out the pen himself. He won't be helped with the blanket."],
             "I'll come on Saturday, then. That's tomorrow."
@@ -620,7 +620,7 @@
         {
           tone: 'kind',
           you: "Ring him. Tell him I'll have Fluffy.",
-          small: 'Needs a pen, or the spare crate',
+          small: 'Needs the quarantine pen',
           them: ["I already did, love. He's in the lane."],
           fx: {
             guest: { from: 'advertised online as "Free to good home. Bites."', hearts: 0.2, well: 60 },

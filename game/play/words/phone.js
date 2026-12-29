@@ -40,7 +40,7 @@
 
   /* a rabbit who is here today, and one who has been in a home of their own for a while */
   const here = (g, S) => {
-      const l = g.rab.filter(r => !S.away(r) && !r.kits);
+      const l = g.rab.filter(r => !S.away(r) && !r.kits && !r.q);
       return l.length ? l[(g.day * 7) % l.length] : null;
     },
     home = (g, S) => {

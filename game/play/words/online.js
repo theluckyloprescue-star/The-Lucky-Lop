@@ -7,6 +7,72 @@
     binky: ["{n} did a binky. That's pure joy.", '{n} is trying to escape.', '{n} has fleas, we think.'],
     ivy: ["Ivy, resting. She'd like you to go away.", "Ivy's sad and needs a cuddle.", 'Pick Ivy up! She loves it!']
   };
+  /* what people write under your photo. Under each post come three, one the same day and the rest later.
+     who: one of the people below, or a number for one of D.USERS. ivy: only things about the picture, never about her */
+  D.COMMENTS = {
+    flop: [
+      ['gary', 'is it broken'],
+      ['ode', 'I looked just the same after lunch.'],
+      ['fern', 'FLOP!! flop flop flop'],
+      ['chen', 'That is a rabbit with nothing on the calendar.'],
+      ['bell', 'Mine did that on my good coat. I wore a different coat.'],
+      ['busman', "Best thing I've seen all shift."],
+      ['smith', "Mine's asleep behind the television. I've stopped asking."],
+      [1, 'The first time mine did this I nearly rang the vet.'],
+      [3, "You know you're doing it right when they fall over."]
+    ],
+    binky: [
+      ['gary', 'how high was that'],
+      ['fern', "I've watched this so many times. it's a photo"],
+      ['lund', 'Did they land all right?'],
+      ['twelve', 'Very good. Number 12 enjoyed that.'],
+      ['bell', "I'd do that if my back let me."],
+      ['smith', 'My two do it at six in the morning. On me.'],
+      [0, 'Ten out of ten. Lovely twist.'],
+      [5, 'Somebody got new hay.'],
+      [6, "Showed this to everybody at work. They've asked me to stop."]
+    ],
+    friends: [
+      ['ode', 'Oh, look at the pair of them.'],
+      ['gary', 'which one is which'],
+      ['fern', 'stop it im at work and now im crying'],
+      ['lund', 'I hope they are sharing the hay fairly.'],
+      ['busman', "Saw this at the lights. I've been hooted at."],
+      ['smith', "Mine took a month to stop sulking. It's worth it."],
+      [1, 'Two is always better than one. Well done, you.'],
+      [7, 'They look like an old married couple already.']
+    ],
+    better: [
+      ['ode', "Good. I'd been wondering about {n}."],
+      ['fern', 'YES {n}!!'],
+      ['gary', 'nice one {n}'],
+      ['chen', "That's the best thing on here today. The rest was parking."],
+      ['bell', "I put a fiver in for that one. Best fiver I've spent."],
+      ['twelve', 'All of us at number 12 are pleased. There is only me.'],
+      [2, "I don't usually comment. Well done."],
+      [6, 'Give {n} some coriander from me.']
+    ],
+    ivy: [
+      ['gary', 'good photo'],
+      ['ode', 'What a lovely picture.'],
+      ['fern', 'new wallpaper!!'],
+      ['chen', 'I have shown this to my sister. She wants to know what camera it is.'],
+      ['busman', "That's cheered up the number 52."],
+      ['smith', "I've saved this one."],
+      [0, 'More of these, please.'],
+      [4, 'Is that the good rug?']
+    ],
+    wrong: [
+      ['chen', "I don't think that's right, is it?"],
+      ['smith', 'Oh dear. Have you had a long day?'],
+      ['lund', 'I have read a book about this. It said the opposite.'],
+      ['gary', 'lol'],
+      ['bell', "I'm no expert, but I think you're supposed to be."],
+      [2, 'And you run a rabbit rescue.'],
+      [4, 'No.'],
+      [7, "I've sent you a link to your own website."]
+    ]
+  };
   D.USERS = [
     'hay_for_days',
     'bunmum_leeds',

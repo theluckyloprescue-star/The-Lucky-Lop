@@ -2,7 +2,7 @@
 (root => {
   const D = (root.LD = {});
   /* raise this for every version that goes out, with package.json and android/app/build.gradle */
-  D.VERSION = '0.12.1';
+  D.VERSION = '0.20.0';
   D.SEASONS = ['spring', 'summer', 'autumn', 'winter'];
   D.WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -13,14 +13,18 @@
     litter: { n: 'Paper litter', one: 'sack', price: 8, lasts: 40, pic: 'litter' },
     greens: { n: 'Greens box', one: 'box', price: 7, lasts: 20, pic: 'greens' }
   };
-  D.AISLES = ['Homes', 'Fundraising', 'Garden', 'Cooling', 'Yard'];
+  D.AISLES = ['Homes', 'Fundraising', 'Garden', 'Weather', 'Yard'];
 
   /* ---------- people ---------- */
   const SK = {
     a: ['#8f5645', '#c98766', '#efb68d', '#ffd8b4', '#ffe9d2'],
     b: ['#5a3226', '#8a5238', '#b87650', '#d79a70', '#efc09a'],
     c: ['#2f1a18', '#4f2d25', '#734535', '#965f49', '#b98066'],
-    d: ['#7a4a35', '#b0765a', '#dba27c', '#f3c7a2', '#ffe0c4']
+    d: ['#7a4a35', '#b0765a', '#dba27c', '#f3c7a2', '#ffe0c4'],
+    e: ['#9a5f58', '#d4978a', '#f6c9b4', '#ffe4d4', '#fff2e9'],
+    f: ['#6a4a2c', '#a07548', '#cda06c', '#e6c293', '#f7dfb9'],
+    g: ['#43241c', '#6d3f2d', '#95593e', '#b87a58', '#d9a280'],
+    h: ['#1f1113', '#37201d', '#543228', '#74493a', '#966555']
   };
   const HR = {
     brown: ['#2e1a1c', '#54302a', '#7d4a34', '#a86c46', '#cf9660'],
@@ -29,7 +33,12 @@
     black: ['#17131d', '#2a2430', '#453c49', '#655a66', '#8c808a'],
     blonde: ['#8a5a2a', '#b98336', '#e0ad4e', '#f3cf7c', '#fff0b8'],
     pink: ['#7a2b52', '#a94573', '#d96a98', '#f39abb', '#ffcadd'],
-    blue: ['#21365f', '#33568a', '#4d7fb8', '#7eabd8', '#b7d6ee']
+    blue: ['#21365f', '#33568a', '#4d7fb8', '#7eabd8', '#b7d6ee'],
+    auburn: ['#3a1518', '#662424', '#93382e', '#b85a40', '#dc8a63'],
+    white: ['#8d93a8', '#b7bccb', '#dcdfe8', '#f3f4f8', '#ffffff'],
+    green: ['#1c4a3c', '#2c7054', '#46996c', '#7cc48d', '#b8e4b4'],
+    purple: ['#3a2458', '#5a3b85', '#8159b0', '#a986d2', '#d2bbec'],
+    teal: ['#0f474e', '#1c6d73', '#2f9698', '#66bfba', '#a9e0d6']
   };
   const TP = {
     navy: ['#141a33', '#1f2a4d', '#2f3e6b', '#4a5c8d', '#6f82ad'],
@@ -79,6 +88,8 @@
   /* when somebody might drop by, their own small story, and what two people say to each other: words/together.js */
   D.PASS = {};
   D.TALE = {};
+  /* what they say when you look through the scrapbook together */
+  D.LOOKING = {};
   D.PAIRS = [];
   D.GUESTS = {};
   /* people who only ring for a word: words/phone.js */
@@ -99,9 +110,14 @@ if (typeof module !== 'undefined') {
     'stall',
     'online',
     'handbook',
+    'help',
     'places',
     'money',
     'gifts',
+    'wardrobe',
+    'presents',
+    'called',
+    'scrapbook',
     'people/ivy',
     'people/ivy-visits',
     'people/brenda',
@@ -115,10 +131,21 @@ if (typeof module !== 'undefined') {
     'people/maureen',
     'people/oddy',
     'people/rebecca',
+    'people/denise',
     'together',
     'people/paul',
+    'newcomers',
+    'phrasebook',
     'visitors',
     'phone',
+    'asking',
+    'post',
+    'remind',
+    'screens/asking',
+    'screens/thump',
+    'screens/cards',
+    'screens/post',
+    'screens/remind',
     'screens/away',
     'screens/care',
     'screens/close',
@@ -127,6 +154,7 @@ if (typeof module !== 'undefined') {
     'screens/days',
     'screens/folk',
     'screens/grow',
+    'screens/help',
     'screens/her',
     'screens/hers',
     'screens/hints',
@@ -137,9 +165,11 @@ if (typeof module !== 'undefined') {
     'screens/main',
     'screens/make',
     'screens/moments',
+    'screens/newcomers',
     'screens/notice',
     'screens/opening',
     'screens/out',
+    'screens/demo',
     'screens/panels',
     'screens/plots',
     'screens/places',
@@ -159,7 +189,8 @@ if (typeof module !== 'undefined') {
     'screens/ui',
     'screens/visits',
     'screens/wild',
-    'screens/yard'
+    'screens/yard',
+    'screens/you'
   ])
     require('../words/' + f + '.js');
   module.exports = globalThis.LD;

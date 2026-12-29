@@ -1,8 +1,20 @@
 /* Things left at the gate, and the notes that come with them.
    Change anything between the quote marks. {n} is the rabbit's name, {s} she or he, {S} the same with a capital, {h} her or him, {p} her or his, {P} the same with a capital */
 (D => {
+  /* ---------- the collection tins: whose counter each one's on, and what else gets put in them ---------- */
+  D.TINS = ['the farm shop', 'the village shop', 'the chip shop', 'the pub'];
+  D.TINTOO = [
+    'a button',
+    'a washer',
+    'a mint, still wrapped',
+    'half a bus ticket',
+    'a coin with a fish on it',
+    'a very small key',
+    'a note that says good luck',
+    'a raffle ticket, for a raffle in the spring'
+  ];
   /* ---------- the box at the gate ----------
-     t what it is, s goes in the store, cash, box things to sell, well comfort for everybody, you a lift for you, ivy something of hers, ty the right thing to write back */
+     t what it is, s goes in the store, cash, well comfort for everybody, you a lift for you, ivy something of hers, ty the right thing to write back */
   D.LEFT = [
     {
       k: 'hay',
@@ -84,30 +96,6 @@
       pic: 'box',
       well: 3,
       ty: "Thank you for the boxes. They've all been moved into."
-    },
-    {
-      k: 'sale',
-      w: 16,
-      t: 'a box of things to sell',
-      pic: 'box',
-      box: 2,
-      ty: 'Thank you for the things to sell. The teapot has already found a home.'
-    },
-    {
-      k: 'sale',
-      w: 12,
-      t: 'a carrier bag of books and mugs',
-      pic: 'box',
-      box: 2,
-      ty: 'Thank you for the books. We only meant to read the one.'
-    },
-    {
-      k: 'sale',
-      w: 8,
-      t: 'a lamp, a clock and a duck',
-      pic: 'box',
-      box: 3,
-      ty: 'Thank you for the lamp, the clock and the duck. Mostly the duck.'
     },
     {
       k: 'cash',
@@ -210,11 +198,10 @@
     greens: ['Greens', 'greens'],
     litter: ['Litter', 'litter'],
     pellets: ['Pellets', 'bag'],
-    soft: ['Towels and boxes', 'box'],
-    sale: ['Things to sell', 'coin']
+    soft: ['Towels and boxes', 'box']
   };
 
-  /* ---------- thank-you notes: always to somebody who gave something, about what they gave ---------- */
+  /* ---------- thank-you cards: always to somebody who gave something, about what they gave ---------- */
   D.GAVE = {
     appeal: [
       ['£10 for the appeal', 'Thank you for the £10. It went exactly where we said it would.'],

@@ -226,7 +226,7 @@
     if (k === 'fear') r.hearts = Math.min(r.hearts, 0.4);
   };
   S.illRate = (g, r) =>
-    (r.pen === 'Q' ? 1.25 * (has(g, 'quietroom') ? 1.33 : 1) : 1) *
+    (S.isQuar(r.pen) ? 1.25 * (has(g, 'quietroom') ? 1.33 : 1) : 1) *
     (g.vet.at === 'town' ? 1.33 : 1) *
     (has(g, 'care') ? 2 : 1) *
     (g.noPellets ? 0.75 : 1); /* a poorly rabbit needs its pellets to build up again */
@@ -278,7 +278,7 @@
   S.vetMul = g =>
     (g.vet.at === 'town' ? 1.1 : 1) *
     Math.pow(0.9, perk(g, 'vet')) *
-    (g.mode === 'gentle' ? 0.85 : 1) *
+    S.way(g).vet *
     (S.vetLv(g) >= 5 ? 0.8 : S.vetLv(g) >= 3 ? 0.9 : 1);
   S.vetTime = (g, r) => {
     if (r && S.away(r)) return 15;
@@ -287,7 +287,12 @@
       ? D.DUTY.drive.lv[S.helpLv(h)]
       : Math.round((!g.beats.vetpick ? 130 : g.vet.at === 'town' ? 160 : 80) * (has(g, 'van') ? 0.5 : 1));
   };
-  /* one trip, one job: either treat what is wrong, or do the jabs and neutering. Partners always go together */
+  const JABS = (S.JABS = 70),
+    NEUT = (S.NEUT = 118);
+  /* what a new rabbit costs at the vet, before anything's wrong with them. LOOK is Rebecca's first look, in newcomers.js */
+  S.vetNew = g => Math.round((S.LOOK + JABS + NEUT) * S.vetMul(g));
+  /* one trip, one job: either treat what is wrong, or do the jabs and neutering. Partners always go together.
+     Somebody who's only just come has a first look instead, in newcomers.js */
   S.vetJob = (g, r) => {
     const l = both(g, r),
       sick = l.filter(x => x.ill && !x.ill.vet),
@@ -298,7 +303,7 @@
           ill: null,
           first: g.beats.vet1 ? 0 : 1,
           c: Math.round(
-            l.reduce((n, x) => n + (x.jabs ? 0 : 70) + (x.neut ? 0 : 118), 0) * m * (g.beats.vet1 ? 1 : 0.5)
+            l.reduce((n, x) => n + (x.jabs ? 0 : JABS) + (x.neut ? 0 : NEUT), 0) * m * (g.beats.vet1 ? 1 : 0.5)
           )
         };
   };
@@ -454,13 +459,21 @@
       sy = t => S.say(t, r),
       hk = x.h < 1 ? 0 : x.h < 5 ? 1 : 2,
       fix = x.help ? 'help' : x.h < 5 ? 'take' : 'list';
-    const ask = [
-      ['hold', G.hold[hk]],
-      ['keep', G.keep[x.help ? 1 : 0]],
-      ['ill', G.ill[x.ill] || G.ill[0]],
-      ['vet', G.vet[x.vet]]
-    ].map(([k, l]) => [sy(at(G.q[k], x.v)), sy(at(l, x.v)), k]);
-    for (let i = 0; i < x.s; i++) ask.push(ask.shift());
+    /* in twos, like the ones written by hand: the second only comes up once you've asked the first */
+    const lost = O.lost ? G.lost : {},
+      says = {
+        hold: G.hold[hk],
+        keep: (!x.help && lost.keep) || G.keep[x.help ? 1 : 0],
+        ill: (!x.ill && lost.ill) || G.ill[x.ill] || G.ill[0],
+        vet: lost.vet || G.vet[x.vet]
+      },
+      home = x.s > 1 ? ['hold', 'keep'] : ['keep', 'hold'],
+      well = ['ill', 'vet'],
+      ask = (x.s % 2 ? [...well, ...home] : [...home, ...well]).map(k => [
+        sy(at(G.q[k], x.v)),
+        sy(at(says[k], x.v)),
+        k
+      ]);
     return {
       open: O.o.map(sy),
       ask,
@@ -518,19 +531,35 @@
     if (tag === 'keep')
       return S.needOf(g, c) === 'help'
         ? { t: WORDS.life.wantsToKeepThe, good: 1 }
-        : { t: WORDS.life.cannotKeepTheRabbit };
+        : { t: B.pair ? WORDS.life.cannotKeepThem : WORDS.life.cannotKeepTheRabbit };
     if (tag === 'pair') return { t: WORDS.life.twoRabbitsOnePen };
     if (tag === 'ill')
-      return B.ill && g.ch > 1
-        ? { t: D.ILL[B.ill].n + (D.ILL[B.ill].vet ? ', £' + Math.round(D.ILL[B.ill].vet * S.vetMul(g)) : ''), bad: 1 }
+      return B.ill && g.ch > 1 && D.TOLD[B.ill]
+        ? { t: S.say(D.TOLD[B.ill], { name: '', sex: B.sex }), bad: 1 }
         : B.old
           ? { t: WORDS.life.oldAndWillAlways, bad: 1 }
           : { t: WORDS.life.seemsWell };
     if (tag === 'vet') {
-      const v = Math.round(((B.jabs ? 0 : 70) + (B.neut ? 0 : 118)) * (B.pair ? 2 : 1) * S.vetMul(g));
-      return v ? { t: WORDS.life.needsTheVetPounds + v, bad: 1 } : { t: WORDS.life.vetWorkAllDone, good: 1 };
+      const v = (B.jabs ? 0 : JABS) + (B.neut ? 0 : NEUT);
+      return v
+        ? { t: WORDS.life.needsTheVetPounds + Math.round((S.LOOK + v) * (B.pair ? 2 : 1) * S.vetMul(g)), bad: 1 }
+        : { t: WORDS.life.vetWorkAllDone, good: 1 };
     }
     return null;
+  };
+  /* what goes in your notes when they've answered. Either the call has its own words for it, or it's one of the facts above */
+  S.callNote = (g, c, q) => {
+    const f = /^(hold|keep|ill|vet|pair)$/.test(q[2]) ? S.callFact(g, c, q[2]) : null;
+    return f ? (q[3] ? { ...f, t: q[3] } : f) : q[2] ? { t: q[2] } : null;
+  };
+  /* what you could ask next: one from each half of the list, so there are never more than two. A kind word comes first, if there is one */
+  S.callNext = (d, asked) => {
+    const n = d.ask.length,
+      half = n >> 1,
+      l = Array.from({ length: n }, (_, i) => i);
+    return [[...(d.kind ? ['kind'] : []), ...l.slice(0, half)], l.slice(half)]
+      .map(x => x.find(i => !asked.has(i)))
+      .filter(i => i !== undefined);
   };
   S.again = (g, c, gone) => {
     const n = (c.again || 0) + 1;
@@ -540,23 +569,23 @@
   S.callDo = (g, c, ans) => {
     const d = S.callOf(c),
       right = S.needOf(g, c),
-      free = S.freePens(g),
+      /* somewhere for them to be quiet for a few days. There's only the one */
+      free = S.newPen(g),
       hold = S.holdOf(g, c),
       r = { ans },
       no = (n, why) => {
         trust(g, -n, why);
         g.today.wrong++;
       };
-    if ((ans === 'take' && !free.length && !S.canCrate(g)) || (ans === 'refer' && g.fav < 1)) return { no: 1 };
+    if ((ans === 'take' && !free) || (ans === 'refer' && g.fav < 1)) return { no: 1 };
     g.stats.calls++;
     g.call = null;
     g.voice = g.voice.filter(v => v !== c && v.id !== c.id);
     if (ans === 'take') {
-      const pen = free.length ? free[0].id : 'X';
+      const pen = free.id;
       g.booked.push({ pen });
       S.tick(g, 12);
       r.at = Math.min(1140, Math.max(g.min + 60, 660));
-      r.crate = pen === 'X';
       g.q.push({ t: r.at, k: 'bring', call: c.star || 'any', c: c.star ? null : { i: c.i, gen: c.gen }, pen });
       if (right === 'help') {
         r.ok = 0.5;
@@ -618,9 +647,9 @@
         g.good = Math.max(0, g.good - 0.25);
         g.today.wrong++;
       } else {
-        r.ok = free.length ? 0.5 : 1;
+        r.ok = free ? 0.5 : 1;
         r.say = WORDS.life.anotherRescueHasMade;
-        if (!free.length) {
+        if (!free) {
           g.today.right++;
           S.count(g, 'calls');
         }
@@ -629,7 +658,7 @@
       r.ok = 0;
       r.say = WORDS.life.theyOnlyWantedSome;
       no(0.18, WORDS.life.aCallerWasTurned);
-    } else if (!free.length) {
+    } else if (!free) {
       r.ok = 0.5;
       r.say = D.CALLNO.ok;
       trust(g, hold < 1 ? -0.12 : -0.05, WORDS.life.youHadToSay);
@@ -642,22 +671,20 @@
     return r;
   };
   /* the waiting list */
-  S.listNo = g =>
-    !S.freePens(g).length && !S.canCrate(g) ? WORDS.life.noPenFree : g.min > 1080 ? WORDS.life.tooLateToday : '';
+  S.listNo = g => S.newNo(g) || (g.min > 1080 ? WORDS.life.tooLateToday : '');
   S.listDrop = (g, e) => {
     g.list = g.list.filter(x => x !== e);
   };
   S.listTake = (g, e) => {
     S.listDrop(g, e);
-    const f = S.freePens(g),
-      pen = f.length ? f[0].id : 'X',
+    const pen = S.newPen(g).id,
       t = Math.min(1140, Math.max(g.min + 70, 660));
     g.booked.push({ pen });
     g.q.push({ t, k: 'bring', call: e.c.star || 'any', c: e.c.star ? null : { i: e.c.i, gen: e.c.gen }, pen });
     S.tick(g, 8);
     trust(g, 0.05, WORDS.life.youRangBackWhen);
     g.today.right++;
-    return { at: t, crate: pen === 'X' };
+    return { at: t };
   };
   S.listRefer = (g, e) => {
     if (g.fav < 1) return 0;
@@ -888,7 +915,19 @@
       .sort(() => rnd(g) - 0.5)
       .map(i => {
         const m = D.BOND[i];
-        return S.shuffle(g, { i, who: x.id, d: sw(m.d), w: sw(m.w), bad: m.bad, a: m.a.map(z => [sw(z[0]), z[1]]) });
+        return S.shuffle(g, {
+          i,
+          who: x.id,
+          d: sw(m.d),
+          w: sw(m.w),
+          bad: m.bad,
+          a: m.a.map(z => [sw(z[0]), z[1]]),
+          /* a word from the phrasebook, and who's saying it */
+          ph: m.ph,
+          know: m.know,
+          other: m.other,
+          by: (m.d.startsWith('{b}') ? y : x).id
+        });
       });
   };
   /* right = how many you read correctly, slip = you missed a real warning */
@@ -917,7 +956,7 @@
     S.bondStop(g, S.bondOf(g, x.id));
     x.pair = y.id;
     y.pair = x.id;
-    const keep = [x, y].sort((a, b) => (a.pen === 'Q') - (b.pen === 'Q'))[0],
+    const keep = [x, y].sort((a, b) => S.isQuar(a.pen) - S.isQuar(b.pen))[0],
       go = keep === x ? y : x,
       p = S.pen(g, go.pen),
       k = S.pen(g, keep.pen);
@@ -1081,20 +1120,12 @@
       const n = Math.min(g.owe || 0, v);
       if (n) {
         g.owe -= n;
+        S.deskCards(g, n);
         g.thanks += n;
         g.good = Math.min(6, g.good + 0.1 * n);
         if (g.thanks >= 10) S.trophy(g, 'thanks');
       }
-      if (!S.canSell(g)) {
-        const it = S.sellItem(g);
-        g.soldDay = g.day;
-        g.box--;
-        g.item = null;
-        const a = it[3][it[4]] - (lv ? 0 : 1);
-        g.raised += a;
-        S.count(g, 'raised', a);
-        g.money.push({ day: g.day + 1, n: WORDS.life.donatedThingsSold, a });
-      }
+      S.deskSells(g, lv ? 0 : 1);
     } else if (e.d === 'stall') {
       if (S.wd(g.day) === 5 && g.fundOpen && (g.made || []).length < D.MOST - 1 && g.cash > 60)
         say(WORDS.life.hMadeSomethingFor + D.MADE[S.craft(g, h.k)].t.toLowerCase());
@@ -1542,7 +1573,7 @@
     const f = b.opts[i][2];
     if (!f || typeof f !== 'object') return '';
     if (f.fav < 0 && g.fav < -f.fav) return WORDS.life.youHaveNoFavours;
-    if (f.arr && !S.freePens(g).length && !S.canCrate(g)) return WORDS.life.thereIsNowhereTo;
+    if (f.arr && S.newNo(g)) return S.newNo(g);
     if (f.needHelp && !g.help.some(h => h.home !== g.day)) return WORDS.life.nobodyIsFreeTo;
     if (f.fete && g.plan) return WORDS.life.youHaveSomethingPlanned;
     if (f.cash < 0 && g.cash + f.cash < 0)
@@ -1636,7 +1667,7 @@
       const a = f.arr,
         l = [S.make(g, a)];
       if (a.pair) l.push(S.make(g, { ...a, trait: a.trait2, ill: null }));
-      S.arrive(g, l);
+      S.newcomer(g, l);
     }
     if (f.join) S.join(g, f.join);
     if (f.foster) S.addFoster(g, f.n, f.foster);
@@ -1660,13 +1691,14 @@
 
   /* ---------- every morning, and every night ---------- */
   S.bills = g => {
-    if (g.ch < 2) return 3;
+    if (g.ch < 2) return Math.round(3 * S.way(g).bill * 10) / 10;
     const n = g.pens.filter(p => p.id !== 'ivy' && S.inPen(g, p).length).length,
       h = g.help.filter(x => x.duty !== 'off' && !D.HELP[x.k].paid).length;
     return Math.max(
       1,
       Math.round(
         S.hard(g) *
+          S.way(g).bill *
           (3 +
             n * 0.9 +
             h * 0.8 +
@@ -1744,8 +1776,8 @@
         const fun = r.played === g.day;
         if (r.trait === 'digger' && !has(g, 'comfort') && home > 1 && !fun && r.toy !== 'mat') well(r, -2);
         if (r.trait === 'thinker' && g.day - (r.sat || r.day) >= 2 && !fun && !r.toy) well(r, -3);
-        if ((r.trait === 'zoomy' || r.trait === 'digger') && r.pen === 'Q' && home > 4 && !fun) well(r, -4);
-        if (r.trait === 'shy' && r.pen === 'Q') r.hearts = Math.min(5, r.hearts + 0.05);
+        if ((r.trait === 'zoomy' || r.trait === 'digger') && S.isQuar(r.pen) && home > 4 && !fun) well(r, -4);
+        if (r.trait === 'shy' && S.isQuar(r.pen)) r.hearts = Math.min(5, r.hearts + 0.05);
       }
       if (g.guard === r.id && g.ivy.lv >= 5)
         r.hearts = Math.min(5, r.hearts + (r.trait === 'shy' || (r.ill && r.ill.k === 'fear') ? 0.24 : 0.15));
@@ -1760,7 +1792,7 @@
     for (const r of g.rab.slice())
       if (r.sign && ['ears', 'chest'].includes(r.sign.k) && r.sign.d >= 2 && NEAR[r.pen])
         for (const id of NEAR[r.pen])
-          for (const o of g.rab.filter(o => o.pen === id && !o.sign && !o.ill))
+          for (const o of g.rab.filter(o => o.pen === id && !o.q && !o.sign && !o.ill))
             if (rnd(g) < 0.45) {
               o.sign = { k: r.sign.k, d: 0, by: r.name };
               out(g, 'spread', { a: r.name, b: o.name });
@@ -1831,23 +1863,24 @@
               .filter(k => {
                 if (D.SHOP[k].lux) return 0;
                 const n = S.canBuy({ ...g, cash: 1e6 }, k);
-                return !n && D.SHOP[k].price > g.cash && D.SHOP[k].price - g.cash < 110 && D.SHOP[k].price >= 60;
+                const c = S.shopPrice(g, k);
+                return !n && c > g.cash && c - g.cash < 110 && c >= 60;
               })
               .sort(
                 (a, b) =>
                   (D.SHOP[b].goal || D.SHOP[b].spec || 0) - (D.SHOP[a].goal || D.SHOP[a].spec || 0) ||
                   D.SHOP[b].price - D.SHOP[a].price
               )[0];
-    if (want && D.SHOP[want].price > g.cash && g.cash > 0)
+    if (want && S.shopPrice(g, want) > g.cash && g.cash > 0)
       add(
         7,
         'coin',
         '£' +
-          Math.ceil(D.SHOP[want].price - g.cash) +
+          Math.ceil(S.shopPrice(g, want) - g.cash) +
           WORDS.life.moreBuys +
           (D.WHY[want] || D.SHOP[want].n).replace(/^(The|A) /, m => m.toLowerCase()),
         g.cash,
-        D.SHOP[want].price
+        S.shopPrice(g, want)
       );
     const G = S.goals(g),
       miss = G.filter(x => !x.ok);
@@ -1869,7 +1902,7 @@
     const cr = g.rab.find(r => r.pen === 'X');
     if (cr && S.freePens(g).length) add('Move ' + cr.name + WORDS.life.outOfTheSpare, 'X', 2);
     const e = g.list.slice().sort((a, b) => a.by - b.by)[0];
-    if (e && S.freePens(g).length) add(WORDS.life.aPenIsFree, 'computer', e.by - g.day < 2 ? 2 : 1);
+    if (e && S.newPen(g)) add(WORDS.life.aPenIsFree, 'computer', e.by - g.day < 2 ? 2 : 1);
     const b = g.bonds.find(b => !S.bondCan(g, b));
     if (b)
       add(S.rabbit(g, b.a).name + ' and ' + S.rabbit(g, b.b).name + WORDS.life.canMeetAgain, S.rabbit(g, b.a).pen, 0);
@@ -1902,5 +1935,11 @@ if (typeof module !== 'undefined') {
   require('./calls.js');
   require('./visits.js');
   require('./plots.js');
+  require('./you.js');
+  require('./newcomers.js');
+  require('./book.js');
+  require('./asking.js');
+  require('./post.js');
+  require('./gate.js');
   module.exports = globalThis.Sim;
 }

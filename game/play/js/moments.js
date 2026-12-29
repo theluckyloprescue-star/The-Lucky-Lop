@@ -6,7 +6,7 @@
     D = root.LD,
     { has, you, well } = S.k,
     { max, min } = Math;
-  const sing = r => !S.away(r) && r.pen && r.pen !== 'Q' && r.pen !== 'X' && !r.kits,
+  const sing = r => !S.away(r) && r.pen && !S.isQuar(r.pen) && r.pen !== 'X' && !r.q && !r.kits,
     fine = r => sing(r) && !r.ill && !r.sign && !(r.rest > 0),
     wx = (g, d = g.day) => S.weather(g, d).k,
     se = g => S.season(g.day),

@@ -75,7 +75,7 @@
     add('has version ' + globalThis.LD.VERSION);
     if (st.first !== day) add('came back another day');
     if (now - new Date(st.first + 'T00:00:00') > 7 * 864e5) add('came back after a week');
-    add(g.mode === 'gentle' ? 'chose Gentle' : 'chose a real rescue');
+    add(g.mode === 'gentle' ? 'chose Gentle' : g.mode === 'hard' ? 'chose Up against it' : 'chose a real rescue');
     for (const d of DAYS) if (g.day > d) add('finished day ' + d);
     for (let c = 2; c <= g.ch; c++) add('reached chapter ' + c);
     if (g.won) add('finished the story');
