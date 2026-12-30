@@ -10,6 +10,8 @@ const LL = (() => {
   };
   class Px {
     constructor(w, h) {
+      /* the same drawing again, at another size: windowyard.js */
+      if (Px.at && new.target === Px) return new Px.Big(w, h, Px.at);
       this.w = w;
       this.h = h;
       this.d = new Uint8ClampedArray(w * h * 4);
@@ -34,6 +36,10 @@ const LL = (() => {
     rect(x, y, w, h, c, a) {
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c, a);
       return this;
+    }
+    /* nothing there after all */
+    hole(x, y) {
+      if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[(y * this.w + x) * 4 + 3] = 0;
     }
     line(x0, y0, x1, y1, c, a) {
       const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0;
@@ -87,19 +93,24 @@ const LL = (() => {
     }
     /* soft union of ellipses [cx,cy,rx,ry,rot], lit from the top left, using a five-tone ramp (dark to light) */
     soft(list, ramp, o = {}) {
-      const { k = 2.5, fur = 0, depth = 5, seed = 1, bias = 0, a = 1 } = o;
+      const { k = 2.5, fur = 0, depth = 5, seed = 1, bias = 0, a = 1 } = o,
+        /* worked out once for each of them: this gets asked millions of times */
+        L = [];
+      for (const [cx, cy, rx, ry, r = 0] of list) L.push(cx, cy, rx, ry, Math.cos(r), Math.sin(r), Math.min(rx, ry));
+      const n7 = L.length;
       const f = (x, y) => {
         let m = 1e9;
-        for (const [cx, cy, rx, ry, r = 0] of list) {
-          const c = Math.cos(r),
-            s = Math.sin(r),
-            dx = x - cx,
-            dy = y - cy,
-            u = (dx * c + dy * s) / rx,
-            v = (-dx * s + dy * c) / ry,
-            q = (Math.hypot(u, v) - 1) * Math.min(rx, ry);
-          const h = Math.max(k - Math.abs(m - q), 0) / k;
-          m = Math.min(m, q) - h * h * k * 0.25;
+        for (let i = 0; i < n7; i += 7) {
+          const dx = x - L[i],
+            dy = y - L[i + 1],
+            c = L[i + 4],
+            s = L[i + 5],
+            u = (dx * c + dy * s) / L[i + 2],
+            v = (-dx * s + dy * c) / L[i + 3],
+            q = (Math.sqrt(u * u + v * v) - 1) * L[i + 6],
+            h = k - Math.abs(m - q);
+          if (h > 0) m = Math.min(m, q) - (h / k) * (h / k) * k * 0.25;
+          else if (q < m) m = q;
         }
         return m;
       };
@@ -249,16 +260,48 @@ const LL = (() => {
   const INK = '#2a2136';
 
   /* pose: side | front | back | loaf | flop | stand | wash | scratch | hop1 | hop2 | eat ; s = scale ; o = the small changes that make it move:
-     wink shuts one eye halfway (from the front), and paw lifts a front foot by that much (from the side) */
+     wink shuts one eye halfway (from the front), and paw lifts a front foot by that much (from the side).
+     tilt puts their head over on one side, by that much (from the front) */
+  /* one picture turned round a point, and put down on top of another. Each dot's looked up from where it came from, so there are no holes */
+  const turned = (top, under, px, py, a, drop) => {
+    const { w, h, d } = top,
+      u = under.d,
+      cs = Math.cos(a),
+      sn = Math.sin(a);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const dx = x + 0.5 - px,
+          dy = y + 0.5 - py - drop,
+          X = Math.floor(px + dx * cs + dy * sn),
+          Y = Math.floor(py - dx * sn + dy * cs);
+        if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        const i = (Y * w + X) * 4,
+          j = (y * w + x) * 4,
+          q = d[i + 3] / 255;
+        if (!q) continue;
+        for (let k = 0; k < 3; k++) u[j + k] = d[i + k] * q + u[j + k] * (1 - q);
+        u[j + 3] = Math.max(u[j + 3], d[i + 3]);
+      }
+    return under;
+  };
+  /* how far over their head is: a long way while they're poorly with it, and a little for good if it never quite went back */
+  const tilt = r =>
+    r.id === 'ivy'
+      ? 0
+      : (r.sign && r.sign.k === 'tilt' && r.sign.w > 0) || (r.ill && r.ill.k === 'tilt') || (r.q && r.q.now === 'tilt')
+        ? 0.62
+        : r.ever === 'tilt'
+          ? 0.27
+          : 0;
   function rabbit(coat, pose = 'side', s = 1, o = {}) {
     const c = typeof coat === 'string' ? COATS[coat] : coat,
       r = n => R[c[n]] || R.white,
       S = s * (c.big ? 1.18 : 1),
       W = Math.ceil(48 * S),
       Hh = Math.ceil(46 * S),
-      p = new Px(W, Hh),
       ox = W / 2,
       oy = Hh - 3;
+    let p = new Px(W, Hh);
     const E = (x, y, a, b, q = 0) => [ox + x * S, oy + y * S, a * S, b * S, q],
       d = 5 * S,
       F = c.fur || 0,
@@ -415,6 +458,9 @@ const LL = (() => {
         ); /* a proper dewlap */
       for (const q of [-1, 1])
         p.part(t => t.soft([E(q * 4, -1.6, 3.3, 2.1)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, 0.7);
+      /* a tilted head gets drawn by itself, and goes on at the end */
+      const sat = p;
+      if (o.tilt) p = new Px(W, Hh);
       if (c.ear === 'up' || c.ear === 'half') {
         up(-3.6, -26.5 + hy, -0.2, 7.4);
         if (c.ear === 'half')
@@ -473,6 +519,7 @@ const LL = (() => {
       nose(0, -14.8 + hy);
       whisk(-3.4 * hw, -13.2 + hy, -1);
       whisk(3.4 * hw, -13.2 + hy, 1);
+      if (o.tilt) p = turned(p, sat, ox, oy - 13 * S, o.tilt, 2.2 * S * o.tilt);
     } else if (pose === 'back') {
       if (c.ear !== 'lop') {
         up(-3.4, -25, -0.18, 7.2, 0);
@@ -632,7 +679,9 @@ const LL = (() => {
         itch = pose === 'scratch',
         paw = o.paw || 0,
         lift = h1 ? -5 : h2 ? -1.5 : 0,
-        hy = lift - br + (o.nod || 0) + (itch ? 1.6 + (o.dip || 0) * 0.5 : 0),
+        /* cross: ears flat back along the neck, and the head's low */
+        flat = o.flat ? 1 : 0,
+        hy = lift - br + (o.nod || 0) + (itch ? 1.6 + (o.dip || 0) * 0.5 : 0) + flat * 2.6,
         sx = h1 ? 2.5 : 0;
       p.soft([E(-13.5 * bw - sx, -6.4 + lift, 3, 3)], R.cream, fo({ fur: 2.6, depth: 3 * S }));
       if (h1) p.soft([E(-14, -3 + lift * 0.2, 5, 1.8, -0.5)], r('feet'), fo({ depth: 3 * S, fur: 0 }));
@@ -667,8 +716,13 @@ const LL = (() => {
         );
       }
       if (c.ear === 'up' || c.ear === 'half') {
-        up(6.2, -25 + hy, h1 ? -0.8 : -0.32, 7, 0, 1);
-        if (c.ear === 'half')
+        if (flat) {
+          up(1.6, -19 + hy, -1.42, 7, 0, 1);
+          up(3, -20.6 + hy, -1.3, 7.2, 0);
+        } else up(6.2, -25 + hy, h1 ? -0.8 : -0.32, 7, 0, 1);
+        if (flat) {
+          /* both of them are down already */
+        } else if (c.ear === 'half')
           p.part(
             t => t.soft([E(8, -20 + hy, 2.6, 2.4), E(5, -17.5 + hy, 2.6, 4.4, 0.5)], r('ears'), fo({ depth: 3 * S })),
             INK,
@@ -696,9 +750,9 @@ const LL = (() => {
       if (c.blaze) p.soft([E(14.8, -13.6 + hy, 1.8 * c.blaze, 2.1)], R.white, { k: 2, depth: 4 * S, bias: 0.1 });
       if (c.ear === 'lop')
         lop(
-          6.2 - (h1 ? 3 : 0) - hang * 0.4,
-          -13.4 + hy - (h1 ? 2 : 0) + hang * 0.7,
-          h1 ? -0.9 : -0.12 - (o.sway || 0),
+          6.2 - (h1 || flat ? 3 : 0) - hang * 0.4,
+          -13.4 + hy - (h1 ? 2 : flat ? 3.4 : 0) + hang * 0.7,
+          flat ? -1.25 : h1 ? -0.9 : -0.12 - (o.sway || 0),
           7 + hang * 1.5
         );
       if (itch) {
@@ -722,6 +776,6 @@ const LL = (() => {
     return p.outline(o.ink || INK);
   }
   const shadow = (p, x, y, rx, ry = rx * 0.32) => p.oval(x, y, rx, ry, '#1d2a3a', 0.28);
-  return { Px, R, COATS, rabbit, rnd, hex, shadow, INK };
+  return { Px, R, COATS, rabbit, tilt, rnd, hex, shadow, INK };
 })();
 if (typeof module !== 'undefined') module.exports = LL;

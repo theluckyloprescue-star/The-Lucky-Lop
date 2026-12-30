@@ -11,22 +11,23 @@
     AGAIN = 15,
     /* nothing gets put off past this */
     LAST = 1150;
-  /* a family who are standing there now, waiting to take somebody home */
-  S.famHere = g =>
+  /* a family who are standing there now, waiting to take somebody home. now: something that's only just come up. If it's a family arriving, they aren't there yet,
+     so they don't have to wait behind themselves */
+  S.famHere = (g, now) =>
     g.apps.filter(
       a =>
         a.st === 'booked' &&
         a.when <= g.day &&
         g.min >= 840 &&
-        !(g.q || []).some(e => e.k === 'goodbye' && e.id === a.id)
+        ![...(g.q || []), now].some(e => e && e.k === 'goodbye' && e.id === a.id)
     );
   /* who's at the gate now: held, door, wait, sale, fam, vet or postie. The first one that's true */
-  S.atGate = g => {
+  S.atGate = (g, now) => {
     if (g.held) return 'held';
     if (g.door) return 'door';
     if (g.wait && (S.beatOf(g.wait) || {}).who !== 'letter') return 'wait';
     if (g.sale && g.sale.st === 'here') return 'sale';
-    if (S.famHere(g).length) return 'fam';
+    if (S.famHere(g, now).length) return 'fam';
     if (g.visit === g.day && g.min >= S.VISIT - 30) return 'vet';
     if (g.mail && g.mail.st === 'here') return 'postie';
     return '';
@@ -40,7 +41,7 @@
   S.happen = (g, e) => {
     if (!WANTS.includes(e.k)) return happen(g, e);
     if (!e.now && g.min < LAST) {
-      const at = S.atGate(g),
+      const at = S.atGate(g, e),
         letter = e.k === 'beat' && (S.beatOf(e.id) || {}).who === 'letter',
         there =
           /* a letter's no trouble to anybody, and the postman gets out of people's way by himself */

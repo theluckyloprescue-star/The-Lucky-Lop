@@ -80,7 +80,7 @@
 
   /* the first line of the evening page: who ended the day, and when */
   P.lockedAt = s =>
-    s.how === 2
+    s.how === 'out'
       ? WORDS.day.youCameHomeFrom
       : s.at >= S.END
         ? WORDS.day.youLockedUpAfter

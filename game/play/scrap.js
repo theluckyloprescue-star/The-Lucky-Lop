@@ -12,6 +12,12 @@
     D = globalThis.LD,
     { min, max, round, floor, ceil, abs } = Math,
     G = () => M.g;
+  /* what a year's called, and when a week was. The calendar on the wall (weeks.js) says it the same way */
+  LL.yearIs = y => WORDS.scrap.yearN(D.NUM[y] ? D.NUM[y].toLowerCase() : y);
+  LL.weekIs = w => {
+    const a = w * 7 - 6;
+    return `${S.cap(D.SEASONS[S.season(a)])} ${S.sd(a)} to ${S.sd(a + 6)}, ${P.h.low(LL.yearIs(S.yearOf(w)))}`;
+  };
   LL.T.scrapt = () =>
     thing(48, 32, p => {
       p.rect(4, 14, 3, 16, WOOD[1]);
@@ -195,7 +201,7 @@
   /* to: where it opens. Nothing for the calendar, 'week' and a number, 'rab' and an id, or 'with' and whoever's looking at it with you */
   P.scrap = (to, n) => {
     const g = G(),
-      { day, cap, low } = P.h,
+      { day, cap } = P.h,
       calm = UI.set.calm;
     /* whatever happened today goes in before you look */
     S.bookLook(g);
@@ -267,6 +273,10 @@
         rab: id => go(find('rab', id), 0),
         pick: () => choose(),
         pen: () => $('.mine').focus(),
+        share: w => {
+          M.save();
+          P.shareWeek(+w);
+        },
         put: i => chosen(+i),
         hush: () => hush(),
         close: () => h.close()
@@ -281,11 +291,15 @@
           clearTimeout(soonSay);
           /* shut again straight away, it doesn't count, and they'll look at it with you later */
           const bye = eve.all || eve.gap > 2 ? S.bookLooked(g, eve) : '';
-          setTimeout(() => {
-            if (M.g !== g || UI.onTitle || M.ending) return;
-            if (bye) UI.talk(eve.k, bye).then(() => goHome(pal));
-            else goHome(pal);
-          });
+          /* what they say when it's shut. An evening with it waits for that */
+          h.said = new Promise(r =>
+            setTimeout(async () => {
+              if (M.g !== g || UI.onTitle || M.ending) return r();
+              if (bye) await UI.talk(eve.k, bye);
+              goHome(pal);
+              r();
+            })
+          );
         }
         M.save();
       }
@@ -407,11 +421,7 @@
       return out;
     };
     const rows = (l, k) => Array.from({ length: ceil(l.length / k) }, (_, i) => l.slice(i * k, i * k + k)),
-      year = y => WORDS.scrap.yearN(D.NUM[y] ? D.NUM[y].toLowerCase() : y),
-      dates = w => {
-        const a = w * 7 - 6;
-        return `${cap(D.SEASONS[S.season(a)])} ${S.sd(a)} to ${S.sd(a + 6)}, ${low(year(S.yearOf(w)))}`;
-      },
+      year = LL.yearIs,
       inWeek = d => WORDS.scrap.weekN(S.weekOf(d));
 
     const PAGES = {
@@ -448,8 +458,8 @@
       week(w) {
         const e = fronts[w],
           [t, l] = S.bookSay(g, e),
-          head = `<header><h2>${WORDS.scrap.weekN(w)}</h2><small>${dates(w)}</small></header>`,
-          foot = `<textarea class="mine" rows="3" maxlength="${S.WRITE}" data-n="${w}" placeholder="${UI.esc(l || t)}" aria-label="${WORDS.scrap.yourOwnWords}" autocomplete="off" spellcheck="false" enterkeyhint="done">${UI.esc(S.bookWords(g, w))}</textarea><div class="two"><button class="soft" data-a="pick" data-q="none">${pw < 160 ? '' : UI.pic('camera', UI.fit1('camera', 16))}${WORDS.scrap.anotherPicture}</button><button class="soft" data-a="pen">${WORDS.scrap.yourOwnWords}</button></div>`,
+          head = `<header><h2>${WORDS.scrap.weekN(w)}</h2><small>${LL.weekIs(w)}</small></header>`,
+          foot = `<textarea class="mine" rows="3" maxlength="${S.WRITE}" data-n="${w}" placeholder="${UI.esc(l || t)}" aria-label="${WORDS.scrap.yourOwnWords}" autocomplete="off" spellcheck="false" enterkeyhint="done">${UI.esc(S.bookWords(g, w))}</textarea><div class="two"><button class="soft" data-a="pick" data-q="none">${pw < 200 ? '' : UI.pic('camera', UI.fit1('camera', 16))}${WORDS.scrap.anotherPicture}</button><button class="soft" data-a="pen">${WORDS.scrap.yourOwnWords}</button><button class="soft" data-a="share" data-v="${w}">${WORDS.weeks.shortShare}</button></div>`,
           fh = max(30, min(round((pw - 14) * 0.7), floor(spare('is-week', head + foot) - (l ? line + 1 : 0)))),
           fw = min(pw - 14, round(fh * 1.7));
         return [
@@ -766,7 +776,7 @@
       const w = parts[at.c].n;
       if (i >= 0) {
         S.bookPick(g, w, picks[i].id);
-        A.play('camera');
+        A.play('photo');
         M.save();
         fronts = S.bookFronts(g, all);
         for (const k of [...made.keys()]) if (/^(cal|week)/.test(k)) made.delete(k);

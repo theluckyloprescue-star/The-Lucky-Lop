@@ -28,6 +28,21 @@
         p.rect(5, 4, 3, 1, '#bfe6f7');
       }
     });
+  /* a tunnel with a way out at both ends, so nobody gets stuck in it with somebody they're cross with */
+  T.tunnel = () =>
+    thing(38, 20, p => {
+      p.rect(4, 5, 30, 13, WOOD[2]);
+      p.rect(4, 3, 30, 3, WOOD[4]);
+      p.rect(4, 6, 30, 1, WOOD[1]);
+      p.rect(4, 12, 30, 1, WOOD[1]);
+      for (const x of [12, 20, 27]) p.rect(x, 7, 1, 11, WOOD[1], 0.6);
+      p.rect(14, 8, 8, 1, WOOD[4], 0.7);
+      for (const x of [5, 33]) {
+        p.oval(x, 11, 3.6, 7, WOOD[3]);
+        p.oval(x, 11, 2.5, 5.6, '#1d1423');
+      }
+      for (let i = 0; i < 9; i++) p.rect(3 + rnd(i, 8) * 30, 17 + rnd(i, 9) * 2, 3, 1, HAY[2]);
+    });
   T.tray = clean =>
     thing(24, 16, p => {
       p.rect(2, 4, 20, 10, '#47506a');
@@ -456,6 +471,31 @@
       p.oval(8, 5, 1.8, 4.4, c[2]);
       p.oval(14, 5, 1.8, 4.4, c[2]);
       p.rect(8, 9, 2, 3, c[3]);
+    } else if (kind === 'watch') {
+      /* a wristwatch, stood up on its strap */
+      for (let y = 1; y < 21; y++) {
+        const o = y < 3 ? 1 : 0;
+        for (let x = 8 + o; x < 14 - o; x++) p.set(x, y, c[y % 3 === 0 ? 0 : x < 9 ? 3 : x < 12 ? 2 : 1]);
+      }
+      p.rect(17, 9, 2, 2, c[2]);
+      p.oval(11, 10, 7, 7, c[1]);
+      p.oval(10.7, 9.6, 6.4, 6.4, c[2]);
+      p.oval(10.3, 9.2, 5.6, 5.6, c[3]);
+      p.oval(11, 10, 5, 5, c[1]);
+      p.oval(11, 10, 4.2, 4.2, m === 'off' ? c[1] : '#fffaf0');
+      if (m !== 'off') {
+        for (const [x, y] of [
+          [10, 10],
+          [11, 10],
+          [12, 9],
+          [9, 9],
+          [8, 9],
+          [7, 8]
+        ])
+          p.set(x, y, INK);
+        p.rect(10, 11, 1, 2, '#d9402e');
+        p.set(6, 6, '#ffffff');
+      }
     } else {
       p.rect(10, 13, 2, 8, c[1]);
       p.oval(11, 9, 6.4, 6.4, c[2]);
@@ -562,15 +602,6 @@
       q.rect(4, 4, 44, 8, '#b98a55');
       LL.text(q, WORDS.things.wipeFeet, 8, 4, '#50301f');
     });
-  T.keys = () =>
-    thing(18, 22, q => {
-      q.rect(2, 2, 14, 4, WOOD[2]);
-      q.rect(2, 2, 14, 1, WOOD[4]);
-      q.oval(9, 10, 3, 3, '#ffd400');
-      q.oval(9, 10, 1.4, 1.4, '#6b4a3a');
-      q.rect(8, 13, 2, 7, '#ffd400');
-      q.rect(10, 17, 2, 1, '#ffd400');
-    });
   T.plant = () =>
     thing(22, 32, q => {
       q.rect(6, 20, 10, 10, '#b8573a');
@@ -641,6 +672,13 @@
       p.rect(x - 1, y + 1, 3, 2, '#4aa3d8');
       p.rect(x, y + 1, 1, 1, '#d5eef7');
     }
+  });
+  I.spade = ic(p => {
+    p.rect(6, 2, 4, 1, WOOD[2]);
+    p.rect(7, 3, 2, 4, WOOD[2]);
+    p.rect(5, 7, 6, 4, '#66718a');
+    p.rect(6, 11, 4, 1, '#66718a');
+    p.rect(5, 7, 2, 4, '#a9b0c4');
   });
   I.talk = ic(p => {
     for (const x of [4, 7, 10]) p.rect(x, 7, 2, 2, INK);

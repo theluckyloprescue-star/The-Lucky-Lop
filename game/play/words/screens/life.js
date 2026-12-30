@@ -14,13 +14,10 @@
   youRemembered: '. You remembered.',
   youRememberedSCame: 'You remembered. {S} came straight over.',
   isBetter: ' is better',
-  isStillWaitingFor: ' is still waiting for the vet',
   notWhileTheBabies: 'Not while the babies need her',
   treatTheProblemFirst: 'Treat the problem first',
   onceTheyAreBetter: "Once they're better",
   before1430Only: 'Before 14:30 only',
-  sheDoesNotKnow: "She doesn't know you well enough yet",
-  youAlreadyOweHer: 'You already owe her enough',
   notEnoughMoneyYet: 'Not enough money yet',
   vetTreatment: 'Vet treatment',
   jabsAndNeutering: 'Jabs and neutering',
@@ -92,7 +89,6 @@
   needsAProperPen: 'Needs a proper pen first',
   needsToTrustYou: 'Needs to trust you first',
   onceADayIs: 'Once a day is plenty',
-  giveThemUntil: 'Give them until ',
   areFriends: ' are friends',
   doesThat: ' does that',
   nothingToDigYet: 'Nothing to dig yet',
@@ -159,7 +155,6 @@
   youCanAskFor: 'You can ask the vet to come and look round',
   ivySatCloserToday: 'Ivy sat closer today. Something is going to happen',
   theVetIsStarting: 'The vet is starting to rely on you',
-  needsTheVetToday: ' needs the vet today, £',
   theVetIsHere: 'The vet is here. Start by 11:30',
   outOfTheSpare: ' out of the spare crate',
   aPenIsFree: 'A pen is free. Ring the waiting list',
@@ -169,5 +164,5 @@
   somethingIsByThe: 'Something is by the shed door',
   fetchTwoOfThe: 'Fetch two of the Fourteen',
   isGettingTired: ' is getting tired',
-  youAreWornOut: "You're worn out. Give somebody a round"
+  youAreWornOut: "You're frazzled. Give somebody a round"
 };

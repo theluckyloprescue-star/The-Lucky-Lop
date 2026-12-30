@@ -353,7 +353,8 @@
     /* 6. the next morning: breakfast, a leaf, and an idea */
     if (g.opening < 6 && g.first !== 2) {
       W.ivyAway = 0;
-      M.mood = null;
+      /* one instrument by itself, until there's something to join in with */
+      M.mood = 'soft';
       if (S.jobs(g, iv).length) {
         M.round = O.breakfast;
         UI.toast(O.next, { pic: 'sun' });
@@ -385,7 +386,7 @@
       if (g.first) {
         await UI.tell(O.idea);
         if (!live()) return;
-        await task(O.order, 'office', ...W.OPLACE.computer, WORDS.opening.useTheComputer, { icon: 'pc', face: 'u' });
+        await task(O.order, 'office', ...W.OPLACE.computer, WORDS.opening.useTheComputer, { icon: 'hand', face: 'u' });
         if (!live()) return;
         M.cut = 1;
         await M.fade(1);
@@ -402,7 +403,7 @@
     }
     /* 8. nine o'clock, and somebody's reversing through the gate */
     if (g.opening < 6 && g.first === 2) {
-      M.mood = null;
+      M.mood = 'soft';
       S.jump(g, 540);
       g.out = [];
       W.min = g.min;
@@ -493,7 +494,7 @@
       P.carry = spr('firstpanels', T.panels);
       A.play('lift');
       await task(O.build, 'yard', 314, 212, WORDS.opening.buildIt, {
-        icon: 'hammer',
+        icon: 'tools',
         snd: 'hammer',
         mx: 314,
         my: 176,
@@ -565,6 +566,8 @@
       if (!live()) return;
       C.clear();
       W.extra = [];
+      /* nothing but the birds, while you carry it out there */
+      M.mood = 'none';
       P.carry = spr('hsign', () => LL.handSign());
       W.go('office', 250, 228);
       P.dir = 'd';
@@ -580,6 +583,9 @@
       W.sparks(330, 250, 16);
       M.save();
       await pause(700);
+      if (!live()) return;
+      /* and that's the first time anybody sees what the game's called: title.js */
+      await LL.Name.show();
       if (!live()) return;
     }
     if (g.opening < 8) {

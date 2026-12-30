@@ -1,7 +1,7 @@
 /* The Lucky Lop: things on a table, drawn large. Used for setting prices, for baking and making, and on the stall */
 (LL => {
   const { Px, rnd, INK } = LL,
-    { max, round, sin, cos, PI } = Math;
+    { max, round, floor, sin, cos, PI } = Math;
   const G = (LL.goods = {}),
     mk = (w, h, f, line = 1) => {
       const p = new Px(w, h);
@@ -217,6 +217,54 @@
       p.rect(50, 40, 14, 8, '#fffaf0');
       p.rect(52, 43, 9, 1, '#6cb36a');
     });
+  /* a paper bag of greens, with the top turned over. x is the middle and y the bottom. The greens are the ones from the patch */
+  const bag1 = (p, x, y, s = 1, i = 0) => {
+    const R = v => round(v * s),
+      w = R(28),
+      h = R(21),
+      l = round(x - w / 2),
+      t = y - h,
+      g = LL.patchArt.px.plant('green', 3, 1.35 * s, i, 0),
+      side = LL.patchArt.px.plant('green', 3, 1.05 * s, i + 1, 0);
+    p.blit(side, l - R(1), t - side.h + R(11));
+    p.blit(side, l + w - side.w + R(1), t - side.h + R(11), true);
+    p.blit(g, round(x - g.w / 2), t - g.h + R(13));
+    const q = new Px(w + 2, h + 2);
+    q.rect(1, 1, w, h, '#cf9f63');
+    q.rect(1, 1, R(5), h, '#e2b87c');
+    q.rect(1 + w - R(7), 1, R(7), h, '#ad7d45');
+    q.rect(1 + w - R(7), 1, 1, h, '#9a6c38');
+    q.rect(1, 1 + h - R(3), w, R(3), '#a87842', 0.6);
+    /* the top's been cut with the good scissors */
+    for (let k = 0; k < w; k++) if (floor(k / max(1, R(2))) % 2) q.rect(1 + k, 1, 1, max(1, R(2)), '#8a5e30');
+    q.rect(1, 1 + R(4), w, 1, '#b78649');
+    /* creases */
+    for (const [a, b, c] of [
+      [6, 8, 5],
+      [15, 13, 4],
+      [9, 15, 3]
+    ])
+      q.rect(1 + R(a), 1 + R(b), 1, R(c), '#b98a4e');
+    /* and a label, with a leaf on it */
+    const a = round(w / 2 - R(5)) + 1,
+      b = 1 + R(7);
+    q.rect(a, b, R(10), R(9), '#fff8e6');
+    q.rect(a, b + R(9) - 1, R(10), 1, '#d9c79c');
+    q.oval(a + R(5) - 0.5, b + R(4.5), R(3), R(2.4), '#5fa75a');
+    q.rect(a + R(5) - R(2), b + R(4.5), R(4), 1, '#2f6a3c');
+    p.blit(q.outline(INK), l - 1, t - 1);
+  };
+  LL.bagOn = bag1;
+  G.bag = () =>
+    mk(
+      84,
+      46,
+      p => {
+        bag1(p, 23, 44, 1.15, 0);
+        bag1(p, 60, 44, 1.15, 2);
+      },
+      0
+    );
   G.flags = () =>
     mk(98, 46, p => {
       for (let i = 0; i < 7; i++) {

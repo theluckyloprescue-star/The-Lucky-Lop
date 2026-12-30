@@ -10,6 +10,7 @@
   aHandmadeCard: 'A handmade card',
   aPaintedPot: 'A painted pot',
   aPotOfHerbs: 'A pot of herbs',
+  aBagOfGreens: 'A bag of greens',
   aStringOfBunting: 'A string of bunting',
   aRabbitToy: 'A rabbit toy',
   aTicket: 'A ticket',

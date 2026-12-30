@@ -58,11 +58,13 @@
     days: { when: g => S.spOn(g), know: g => g.sp && g.sp.done > 0 },
     hearts: { when: g => UI.spot && UI.spot.watch && H.here(g).some(r => r.hearts < 3), know: g => g.stats.sat > 2 },
     ivy: { when: g => (by('penivy') || by('ivy')) && !UI.spot.n && g.ivy.sat !== g.day, know: g => g.ivy.lv > 1 },
-    cup: { when: g => g.you < 42 && g.min < 1140, page: 1, know: g => g.day > 12 },
+    cup: { when: g => S.how(g) < S.MUG.fine && g.min < 1140, page: 1, know: g => g.day > 12 },
     jobs: { when: g => g.day >= 2 && document.querySelectorAll('#hud .jobs button').length > 1, know: g => g.day > 5 },
     lock: { when: g => g.min >= 1080 && !left(g) && !g.q.some(e => e.k === 'ring'), know: g => g.day > 3 },
+    eve: { page: 1, know: () => 0 },
     trust: { when: g => g.trust < 2, page: 1, know: g => g.day > 14 },
     money: { when: g => g.cash < 60, page: 1, know: g => g.day > 14 },
+    used: { when: g => S.usedTo(g) > 0 && out(), know: () => 0 },
     jar: { when: g => S.jar(g) && out(), page: 1, know: () => 0, was: g => !!g.save },
     land: {
       when: () => by('sg'),
@@ -78,7 +80,11 @@
     hands: { when: () => UI.spot && UI.spot.wash, know: () => 0 },
     check: { page: 1, know: g => g.stats.spotted > 1 },
     vet: { page: 1, know: g => g.homes > 0 || g.ch > 1 },
+    warnings: { page: 1, know: () => 0 },
+    ring: { page: 1, know: () => 0 },
+    loan: { page: 1, know: () => 0 },
     bond: { page: 1, know: g => g.tally.bonded > 0, was: g => any(g.bonds) > 0 },
+    wob: { page: 1, know: () => 0 },
     big: { page: 1, know: g => g.big && g.big.left < 7 },
     spec: { page: 1, know: g => S.SPEC.some(k => g.own[k]) },
     list: { page: 1, when2: g => g.list.length, know: g => g.ch > 2 },
@@ -90,18 +96,52 @@
     post: { when: g => g.mail && g.mail.st === 'here' && out(), know: () => 0 },
     map: { page: 1, know: seenPage('app_map') },
     shop: { page: 1, know: seenPage('app_pet') },
-    thump: { page: 1, know: g => g.posts > 0 },
+    /* your very first post has Brenda telling you what to do, so that one doesn't count */
+    thump: { page: 1, know: g => g.posts > 1 },
     raise: { page: 1, when2: g => g.fundOpen, know: g => !!g.lastAppeal },
     selling: { page: 1, know: () => 0 },
+    bunbay: { page: 1, know: g => g.bun.n > 2 },
     price: { page: 1, know: g => any(g.price) > 1 },
     stall: { page: 1, know: g => !!g.lastEvent },
+    gate: { page: 1, know: g => g.gs.n > 2 },
+    haggle: { page: 1, know: g => g.gs.n > 2 },
+    honesty: { page: 1, know: () => 0 },
+    sunday: { page: 1, know: () => 0 },
     grant: { page: 1, when2: S.grantNow, know: g => g.tally.grants > 0 },
+    patch: { page: 1, know: g => Object.keys(g.patch.got).length > 0 },
+    next: { page: 1, know: () => 0 },
     make: { page: 1, know: g => g.stats.made > 0 },
     build: { page: 1, know: g => Object.values(g.own).reduce((a, n) => a + n, 0) > 1 },
     play: { page: 1, know: g => g.tally.plays > 0 },
     wear: { page: 1, know: seenPage('app_wear'), was: g => Object.values((g.me && g.me.own) || {}).some(o => o[1]) },
-    scrap: { page: 1, know: () => 0 }
+    scrap: { page: 1, know: () => 0 },
+    half: { page: 1, know: () => 0 }
   };
+
+  /* In a new rescue's first fortnight things turn up one at a time, and their pages in the handbook turn up with them */
+  const LATER = {
+    selling: g => S.sellOpen(g),
+    bunbay: g => S.sellOpen(g),
+    price: g => S.sellOpen(g),
+    patch: g => S.patchOpen(g),
+    make: g => S.bakeOpen(g),
+    gate: g => g.beats.table,
+    haggle: g => g.beats.table,
+    honesty: g => g.beats.box,
+    sunday: g => g.day > 7,
+    paper: g => g.day > 7,
+    weeks: g => g.day > 7,
+    radio: g => g.radio,
+    eve: g => g.day > 8,
+    thump: g => S.pageOpen(g),
+    fans: g => S.pageOpen(g),
+    raise: g => g.fundOpen,
+    stall: g => g.fundOpen,
+    grant: g => g.fundOpen,
+    next: g => g.beats.farmer
+  };
+  /* and in Gentle people never get used to you, so that one isn't there at all */
+  const here = (g, k) => !g || (k === 'used' ? S.usedTo(g) > 0 : !S.newOrder(g) || !LATER[k] || !!LATER[k](g));
 
   /* ---------- what's been seen ---------- */
   const key = k => 'b_' + k,
@@ -154,8 +194,10 @@
       at: LL.Close.on ? LL.Close.on.id : '',
       van: D.WEEK[S.VAN.day],
       touch: LL.Hints.finger(),
+      wide: UI.wide,
       gbp: UI.gbp,
       vet: g ? S.vetNew(g) : 188,
+      owe: S.way(g || {}).loan || 1.4,
       quar: g ? S.quar(g).length : 1,
       sick: g && sick(g),
       want: f && S.rabbit(g, f.want),
@@ -219,7 +261,7 @@
         w: 41,
         title: t.n,
         icon: 'lamp',
-        html: `<div class="hrow">${picture(k)}<div class="hsay"><p>${t.why}</p>${press(t.tap)}${ask ? `<p class="hask">${WORDS.help.wouldYouLike}</p>` : ''}</div></div>`,
+        html: `<div class="hrow">${picture(k)}<div class="hsay"><p>${t.why}</p>${t.tap ? press(t.tap) : ''}${ask ? `<p class="hask">${WORDS.help.wouldYouLike}</p>` : ''}</div></div>`,
         foot: ask
           ? `<button data-a="no" class="soft">${WORDS.help.noThanks}</button><button data-a="yes">${WORDS.help.yesPlease}</button>`
           : `<button data-a="no" class="soft small">${WORDS.help.notThese}</button><span class="grow"></span><button data-a="close">${WORDS.help.gotIt}</button>`,
@@ -296,6 +338,9 @@
     return !!(g && UI.set.hints !== 0 && H.LIST[k] && waiting(g, k) && !H.seen(g, k));
   };
 
+  /* in the middle of a line, unless it's a name */
+  const nextName = n => (/ [A-Z]/.test(n) ? n : UI.low(n));
+
   H.since = () => since;
   /* the other thing that stops you to tell you something: a new word for your phrasebook. They share the gap between them */
   H.clear = g => since >= GAP && !H.on && !want && H.quiet(g);
@@ -354,10 +399,14 @@
   /* ---------- the handbook: one page at a time, and only what you've got to ---------- */
   P.book = id => {
     const g = G(),
-      has = k => !g || D.BOOK[k].ch <= g.ch || g.met[key(k)],
+      has = k =>
+        (D.BOOK[k].ch <= (g ? g.ch : 9) && here(g, k)) ||
+        (g && g.met[key(k)]) ||
+        (g && k === 'half' && g.half.join) ||
+        (g && k === 'help' && g.help.length),
       l = Object.keys(D.BOOK).filter(has),
       read = g ? g.pages : {},
-      fresh = k => g && g.ch > 1 && D.BOOK[k].ch === g.ch && !read[k],
+      fresh = k => g && !read[k] && (g.ch > 1 ? D.BOOK[k].ch === g.ch : S.newOrder(g) && LATER[k] && !g.met[key(k)]),
       h = UI.open({ title: 'Handbook', icon: 'note', w: 54, cls: 'book', on: {} });
     let tab = (D.BOOK[id] && D.BOOK[id].in) || 'start';
     const shelves = D.SHELVES.filter(([s]) => l.some(k => D.BOOK[k].in === s)),
@@ -401,7 +450,7 @@
           read[k] = read[k] || g.day;
           if (H.LIST[k]) mark(g, k);
         }
-        const foot = `<button data-a="all" class="soft">${WORDS.help.allPages}</button><span class="grow"></span>${n ? `<button data-a="go" data-v="${n}" class="soft">${WORDS.help.next(UI.low(H.words(n, g).n))}</button>` : ''}<button data-a="close">${WORDS.help.gotIt}</button>`;
+        const foot = `<button data-a="all" class="soft">${WORDS.help.allPages}</button><span class="grow"></span>${n ? `<button data-a="go" data-v="${n}" class="soft">${WORDS.help.next(nextName(H.words(n, g).n))}</button>` : ''}<button data-a="close">${WORDS.help.gotIt}</button>`;
         if (k === 'words' && g) return P.phrases(h, { foot, on: { all: list, go: one } });
         h.set({
           title: t.n,

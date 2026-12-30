@@ -67,7 +67,7 @@
     keep('h' + k + (shape ? 1 : 0), () => {
       const q = LL.wearPic(k, 0, shape),
         at = S.wearPart(k),
-        up = at === 'top' || at === 'legs' ? 5 : at === 'feet' ? 0 : 3,
+        up = at === 'top' || at === 'legs' ? 5 : at === 'feet' || at === 'wrist' ? 0 : 3,
         p = new Px(max(q.w, 14), q.h + up),
         c = p.w >> 1;
       if (up === 5) {
@@ -249,7 +249,8 @@
     ['legs', () => WORDS.you.legs],
     ['feet', () => WORDS.you.feet],
     ['head', () => WORDS.you.hats],
-    ['neck', () => WORDS.you.neck]
+    ['neck', () => WORDS.you.neck],
+    ['wrist', () => WORDS.you.wrist]
   ];
   const room = (w, h) => {
     const top = max(10, round((h - 300) / 2)),
@@ -298,7 +299,11 @@
           ? WORDS.you.fromEventually(when(d))
           : f === 'homes'
             ? WORDS.you.fromTheFamilies(when(d))
-            : WORDS.you.fromSomebody(S.nm(f), when(d));
+            : f === 'level'
+              ? WORDS.level.earnedOn(when(d))
+              : f === 'dug'
+                ? WORDS.you.dugUp(when(d))
+                : WORDS.you.fromSomebody(S.nm(f), when(d));
   };
   P.robe = (part, then) => {
     const g = G(),
@@ -315,10 +320,11 @@
         : `<p><b>${S.wearName(cur)}</b> <i>${P.h.cap(S.wearDye(cur))}. ${whence(g, cur)}.</i></p><p>${S.wearSay(cur)}</p>`;
     };
     const html = () =>
-      `<div class="booth robe" style="${place(scene.q)}"><div class="tabs">${ROW.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-c="tab" data-v="${k}">${n()}</button>`).join('')}</div><div class="picks" data-t="${tab}"><div class="many pics hung" style="--n:5">${S.rack(
-        g,
-        tab
+      `<div class="booth robe" style="${place(scene.q)}"><div class="tabs">${ROW.filter(
+        ([k]) => k !== 'wrist' || S.rack(g, k).length
       )
+        .map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-c="tab" data-v="${k}">${n()}</button>`)
+        .join('')}</div><div class="picks" data-t="${tab}"><div class="many pics hung" style="--n:5">${S.rack(g, tab)
         .map(x =>
           x.got
             ? cell(x.k, m.look.on[tab] === x.k, '', 0, m.own[x.k][1] && !m.own[x.k][2] ? 'new' : '')
@@ -402,14 +408,14 @@
   /* ---------- something new. how: who it's from, 'homes' or 'web' ---------- */
   P.wearCard = (k, how) => {
     const g = G(),
-      r = D.WEAR[id(k)].rare;
+      r = D.WEAR[id(k)].rare || D.WEAR[id(k)].found;
     A.play(r ? 'trophy' : 'good');
     const h = UI.open({
       title: S.wearName(k),
       icon: 'shirt',
       w: 36,
       stay: 1,
-      html: `<div class="cols"><div class="fix mid"><div class="gotone ${r ? 'rare' : ''}">${UI.pic(pic(k), 3)}</div></div><div class="gap"><p class="big">${how === 'homes' ? WORDS.you.theFamiliesCard : how === 'web' ? WORDS.you.itCame(S.wearMany(k)) : WORDS.you.fromNm(S.nm(how))}</p><p>${S.wearSay(k)}</p><p class="soft-t">${WORDS.you.itIsInTheWardrobe(S.wearMany(k))}</p></div></div>`,
+      html: `<div class="cols"><div class="fix mid"><div class="gotone ${r ? 'rare' : ''}">${UI.pic(pic(k), 3)}</div></div><div class="gap"><p class="big">${how === 'homes' ? WORDS.you.theFamiliesCard : how === 'web' ? WORDS.you.itCame(S.wearMany(k)) : how === 'dug' ? WORDS.you.youDugItUp : how === 'level' ? WORDS.level.earned : WORDS.you.fromNm(S.nm(how))}</p><p>${S.wearSay(k)}</p><p class="soft-t">${WORDS.you.itIsInTheWardrobe(S.wearMany(k))}</p></div></div>`,
       foot:
         P.h.btn('close', WORDS.you.hangItUp(S.wearMany(k)), '', 'soft') +
         P.h.btn('on', WORDS.you.putItOn(S.wearMany(k))),
@@ -743,7 +749,7 @@
             A.play('no');
             tell(S.vanSay(g, 'short', cur));
           } else {
-            A.play('coin');
+            A.play('spend');
             S.putOn(g, x.k);
             m.own[x.k][2] = 1;
             hop = 1;
@@ -829,7 +835,7 @@
           dye: q => one(v, q),
           order() {
             if (!S.orderWear(g, sel.k)) return;
-            A.play('coin');
+            A.play('spend');
             UI.toast(WORDS.you.ordered, { pic: 'parcel', cls: 'good' });
             M.save();
             one(v, sel.k);
@@ -837,7 +843,7 @@
         },
         no
           ? `<span class="soft-t">${no}</span>`
-          : btn('order', WORDS.you.orderIt(UI.gbp(x.price), S.wearMany(sel.k)), '', 'red')
+          : P.h.leaves(x.price) + btn('order', WORDS.you.orderIt(UI.gbp(x.price), S.wearMany(sel.k)), '', 'red')
       );
     };
     list();

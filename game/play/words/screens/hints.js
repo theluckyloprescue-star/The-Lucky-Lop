@@ -2,7 +2,7 @@
    Change anything between the quote marks */
 (globalThis.WORDS = globalThis.WORDS || {}).hints = {
   sitWithSomebody: 'Spend time together, and earn more hearts.',
-  theMugIsLow: "Your mug's nearly empty. Have a sit down.",
+  theMugIsLow: "That mug's how you are. Tap it.",
   lockUpWhenYou: "All done. Lock up whenever you're ready.",
   theFlagIsUp: "The flag's up. Somebody's left you something.",
   theShelvesAreLow: 'The shelves are low. Order on the computer.',

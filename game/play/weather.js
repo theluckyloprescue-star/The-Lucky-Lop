@@ -81,9 +81,14 @@
       if (k === 'rain') {
         const u = (rnd(i, 5, 31) + (t * (240 + s * 110)) / h) % 1,
           y = Y0 + u * (h + 8) - 8,
-          a = max(Y0, round(y)),
-          b = min(Y0 + h, round(y + 6));
-        if (b > a) x.fillRect(X0 + floor((q * w + w * 4 - u * h * 0.18) % w), a, 1, b - a);
+          l = 2 + floor(s * 2.99),
+          X = X0 + floor((q * w + w * 4 - u * h * 0.18) % w);
+        /* on a slant, in two halves. Neither goes over the edge */
+        for (const e of [0, 1]) {
+          const a = max(Y0, round(y) + e * l),
+            b = min(Y0 + h, round(y) + (e + 1) * l);
+          if (b > a && X + 1 - e < X0 + w) x.fillRect(X + 1 - e, a, 1, b - a);
+        }
       } else {
         const u = (rnd(i, 5, 31) + (t * (15 + s * 14)) / h) % 1,
           z = s > 0.7 ? 2 : 1;

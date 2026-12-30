@@ -83,7 +83,7 @@
     cost: 70,
     costs: 'hall, lights and biscuits',
     lock: 'You need two helpers',
-    ch: 2
+    lv: 5
   };
   D.EVENTS.cake.ch = D.EVENTS.boot.ch = 1;
   D.NIGHT2 = [
@@ -222,6 +222,8 @@
     pot: { t: 'Painted pots', d: 'Two, any colour', n: 2, cost: 0 },
     flags: { t: 'Bunting', d: 'One long string', n: 1, cost: 0 },
     herb: { t: 'Pots of herbs', d: 'Two, from the garden', n: 2, cost: 0 },
+    /* grown: it comes out of the vegetable patch, so it isn't on the list of things to make */
+    bag: { t: 'Bags of greens', d: 'Three, from the patch', n: 3, cost: 0, grown: 1 },
     toy: { t: 'Rabbit toys', d: 'Two, from the workshop', n: 2, cost: 1 }
   };
   /* what is on the shelf when you bake: the real things first, then the ones that do not belong.

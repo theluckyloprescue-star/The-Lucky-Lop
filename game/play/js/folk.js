@@ -144,7 +144,7 @@
     );
     p.who.forEach((k, i) => {
       const h = S.helper(g, k);
-      if (h && o[3]) h.mood = max(5, min(100, h.mood + (o[3][i] || 0)));
+      if (h && o[3]) h.mood = max(5, min(100, h.mood + S.calmer(g, o[3][i] || 0)));
     });
     for (const k in o[4] || {}) S.mind(g, k, o[4][k]);
     return o[2];
@@ -184,7 +184,7 @@
       a[0],
       w.a.map(x => x[0])
     );
-    if (h) h.mood = max(5, min(100, h.mood + (a[3] || 0)));
+    if (h) h.mood = max(5, min(100, h.mood + S.calmer(g, a[3] || 0)));
     if (w.ask) g.tale[who].said[w.ask] = v;
     if (a[4]) S.mind(g, who, a[4]);
     return a[2];

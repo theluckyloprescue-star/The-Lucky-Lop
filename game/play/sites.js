@@ -18,9 +18,16 @@
     { min, max, round, hypot, random } = Math;
   const SPEC = S.SPEC,
     seNow = () => D.SEASONS[S.season(G().day)],
-    priceOf = k => S.shopPrice(G(), k);
+    priceOf = k => S.shopPrice(G(), k),
+    /* the one thing that's cheaper this week, if you've got the eye for it */
+    bargain = k => {
+      const d = S.deal(G());
+      return d && d.k === k && !d.sup ? `<p class="deal1">${WORDS.level.bargain}</p>` : '';
+    };
 
   /* ---------- pictures of what could stand here ---------- */
+  /* the ones big enough to have a picture of their own. The rest only have their little one */
+  const sited = u => u.aisle === 'Places' || u.aisle === 'Luxuries' || u.spec || u.art;
   const art = (P.siteArt = (k, w = 150, h = 112, s = 1, look) => {
     const se = seNow(),
       lk = look || S.lookOf(G(), k),
@@ -28,7 +35,82 @@
     LL.P[id] = LL.P[id] || (() => draw(k, w, h, se, lk));
     return UI.pic(id, s);
   });
+  /* the shed once it's been done up. It's the same room as the office, only smaller: a proper floor, shelves, a light and a pen for newcomers */
+  const room = (w, h) => {
+    const p = new Px(w, h),
+      X = w >> 1,
+      F = round(h * 0.52),
+      top = F - 9;
+    p.rect(0, 0, w, F, '#7b9a85');
+    for (let x = (X % 24) - 30; x < w; x += 24) p.rect(x, 0, 12, F, '#a3bfa6', 0.4);
+    p.rect(0, top, w, 8, '#f4ead2');
+    p.rect(0, F - 1, w, 2, '#b9a583');
+    LL.planks(p, 0, F + 1, w, h - F - 1, ['#6b4a3a', '#8b6248', '#a87a58', '#bd9069'], 0, 11);
+    /* the light, and what it falls on */
+    p.oval(X, F + 4, w * 0.44, 9, '#ffe7a8', 0.16);
+    for (let j = 0; j < top - 8; j++) p.rect(X - 8 - j * 0.9, 9 + j, 17 + j * 1.8, 1, '#fff2c4', 0.13);
+    p.rect(X - 1, 0, 2, 4, INK);
+    for (let j = 0; j < 6; j++) p.rect(X - 5 - j, 4 + j, 10 + j * 2, 1, j ? '#ffd400' : '#fff2b0');
+    p.rect(X - 11, 10, 22, 1, '#a87a12');
+    /* two shelves on each side of it, with everything where you can find it */
+    for (const [x, l] of [
+      [X - 62, '#d5a946'],
+      [X + 20, '#4a90bd']
+    ])
+      for (const [y, i] of [
+        [top - 7, 0],
+        [top - 25, 1]
+      ]) {
+        const at = x + 3;
+        if (i) {
+          p.rect(at, y - 9, 11, 9, WOOD[3]);
+          p.rect(at, y - 9, 11, 2, WOOD[4]);
+          p.rect(at + 13, y - 7, 6, 7, '#ee4630');
+          p.rect(at + 13, y - 7, 2, 7, '#ff8a6e');
+          p.rect(at + 21, y - 10, 5, 10, l);
+          p.rect(at + 22, y - 12, 3, 2, '#fffaf0');
+          p.rect(at + 28, y - 8, 7, 8, '#fff6df');
+          p.rect(at + 28, y - 5, 7, 2, '#ee4630');
+        } else {
+          p.rect(at, y - 3, 13, 3, '#8fd6f5');
+          p.rect(at, y - 6, 13, 3, '#fff6df');
+          p.rect(at, y - 9, 13, 3, '#f2a7c3');
+          p.rect(at + 15, y - 8, 6, 8, '#74b155');
+          p.rect(at + 15, y - 8, 2, 8, '#a5d77d');
+          p.rect(at + 23, y - 6, 12, 6, '#b98a55');
+          p.rect(at + 23, y - 6, 12, 1, '#e3bd88');
+        }
+        p.rect(x, y, 42, 3, WOOD[2]);
+        p.rect(x, y, 42, 1, WOOD[4]);
+        p.rect(x, y + 3, 42, 1, INK, 0.35);
+      }
+    /* the red rug, and the pen */
+    p.oval(X + 46, h - 13, 27, 10, '#97302a');
+    p.oval(X + 46, h - 13.6, 25, 8.8, '#c4453a');
+    p.oval(X + 46, h - 13.6, 19, 6, '#e0705c');
+    p.oval(X + 46, h - 13.6, 16, 4.6, '#c4453a');
+    const [l, t, W1, H1] = [X - 46, h - 47, 84, 43];
+    p.rect(l + 3, h - 5, W1, 3, '#1c1420', 0.3);
+    p.rect(l, t, W1, H1, INK);
+    p.rect(l + 1, t + 1, W1 - 2, H1 - 2, '#e9e0cc');
+    for (let i = 0; i < 34; i++)
+      p.rect(l + 3 + LL.rnd(i, 7) * (W1 - 9), t + 14 + LL.rnd(i, 8) * (H1 - 18), 3, 1, i % 3 ? '#cfc4a8' : '#f0cf73');
+    p.rect(l + 1, t + 1, W1 - 2, 11, '#2a2136', 0.2);
+    LL.mesh(p, l + 1, t + 1, W1 - 2, 11, 0.4);
+    LL.beam(p, l, t, W1, 2);
+    p.blit(LL.T.hide(), l + 6, t + 5);
+    p.oval(l + 44, t + 25, 6.4, 2.8, '#3a4a5e');
+    p.oval(l + 44, t + 24.3, 5.8, 2.1, '#9fb6c8');
+    p.oval(l + 44, t + 24.6, 4.2, 1.2, '#4a90bd');
+    p.blit(LL.T.rack(2), l + 51, t + 2);
+    LL.mesh(p, l + 1, h - 17, W1 - 2, 11, 0.3);
+    LL.beam(p, l, h - 18, W1, 2);
+    LL.beam(p, l, h - 6, W1, 2);
+    for (const x of [l, l + W1 - 2]) LL.beam(p, x, t, 2, H1);
+    return p;
+  };
   const draw = (k, w, h, se, lk) => {
+    if (k === 'fitout') return room(w, h);
     const p = new Px(w, h),
       put = (c, y = h - 12) => {
         p.oval(w / 2, y - 1, c.w * 0.48, 5, '#101c2c', 0.3);
@@ -54,36 +136,24 @@
         [16, 84, 4],
         [66, 88, 1]
       ])
-        p.blit(Ld.bramble(i), x, y);
+        p.blit(Ld.bramble(i, se), x - 9, y - 10);
     } else if (k === 'poster') {
       p.rect(0, 0, w, h, '#7b9a85');
       for (let x = 0; x < w; x += 24) p.rect(x, 0, 12, h, '#a3bfa6', 0.4);
       LL.planks(p, 0, h - 34, w, 34, ['#6b4a3a', '#8b6248', '#a87a58', '#bd9069'], 0, 13);
       put(LL.poster(), h - 10);
-    } else if (k === 'clock') {
-      p.rect(0, 0, w, h, '#7a4a2c');
-      LL.planks(p, 0, 0, w, h, WOOD, 1, 11);
-      const c = Ld.clock(10, 10, 1),
-        s = 2;
-      for (let y = 0; y < c.h; y++)
-        for (let x = 0; x < c.w; x++) {
-          const i = (y * c.w + x) * 4;
-          if (c.d[i + 3])
-            p.rect(
-              45 + x * s,
-              16 + y * s,
-              s,
-              s,
-              `#${[0, 1, 2].map(n => c.d[i + n].toString(16).padStart(2, '0')).join('')}`
-            );
-        }
     } else if (k === 'farm') {
       p.rect(0, 0, w, h, '#24305f');
       for (let i = 0; i < 26; i++) p.set(LL.rnd(i, 1, 8) * w, LL.rnd(i, 2, 8) * 50, '#fff6df');
       p.blit(Ld.farm(se, 1), round((w - 190) / 2), h - 66);
       p.rect(0, h - 8, w, 8, LL.SEASON[se].g[0]);
     } else
-      put((k === 'shop' ? LL.shopHouse : k === 'garden' ? Gr.arch : Ld[k] || Gr[k])(se, D.LOOKS[k] ? lk : undefined));
+      put(
+        (k === 'shop' ? LL.shopHouse : k === 'garden' ? Gr.arch : k === 'gate' ? Gr.gate : Ld[k] || Gr[k])(
+          se,
+          D.LOOKS[k] ? lk : undefined
+        )
+      );
     return p;
   };
   /* the same, for a photo in the scrapbook: whatever the season was then */
@@ -121,8 +191,7 @@
     const left = g.cash - priceOf(k);
     if (left < 0)
       return `<p class="soft-t">${WORDS.sites.youHaveItNeeds(gbp(Math.floor(g.cash)), gbp(Math.ceil(-left)))}</p>`;
-    const d = S.daysOf(g, left);
-    return `<p class="${d < 4 ? 'bad-t' : 'soft-t'}">${WORDS.sites.thatLeavesOfHay(gbp(Math.floor(left)), d < 1 ? WORDS.sites.lessThanADay : d > 60 ? 'plenty' : d + (d > 1 ? ' days' : ' day'))}</p>`;
+    return P.h.leaves(priceOf(k));
   };
   P.site = async k => {
     const g = G();
@@ -157,7 +226,7 @@
       help: S.SPEC.includes(k) ? 'spec' : 'land',
       icon: 'heart4',
       w: 42,
-      html: `<div class="row site" style="align-items:flex-start"><div class="pic1">${art(k)}</div><div class="grow gap"><div class="line2" style="align-items:flex-start">${face('brenda', 0.6)}<span class="grow">${D.SITESAY[k] || u.d}</span></div><p class="good-t">${u.gain}</p>${after(g, k)}${no && !no.startsWith('Costs') ? `<p class="bad-t">${no}</p>` : ''}</div></div>`,
+      html: `<div class="row site" style="align-items:flex-start"><div class="pic1">${art(k)}</div><div class="grow gap"><div class="line2" style="align-items:flex-start">${face('brenda', 0.6)}<span class="grow">${D.SITESAY[k] || u.d}</span></div><p class="good-t">${u.gain}</p>${P.h.adds(k)}${bargain(k)}${no === WORDS.sim.beingBuilt ? '' : after(g, k)}${no && !no.startsWith('Costs') ? `<p class="bad-t">${no}</p>` : ''}</div></div>`,
       foot:
         btn('close', WORDS.sites.notYet, '', 'soft') +
         '<span class="grow"></span>' +
@@ -170,7 +239,7 @@
         },
         buy() {
           h.close();
-          build(k);
+          buildIt(k);
         }
       }
     });
@@ -218,6 +287,14 @@
     M.save();
     return o;
   });
+  /* the desk has to be moved before a new floor goes down, and there's something under it (half.js). Leave it where it is and nothing's been bought */
+  const buildIt = async k => {
+    if (S.halfFirst(G(), k)) {
+      UI.closeAll();
+      if (!(await LL.Half.find())) return;
+    }
+    build(k);
+  };
   /* while it goes up: what it looks like, who is there, and the one thing you can do */
   P.going = k => {
     const g = G(),
@@ -363,7 +440,7 @@
       help: 'jar',
       icon: 'jar',
       w: 40,
-      html: `<div class="row" style="align-items:flex-start"><div class="pic1">${art(j.k)}</div><div class="grow gap"><p class="big">${u.n}</p>${UI.prog(j.have, j.price, 'gold')}<p>${WORDS.sites.ofHavePrice(gbp(j.have), gbp(j.price))}</p><p class="soft-t">${WORDS.sites.aWeekOfHay(gbp(week))}</p>${j.full && no ? `<p class="bad-t">${no}</p>` : ''}</div></div>`,
+      html: `<div class="row" style="align-items:flex-start"><div class="pic1">${sited(u) ? art(j.k) : pic(u.pic, 2)}</div><div class="grow gap"><p class="big">${u.n}</p>${UI.prog(j.have, j.price, 'gold')}<p>${WORDS.sites.ofHavePrice(gbp(j.have), gbp(j.price))}</p><p class="soft-t">${WORDS.sites.aWeekOfHay(gbp(week))}</p>${j.full && no ? `<p class="bad-t">${no}</p>` : ''}</div></div>`,
       foot:
         btn('close', WORDS.sites.putItDown, '', 'soft') +
         '<span class="grow"></span>' +
@@ -376,7 +453,7 @@
         },
         buy() {
           h.close();
-          build(j.k);
+          buildIt(j.k);
         }
       }
     });
@@ -409,7 +486,7 @@
         all = own >= u.max,
         wait = no === WORDS.sim.beingBuilt,
         b = g.build.find(x => x.k === k),
-        big = u.aisle === 'Places' || u.aisle === 'Luxuries' || u.spec,
+        big = sited(u),
         dim = no && !dear && !all && !wait;
       const right =
         wait && b
@@ -417,7 +494,7 @@
           : all && u.max > 1
             ? WORDS.sites.youHaveAll + u.max
             : no;
-      return `<div class="card ${dim ? 'dim' : ''}"><div class="row" style="align-items:flex-start"><span class="thumb ${big ? 'big2' : ''}">${big ? art(k, 112, 100, 0.62) : pic(u.pic, 0.9)}</span><div class="grow"><p class="ttl"><span>${u.n}${own && own < u.max ? ` <span class="soft-t">${WORDS.sites.youHaveOwn(own)}</span>` : ''}</span>${no ? `<span class="${dear ? '' : 'soft-t'}">${dear ? gbp(priceOf(k)) : right}</span>` : ''}</p><p class="soft-t">${u.d}</p><p class="good-t">${u.gain}</p></div></div>${all || (wait && !S.canUndo(g, k)) ? '' : `<div class="row end" style="margin-top:.3em">${wait ? btn('undo', WORDS.sites.changeYourMind, gbp(priceOf(k)) + ' back', 'soft', `data-v="${k}"`) : dim && !u.lux ? '' : btn('save', g.save === k ? 'Saving' : WORDS.sites.saveForIt, '', g.save === k ? 'green' : 'soft', `data-v="${k}"`) + (no ? '' : btn('buy', big ? WORDS.sites.buildIt : 'Buy', gbp(priceOf(k)), '', `data-v="${k}"`))}</div>`}</div>`;
+      return `<div class="card ${dim ? 'dim' : ''}"><div class="row" style="align-items:flex-start"><span class="thumb ${big ? 'big2' : ''}">${big ? art(k, 112, 100, 0.62) : pic(u.pic, 0.9)}</span><div class="grow"><p class="ttl"><span>${u.n}${own && own < u.max && k !== 'clock' ? ` <span class="soft-t">${WORDS.sites.youHaveOwn(own)}</span>` : ''}</span>${no ? `<span class="${dear ? '' : 'soft-t'}">${dear ? gbp(priceOf(k)) : right}</span>` : ''}</p><p class="soft-t">${u.d}</p><p class="good-t">${u.gain}</p>${all ? '' : P.h.adds(k)}${bargain(k)}</div></div>${all || (wait && !S.canUndo(g, k)) ? '' : `<div class="row end" style="margin-top:.3em">${wait ? btn('undo', WORDS.sites.changeYourMind, gbp(priceOf(k)) + ' back', 'soft', `data-v="${k}"`) : dim && !u.lux ? '' : btn('save', g.save === k ? 'Saving' : WORDS.sites.saveForIt, '', g.save === k ? 'green' : 'soft', `data-v="${k}"`) + (no ? '' : btn('buy', big ? WORDS.sites.buildIt : 'Buy', gbp(priceOf(k)), '', `data-v="${k}"`))}</div>`}</div>`;
     };
     const h = on || UI.open({ title: 'Upgrades', help: 'build', icon: 'star', w: 52, on: {} }),
       show = keep => {
@@ -455,6 +532,7 @@
               show(1);
             },
             buy(v) {
+              if (S.halfFirst(g, v)) return buildIt(v);
               build(v);
               show(1);
             },
@@ -515,7 +593,7 @@
       if (b) l.push(['cl1', b, bx, by, 'l', D.CLEARSAY[b]]);
       break;
     }
-    const b = S.building(g).find(b => !['poster', 'clock'].includes(b.k));
+    const b = S.building(g).find(b => b.k !== 'poster');
     if (b) {
       const [x, y] = Ld.at(g, b.k),
         w = Ld.WIDE[b.k],
@@ -641,6 +719,7 @@
     const jar = S.jar(g);
     if (jar) add({ id: 'jar', at: [527, 176], r: 17, label: WORDS.sites.lookAtTheJar, icon: 'jar', do: P.jar });
     for (const k of S.signs(g)) {
+      if (k === S.landSign(g)) continue;
       const [x, y] = Ld.sign(g, k);
       if (far(x, y)) continue;
       add({
@@ -654,7 +733,7 @@
       });
     }
     for (const b of S.building(g)) {
-      if (b.k === 'poster' || b.k === 'clock') continue;
+      if (b.k === 'poster') continue;
       const [x, y] = Ld.at(g, b.k),
         w = Ld.WIDE[b.k];
       if (far(x, y)) continue;

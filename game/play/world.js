@@ -10,7 +10,13 @@
     spr = (k, f) => {
       let c = cache.get(k);
       if (!c) {
-        c = f().canvas();
+        const p = f();
+        c = p.canvas();
+        /* what its windows look like with a light on inside: daylight.js */
+        if (p.glass) c.lit = LL.Daylight.lit(p);
+        /* what it's a picture of, and how to draw it again, for anybody who's looking at it from somewhere else: windowyard.js */
+        c.what = k;
+        c.how = f;
         cache.set(k, c);
       }
       return c;
@@ -98,55 +104,73 @@
     cushion: [470, 340],
     stall: [150, 268]
   };
-  const way = (p, pts, r, se) => {
+  /* the sign moves along a bit once there's a stall by the gate */
+  W.signAt = g => (S.stallUp(g) ? 380 : 330);
+  /* any number of paths at once, so there isn't a line across where two of them meet. list: [[where it goes], how wide] */
+  const ways = (p, list, se, loose = 0) => {
     const c =
-      se === 'winter' ? ['#8b8ea3', '#b3b8c8', '#cfd4de', '#e6e9ee'] : ['#9a7a58', '#bd9a6c', '#d3b384', '#e5cb9e'];
-    let x0 = 1e9,
-      y0 = 1e9,
-      x1 = -1e9,
-      y1 = -1e9;
-    for (const [a, b] of pts) {
-      x0 = min(x0, a);
-      y0 = min(y0, b);
-      x1 = max(x1, a);
-      y1 = max(y1, b);
-    }
-    const f = (x, y) => {
-      let m = 1e9;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const [a, b] = pts[i],
-          [q, s] = pts[i + 1],
-          L = (q - a) ** 2 + (s - b) ** 2 || 1,
-          t = max(0, min(1, ((x - a) * (q - a) + (y - b) * (s - b)) / L));
-        m = min(m, hypot(x - a - t * (q - a), (y - b - t * (s - b)) * 1.25));
+        se === 'winter' ? ['#8b8ea3', '#b3b8c8', '#cfd4de', '#e6e9ee'] : ['#9a7a58', '#bd9a6c', '#d3b384', '#e5cb9e'],
+      /* how far each spot is from the nearest edge. Less than nothing is on a path */
+      near = new Float32Array(p.w * p.h).fill(9),
+      rough = (x, y) => (rnd(x >> 1, y >> 1, 7) - 0.5) * (loose ? 4.6 : 2.4),
+      flat = [];
+    for (const [pts, r] of list) {
+      let x0 = 1e9,
+        y0 = 1e9,
+        x1 = -1e9,
+        y1 = -1e9;
+      for (const [a, b] of pts) {
+        x0 = min(x0, a);
+        y0 = min(y0, b);
+        x1 = max(x1, a);
+        y1 = max(y1, b);
       }
-      return m + (rnd(x >> 1, y >> 1, 7) - 0.5) * 2.4;
-    };
-    for (let y = max(0, (y0 - r) | 0); y < min(p.h, y1 + r); y++)
-      for (let x = max(0, (x0 - r) | 0); x < min(p.w, x1 + r); x++) {
-        const d = f(x, y);
-        if (d < r)
+      const f = (x, y) => {
+        let m = 1e9;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [a, b] = pts[i],
+            [q, s] = pts[i + 1],
+            L = (q - a) ** 2 + (s - b) ** 2 || 1,
+            t = max(0, min(1, ((x - a) * (q - a) + (y - b) * (s - b)) / L));
+          m = min(m, hypot(x - a - t * (q - a), (y - b - t * (s - b)) * 1.25));
+        }
+        return m - r;
+      };
+      for (let y = max(0, (y0 - r) | 0); y < min(p.h, y1 + r); y++)
+        for (let x = max(0, (x0 - r) | 0); x < min(p.w, x1 + r); x++) {
+          const k = y * p.w + x;
+          near[k] = min(near[k], f(x, y));
+        }
+      /* flat stones, here and there along it, on one side or the other */
+      const long = pts.slice(1).map(([q, s], i) => hypot(q - pts[i][0], s - pts[i][1])),
+        all = long.reduce((n, d) => n + d, 0);
+      for (let i = 0; i < (loose ? 0 : all / 9); i++) {
+        let d = rnd(i, 21, r + pts[0][0]) * all,
+          j = 0;
+        while (j < long.length - 1 && d > long[j]) d -= long[j++];
+        const [a, b] = pts[j],
+          [q, s] = pts[j + 1],
+          L = long[j] || 1,
+          o = (rnd(i, 22, r + pts[0][1]) - 0.5) * (r + 1),
+          x = round(a + ((q - a) * d - (s - b) * o) / L),
+          y = round(b + ((s - b) * d + (q - a) * o * 0.8) / L);
+        if (f(x, y) + rough(x, y) < -4 && !flat.some(([a, b]) => abs(a - x) < 13 && abs(b - y) < 8)) flat.push([x, y]);
+      }
+    }
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++) {
+        if (near[y * p.w + x] > 2) continue;
+        const d = near[y * p.w + x] + rough(x, y);
+        if (d < 0)
           p.set(
             x,
             y,
-            d > r - 1.6
-              ? c[0]
-              : d > r - 3
-                ? c[1]
-                : rnd(x >> 1, y, 5) > 0.93
-                  ? c[1]
-                  : rnd(x >> 1, y, 6) > 0.95
-                    ? c[3]
-                    : c[2]
+            d > -1.6 ? c[0] : d > -3 ? c[1] : rnd(x >> 1, y, 5) > 0.93 ? c[1] : rnd(x >> 1, y, 6) > 0.95 ? c[3] : c[2]
           );
       }
-    for (let i = 0; i < 90; i++) {
-      const x = (x0 + rnd(i, 21) * (x1 - x0)) | 0,
-        y = (y0 + rnd(i, 22) * (y1 - y0)) | 0;
-      if (f(x, y) < r - 5) {
-        p.oval(x, y, 3, 1.8, c[0]);
-        p.oval(x - 0.4, y - 0.6, 2.4, 1.4, c[3]);
-      }
+    for (const [x, y] of flat) {
+      p.oval(x, y, 3, 1.8, c[0]);
+      p.oval(x - 0.4, y - 0.6, 2.4, 1.4, c[3]);
     }
   };
   /* the same brush, moved: x and y are always places in the whole yard */
@@ -156,70 +180,85 @@
     set: (x, y, c, a) => p.set((x | 0) - ox, (y | 0) - oy, c, a),
     oval: (x, y, a, b, c, o) => p.oval(x - ox, y - oy, a, b, c, o)
   });
+  /* where all the paths go: [[the points along one], how wide] */
+  W.ways = (g, lack) => {
+    const gx = S.halfOpen(g) && LL.Field.GATE[0],
+      l = [
+        [
+          [
+            [SHX, 150],
+            [SHX, 232]
+          ],
+          11
+        ],
+        [
+          [
+            [-12, 228],
+            [120, 226],
+            [300, 224],
+            [480, 226],
+            [660, 224],
+            [830, 228],
+            [900, 228]
+          ],
+          12
+        ],
+        [
+          [
+            [172, 232],
+            [172, 300]
+          ],
+          7
+        ],
+        ...Gr.paths(g.own),
+        ...LL.Land.ways(g)
+      ];
+    /* nobody has walked to her cushion or the heap yet, on the first night */
+    if (!lack)
+      l.push(
+        [
+          [
+            [SHX, 226],
+            [474, 300],
+            [470, 332]
+          ],
+          8
+        ],
+        [
+          [
+            [640, 228],
+            [676, 276],
+            [700, 312],
+            [701, 366],
+            [868, 430]
+          ],
+          8
+        ]
+      );
+    /* once the old gate's open there's a path to it, and it goes off into the trees on the other side */
+    if (gx)
+      l.push([
+        [
+          [gx, -20],
+          [gx, 228]
+        ],
+        8
+      ]);
+    return l;
+  };
   const buildGround = (se, g, lack) => {
     const own = g.own,
       p = new Px(YW, YH);
     LL.grass(p, se);
     p.rect(0, 0, YW, 62, LL.SEASON[se].g[0], 0.55);
-    way(
-      p,
-      [
-        [SHX, 150],
-        [SHX, 232]
-      ],
-      11,
-      se
-    );
-    /* nobody has walked to her cushion or the heap yet, on the first night */
-    if (!lack) {
-      way(
-        p,
-        [
-          [SHX, 226],
-          [474, 300],
-          [470, 332]
-        ],
-        8,
-        se
-      );
-      way(
-        p,
-        [
-          [640, 228],
-          [676, 276],
-          [700, 312],
-          [701, 366],
-          [868, 430]
-        ],
-        8,
-        se
-      );
-    }
-    way(
-      p,
-      [
-        [-12, 228],
-        [120, 226],
-        [300, 224],
-        [480, 226],
-        [660, 224],
-        [830, 228],
-        [900, 228]
-      ],
-      12,
-      se
-    );
-    way(
-      p,
-      [
-        [172, 232],
-        [172, 300]
-      ],
-      7,
-      se
-    );
-    for (const [l, r] of Gr.paths(own)) way(p, l, r, se);
-    for (const [l, r] of LL.Land.ways(g)) way(p, l, r, se);
+    LL.Yard.ground(p, se, g);
+    const gx = S.halfOpen(g) && LL.Field.GATE[0],
+      l = W.ways(g, lack);
+    ways(p, LL.Yard.narrow(g, l), se, LL.Yard.is(g) < 2);
+    W.paths = l;
+    if (gx)
+      for (let y = 0; y < 62; y++)
+        for (let i = -17; i < 18; i++) p.set(gx + i, y, LL.SEASON[se].g[0], 0.6 * (1 - y / 62) * (1 - abs(i) / 18));
     if (own.garden) p.oval(742, 496, 108, 38, LL.SEASON[se].g[3], 0.3);
     if (!lack) p.oval(470, 344, 46, 15, LL.SEASON[se].g[0], 0.35);
     return p;
@@ -234,7 +273,7 @@
       const [a, b, c, d] = LL.Land.WILD[k];
       if (LL.Land.stage(g, k) < 1) LL.Land.rough(p, a - 6, b - 4, c + 12, d + 20, se, ox, oy);
     }
-    for (const [l, r] of LL.Land.ways(g)) way(q, l, r, se);
+    ways(q, LL.Land.ways(g), se);
     return p;
   };
   /* drawn in three pieces, so that only the piece that has changed is drawn again. Only the newest is kept */
@@ -246,10 +285,10 @@
       [w, h] = Ld.size(g),
       st = k => Ld.stage(g, k),
       k2 = Ld.key(g),
-      ka = 'a' + se + Gr.key(g.own, g.specs) + k2.slice(0, 2) + (lack ? 'bare' : ''),
+      ka = 'a' + se + Gr.key(g.own, g.specs) + k2.slice(0, 2) + (S.halfOpen(g) ? 'gate' : '') + 'l' + LL.Yard.is(g) + (lack ? 'bare' : ''),
       kb = 'b' + se + k2 + st('meadow') + w,
       kc = 'c' + se + k2 + st('field') + st('orchard') + w + h,
-      key = ka + kb + kc;
+      key = ka + kb + kc + LL.Yard.worn(g);
     if (key === wholeKey) return whole;
     const get = (k, f) => {
         if (!pieces.has(k)) pieces.set(k, f().canvas());
@@ -274,6 +313,7 @@
       0,
       YH
     );
+    LL.Yard.trod(x, g, se);
     /* in the opening, the finished yard is painted while the screen's dark, and kept until the last thing's gone up */
     for (const k of [...pieces.keys()]) if (![ka, kb, kc].includes(k) && !(lack && k + 'bare' === ka)) pieces.delete(k);
     whole = c;
@@ -290,8 +330,11 @@
           return t;
         }),
       bu = i => spr('bu' + se + (i % 5), () => LL.bush(se, 2 + (i % 5), 9 + (i % 3)));
-    for (let i = 0; i < 17; i++) l.push([far(i), -8 + i * 61, 44 + ((i * 11) % 7), 0.5]);
-    for (let i = 0; i < 18; i++) l.push([big(i), 18 + i * 56, 69 + ((i * 13) % 7), 1 + i * 0.01]);
+    /* the ones right at the back, for when you look up */
+    for (let i = 0; i < 17; i++) l.push([far(i + 1), 22 + i * 61, 6 + ((i * 17) % 9), 0.2]);
+    /* they leave a gap behind the old gate */
+    for (let i = 0; i < 17; i++) if (i !== 15) l.push([far(i), -8 + i * 61, 44 + ((i * 11) % 7), 0.5]);
+    for (let i = 0; i < 18; i++) l.push([big(i), i === 16 ? 942 : 18 + i * 56, 69 + ((i * 13) % 7), 1 + i * 0.01]);
     for (const [x, y, i] of [
       [24, 330, 1],
       [18, 430, 3],
@@ -492,6 +535,7 @@
         id: 'yard',
         w: fullW,
         h: fullH,
+        head: 34,
         se,
         items: [],
         solids: [
@@ -505,16 +549,25 @@
     sc.ground = groundFor(se, g, lack);
     sc.lack = lack;
     const put = (c, x, y, z = y, sh = 0, solid) => {
-      sc.items.push({ c, x: round(x - c.width / 2), y: round(y - c.height + 2), z, sh, cx: x, cy: y });
+      const a = { c, x: round(x - c.width / 2), y: round(y - c.height + 2), z, sh, cx: x, cy: y };
+      sc.items.push(a);
       if (solid) {
         const w = solid === 1 ? 12 : solid;
         sc.solids.push([x - w / 2, y - 5, w, 6]);
       }
+      return a;
     };
     for (const a of trees(se)) {
+      /* the bush by the gate, where the stall goes */
+      if (a[1] === 250 && a[2] === 272 && S.stallUp(g)) continue;
       if (near('meadow') && ((a[1] === 957 && a[2] > 198 && a[2] < 264) || a[1] === 932)) continue;
       if (near('field') && ((a[3] === 556 && a[1] > 450 && a[1] < 510) || (a[1] === 540 && a[2] === 548))) continue;
-      if (!a[4] || !Gr.off(own, a[1], a[2])) put(...a);
+      if (LL.Yard.gap(g, a[1], a[3])) continue;
+      if (!a[4] || !Gr.off(own, a[1], a[2])) {
+        const b = put(...a);
+        /* the hedge down each side keeps the low sun off, the way a hedge does */
+        if (a[1] === 3 || a[1] === 957) b.cast = 14;
+      }
     }
     for (let x = 0; x < YW; x += 80)
       put(
@@ -523,6 +576,7 @@
         82,
         70
       );
+    LL.Field.gate(g, put, spr, se);
     const k = se + JSON.stringify(st);
     put(
       spr('shed' + k, () => {
@@ -530,6 +584,7 @@
         if (st.extra) {
           const q = new Px(p.w + 10, p.h + 8);
           q.blit(p, 5, 0);
+          q.glass = p.glass.map(g => ({ ...g, x: g.x + 5 }));
           LL.deco(q, st.extra, 64, 122);
           return q;
         }
@@ -668,27 +723,7 @@
           a: 0.8
         });
     }
-    put(
-      spr('post', () => LL.post(30)),
-      14,
-      208,
-      208,
-      4
-    );
-    put(
-      spr('post', () => LL.post(30)),
-      14,
-      256,
-      256,
-      4
-    );
-    put(
-      spr('gate', () => T.gate()),
-      32,
-      207,
-      207,
-      0
-    );
+    LL.Yard.gate(sc, put, se, g, spr);
     put(
       spr('pbox', () => T.postbox()),
       66,
@@ -698,12 +733,12 @@
       1
     );
     for (const [x, y] of [
-      [410, 250],
-      [552, 250],
+      [S.stallUp(g) ? 430 : 410, 250],
       [226, 250],
+      [552, 250],
       [704, 250],
       [600, 380]
-    ]) {
+    ].slice(0, LL.Yard.lamps(g))) {
       put(
         spr('lamp', () => LL.lamp()),
         x,
@@ -717,7 +752,7 @@
     if (g.opening >= 6 || g.day > 2)
       put(
         spr(g.ch > 1 ? 'sign' : 'hsign', () => (g.ch > 1 ? LL.sign() : LL.handSign())),
-        330,
+        W.signAt(g),
         268,
         268,
         20,
@@ -745,6 +780,10 @@
       );
     if (!lack) LL.herYard(g, put, spr);
     LL.myYard(g, put, spr, sc);
+    LL.halfYard(g, put, spr);
+    LL.gateYard(g, put, spr, sc);
+    LL.myPatch(g, put, spr, sc);
+    LL.landSign(g, put, spr, sc);
     put(
       spr('bench', () => T.bench()),
       560,
@@ -841,7 +880,8 @@
           16
         );
     }
-    for (let i = 0; i < 66; i++) {
+    LL.Yard.put(sc, put, se, g, spr);
+    for (let i = 0; i < LL.Yard.tufts(g); i++) {
       const x = 20 + rnd(i, 51) * 920,
         y = 262 + rnd(i, 52) * 260;
       if (sc.solids.some(s => x > s[0] - 8 && x < s[0] + s[2] + 8 && y > s[1] - 4 && y < s[1] + s[3] + 10)) continue;
@@ -986,13 +1026,15 @@
         const p = new Px(146, 100);
         for (let r = 0; r < 3; r++) {
           const y = 26 + r * 33;
-          LD.TROPHIES.slice(r * 9, r * 9 + 9).forEach((t, i) =>
-            p.blit(
-              T.cup(g.tro[t[0]] ? ['gold', 'silver', 'bronze'][(i + r) % 3] : 'off', t[3]),
-              round(i * 15.4) - 1,
-              y - 24
-            )
-          );
+          S.trophies(g)
+            .slice(r * 9, r * 9 + 9)
+            .forEach((t, i) =>
+              p.blit(
+                T.cup(g.tro[t[0]] ? ['gold', 'silver', 'bronze'][(i + r) % 3] : 'off', t[3]),
+                round(i * 15.4) - 1,
+                y - 24
+              )
+            );
           p.rect(0, y, 145, 5, INK);
           p.rect(1, y + 1, 143, 3, WOOD[3]);
           p.rect(1, y + 1, 143, 1, WOOD[4]);
@@ -1003,10 +1045,16 @@
       y: 6,
       z: 1
     });
+    /* every rosette you've got, pinned to one long ribbon */
+    const lv = Sim.level(g);
+    sc.items.push({ c: spr('lvrib' + lv, () => LL.levelRibbon(lv)), x: 316, y: 4, z: 1 });
+    /* your mug, the key, and Brenda's mug once she's helping. It moves out when there's a hut for it to go in */
+    const her = Sim.helper(g, 'brenda') ? 1 : 0,
+      up = her && !g.own.hut ? 1 : 0;
     put(
-      spr('keys', () => T.keys()),
+      spr('keys' + her + up, () => LL.fortArt.hooks(her, up)),
       172,
-      84,
+      86,
       1
     );
     const dk = spr(fit ? 'desk' : 'crates', () => (fit ? T.desk() : T.crates()));
@@ -1071,12 +1119,14 @@
       146,
       20
     );
+    /* the calendar, and everybody's photo, one under the other */
+    const cal = LL.weeksOffice(g, put, spr);
     if (g.group && g.group.length && LL.groupFrame) {
       const q = g.group[g.group.length - 1];
       put(
         spr('grpf' + g.seed + q.day, () => LL.groupFrame(q)),
         171,
-        50,
+        cal ? 59 : 50,
         30,
         0
       );
@@ -1085,6 +1135,10 @@
     /* Ivy's corner */ LL.herOffice(g, put, spr);
     LL.myOffice(g, put, spr, sc);
     LL.myTins(g, put, spr);
+    LL.mySunday(g, put, spr);
+    LL.myParcels(g, put, spr);
+    LL.halfOffice(g, put, spr);
+    LL.radioOffice(g, put, spr, sc);
     const iv = S.pen(g, 'ivy'),
       bi = boxOf('ivy');
     sc.ivy = { hay: bi.hay, water: bi.water, tray: bi.tray };
@@ -1238,7 +1292,8 @@
     sc.items.sort((a, b) => a.z - b.z);
     return grid(sc);
   };
-  const grid = sc => {
+  /* where you can walk, in squares. A place with walk: 1 is away from home, but you can still go where you like in it */
+  const grid = (W.grid = sc => {
     const C = 8,
       gw = Math.ceil(sc.w / C),
       gh = Math.ceil(sc.h / C),
@@ -1260,9 +1315,9 @@
     sc.gw = gw;
     sc.gh = gh;
     return sc;
-  };
+  });
   const hit = (sc, x, y) => {
-    if (sc.away) return 0;
+    if (sc.away && !sc.walk) return 0;
     for (const s of sc.solids || [])
       if (x + 6 > s[0] && x - 6 < s[0] + s[2] && y + 2 > s[1] && y - 3 < s[1] + s[3]) return 1;
     return x < 6 || y < 6 || x > sc.w - 4 || y > sc.h - 3;
@@ -1713,8 +1768,16 @@
         i = floor(this.a * 1.3) % 2;
         if (L.length > 2 && floor(this.a * 9) % 5 === 0 && floor(this.a / 1.1) % 2) i = 2;
       }
-      const k = bunKey(this.r.coat, this.sc) + this.pose + i,
-        c = spr(k, () => LL.rabbit(this.r.coat, L[i][0], this.sc, { ...L[i][1] }));
+      /* a head over on one side only shows from the front */
+      const a = LL.tilt(this.r),
+        lean = a && (L[i][0] === 'front' || (a > 0.4 && ['side', 'loaf'].includes(L[i][0]))) ? a : 0,
+        k = bunKey(this.r.coat, this.sc) + this.pose + i + (lean ? 't' + lean : ''),
+        c = spr(k, () =>
+          LL.rabbit(this.r.coat, lean ? 'front' : L[i][0], this.sc, {
+            ...L[i][1],
+            ...(lean ? { tilt: lean, ...(lean > 0.4 ? { eyes: 'half' } : {}) } : {})
+          })
+        );
       return this.flip ? flipped(k, c) : c;
     }
     /* sitting in or on something, or getting out of it again */
@@ -1825,7 +1888,8 @@
         W.say(this.x, y, 'flap flap', '#fff2b0');
       } else if (s === 'foot') W.say(this.x, y, '...', '#fff2b0');
       else if (s === 'chest') W.say(this.x, y, 'hff', '#fff2b0');
-      else if (s === 'gut' || s === 'drops') W.say(this.x, y, '...', '#fff2b0');
+      else if (s === 'gut' || s === 'drops' || s === 'teeth') W.say(this.x, y, '...', '#fff2b0');
+      else if (s === 'tilt') this.shake = 0.5;
       else if (s === 'mat') W.say(this.x, y, 'scratch', '#fff2b0');
     }
   }
@@ -1837,11 +1901,17 @@
       p = S.pen(g, id);
     if (!p) return;
     const r = b.r,
-      ill = r.sign && ['gut', 'chest', 'drops', 'flies'].includes(r.sign.k),
+      /* on edge after a fight is much the same: the far corner, and leave me alone */
+      ill = (r.sign && ['gut', 'chest', 'drops', 'flies', 'tilt'].includes(r.sign.k)) || r.edge > g.day,
       night = W.min > 1200 || W.min < 415,
-      wet = !box.inside && S.weather(g).k === 'rain',
-      shy = r.hearts < 1.2,
+      wet = !box.inside && S.weather(g).k === 'rain' && W.shine < 0.5,
       near = W.player && hypot(W.player.x - b.x, W.player.y - b.y) < 60;
+    /* they've all got the same idea this afternoon, and nobody's getting up yet: rare.js */
+    if (b.lies) {
+      b.pose = 'flop';
+      b.t = 2;
+      return;
+    }
     if (b.hidden && !(night || wet)) b.hidden = 0;
     if (b.hidden) {
       b.t = 4;
@@ -1864,13 +1934,39 @@
       b.t = 6;
       return;
     }
-    if (shy && near && !b.sc2) {
-      b.sc2 = 1;
-      return b.go(box.far[0], box.far[1], 1, () => {
-        b.pose = 'loaf';
-        b.t = 5;
-        b.sc2 = 0;
-      });
+    /* two who aren't getting on. The first morning one of them won't leave the other alone, then it's keeping the hay to itself,
+       and after that it's a corner each, with their backs turned by the end */
+    const wob = r.pair && W.buns[r.pair] && S.wobOf(g, r),
+      q0 = wob && W.buns[r.pair],
+      boss = wob && wob.by === r.id;
+    b.idle = 0;
+    /* what they make of you being there: trust.js. Not while two of them have got something to sort out */
+    if (!wob && LL.Trust.brain(b, box)) return;
+    if (wob && wob.w > 2) {
+      const [X, Y] = boss ? [box.x0 + 4, box.y0 + 2] : [box.x1 - 4, box.y1 - 9];
+      if (hypot(b.x - X, b.y - Y) > 10) return b.go(X, Y);
+      b.flip = boss ? 1 : 0;
+      b.pose = wob.w > 3 ? pick(['back', 'back', 'back', 'loaf']) : pick(['loaf', 'half', 'wash', 'back']);
+      b.t = 5 + random() * 4;
+      return;
+    }
+    if (wob && random() < 0.55) {
+      if (wob.w > 1 && boss)
+        return b.go(box.hay[0] - 15, box.hay[1] + 7, 0, () => {
+          b.flip = random() < 0.5 ? 1 : 0;
+          b.pose = pick(['munch', 'loaf']);
+          b.t = 6;
+        });
+      if (wob.w > 1)
+        return b.go(box.far[0] + random() * 10, box.y1 - random() * 8, 0, () => ((b.pose = 'loaf'), (b.t = 4)));
+      if (boss && !q0.hidden) {
+        /* round and round the pen */
+        const far = q0.x < (box.x0 + box.x1) / 2 ? box.x1 : box.x0,
+          y = box.y0 + random() * (box.y1 - box.y0);
+        q0.into();
+        q0.go(far, y, 1);
+        return b.go(far + (far > q0.x ? -20 : 20), y, 1);
+      }
     }
     const joy = (r.well - 50) / 50 + r.hearts * 0.12,
       w = [
@@ -1883,7 +1979,7 @@
         ['front', near ? 2.4 : 0.6],
         ['flop', joy > 0.7 ? 1.3 : 0],
         ['binky', joy > 0.8 ? 0.8 : joy > 0.45 ? 0.25 : 0],
-        ['pal', r.pair ? 2.4 : 0],
+        ['pal', r.pair && !wob ? 2.4 : 0],
         ['pile', (p.j.greens && W.min - p.j.greens < 70) || (p.j.greens2 && W.min - p.j.greens2 < 70) ? 9 : 0],
         /* what this one does and nobody else would: plots.js */
         ...(W.own ? W.own(b, box, id) : [])
@@ -1898,6 +1994,7 @@
       }
     }
     if (typeof k === 'function') return k();
+    b.idle = 1;
     const at = (q, f) => b.go(q[0] + (random() - 0.5) * 5, q[1] + (random() - 0.5) * 3, 0, f);
     if (k === 'hay')
       at([box.hay[0] - 15, box.hay[1] + 7], () => {
@@ -2043,6 +2140,8 @@
       water: [x + 72, y + 24],
       tray: [x + 102, y + 80],
       pile: [x + 70, y + 60],
+      bowl2: [x + 91, y + 39],
+      tunnel: [x + 73, y + 85],
       far: [x + 24, y + 44],
       hut: [x + 38, y + 33]
     };
@@ -2054,6 +2153,11 @@
       P = W.player,
       lv = g.ivy.lv,
       d = hypot(P.x - b.x, P.y - b.y);
+    if (b.lies) {
+      b.pose = 'flop';
+      b.t = 2;
+      return;
+    }
     if (W.ivyBusy) {
       b.t = 0.5;
       return;
@@ -2208,6 +2312,7 @@
         b.pen = at;
         b.x = q.x0 + random() * (q.x1 - q.x0);
         b.y = q.y0 + random() * (q.y1 - q.y0);
+        b.box = q;
         b.brain = q.play ? playBrain(q) : penBrain(r.pen, q);
       }
       L[r.id] = b;
@@ -2331,7 +2436,7 @@
   };
   W.refresh = () => {
     if (!W.scene) return;
-    if (W.scene.away) return;
+    if (W.scene.away && !W.scene.walk) return;
     W.scene = place(W.scene.id);
     W.sync();
   };
@@ -2344,9 +2449,12 @@
     const { w, h } = W.view,
       s = W.scene,
       P = W.focus || W.player,
-      f = (p, v, m) => (m <= v ? (m - v) / 2 : max(0, min(m - v, p - v / 2)));
-    const y = f(P.y - 24, h, s.h);
-    return [f(P.x, w, s.w), W.talk && !W.focus ? max(y, P.y + 16 - h * W.talk) : y];
+      f = (p, v, m) => (m <= v ? (m - v) / 2 : max(0, min(m - v, p - v / 2))),
+      /* how far past the edge it can go, when there's a page standing on that side (side.js) */
+      e = P.past;
+    /* there's a bit of room to look up over the shed, so the top of it isn't behind the buttons */
+    const y = h < s.h && P.y - 24 - h / 2 < 0 ? max(-(s.head || 0), P.y - 24 - h / 2) : f(P.y - 24, h, s.h);
+    return [e ? max(-e[0], min(max(-e[0], s.w - w + e[1]), P.x - w / 2)) : f(P.x, w, s.w), W.talk && !W.focus ? max(y, P.y + 16 - h * W.talk) : y];
   };
   /* everything holds still, with a light on whoever's done something. W.still = { b, t } */
   const spotlight = (x, w, h) => {
@@ -2374,7 +2482,7 @@
     W.t += dt;
     const P = W.player;
     W.quake = max(0, W.quake - dt * 12);
-    if (P.path && (W.scene.away || hypot(vx, vy) > 0.2)) {
+    if (P.path && ((W.scene.away && !W.scene.walk) || hypot(vx, vy) > 0.2)) {
       P.path = null;
       P.then = null;
     }
@@ -2398,7 +2506,10 @@
     if (!W.scene.away) {
       for (const k in W.buns) {
         const b = W.buns[k];
-        if ((b.pen === 'Q') === !!W.scene.inside && !b.gone) b.tick(dt);
+        if ((b.pen === 'Q') === !!W.scene.inside && !b.gone) {
+          LL.Trust.notice(b);
+          b.tick(dt);
+        }
         /* dripping, until somebody comes with a towel */
         if (W.damp && W.damp.includes(b.pen) && !b.hidden && !W.scene.inside && random() < dt * 2.5)
           add({
@@ -2441,6 +2552,8 @@
     W.cam.y += (cy - W.cam.y) * k;
     sky(dt);
   };
+  /* how much of the sun's got through the rain, 0 to 1. It's 0 nearly every day there is: rare.js */
+  W.shine = 0;
   /* weather bits live in screen space, but drift with the camera */
   const bits = [];
   const sky = dt => {
@@ -2450,16 +2563,16 @@
       k = S.weather(g).k,
       se = W.scene.se,
       n =
-        k === 'rain' ? 90 : k === 'snow' ? 70 : se === 'autumn' ? 14 : se === 'spring' ? 16 : se === 'summer' ? 10 : 0,
-      want = W.calm ? (n * 0.4) | 0 : n;
+        k === 'rain' ? 130 : k === 'snow' ? 80 : se === 'autumn' ? 14 : se === 'spring' ? 16 : se === 'summer' ? 10 : 0,
+      want = ((W.calm ? n * 0.4 : n) * (k === 'rain' ? 1 - W.shine * 0.55 : 1)) | 0;
     while (bits.length < want)
       bits.push({ x: W.cam.x + random() * w, y: W.cam.y + random() * h, p: random() * 9, s: random() });
     if (bits.length > want) bits.length = want;
     for (const b of bits) {
       b.p += dt;
       if (k === 'rain') {
-        b.y += 310 * dt;
-        b.x -= 60 * dt;
+        b.y += (260 + b.s * 110) * dt;
+        b.x -= (50 + b.s * 21) * dt;
       } else if (k === 'snow') {
         b.y += (18 + b.s * 16) * dt;
         b.x += sin(b.p * 1.3) * 12 * dt;
@@ -2470,31 +2583,71 @@
         b.y += (10 + b.s * 10) * dt;
         b.x += (14 + sin(b.p) * 14) * dt;
       }
-      if (b.y > W.cam.y + h + 6) {
-        b.y = W.cam.y - 6;
+      /* off one side and in at the other. If we've gone somewhere else altogether they're thrown about afresh, or they'd come down in one straight line for ever */
+      const X = b.x - W.cam.x,
+        Y = b.y - W.cam.y;
+      if (abs(X - w / 2) > w / 2 + 60 || abs(Y - h / 2) > h / 2 + 60) {
         b.x = W.cam.x + random() * w;
+        b.y = W.cam.y + random() * h;
+      } else if (Y > h + 8) {
+        b.y -= h + 16;
+        b.x = W.cam.x + random() * w;
+      } else if (Y < -10) b.y += h + 16;
+      else if (X < -10) b.x += w + 20;
+      else if (X > w + 10) b.x -= w + 20;
+    }
+  };
+  /* where the rain lands: a dot, then a ring getting wider. It's worked out from the time, and it stays put on the ground when we don't */
+  const splashes = (x, cx, cy, w, h) => {
+    const n = (W.calm ? 24 : 66) * (1 - W.shine * 0.6),
+      TW = 660,
+      TH = 420;
+    for (let i = 0; i < n; i++) {
+      const T = W.t * (1.5 + rnd(i, 1, 171) * 0.7) + rnd(i, 2, 171),
+        u = T % 1,
+        c = floor(T);
+      if (u > 0.55) continue;
+      const X = floor((((rnd(i, c, 172) * TW - cx) % TW) + TW) % TW),
+        Y = floor((((rnd(i, c, 173) * TH - cy) % TH) + TH) % TH);
+      if (X > w + 4 || Y > h + 4) continue;
+      x.fillStyle = u < 0.3 ? 'rgba(226,240,250,.75)' : 'rgba(214,232,246,.42)';
+      if (u < 0.14) x.fillRect(X, Y - 1, 1, 2);
+      else if (u < 0.3) {
+        x.fillRect(X - 1, Y - 2, 1, 1);
+        x.fillRect(X + 1, Y - 2, 1, 1);
+        x.fillRect(X - 1, Y, 3, 1);
+      } else {
+        const r = u < 0.42 ? 2 : 3;
+        x.fillRect(X - r + 1, Y - 1, r * 2 - 1, 1);
+        x.fillRect(X - r + 1, Y + 1, r * 2 - 1, 1);
+        x.fillRect(X - r, Y, 1, 1);
+        x.fillRect(X + r, Y, 1, 1);
       }
-      if (b.y < W.cam.y - 10) b.y = W.cam.y + h;
-      if (b.x < W.cam.x - 10) b.x = W.cam.x + w + 6;
-      if (b.x > W.cam.x + w + 10) b.x = W.cam.x - 6;
     }
   };
 
   /* ---------- light ---------- */
   const KEY = [
     [360, [0.52, 0.5, 0.78]],
-    [420, [0.94, 0.82, 0.8]],
-    [500, [1, 1, 1]],
-    [990, [1, 1, 1]],
-    [1110, [1, 0.84, 0.72]],
-    [1180, [0.78, 0.62, 0.74]],
+    [420, [0.97, 0.85, 0.8]],
+    [510, [1, 1, 1]],
+    [960, [1, 1, 1]],
+    [1050, [1, 0.93, 0.78]],
+    [1110, [1, 0.86, 0.64]],
+    [1145, [0.98, 0.73, 0.6]],
+    [1180, [0.78, 0.6, 0.72]],
+    [1215, [0.55, 0.49, 0.74]],
     [1260, [0.38, 0.42, 0.74]],
     [1500, [0.3, 0.36, 0.68]]
   ];
+  /* the minute, by the sun: it's up late and off early in winter, and the other way round in summer */
+  W.solar = m => {
+    const se = W.g ? S.season(W.g.day) : 0;
+    return m + (se === 3 ? (m > 700 ? 75 : -35) : se === 1 ? (m > 700 ? -40 : 30) : 0);
+  };
   W.ambient = m => {
     const g = W.g,
-      se = g ? S.season(g.day) : 0,
-      q = m + (se === 3 ? (m > 700 ? 75 : -35) : se === 1 ? (m > 700 ? -40 : 30) : 0);
+      q = W.solar(m);
     let a = KEY[0],
       b = KEY[KEY.length - 1];
     for (let i = 0; i < KEY.length - 1; i++)
@@ -2505,13 +2658,19 @@
     const t = max(0, min(1, (q - a[0]) / (b[0] - a[0] || 1))),
       c = a[1].map((v, i) => v + (b[1][i] - v) * t),
       k = g && S.weather(g).k;
-    if (k === 'rain') return c.map((v, i) => v * [0.8, 0.85, 0.94][i]);
+    /* and gold, when the sun's come out in the middle of it */
+    if (k === 'rain') return c.map((v, i) => v * ([0.8, 0.85, 0.94][i] + [0.2, 0.07, -0.21][i] * W.shine));
     if (k === 'cloud') return c.map((v, i) => v * [0.94, 0.96, 0.99][i]);
     if (k === 'hot') return c.map((v, i) => min(1, v * [1.04, 1, 0.9][i]));
     return c;
   };
-  const glow = r => {
-    const k = 'glow' + r;
+  /* tint: something that isn't an ordinary warm light */
+  const WARM = [255, 206, 132],
+    AMBER = [255, 222, 158],
+    LAMP = [255, 236, 204],
+    SCREEN = [150, 186, 214];
+  const glow = (r, tint = WARM) => {
+    const k = 'glow' + r + (tint === WARM ? '' : tint);
     let c = cache.get(k);
     if (!c) {
       const p = new Px(r * 2, (r * 1.7) | 0);
@@ -2519,11 +2678,9 @@
         for (let x = 0; x < p.w; x++) {
           const q = 1 - hypot(x - r, (y - p.h / 2) * 1.18) / r;
           if (q > 0) {
-            const s = Math.ceil(q * 6 + ((x + y) % 2 ? 0.25 : -0.25)) / 6,
+            const s = round(q * 7 + LL.Daylight.dots(x, y)) / 7,
               i = (y * p.w + x) * 4;
-            p.d[i] = 255;
-            p.d[i + 1] = 206;
-            p.d[i + 2] = 132;
+            [p.d[i], p.d[i + 1], p.d[i + 2]] = tint;
             p.d[i + 3] = max(0, min(255, s * 235));
           }
         }
@@ -2534,8 +2691,16 @@
   };
   let lc, lx;
   const lights = (x, w, h, cx, cy, sc) => {
-    let a = sc.dim ? [sc.dim, sc.dim * 0.92, sc.dim * 1.12] : W.ambient(sc.min || W.min);
-    if (sc.inside && !sc.dim) a = a.map((v, i) => v + (1 - v) * [0.62, 0.56, 0.42][i]);
+    let a = sc.dim ? [sc.dim, sc.dim * 0.92, sc.dim * 1.12] : W.ambient(sc.min || W.min),
+      late = 0;
+    /* indoors: a bit of whatever's coming in at the window, until the lamps go on. Then it's their light in the middle, and soft brown corners */
+    if (sc.inside && !sc.dim) {
+      late = max(0, min(1, ((1 - (a[0] + a[1] + a[2]) / 3) - 0.07) * 3.2));
+      a = a.map((v, i) => {
+        const d = v + (1 - v) * [0.62, 0.56, 0.42][i];
+        return d + ([0.64, 0.52, 0.54][i] - d) * late;
+      });
+    }
     const dark = 1 - (a[0] + a[1] + a[2]) / 3;
     if (dark < 0.015) return dark;
     if (!lc) {
@@ -2550,34 +2715,70 @@
     lx.globalAlpha = 1;
     lx.fillStyle = `rgb(${a.map(v => round(min(1, v) * 255))})`;
     lx.fillRect(0, 0, w, h);
-    const on = max(0, min(1, (dark - 0.1) * 3.2));
+    const on = late || max(0, min(1, sc.inside ? (dark - 0.1) * 3.2 : (dark - 0.17) * 3.6));
     if (on > 0) {
-      lx.globalCompositeOperation = 'lighter';
-      const put = (X, Y, r, k = 1) => {
-        const c = glow(r);
+      const put = (X, Y, r, k = 1, tint) => {
+        const c = glow(r, tint);
         lx.globalAlpha = on * k;
         lx.drawImage(c, round(X - cx - r), round(Y - cy - c.height / 2));
       };
-      for (const [X, Y] of sc.lamps) put(X, Y + (sc.inside ? 40 : 22), sc.inside ? 130 : 74, sc.inside ? 0.5 : 0.95);
-      if (W.lanternOn && sc === W.scene && W.lanternOn()) put(W.player.x + 6, W.player.y - 6, 88, 1);
-      if (sc.away) {
-        /* only its own lamps */
-      } else if (!sc.inside) {
-        put(SHX - 32, 124, 46, 0.9);
-        put(SHX + 38, 124, 46, 0.9);
-        put(SHX, 160, 60, 0.7);
-      } else put(248, 110, 70, 0.5);
+      /* outdoors a lamp makes the ground its own colour. Adding it to the blue would only give you white */
+      if (!sc.inside) {
+        for (const [X, Y] of sc.lamps) put(X, Y + 26, 78, 1, AMBER);
+        if (!sc.away) {
+          put(SHX - 32, 160, 40, 0.75, AMBER);
+          put(SHX + 38, 160, 40, 0.75, AMBER);
+          put(SHX, 172, 58, 0.6, AMBER);
+        }
+      } else if (late)
+        for (const [X, Y] of sc.lamps) {
+          put(X, Y + 124, 240, 0.9, LAMP);
+          put(X, Y + 110, 140, 0.75, LAMP);
+        }
+      lx.globalCompositeOperation = 'lighter';
+      if (sc.inside && !late) for (const [X, Y] of sc.lamps) put(X, Y + 40, 130, 0.5);
+      const party = W.lit && sc === W.scene;
+      if (W.lanternOn && sc === W.scene && W.lanternOn())
+        put(W.player.x + 6, W.player.y - 6, party ? 58 : 88, party ? 0.62 : 1);
+      /* everybody else's, and anything else that's been lit for the evening (lantern.js) */
+      if (party) {
+        for (const n of W.npcs)
+          if (n.lamp && n.where === sc.id)
+            put(n.x + (n.dir === 'l' ? -10 : 10), n.y - 7, 54, 0.6 * W.flick(n.lamp.n), n.lamp.tint);
+        for (const b of W.lit) if (b.k > 0) put(b.x, b.y, b.r, b.k, b.tint);
+      }
+      /* the computer's own, which is colder */
+      if (sc.inside && !sc.away) put(248, 108, 52, 0.42, SCREEN);
     }
     lx.globalAlpha = 1;
     x.globalCompositeOperation = 'multiply';
     x.drawImage(lc, 0, 0);
     x.globalCompositeOperation = 'source-over';
-    if (on > 0.2 && !sc.inside) {
+    if (late > 0 && !sc.away) {
+      /* the bulb, and a bit of it in the glass behind */
       x.globalCompositeOperation = 'lighter';
-      x.globalAlpha = on * 0.16;
+      for (const [r, k, Y] of [
+        [20, 0.5, 13],
+        [74, 0.2, 20],
+        [11, 0.16, 45]
+      ]) {
+        const c = glow(r);
+        x.globalAlpha = late * k;
+        x.drawImage(c, round(250 - cx - r), round(Y - cy - c.height / 2));
+      }
+      x.globalAlpha = 1;
+      x.globalCompositeOperation = 'source-over';
+    }
+    if (on > 0 && !sc.inside) {
+      LL.Daylight.windows(x, sc, cx, cy, w, h, on, glow);
+      x.globalCompositeOperation = 'lighter';
       for (const [X, Y] of sc.lamps) {
-        const c = glow(26);
-        x.drawImage(c, round(X - cx - 26), round(Y - cy - c.height / 2));
+        const c = glow(22),
+          b = glow(60);
+        x.globalAlpha = on * 0.34;
+        x.drawImage(c, round(X - cx - 22), round(Y - cy - c.height / 2));
+        x.globalAlpha = on * 0.13;
+        x.drawImage(b, round(X - cx - 60), round(Y + 26 - cy - b.height / 2));
       }
       x.globalAlpha = 1;
       x.globalCompositeOperation = 'source-over';
@@ -2594,14 +2795,31 @@
       for (let i = 3; i < p.d.length; i += 4) if (p.d[i]) p.d[i] = 26;
       return p;
     });
+  /* her at the window, waiting for you. It's drawn twice of a night: once with the shed, and once on top of the light */
+  const ivyWin = (x, cx, cy) => {
+    const c = spr('ivw', () => {
+      const q = new Px(16, 12),
+        v = LL.rabbit('ivy', 'front', 0.62, { eyes: 'half' });
+      q.rect(0, 0, 16, 12, '#ffd98a');
+      q.blit(v, 8 - (v.w >> 1), -9);
+      return q;
+    });
+    x.drawImage(c, SHX + 27 - cx, 102 - cy);
+    x.fillStyle = '#f4ead2';
+    x.fillRect(SHX + 34 - cx, 102 - cy, 1, 12);
+  };
   const paint = (W.paint = (x, sc, cx, cy, w, h, o = {}) => {
     const g = W.g,
       L = [],
+      /* where the sun is, and everybody who's in it: daylight.js */
+      sun = sc.inside && sc.id !== 'office' ? 0 : LL.Daylight.now(sc.min || W.min),
+      cast = (L.cast = []),
       I = (c, X, Y, z, e) => L.push({ c, x: X, y: Y, z, ...e }),
       person = n => {
         if (n.sings) n.say = 1;
         const c = pframe(n),
           hd = n.held || n.held2;
+        cast.push([c, round(n.x - c.width / 2), n.y + 2]);
         L.push({ c: shade(8), x: round(n.x - 9), y: round(n.y - 3), z: n.y - 0.2 });
         if (n.carry && n.dir === 'u')
           I(n.carry, round(n.x - n.carry.width / 2), round(n.y - 28 - n.carry.height / 2), n.y - 0.1);
@@ -2620,6 +2838,17 @@
             round(n.y - 24 - n.carry.height / 2 + (floor(n.ft * 8) % 2)),
             n.y + 0.1
           );
+        /* somebody else with a lantern (lantern.js) */
+        if (n.lamp) {
+          const c = n.lamp.c,
+            l = n.dir === 'l' ? -1 : 1;
+          I(
+            c,
+            round(n.x + l * (n.dir === 'u' || n.dir === 'd' ? 12 : 10) - c.width / 2),
+            round(n.y - 19 + (n.move ? floor(n.ft * 8) % 2 : 0)),
+            n.y + (n.dir === 'u' ? -0.1 : 0.15)
+          );
+        }
         if (n === W.player && W.propOf) {
           const q = W.propOf(n);
           if (q) I(q.c, round(q.x - q.c.width / 2), round(q.y - q.c.height), n.y + 0.15, { rot: q.rot });
@@ -2636,7 +2865,12 @@
         }
       };
     const home = !sc.away;
+    if (cy < 0) {
+      x.fillStyle = LL.SEASON[sc.se].g[0];
+      x.fillRect(0, 0, w, -cy);
+    }
     x.drawImage(sc.ground, floor(cx), floor(cy), w, h, 0, 0, w, h);
+    if (!sc.inside && o.window !== 0 && S.weather(g).k === 'rain') splashes(x, floor(cx), floor(cy), w, h);
     const X0 = cx - 80,
       X1 = cx + w + 80,
       Y0 = cy - 30,
@@ -2692,6 +2926,22 @@
         q.tray[1] - 14,
         q.tray[1] - 6
       );
+      /* two friends: a bowl each, and a tunnel with a way out at both ends */
+      const tie = n > 1 && q.bowl2 && S.tieOf(g, S.inPen(g, p)[0].id);
+      if (tie && tie.bowl)
+        I(
+          spr('wat' + !!J.water, () => T.water(J.water)),
+          q.bowl2[0] - 8,
+          q.bowl2[1] - 8,
+          q.bowl2[1] - 6
+        );
+      if (tie && tie.hide)
+        I(
+          spr('waysout', () => T.tunnel()),
+          q.tunnel[0] - 19,
+          q.tunnel[1] - 19,
+          q.tunnel[1] - 4
+        );
       const gt = max(J.greens || 0, J.greens2 || 0);
       if (gt && W.min - gt < 60)
         I(
@@ -2763,16 +3013,22 @@
       if ((b.pen === 'Q') !== !!sc.inside || b.gone) continue;
       if (b.hidden) {
         const q = boxOf(b.pen);
-        if ((W.t + b.a * 0.1) % 4 > 0.2) L.push({ eyes: 1, x: q.hut[0] + 5, y: q.hut[1] - 24, z: q.hut[1] - 28 });
+        if ((W.t + b.a * 0.1) % 4 > 0.2) L.push({ eyes: 1, x: q.hut[0] + 7, y: q.hut[1] - 24, z: q.hut[1] - 28 });
         continue;
       }
       bun(L, b);
     }
     if (home && ((sc.inside && !W.ivyAway) || (W.ivyOut && !W.ivyRide)) && o.window !== 0) bun(L, W.ivy);
-    if (home && !sc.inside && !W.ivyOut && !o.nov && g.opening >= 5) L.push({ ivywin: 1, z: 150.5 });
+    const ivyIn = home && !sc.inside && !W.ivyOut && !o.nov && g.opening >= 5;
+    if (ivyIn) L.push({ ivywin: 1, z: 150.5 });
     if (o.player !== 0) {
       if (!W.nobody) person(W.player);
       for (const n of W.npcs) if (n.where === sc.id) person(n);
+    }
+    if (sun && sc.inside) LL.Daylight.floor(x, floor(cx), floor(cy), sun);
+    else if (sun) {
+      LL.Daylight.shadows(x, sc, floor(cx), floor(cy), w, h, sun, cast);
+      LL.Daylight.mist(L, sc, cx, cy, w, h, sun);
     }
     L.sort((a, b) => a.z - b.z);
     let i = 0;
@@ -2794,23 +3050,17 @@
           x.fillStyle = '#ffffff';
           x.fillRect(a.x - cx, a.y - cy, 1, 2);
           x.fillRect(a.x + 4 - cx, a.y - cy, 1, 2);
-        } else if (a.ivywin) {
-          const c = spr('ivw', () => {
-            const q = new Px(16, 12),
-              v = LL.rabbit('ivy', 'front', 0.62, { eyes: 'half' });
-            q.rect(0, 0, 16, 12, '#ffd98a');
-            q.blit(v, 8 - (v.w >> 1), -9);
-            return q;
-          });
-          x.drawImage(c, SHX + 27 - cx, 102 - cy);
-          x.fillStyle = '#f4ead2';
-          x.fillRect(SHX + 34 - cx, 102 - cy, 1, 12);
-        } else if (a.rot) {
+        } else if (a.ivywin) ivyWin(x, cx, cy);
+        else if (a.rot) {
           x.save();
           x.translate(round(a.x + a.c.width / 2 - cx), round(a.y + a.c.height / 2 - cy));
           x.rotate(a.rot);
           x.drawImage(a.c, (-a.c.width / 2) | 0, (-a.c.height / 2) | 0);
           x.restore();
+        } else if (a.al) {
+          x.globalAlpha = a.al;
+          x.drawImage(a.c, a.x - cx, a.y - cy);
+          x.globalAlpha = 1;
         } else x.drawImage(a.c, a.x - cx, a.y - cy);
       };
     cx = floor(cx);
@@ -2848,8 +3098,20 @@
           const X = round(b.x - cx),
             Y = round(b.y - cy);
           if (k === 'rain') {
-            x.fillStyle = 'rgba(200,225,245,.55)';
-            x.fillRect(X, Y, 1, 5);
+            /* it comes down on a slant, and what's nearest is longest */
+            const l = 2 + floor(b.s * 2.99);
+            x.fillStyle =
+              W.shine > b.s * 0.8 + 0.1
+                ? b.s > 0.5
+                  ? 'rgba(255,243,200,.72)'
+                  : 'rgba(250,232,190,.46)'
+                : b.s > 0.66
+                  ? 'rgba(216,234,248,.66)'
+                  : b.s > 0.33
+                    ? 'rgba(200,225,245,.5)'
+                    : 'rgba(190,216,238,.36)';
+            x.fillRect(X + 1, Y, 1, l);
+            x.fillRect(X, Y + l, 1, l);
           } else if (k === 'snow') {
             x.fillStyle = '#ffffff';
             x.fillRect(X, Y, b.s > 0.7 ? 2 : 1, b.s > 0.7 ? 2 : 1);
@@ -2864,6 +3126,13 @@
         }
     }
     const dark = lights(x, w, h, cx, cy, sc);
+    if (ivyIn && dark > 0.17) {
+      x.globalAlpha = min(1, (dark - 0.17) * 3.6);
+      ivyWin(x, cx, cy);
+      x.globalAlpha = 1;
+    }
+    if (sun && sc.inside) LL.Daylight.dust(x, cx, cy, sun);
+    else if (sun) LL.Daylight.beams(x, sc, cx, cy, w, h, sun);
     if (sc.live) sc.live(x, cx, cy, W.t);
     if (!sc.inside && sc.se === 'summer' && dark > 0.3 && o.window !== 0)
       for (const b of bits) {
@@ -2899,6 +3168,7 @@
       X = round(b.x + (b.dx || 0) - c.width / 2 + (b.shake > 0 ? sin(b.a * 60) * 1.5 : 0)),
       Y = round(b.y - c0.height + 3 - b.z - (b.lift || 0) - up);
     if (b.shake > 0) b.shake -= 0.016;
+    if (!up && L.cast) L.cast.push([c, X, round(b.y) + 2]);
     if (!up)
       L.push({
         c: shade(max(4, round(s - b.z * 0.2))),
@@ -2923,7 +3193,13 @@
           z: b.y + 1
         });
   };
+  /* somebody else has got the whole screen for a minute, and the scene's still going on underneath */
+  W.over = null;
   W.draw = (x, o = {}) => {
+    if (W.over) {
+      x.imageSmoothingEnabled = false;
+      return W.over(x, W.view.w, W.view.h);
+    }
     if (W.scene.screen) {
       x.imageSmoothingEnabled = false;
       return W.scene.screen(x, W.view.w, W.view.h, W.t);
@@ -2934,7 +3210,7 @@
       cx = floor(W.cam.x),
       cy = floor(W.cam.y) + q;
     x.imageSmoothingEnabled = false;
-    const out = cx < 0 || cy < 0 || cx + w > sc.w || cy + h > sc.h;
+    const out = cx < 0 || cy < -(sc.head || 0) || cx + w > sc.w || cy + h > sc.h;
     if (out) {
       x.fillStyle = '#17131d';
       x.fillRect(0, 0, w, h);

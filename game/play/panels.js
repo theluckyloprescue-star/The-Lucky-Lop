@@ -68,6 +68,57 @@
         p.blit(LL.T.rack(2), 168, 24);
         p.blit(LL.T.water(1), 146, 44);
         for (let i = 0; i < 5; i++) p.blit(LL.tuft(se, i + 2), 12 + i * 44, 92 - c + (i % 2) * 6);
+      } else if (kind === 'vet') {
+        /* a kennel at the surgery: the same tiles, a steel floor and a blanket */
+        const top = 50 - up,
+          ST = ['#5b6b78', '#8496a4', '#a9b8c4', '#c9d4dc', '#eef3f6'];
+        p.rect(0, 0, 210, top, '#f4f7f5');
+        for (let y = 0; y * 10 < top - 12; y++) {
+          p.rect(0, 21 + y * 10, 210, 1, '#d3dedb');
+          for (let x = y % 2 ? 2 : 10; x < 210; x += 16) p.rect(x, 12 + y * 10, 1, 9, '#d3dedb');
+        }
+        p.rect(0, 0, 210, 9, '#cfe3d8');
+        p.rect(0, 9, 210, 3, '#4f9a86');
+        p.rect(0, 9, 210, 1, '#7cc0a9');
+        p.rect(0, top - 3, 210, 3, '#8fa69e');
+        p.rect(0, top, 210, H - top, ST[3]);
+        p.rect(0, top, 210, 2, ST[1]);
+        for (let i = 0; i < 90; i++)
+          p.rect(LL.rnd(i, 4) * 206, top + 4 + LL.rnd(i, 5) * (H - top - 6), 3, 1, i % 2 ? ST[2] : ST[4]);
+        /* the sides of the kennel */
+        for (const x of [0, 202]) {
+          p.rect(x, 0, 8, H, ST[2]);
+          p.rect(x ? 202 : 7, 0, 1, H, ST[0]);
+          p.rect(x + 3, 0, 1, H, ST[4]);
+        }
+        /* a fleece, with paw prints on it */
+        p.oval(98, 97 - c, 72, 14, '#3d6a8f');
+        p.oval(98, 94 - c, 72, 13, '#6ba4c9');
+        p.oval(98, 92 - c, 64, 10, '#8cc0df');
+        for (const [x, y] of [
+          [42, 92],
+          [70, 86],
+          [128, 87],
+          [152, 93],
+          [60, 99],
+          [136, 100]
+        ]) {
+          p.oval(x, y - c + 1, 2.4, 1.7, '#e6f3fa');
+          for (const q of [-3, 0, 3]) p.rect(x + q, y - c - 2 + (q ? 1 : 0), 1, 1, '#e6f3fa');
+        }
+        /* her card, on a clip */
+        p.rect(28, 13, 24, 18, ST[0]);
+        p.rect(29, 14, 22, 16, '#fffdf6');
+        p.rect(36, 11, 8, 4, ST[1]);
+        p.rect(31, 18, 12, 1, '#c4453a');
+        for (const [y, w] of [
+          [21, 17],
+          [24, 14],
+          [27, 9]
+        ])
+          p.rect(31, y, w, 1, '#8496a4');
+        p.blit(LL.T.rack(2), 162, 36 - up);
+        p.blit(LL.T.water(1), 146, 58 - up);
       } else {
         const ivy = kind === 'ivy';
         if (ivy) {
@@ -135,7 +186,7 @@
       ),
     stage = (P.stage = (host, list, kind, k) => {
       const c = document.createElement('canvas');
-      const cut = UI.short && /tight|short/.test(host.className) ? 22 : 0;
+      const cut = (UI.short || (UI.wide && host.closest('.side'))) && /tight|short/.test(host.className) ? 22 : 0;
       c.width = 210;
       c.height = 112 - cut;
       host.append(c);
@@ -162,7 +213,7 @@
         st.gap += (st.want - st.gap) * 0.22;
         const wx = LL.Weather,
           now = st.t * 0.08;
-        if (kind !== 'run') wx.view(x, ...PANE(cut), now);
+        if (kind !== 'run' && kind !== 'vet') wx.view(x, ...PANE(cut), now);
         x.drawImage(back(kind, cut), 0, 0);
         if (kind === 'run') wx.run(x, 210, 112 - cut, now);
         if (st.box && st.box[1] === 2) x.drawImage(hideBox(2), 80, 58 - cut);
@@ -182,7 +233,14 @@
             L = POSES[q] || POSES.side,
             fast = ['munch', 'eat', 'wash'].includes(q),
             f = L[L.length > 2 && st.t % 31 > 27 ? 2 : ((st.t / (fast ? 2 : 8)) | 0) % Math.min(2, L.length)],
-            im = UI.rabbitPic(r.id === 'ivy' ? 'ivy' : r.coat, REAL[q] || q, q === 'rack' ? 0.95 : k, f);
+            /* somebody whose head's over on one side faces you, so you can see it */
+            lean = q === 'rack' || q === 'back' || q === 'hop1' ? 0 : LL.tilt(r),
+            im = UI.rabbitPic(
+              r.id === 'ivy' ? 'ivy' : r.coat,
+              lean ? 'front' : REAL[q] || q,
+              q === 'rack' ? 0.95 : k,
+              lean ? { breath: f.breath, twitch: f.twitch, eyes: lean > 0.4 ? 'half' : f.eyes, tilt: lean } : f
+            );
           if (q === 'rack') {
             const R = UI.canvas('rack2', () => LL.T.rack(2)),
               [a, b] = kind === 'run' ? [168, 24] : [170, 36 - (cut ? 14 : 0)],
@@ -315,6 +373,8 @@
     const g = G(),
       r = S.rabbit(g, id);
     if (!r || !r.sign) return;
+    /* you know what this one is already */
+    if (r.sign.told) return P.ring(id);
     const s = D.SIGNS[r.sign.k],
       c = S.price(g, r);
     const h = UI.open({
@@ -336,14 +396,14 @@
             return;
           }
           h.close();
-          A.play(o.cost ? 'spend' : 'good');
-          if (o.cost) A.play('good');
+          A.play('good');
+          if (o.go) return P.ring(id);
           W.clearRabbit(id);
           UI.open({
             title: WORDS.panels.wellSpotted,
             icon: 'tick',
             w: 28,
-            html: `<div class="row"><div>${bunny(r, 'front', 1.5)}</div><p class="grow big">${o.say}</p></div>${o.cost ? `<p class="soft-t">${WORDS.panels.costCost(gbp(o.cost))}</p>` : ''}`,
+            html: `<div class="row"><div>${bunny(r, 'front', 1.5)}</div><p class="grow big">${o.say}</p></div>`,
             foot: btn('close', 'Good')
           });
         }
@@ -395,47 +455,6 @@
     return h.wait;
   };
 
-  /* ---------- selling something somebody brought round ---------- */
-  P.sell = (h, back) => {
-    const g = G(),
-      it = S.thing(g);
-    h.best = it.ok;
-    h.set({
-      title: cap(it.n),
-      help: 'selling',
-      nobox: 1,
-      icon: 'coin',
-      html: `<div class="row"><div class="mid" style="width:8em;flex:none">${pic('sell_' + it.k, 3)}</div><div class="grow gap"><p>${it.note}</p><p>${it.like}</p><p class="soft-t">${WORDS.asking.youHave(it.n, S.giver(g))}</p></div></div><p class="soft-t say" style="margin-top:.3em">${WORDS.panels.whatPriceDoYou}</p><div class="grid3">${it.p.map((p, i) => btn('price', gbp(p), '', 'soft', `data-v="${i}" data-q="none"`)).join('')}</div>`,
-      foot: btn('desk', WORDS.asking.later, '', 'soft') + '<span class="grow"></span>',
-      on: {
-        desk: back,
-        close: () => h.close(),
-        price(v) {
-          if (h.did) return;
-          h.did = 1;
-          const o = S.sell(g, +v);
-          A.play(o.r > 0 ? 'good' : o.r ? 'no' : 'coin');
-          h.pan.querySelector('.say').innerHTML =
-            o.r > 0
-              ? `<span class="good-t">${WORDS.panels.justRightWillCome(gbp(o.a))}</span>`
-              : o.r
-                ? `<span class="bad-t">${WORDS.panels.nobodyWantsItAt}</span>`
-                : WORDS.panels.soldInFourMinutes(gbp(o.a));
-          h.pan.querySelectorAll('[data-a="price"]').forEach((x, i) => {
-            x.disabled = true;
-            if (i === it.ok) {
-              x.disabled = false;
-              x.className = 'green';
-              x.style.pointerEvents = 'none';
-            } else if (i === +v) x.className = 'off';
-          });
-          M.save();
-        }
-      }
-    });
-    h.did = 0;
-  };
-
   /* ---------- the computer. It only shows what you have met so far. [key, name, picture, number on the corner, shown when] ---------- */
   /* every shop's in one place */
   const SHOPS = [
@@ -450,8 +469,15 @@
   ];
   const APPS = [
     ['shops', 'Shopping', 'appShops', g => SHOPS.reduce((n, a) => n + (a[3] ? a[3](g) : 0), 0)],
-    ['fam', 'Families', 'appFam', g => g.apps.filter(a => a.st === 'new').length],
+    [
+      'fam',
+      'Families',
+      'appFam',
+      g => g.apps.filter(a => a.st === 'new').length,
+      g => !S.newOrder(g) || g.apps.length || g.homes || g.beats.app1
+    ],
     ['fund', 'Fundraising', 'appFund', g => (g.promise && g.promise.met ? '!' : 0), g => g.fundOpen],
+    ['bun', WORDS.bunbay.bunBay, 'appBun', g => S.bunDot(g), g => S.sellOpen(g)],
     [
       'list',
       WORDS.panels.waitingList,
@@ -486,9 +512,23 @@
       'thump',
       'Thump',
       'appThump',
-      g => (S.canPost(g) || S.comment(g) || S.daveDue(g) >= 0 || S.mythDue(g) >= 0 ? '!' : 0)
+      g => (S.canPost(g) || S.comment(g) || S.daveDue(g) >= 0 || S.mythDue(g) >= 0 ? '!' : 0),
+      g => S.sellOpen(g) || S.pageOpen(g)
     ],
-    ['thanks', 'Thank-yous', 'appThanks', g => g.owe || 0],
+    [
+      'thanks',
+      'Thank-yous',
+      'appThanks',
+      g => g.owe || 0,
+      g => !S.newOrder(g) || g.owe || g.thanks || (g.givers || []).length
+    ],
+    [
+      'loan',
+      WORDS.poorly.borrowedTime,
+      'appLoan',
+      g => (g.loan && g.loan.due - g.day < 3 ? '!' : 0),
+      g => g.loan || !S.loanNo(g)
+    ],
     ['grant', 'Grants', 'appGrant', g => (S.grantNow(g) ? '!' : 0), g => S.grantNow(g) || g.tally.grants],
     ['map', WORDS.panels.theMap, 'appMap', 0, g => g.map],
     ['pet', WORDS.panels.thePetShop, 'appPet', 0, g => g.beats.pet1 && !g.beats.pet3],
@@ -505,6 +545,7 @@
     orders: 'order',
     fam: 'fam',
     fund: 'raise',
+    bun: 'bunbay',
     list: 'list',
     help: 'help',
     vet: 'vet',
@@ -513,12 +554,14 @@
     thump: 'thump',
     thanks: 'thanks',
     grant: 'grant',
+    loan: 'loan',
     map: 'map',
     pet: 'shop',
     wear: 'wear',
     homes: 'homes'
   };
-  P.computer = app => {
+  /* app: straight to one of them. at: and to one page of it */
+  P.computer = (app, at) => {
     const g = G(),
       h = UI.open({ title: WORDS.panels.theComputer, stay: 1, w: 50, on: {}, done: () => P.pop('desk') }),
       MO = P.more;
@@ -535,7 +578,8 @@
       desk = () => {
         /* out of a shop, and back to the other shops */
         if (SHOPS.some(a => a[0] === now)) return go('shops');
-        h.pan.classList.remove('thumps');
+        h.pan.classList.remove('thumps', 'bunb');
+        h.app = '';
         h.set({
           title: WORDS.panels.theComputer,
           icon: null,
@@ -543,13 +587,15 @@
           on: { app: go, close: wasClose }
         });
       },
-      go = v => {
+      go = v => go2(v),
+      /* straight to one page of something */
+      go2 = (v, t) => {
         g.pages['app_' + v] = g.pages['app_' + v] || g.day;
-        now = v;
-        apps[v]();
+        now = h.app = v;
+        apps[v](t);
       };
     const page = (title, icon, html, on, foot = '', keep, help) => {
-      h.pan.classList.remove('thumps');
+      h.pan.classList.remove('thumps', 'bunb');
       h.set({
         title,
         icon,
@@ -643,18 +689,11 @@
         page(
           'Fundraising',
           'tin',
-          `<div class="cols"><div class="card gap"><p class="big">Saturday</p>${pl ? `<p>${WORDS.panels.setOffFromThe(D.EVENTS[pl.k].n, when(pl.day), at[3], at[4])}</p>${by ? `<p class="good-t">${WORDS.panels.willRunItIf(S.nm(by.k))}</p>` : ''}<p class="soft-t">${WORDS.panels.inTheBoxTo((g.made || []).length, S.canMake(g) ? S.canMake(g) + '.' : WORDS.panels.thereIsTimeTo)}</p>${S.canMake(g) ? '' : btn('make', WORDS.panels.goToTheWork, '', 'soft')}` : `<p class="soft-t">${WORDS.panels.sellThingsToPeople(g.ch > 1 ? WORDS.panels.orPutOnA : '')}</p><p>${WORDS.panels.forecastForSaturdayA(S.WEATHER[S.weather(g, sat).k].toLowerCase())}</p>${btn('plan', WORDS.panels.planSomething)}`}</div><div class="card gap"><p class="big">${WORDS.panels.anAppeal}</p>${pr ? `<p>${WORDS.panels.youPromisedWhat(what)}</p>${pr.met ? `<p class="good-t">${WORDS.panels.youDidItTell}</p>${btn('kept', WORDS.panels.showThem)}` : `<p class="${pr.by - g.day < 4 ? 'bad-t' : 'soft-t'}">${WORDS.panels.byPrBy(S.whyDo(pr), day(pr.by))}</p>`}` : no ? `<p class="soft-t">${no}.</p>` : `<p class="soft-t">${WORDS.panels.askPeopleToPay}</p>${btn('ask', WORDS.panels.writeAnAppeal)}`}</div></div><div style="margin-top:.4em">${P.askLine()}</div><div class="row" style="margin-top:.4em"><span>Supporters: <b>${S.supporters(g)}</b></span>${g.ch > 1 ? `<span>${WORDS.panels.monthlySponsors} <b>${S.spon(g)}</b></span>` : ''}${S.has(g, 'tin') ? `<span>${WORDS.stock.tinsBackOn(S.has(g, 'tin'))}</span>` : ''}<span class="grow right">Goodwill</span>${bar((g.good / 6) * 100)}</div>`,
+          `<div class="cols"><div class="card gap"><p class="big">Saturday</p>${pl ? `<p>${WORDS.panels.setOffFromThe(D.EVENTS[pl.k].n, when(pl.day), at[3], at[4])}</p>${by ? `<p class="good-t">${WORDS.panels.willRunItIf(S.nm(by.k))}</p>` : ''}<p class="soft-t">${WORDS.panels.inTheBoxTo((g.made || []).length, S.canMake(g) ? S.canMake(g) + '.' : WORDS.panels.thereIsTimeTo)}</p>${S.canMake(g) ? '' : btn('make', WORDS.panels.goToTheWork, '', 'soft')}` : `<p class="soft-t">${WORDS.panels.sellThingsToPeople(g.ch > 1 ? WORDS.panels.orPutOnA : '')}</p><p>${WORDS.panels.forecastForSaturdayA(S.WEATHER[S.weather(g, sat).k].toLowerCase())}</p>${btn('plan', WORDS.panels.planSomething)}`}</div><div class="card gap"><p class="big">${WORDS.panels.anAppeal}</p>${pr ? `<p>${WORDS.panels.youPromisedWhat(what)}</p>${pr.met ? `<p class="good-t">${WORDS.panels.youDidItTell}</p>${btn('kept', WORDS.panels.showThem)}` : `<p class="${pr.by - g.day < 4 ? 'bad-t' : 'soft-t'}">${WORDS.panels.byPrBy(S.whyDo(pr), day(pr.by))}</p>`}` : no ? `<p class="soft-t">${no}.</p>` : `<p class="soft-t">${WORDS.panels.askPeopleToPay}</p>${btn('ask', WORDS.panels.writeAnAppeal)}`}</div></div>${S.stallUp(g) ? `<p style="margin-top:.4em">${WORDS.gatestall.onFunds(S.onTable(g).length, S.boxOut(g) && g.gs.box.p ? gbp(g.gs.box.p) : '')}</p>` : ''}<div class="row" style="margin-top:.4em"><span>Supporters: <b>${S.supporters(g)}</b></span>${g.ch > 1 ? `<span>${WORDS.panels.monthlySponsors} <b>${S.spon(g)}</b></span>` : ''}${S.has(g, 'tin') ? `<span>${WORDS.stock.tinsBackOn(S.has(g, 'tin'))}</span>` : ''}<span class="grow right">Goodwill</span>${bar((g.good / 6) * 100)}</div>`,
           {
             make() {
               h.close();
               M.goTo({ w: 'make' });
-            },
-            sell() {
-              P.sell(h, apps.fund);
-            },
-            askthump() {
-              now = 'thump';
-              apps.thump('sell');
             },
             plan() {
               P.plan(h, apps.fund);
@@ -682,7 +721,8 @@
         );
       },
 
-      thump: t => P.thumpApp(h, page, t, apps.thump),
+      thump: t => P.thumpApp(h, page, t, apps.thump, go2),
+      bun: t => P.bunApp(h, page, t, apps.bun, go2),
 
       /* who you owe a card, and what they gave. You make the card itself at the table: www/cards.js */
       thanks: () => {
@@ -738,12 +778,13 @@
       foster: () => MO.foster(h, page, apps.foster),
       big: () => MO.big(h, page, apps.big),
       grant: () => MO.grant(h, page),
+      loan: () => MO.loan(h, page, () => go('loan')),
       pet: () => MO.pet(h, page),
       map: () => MO.map(h, page, apps.map)
     };
     if (app) {
       desk();
-      go(app);
+      go2(app, at);
     } else desk();
     return h;
   };
@@ -780,7 +821,7 @@
         keep,
         help: 'care',
         head: `<span class="hnote">${WORDS.panels.wouldLikeA(a.pair ? WORDS.panels.aBondedPair : WORDS.panels.oneRabbit)}</span>`,
-        html: `<div class="cols"><div class="fix gap mid" style="width:9.4em"><div class="fr" style="align-self:center">${face(M.famLook(a.fam))}</div><p class="soft-t">"${D.FAMILIES[a.fam][4]}"</p>${w ? `<p>${WORDS.panels.theyAskedAbout} <b>${w.name}</b>.</p>` : ''}</div><div class="paper"><p class="${first ? 'bad-t' : 'soft-t'}">${WORDS.panels.tapAnAnswer}</p>${rows.map(k => `<button class="field ${marks.has(k) ? 'mark' : fine.has(k) ? 'fine' : ''}" data-a="see" data-v="${k}"><span class="q">${D.FORM[k].q}</span><span class="grow">${a.rows[k].t}</span><span class="box">${marks.has(k) ? pic('cross') : fine.has(k) ? pic('tick') : ''}</span></button>`).join('')}<p style="padding:.3em .2em 0"><span class="soft-t">${WORDS.panels.theHome} </span>${homeOf(a)} ${extraOf(a)}</p></div></div>`,
+        html: `<div class="cols"><div class="fix gap mid" style="width:9.4em"><div class="fr" style="align-self:center">${face(M.famLook(a.fam))}</div><p class="soft-t">"${D.FAMILIES[a.fam][4]}"</p>${a.via !== undefined ? `<p class="good-t">${WORDS.level.sentBy(D.FAMILIES[a.via][0])}</p>` : ''}${w ? `<p>${WORDS.panels.theyAskedAbout} <b>${w.name}</b>.</p>` : ''}</div><div class="paper"><p class="${first ? 'bad-t' : 'soft-t'}">${WORDS.panels.tapAnAnswer}</p>${rows.map(k => `<button class="field ${marks.has(k) ? 'mark' : fine.has(k) ? 'fine' : ''}" data-a="see" data-v="${k}"><span class="q">${D.FORM[k].q}</span><span class="grow">${a.rows[k].t}</span><span class="box">${marks.has(k) ? pic('cross') : fine.has(k) ? pic('tick') : ''}</span></button>`).join('')}<p style="padding:.3em .2em 0"><span class="soft-t">${WORDS.panels.theHome} </span>${homeOf(a)} ${extraOf(a)}</p></div></div>`,
         foot:
           btn('back', 'Back', '', 'soft') +
           btn('no', WORDS.panels.notForUs, '', 'soft') +
@@ -951,7 +992,7 @@
           }
           const k = await UI.ask(
             WORDS.panels.areYouSure,
-            `${WORDS.panels.willGoHomeWith(names(r))} ${fam(a).replace(/^The/, 'the')} ${WORDS.panels.theAdoptionFeeIs(when(Math.max(g.day + 1, g.pause || 0)), LL.money(S.fee(g)), r.pair ? WORDS.panels.forEachOfThem : '')}`,
+            `${WORDS.panels.willGoHomeWith(names(r))} ${fam(a).replace(/^The/, 'the')} ${WORDS.panels.theAdoptionFeeIs(when(S.homeDay(g, a)), LL.money(S.fee(g)), r.pair ? WORDS.panels.forEachOfThem : '')}`,
             [['Yes'], [WORDS.panels.notYet]],
             { pic: `<p class="mid">${bunny(r, 'front', 1.5)}</p>` }
           );
@@ -1006,7 +1047,7 @@
           icon: 'tin',
           keep,
           help: 'stall',
-          html: `<div class="grid${l.length > 2 ? 3 : 2}">${l.map(x => row('k', x, D.EVENTS[x].n, D.EVENTS[x].d, S.planNo(g, x), { c: k === x ? '' : 'soft' })).join('')}</div><div class="gap" style="margin-top:.5em"><div class="row wrap"><button class="${po ? '' : 'soft'}" data-a="po">${po ? pic('tick') : ''}Posters: £6 <small>${WORDS.panels.about8MorePeople}</small></button>${can && k !== 'night' ? `<button class="${leaf ? '' : 'soft'}" data-a="leaf">${leaf ? pic('tick') : ''}Leaflets: £5 <small>${WORDS.panels.aboutThePetShop}</small></button>` : ''}${S.unset(g, D.PRICED[k]).length || D.PRICED[k].some(S.kept) ? '' : btn('prices', WORDS.panels.changePrices, '', 'soft')}</div><p>${WORDS.panels.saturdayA(S.WEATHER[S.weather(g, d).k].toLowerCase())} ${cap(D.EVENTS[k].costs)}: ${gbp(c)}.${S.unset(g, D.PRICED[k]).length ? WORDS.panels.youChooseThePrices : WORDS.panels.yourPricesPriced(priced())}</p><p class="big">${hi <= 5 ? WORDS.panels.youWillProbablyLose : WORDS.panels.youCouldMakeTo(gbp(Math.max(0, lo)), gbp(hi))}</p><p class="soft-t">${k === 'night' ? WORDS.panels.youLeaveAtAbout : again ? WORDS.panels.youDidTheSame : WORDS.panels.moreSupportersMeansMore}</p></div>`,
+          html: `<div class="grid${l.length > 2 ? 3 : 2}">${l.map(x => row('k', x, D.EVENTS[x].n, D.EVENTS[x].d, S.planNo(g, x), { c: k === x ? '' : 'soft' })).join('')}</div><div class="gap" style="margin-top:.5em"><div class="row wrap"><button class="${po ? '' : 'soft'}" data-a="po">${po ? pic('tick') : ''}Posters: £6 <small>${WORDS.panels.about8MorePeople}</small></button>${can && k !== 'night' ? `<button class="${leaf ? '' : 'soft'}" data-a="leaf">${leaf ? pic('tick') : ''}Leaflets: £5 <small>${WORDS.panels.aboutThePetShop}</small></button>` : ''}${S.unset(g, D.PRICED[k]).length || D.PRICED[k].some(S.kept) ? '' : btn('prices', WORDS.panels.changePrices, '', 'soft')}</div><p>${WORDS.panels.saturdayA(S.WEATHER[S.weather(g, d).k].toLowerCase())} ${cap(D.EVENTS[k].costs)}: ${gbp(c)}.${S.unset(g, D.PRICED[k]).length ? WORDS.panels.youChooseThePrices : WORDS.panels.yourPricesPriced(priced())}</p><p class="big">${hi <= 5 ? WORDS.panels.youWillProbablyLose : WORDS.panels.youCouldMakeTo(gbp(Math.max(0, lo)), gbp(hi))}</p><p class="soft-t">${k === 'night' ? WORDS.panels.youLeaveAtAbout : again ? WORDS.panels.youDidTheSame : WORDS.panels.moreSupportersMeansMore}</p>${P.h.leaves(c)}</div>`,
           foot:
             btn('back', 'Back', '', 'soft') +
             '<span class="grow"></span>' +
@@ -1187,7 +1228,7 @@
         title: g.won ? WORDS.panels.stillOpen : WORDS.panels.chapterChN(g.ch, c.n),
         icon: 'house',
         help: g.won ? '' : 'plan',
-        html: `${strip(g)}<div class="cols"><div class="gap" style="flex:1.3">${l.map(goalRow).join('')}</div><div class="gap">${g.won ? `<p>${WORDS.panels.theStoryIsFinished}</p><p class="soft-t">${g.lapOn ? WORDS.panels.makeSixNewPlaces : WORDS.panels.whenYouAreReady}</p>` : `<p class="soft-t">${WORDS.panels.theProblem}</p><p class="big">${c.why}.</p>`}${next ? `<p class="good-t">${WORDS.panels.youHaveDoneIt(D.CHAPTERS[g.ch + 1].n)}</p>` : g.visit ? `<p class="good-t">${WORDS.panels.theVetComesAt(when(g.visit), S.VISITAT)}</p>` : S.canVisit(g) ? `<p class="good-t">${WORDS.panels.everythingIsDoneLook}</p>` : g.visitOff > g.day ? `<p>${WORDS.panels.youDidNotPass(when(g.visitOff))}</p>` : g.ch < 5 && !g.won ? `<p class="soft-t">${WORDS.panels.whenTheListIs}</p>` : ''}${g.map ? btn('map', WORDS.panels.openTheMap, '', 'soft') : ''}</div></div>`,
+        html: `${strip(g)}<div class="cols"><div class="gap" style="flex:1.3">${l.map(goalRow).join('')}</div><div class="gap">${P.pieces(g)}${g.won ? `<p>${WORDS.panels.theStoryIsFinished}</p><p class="soft-t">${g.lapOn ? WORDS.panels.makeSixNewPlaces : WORDS.panels.whenYouAreReady}</p>` : `<p class="soft-t">${WORDS.panels.theProblem}</p><p class="big">${c.why}.</p>`}${next ? `<p class="good-t">${WORDS.panels.youHaveDoneIt(D.CHAPTERS[g.ch + 1].n)}</p>` : g.visit ? `<p class="good-t">${WORDS.panels.theVetComesAt(when(g.visit), S.VISITAT)}</p>` : S.canVisit(g) ? `<p class="good-t">${WORDS.panels.everythingIsDoneLook}</p>` : g.visitOff > g.day ? `<p>${WORDS.panels.youDidNotPass(when(g.visitOff))}</p>` : g.ch < 5 && !g.won ? `<p class="soft-t">${WORDS.panels.whenTheListIs}</p>` : ''}${P.pieceNext(g)}${g.map ? btn('map', WORDS.panels.openTheMap, '', 'soft') : ''}</div></div>`,
         foot:
           (g.ch < 5 && !next && !g.won
             ? btn('list', WORDS.panels.whatTheVetLooks, '', 'soft')
@@ -1200,6 +1241,10 @@
               ? btn('next', WORDS.panels.startChapter + (g.ch + 1), '', 'red')
               : ''),
         on: {
+          piece(k) {
+            h.close();
+            P.piece(k);
+          },
           ask() {
             S.askVisit(g);
             A.play('good');
@@ -1239,23 +1284,46 @@
       });
     main();
   };
-  P.trophies = () => {
+  /* tab: 'cups', or 'level' for your rosettes. on: the page, if it's already open */
+  P.trophies = (tab = 'cups', on) => {
     const g = G(),
-      n = Object.keys(g.tro).length;
+      n = Object.keys(g.tro).length,
+      tabs = cur =>
+        `<div class="tabs">${[
+          ['cups', WORDS.level.trophies],
+          ['level', WORDS.level.yourLevel]
+        ]
+          .map(([k, n]) => `<button data-a="tab" data-v="${k}" class="grow ${cur === k ? 'on' : ''}">${n}</button>`)
+          .join('')}</div>`;
     let cur = null;
-    const h = UI.open({ title: WORDS.panels.trophiesOfNLength(n, D.TROPHIES.length), icon: 'star', w: 46, on: {} }),
+    const h = on || UI.open({ title: '', icon: 'star', w: 48, on: {} }),
       show = () =>
         h.set({
           keep: 1,
-          html: `<div class="cols"><div style="flex:1.8;display:grid;grid-template-columns:repeat(9,1fr);gap:calc(2*var(--p))">${D.TROPHIES.map((t, i) => `<button class="soft" data-a="t" data-v="${i}" style="padding:.2em;min-height:3em;${cur === i ? 'background:#fff2a0' : ''}" aria-label="${t[1]}">${UI.cup(t, g.tro[t[0]])}</button>`).join('')}</div><div class="gap">${cur === null ? `<p class="soft-t">${WORDS.panels.tapOneToSee}</p>` : (t => `<p class="big">${t[1]}</p><p>${t[2]}.</p><p class="soft-t">${g.tro[t[0]] ? WORDS.panels.wonOn + day(g.tro[t[0]]) + '.' : t[4] > g.ch ? WORDS.panels.fromChapter + t[4] + '.' : WORDS.panels.notYet2}</p>`)(D.TROPHIES[cur])}</div></div>`,
+          title: WORDS.panels.trophiesOfNLength(n, S.trophies(g).length),
+          icon: 'star',
+          help: '',
+          foot: '',
+          html: `${tabs('cups')}<div class="cols"><div style="flex:1.8;display:grid;grid-template-columns:repeat(9,1fr);gap:calc(2*var(--p))">${S.trophies(
+            g
+          )
+            .map(
+              (t, i) =>
+                `<button class="soft" data-a="t" data-v="${i}" style="padding:.2em;min-height:3em;${cur === i ? 'background:#fff2a0' : ''}" aria-label="${t[1]}">${UI.cup(t, g.tro[t[0]])}</button>`
+            )
+            .join(
+              ''
+            )}</div><div class="gap">${cur === null ? `<p class="soft-t">${WORDS.panels.tapOneToSee}</p>` : (t => `<p class="big">${t[1]}</p><p>${t[2]}.</p><p class="soft-t">${g.tro[t[0]] ? WORDS.panels.wonOn + day(g.tro[t[0]]) + '.' : t[4] > g.ch ? WORDS.panels.fromChapter + t[4] + '.' : WORDS.panels.notYet2}</p>`)(S.trophies(g)[cur])}</div></div>`,
           on: {
             t(v) {
               cur = +v;
               show();
-            }
+            },
+            tab: v => P.trophies(v, h)
           }
         });
-    show();
+    if (tab === 'level') P.levelPage(h, tabs);
+    else show();
   };
   P.money = () => {
     const g = G(),
@@ -1279,7 +1347,9 @@
       icon: 'coin',
       w: 44,
       head: `<span class="big">${gbp(g.cash)}</span>`,
-      html: `<div class="cols"><div><p class="big">${WORDS.panels.moneyIn}</p>${col(g.week.in, 1)}</div><div><p class="big">${WORDS.panels.moneyOut}</p>${col(g.week.out, 0)}</div></div><hr><div class="line2"><span class="grow">${WORDS.panels.thisWeekSoFar}</span><b>${gbp(sum(g.week.in) + sum(g.week.out), 1)}</b></div>${lw ? `<div class="line2 soft-t"><span class="grow">${WORDS.panels.lastWeek}</span>${gbp(sum(lw.in) + sum(lw.out), 1)}</div>` : ''}<p class="${g.cash < 0 ? 'bad-t' : 'soft-t'}">${g.cash < 0 ? WORDS.panels.youOweMoneyAfter(g.debt) : WORDS.panels.moneyComesFromStalls}</p>`
+      html: `<div class="cols"><div><p class="big">${WORDS.panels.moneyIn}</p>${col(g.week.in, 1)}</div><div><p class="big">${WORDS.panels.moneyOut}</p>${col(g.week.out, 0)}</div></div><hr><div class="line2"><span class="grow">${WORDS.panels.thisWeekSoFar}</span><span class="${sum(g.week.in) + sum(g.week.out) < 0 ? 'bad-t' : 'good-t'}">${gbp(sum(g.week.in) + sum(g.week.out), 1)}</span></div>${lw ? `<div class="line2 soft-t"><span class="grow">${WORDS.panels.lastWeek}</span>${gbp(sum(lw.in) + sum(lw.out), 1)}</div>` : ''}<p class="${g.cash < 0 ? 'bad-t' : 'soft-t'}">${g.cash < 0 ? WORDS.panels.youOweMoneyAfter(g.debt) : WORDS.panels.moneyComesFromStalls}</p>${P.pennies() || `<hr><div class="line2"><b>${WORDS.sunday.soFar}</b><span class="grow">${WORDS.sunday.soFarT(gbp(S.due(g).a))}</span></div>`}`,
+      foot: g.sun.p ? btn('paper', WORDS.sunday.lastPaper, '', 'soft') + '<span class="grow"></span>' + btn('close', 'Done') : '',
+      on: { paper: () => P.paper() }
     });
   };
   P.trust = () => {
@@ -1300,16 +1370,6 @@
       }${g.letter ? `<p class="bad-t">${S.lastChance(g, g.letter.k).goal} ${g.letter.k === 'money' ? '' : WORDS.panels.goodDaysSoFar(g.letter.good)}</p>` : ''}</div>`
     });
   };
-  P.you = () => {
-    const g = G();
-    UI.open({
-      title: WORDS.panels.yourEnergy,
-      help: 'cup',
-      icon: 'mug',
-      w: 32,
-      html: `<div class="gap"><p class="mid">${bar(g.you).replace('class="bar', 'class="wide bar')}</p><p>${g.you < 20 ? WORDS.panels.youAreWornOut : g.you < 50 ? WORDS.panels.youAreGettingTired : WORDS.panels.youAreDoingFine}</p><p class="soft-t">${WORDS.panels.teaASitDown}</p>${g.known ? `<p>${WORDS.talk.people(D.KNOWN[g.known].n)}</p>` : ''}</div>`
-    });
-  };
 
   /* ---------- people at the gate ---------- */
   /* somebody has said something, and you answer. A question gets its answer, and then you still have to choose.
@@ -1319,14 +1379,15 @@
       run = M.run,
       left = b.opts.map((o, i) => i).filter(i => !b.opts[i].when || b.opts[i].when(g, S, r));
     for (;;) {
-      const k = await UI.talk(
+      const k = await P.company(
         who,
         now,
         left.map(i => {
           const no = S.optNo(g, b, i);
-          return [say(b.opts[i][0]), no || say(b.opts[i][1] || ''), '', no];
+          return [say(b.opts[i][0]), no || say(S.small(g, b.opts[i])), '', no];
         }),
-        about
+        about,
+        b.id
       );
       if (k < 0 || run !== M.run) return null;
       const o = b.opts[left[k]];
@@ -1347,16 +1408,17 @@
       about = { why: say(b.why || ''), pic: b.pic ? pic(b.pic, 1.6) : r ? bunny(r, 'front', 1.1) : '' },
       o = await P.answer(b, b.who, lines(S.openers(g, b, r)), about, r, say);
     if (!o) return;
-    const back = S.them(g, o, r),
-      end = tw ? o[3] : Array.isArray(b.end) ? b.end[b.opts.indexOf(o)] : b.end,
+    const back = [...(S.them(g, o, r) || []), ...S.lastWords(g, b, r)],
+      end = tw ? o[3] : S.ending(g, b, b.opts.indexOf(o)),
       txt = end ? say(end) : '';
     if (o[2] && o[2].guest) M.putDown();
     S.beatDone(g, b.id, o[2]);
     A.play(b.id === 'celeb' ? 'trophy' : 'yes');
     if (b.id === 'celeb') W.confetti(480, 130, 60);
     W.refresh();
-    if (back) await UI.talk(b.who, lines(back), null, { pic: about.pic });
+    if (back.length) await UI.talk(b.who, lines(back), null, { pic: about.pic });
     if (o[2] && o[2].does === 'heat') await LL.Help.tell('hot');
+    if (run === M.run && P.beatThen[b.id]) await P.beatThen[b.id](o[2] || {}, 0);
     if (txt) await UI.tell(txt);
     if (run !== M.run) return;
     W.refresh();
@@ -1365,7 +1427,10 @@
     M.staff && M.staff(1);
     P.pop('guest');
     M.save();
+    if (P.beatThen[b.id]) P.beatThen[b.id](o[2] || {}, 1);
   };
+  /* anything that happens as part of a visit: (what you chose, 0 while they're still here, or 1 once they've gone) */
+  P.beatThen = {};
   /* news of a rabbit from its new home */
   P.postcard = async () => {
     const g = G(),
@@ -1543,7 +1608,7 @@
   P.goodbye = async a => {
     const g = G(),
       run = M.run,
-      r = S.rabbit(g, a.r[0]);
+      r = a.r && S.rabbit(g, a.r[0]);
     if (!r) {
       M.off('fam' + a.id);
       return;
@@ -1590,13 +1655,23 @@
     /* only now do they go. If the game's closed before this, they're still here and so's the family */
     S.goodbye(g, a);
     W.sync();
-    W.confetti(404, 200, 50);
     W.min = Math.max(W.min, g.min - 40);
-    {
+    /* the first one, and anybody with a story of their own: you walk them to the gate (held.js) */
+    if (
+      LL.Held.due(
+        'bye',
+        l.some(x => x.star || (x.plot && x.plot.end))
+      )
+    ) {
+      M.save();
+      await LL.Held.bye('fam' + a.id, l);
+      if (run !== M.run) return;
+    } else {
+      W.confetti(404, 200, 50);
       const n = W.npc('fam' + a.id);
       if (n) n.carry = W.spr('carr0', () => LL.T.carrier(0));
+      M.off('fam' + a.id);
     }
-    M.off('fam' + a.id);
     P.pop('bye', { two: l.length > 1 });
     M.save();
   };
@@ -1899,10 +1974,7 @@
       aim = s.aim && !near.some(x => x.t === S.aimText(s.aim)) ? s.aim : null;
     const adv = LL.Store ? LL.Store.due(s) : 0,
       next = s.next.slice(0, near.length > 2 ? 3 : 4),
-      says = `<div class="card row" style="align-items:flex-start">${bunny({ id: 'ivy' }, 'front', 0.9)}<div class="grow"><p>"${s.review.t}"</p><p>${[1, 2, 3, 4, 5].map(i => pic(i <= s.review.th ? 'ivyOn' : 'ivyOff')).join(' ')} <span class="soft-t">${WORDS.panels.ivysReview}</span></p></div></div>`,
-      right =
-        1 + Math.min(4, lines.length) + (s.bad ? 1 : 0) + Math.max(1, ws.length) >
-        near.length * 1.7 + (near.length ? 1.2 : 0) + (aim ? 1 : 0) + 1 + next.length + (s.warn ? 1.5 : 0);
+      says = `<div class="card row says" style="align-items:flex-start">${bunny({ id: 'ivy' }, 'front', 0.9)}<div class="grow"><p>"${s.review.t}"</p><p>${[1, 2, 3, 4, 5].map(i => pic(i <= s.review.th ? 'ivyOn' : 'ivyOff')).join(' ')} <span class="soft-t">${WORDS.panels.ivysReview}</span></p></div></div>`;
     const h = UI.open({
       title: `${S.dayName(d)}, ${D.SEASONS[S.season(d)]} ${S.sd(d)}`,
       icon: 'moon',
@@ -1912,7 +1984,7 @@
       w: 52,
       close: false,
       head: `<span class="plaque">${hearts(s.trust[1])}${Math.abs(dt) > 0.02 ? `<span class="${dt < 0 ? 'bad-t' : 'good-t'}">${dt < 0 ? 'down' : 'up'}</span>` : ''}</span><span class="plaque">${pic('coin')}<b>${gbp(Math.round(s.cash[1]))}</b>${dm ? `<span class="${dm < 0 ? 'bad-t' : 'good-t'}">${gbp(dm, 1)}</span>` : ''}</span>`,
-      html: `<div class="cols"><div class="gap">${s.at ? `<p class="soft-t">${P.lockedAt(s)}</p>` : ''}${P.weekLine(d)}<p class="big">${s.perfect ? (ws.some(t => why[t][0] < 0) ? WORDS.panels.aMixedDay : WORDS.panels.aGoodDay) : lines.length ? WORDS.panels.missedToday : WORDS.panels.notQuiteEverything}</p>${lines.length ? `<div>${lines.slice(0, 3).join('')}${lines.length > 3 ? `<p class="soft-t">${WORDS.panels.andMoreLength(lines.length - 3)}</p>` : ''}</div>` : ''}${s.bad && !why[WORDS.panels.nobodyAnsweredThePhone] && !why[WORDS.panels.somebodyWaitedAtThe] ? tickRow(0, s.bad > 1 ? s.bad + WORDS.panels.callsNotAnswered : WORDS.panels.aCallNotAnswered) : ''}${ws.length ? `<div>${ws.map(t => `<div class="line2 tight">${pic(why[t][0] > 0 ? 'tick' : 'cross')}<span class="grow ${why[t][0] > 0 ? 'good-t' : ''}">${t}${why[t][1] > 1 ? ' (' + why[t][1] + ')' : ''}</span></div>`).join('')}</div>` : s.perfect ? `<p class="soft-t">${WORDS.panels.everybodyFedWateredAnd}</p>` : ''}${right ? '' : says}</div><div class="gap">${near.length ? `<p class="big">${WORDS.panels.soClose}</p>${near.map(x => `<div><div class="line2 tight">${pic(x.pic)}<span class="grow">${x.t}</span>${x.n > 1 && x.a !== undefined ? `<b class="soft-t">${x.pic === 'coin' ? '' : Math.floor(x.a) + '/' + x.n}</b>` : ''}</div>${x.n ? UI.prog(x.a, x.n, 'gold') : ''}</div>`).join('')}` : ''}${aim ? `<div class="line2 tight">${pic(aim.done ? 'tick' : 'star')}<span class="grow">${WORDS.panels.thisWeekAim(S.aimText(aim))}</span><b class="soft-t">${Math.floor(aim.have)}/${aim.x}</b></div>` : ''}<p class="soft-t">Tomorrow</p><div>${next.map(x => `<div class="line2 tight">${pic('paw', 0.8)}<span class="grow">${x[0]}${x[1] ? `. <span class="soft-t">${x[1]}</span>` : ''}</span></div>`).join('')}</div>${s.warn ? `<p class="bad-t">${s.warn}</p>` : ''}${right ? says : ''}</div></div>`,
+      html: `<div class="cols"><div class="gap">${s.at ? `<p class="soft-t">${P.lockedAt(s)}${s.did ? ' ' + s.did : ''}</p>` : ''}${P.weekLine(d)}<p class="big">${s.perfect ? (ws.some(t => why[t][0] < 0) ? WORDS.panels.aMixedDay : WORDS.panels.aGoodDay) : lines.length ? WORDS.panels.missedToday : WORDS.panels.notQuiteEverything}</p>${lines.length ? `<div>${lines.slice(0, 3).join('')}${lines.length > 3 ? `<p class="soft-t">${WORDS.panels.andMoreLength(lines.length - 3)}</p>` : ''}</div>` : ''}${s.bad && !why[WORDS.panels.nobodyAnsweredThePhone] && !why[WORDS.panels.somebodyWaitedAtThe] ? tickRow(0, s.bad > 1 ? s.bad + WORDS.panels.callsNotAnswered : WORDS.panels.aCallNotAnswered) : ''}${ws.length ? `<div>${ws.map(t => `<div class="line2 tight">${pic(why[t][0] > 0 ? 'tick' : 'cross')}<span class="grow ${why[t][0] > 0 ? 'good-t' : ''}">${t}${why[t][1] > 1 ? ' (' + why[t][1] + ')' : ''}</span></div>`).join('')}</div>` : s.perfect ? `<p class="soft-t">${WORDS.panels.everybodyFedWateredAnd}</p>` : ''}</div><div class="gap">${near.length ? `<p class="big">${WORDS.panels.soClose}</p>${near.map(x => `<div><div class="line2 tight">${pic(x.pic)}<span class="grow">${x.t}</span>${x.n > 1 && x.a !== undefined ? `<b class="soft-t">${x.pic === 'coin' ? '' : Math.floor(x.a) + '/' + x.n}</b>` : ''}</div>${x.n ? UI.prog(x.a, x.n, 'gold') : ''}</div>`).join('')}` : ''}${aim ? `<div class="line2 tight">${pic(aim.done ? 'tick' : 'star')}<span class="grow">${WORDS.panels.thisWeekAim(S.aimText(aim))}</span><b class="soft-t">${Math.floor(aim.have)}/${aim.x}</b></div>` : ''}<p class="soft-t">Tomorrow</p><div>${next.map(x => `<div class="line2 tight">${pic('paw', 0.8)}<span class="grow">${x[0]}${x[1] ? `. <span class="soft-t">${x[1]}</span>` : ''}</span></div>`).join('')}</div>${s.warn ? `<p class="bad-t">${s.warn}</p>` : ''}${says}</div></div>`,
       foot:
         (adv
           ? `<span class="soft-t grow" data-adv>${WORDS.panels.aShortAdvertIs}</span>${btn('noads', WORDS.panels.noAdverts, '', 'soft')}`
@@ -1931,15 +2003,32 @@
         }
       }
     });
+    /* what Ivy thought goes under whichever side's shorter, so there's as little to scroll as there can be */
+    const ends = [...h.pan.querySelectorAll('.cols > .gap')].map(c =>
+      Math.max(0, ...[...c.children].filter(x => !x.matches('.says')).map(x => x.getBoundingClientRect().bottom))
+    );
+    if (ends[0] < ends[1]) h.pan.querySelector('.cols > .gap').append(h.pan.querySelector('.says'));
     if (s.perfect && !s.win) A.play('good');
     let v = await h.wait;
     if (run !== M.run) return;
-    if (s.over) return P.over(s.over);
+    if (s.over) {
+      if (LL.Lift && (await LL.Lift.comes())) return;
+      if (run !== M.run) return;
+      return P.over(s.over);
+    }
+    if (s.hallam && s.hallam.k === 'takes') await P.taken(s.hallam);
+    if (s.lorna && run === M.run) await P.lornaPhoto(s.lorna);
+    if (run !== M.run) return;
+    if (s.level) await P.levelUp(s.level);
+    else await P.skillsDue();
+    if (run !== M.run) return;
     if (s.letter) await P.letter(s.letter);
     if (s.saved) await P.saved(s.saved);
     if (s.rescued) await P.rescued(s.rescued);
     if (run !== M.run) return;
     if (v === 2) {
+      await P.lastLook();
+      if (run !== M.run) return;
       S.startDay(g);
       g.out = g.out.filter(e => e.k !== 'morning');
       W.min = g.min;
@@ -1954,6 +2043,9 @@
       await LL.Store.afterDay(adv);
       if (run !== M.run) return;
     }
+    /* the last thing every night: a look out of the window (window.js) */
+    await P.lastLook();
+    if (run !== M.run) return;
     M.morning();
   };
   P.morning = async () => {
@@ -1976,11 +2068,19 @@
     if (run !== M.run) return;
     if (g.gift) await P.gift();
     if (run !== M.run) return;
+    if (S.thingDue(g)) await P.yourThing();
+    if (run !== M.run) return;
     if (g.perkOpts) await P.perks();
     if (run !== M.run) return;
-    if (g.aimOpts && g.opening >= 9) await P.aims();
+    /* on a Sunday the week ahead comes after the post */
+    if (S.wd(g.day) === 0 && S.calDue(g) && g.opening >= 9 && !S.onDesk(g)) await P.weeks();
+    if (run !== M.run) return;
+    if (g.aimOpts && g.opening >= 9 && !S.onDesk(g)) await P.aims();
+    if (run !== M.run) return;
+    await P.warnings();
     if (run !== M.run) return;
     LL.Demo.left(g);
+    if (S.paperHere(g)) UI.toast(S.onDesk(g) ? WORDS.sunday.itsSunday : WORDS.sunday.readThePaper + '.', { pic: 'post' });
     if (g.tarp && g.tarp === g.day - 1) UI.toast(WORDS.stock.tarpInATree, { pic: 'tarp' });
     if (g.day === 3) UI.toast(WORDS.panels.twoRoundsADay, { pic: 'sun' });
     else if (g.morn && g.morn.day === g.day) UI.toast(WORDS.panels.theNeuteringMorningIs, { pic: 'carrier' });
@@ -2039,6 +2139,7 @@
     }).wait;
   };
   P.over = k => {
+    if (k === 'ill') return P.closed(G().over);
     const g = G(),
       wk = M.sundays().filter(w => w.g.day < g.day);
     A.play('sad');
@@ -2118,7 +2219,7 @@
       ['eye', WORDS.panels.problemsSpotted, g.stats.spotted],
       g.ch > 1 || g.won ? ['heart2', WORDS.panels.friendshipsMade, g.tally.pairs || 0] : null,
       g.ch > 1 || g.won ? ['phone', WORDS.panels.keptAtHomeWith, g.stats.kept || 0] : null,
-      ['star', 'Trophies', Object.keys(g.tro).length + ' of ' + D.TROPHIES.length]
+      ['star', 'Trophies', Object.keys(g.tro).length + ' of ' + S.trophies(g).length]
     ]
       .filter(Boolean)
       .map(x => `<div class="line2 tight">${pic(x[0])}<span class="grow">${x[1]}</span><b>${x[2]}</b></div>`)
@@ -2196,7 +2297,7 @@
       const t = LL.tree(se, 2 + (i % 6), 20 + (i % 5));
       p.blit(t, -10 + i * 48 - 6, 62 - t.h + (i % 3) * 3);
     }
-    for (let x = 0; x < 400; x += 80) p.blit(LL.wall(80, se, x), x, 52);
+    for (let x = 0; x < 400; x += 80) p.blit(LL.wall(80, se, x), x - 1, 52);
     const s = LL.shed(se, g.style);
     p.oval(78, 164, 58, 8, '#101c2c', 0.3);
     p.blit(s, 20, 52);
@@ -2224,7 +2325,7 @@
       [g.day, g.day === 1 ? 'day open' : WORDS.panels.daysOpen2],
       [gbp(Math.round(g.raised)), WORDS.panels.raisedInTheGame],
       [g.stats.spotted, 'problems spotted'],
-      [Object.keys(g.tro).length + ' of 24', 'trophies'],
+      [Object.keys(g.tro).length + ' of ' + S.trophies(g).length, 'trophies'],
       [g.ivy.lv + ' of 5', 'how much Ivy likes me']
     ].forEach(([a, b], i) => {
       LL.text(p, String(a), 252 - LL.width(String(a)), 80 + i * 15, '#a93325');
@@ -2240,15 +2341,21 @@
     x.drawImage(p.canvas(), 0, 0, 1200, 675);
     return c;
   };
-  P.share = async () => {
-    const g = G(),
-      c = LL.shareCard(g),
-      words = WORDS.panels.inTheLuckyLop(S.days(g.day), g.homes, g.homes === 1 ? 'home' : 'homes');
+  P.share = () => {
+    const g = G();
+    P.shareIt(
+      LL.shareCard(g),
+      WORDS.panels.inTheLuckyLop(S.days(g.day), g.homes, g.homes === 1 ? 'home' : 'homes'),
+      { title: WORDS.panels.shareHowYouDid, alt: 'Your results' }
+    );
+  };
+  /* anything you can send to somebody. c: the picture. words: what goes with it */
+  P.shareIt = (c, words, { title, alt }) => {
     const h = UI.open({
-      title: WORDS.panels.shareHowYouDid,
+      title,
       icon: 'photo',
       w: 40,
-      html: `<div class="cols"><div style="flex:1.5"><img alt="Your results" style="width:100%;border:calc(2*var(--p)) solid #111;image-rendering:pixelated;display:block"></div><div class="gap"><p>${WORDS.panels.thisPictureIsAll}</p><p class="soft-t">${WORDS.panels.everyShareHelpsA}</p><p class="soft-t msg"></p></div></div>`,
+      html: `<div class="cols"><div style="flex:1.5"><img alt="${alt}" style="width:min(100%,calc(var(--H)*1.02));border:calc(2*var(--p)) solid #111;image-rendering:auto;display:block"></div><div class="gap"><p>${WORDS.panels.thisPictureIsAll}</p><p class="soft-t">${WORDS.panels.everyShareHelpsA}</p><p class="soft-t msg"></p></div></div>`,
       foot:
         btn('copy', WORDS.panels.copyTheWords, '', 'soft') +
         btn('save', WORDS.panels.saveThePicture, '', 'soft') +
@@ -2268,6 +2375,7 @@
       }
     });
     h.pan.querySelector('img').src = c.toDataURL('image/png');
+    return h.wait;
   };
 
   /* ---------- title, new game, menu, settings ---------- */
@@ -2278,8 +2386,20 @@
         .map((s, i) => [s, i])
         .filter(x => x[0])
         .sort((a, b) => b[0].at - a[0].at)[0];
+    /* somebody who's never played hasn't heard what it's called yet, and this isn't where they find out: title.js */
+    const known = LL.Name.known(),
+      b = (k, text, cls = '', v) => `<button class="${cls}" data-t="${k}"${v === undefined ? '' : ` data-v="${v}"`}>${text}</button>`,
+      main = last ? b('go', WORDS.panels.carryOn, 'main red', last[1]) : b('new', WORDS.panels.startARescue, 'main red'),
+      set = b('set', 'Settings', 'soft') + b('about', 'About', 'soft'),
+      ver = WORDS.panels.versionAB(D.VERSION, !LL.Out.play() || LL.Out.done() ? '' : LL.Store && LL.Store.test() ? ' (advert test)' : ' (test version)');
     t.classList.add('on');
-    t.innerHTML = `<div class="side"><div class="mid"><div class="logo"></div></div><div class="btns">${last ? `<button class="main red" data-t="go" data-v="${last[1]}">${WORDS.panels.carryOn}</button><button data-t="new">${WORDS.panels.newRescue}</button><button class="soft" data-t="slots">${WORDS.panels.myRescues}</button>` : `<button class="main red" data-t="new">${WORDS.panels.startARescue}</button><button class="soft wide" data-t="bring">${WORDS.panels.bringInARescue}</button>`}<button class="soft" data-t="set">Settings</button><button class="soft" data-t="about">About</button></div></div>${LL.Out.done() ? '' : `<div class="dev"><b>${LL.Demo.days() ? WORDS.demo.badge : WORDS.panels.stillInDevelopment}</b>${LL.Demo.days() ? WORDS.demo.badgeText : WORDS.panels.someThingsMayGo}</div>`}${LL.Count.note() ? `<div class="tell"><b>${WORDS.count.title}</b><p>${WORDS.count.what}</p><button data-t="fine">${WORDS.count.fine}</button><button class="soft" data-t="nocount">${WORDS.count.no}</button></div>` : ''}<div class="foot">${WORDS.panels.aGameForA}<br>theluckylop.co.uk<br>${WORDS.panels.versionAB(D.VERSION, !LL.Out.play() || LL.Out.done() ? '' : LL.Store && LL.Store.test() ? ' (advert test)' : ' (test version)')}</div>`;
+    t.classList.toggle('first', !known);
+    t.innerHTML =
+      (known
+        ? `<div class="side"><div class="mid"><div class="logo"></div></div><div class="btns">${main}${last ? b('new', WORDS.panels.newRescue) + b('slots', WORDS.panels.myRescues, 'soft') : b('bring', WORDS.panels.bringInARescue, 'soft wide')}${set}</div></div><div class="foot">${WORDS.panels.aGameForA}<br>theluckylop.co.uk<br>${ver}</div>`
+        : `<div class="way"><div>${last ? b('slots', WORDS.panels.myRescues, 'soft') : b('bring', WORDS.panels.bringInARescue, 'soft')}</div>${main}<div>${set}</div></div><div class="foot">${ver}</div>`) +
+      (LL.Out.done() ? '' : `<div class="dev"><b>${LL.Demo.days() ? WORDS.demo.badge : WORDS.panels.stillInDevelopment}</b>${!known ? '' : LL.Demo.days() ? WORDS.demo.badgeText : WORDS.panels.someThingsMayGo}</div>`) +
+      (LL.Count.note() ? `<div class="tell"><b>${WORDS.count.title}</b><p>${WORDS.count.what}</p><button data-t="fine">${WORDS.count.fine}</button><button class="soft" data-t="nocount">${WORDS.count.no}</button></div>` : '');
     LL.Out.newer().then(v => {
       const e = t.querySelector('.dev');
       if (v && e && UI.onTitle) {
@@ -2288,15 +2408,17 @@
         e.onclick = () => LL.Out.link('https://theluckylop.co.uk/game');
       }
     });
-    const lc0 = UI.canvas('biglogo', () => {
-      const q = new LL.Px(LL.LOGO[0].length + 2, LL.LOGO.length + 2);
-      LL.drawLogo(q, q.w / 2, 1);
-      return q;
-    });
-    t.querySelector('.logo').append(UI.copy(lc0, 1));
-    const lc = t.querySelector('.logo canvas');
-    lc.style.setProperty('--lw', lc.width);
-    lc.style.setProperty('--lh', lc.height);
+    if (known) {
+      const lc0 = UI.canvas('biglogo', () => {
+        const q = new LL.Px(LL.LOGO[0].length + 2, LL.LOGO.length + 2);
+        LL.drawLogo(q, q.w / 2, 1);
+        return q;
+      });
+      t.querySelector('.logo').append(UI.copy(lc0, 1));
+      const lc = t.querySelector('.logo canvas');
+      lc.style.setProperty('--lw', lc.width);
+      lc.style.setProperty('--lh', lc.height);
+    }
     UI.paint(t);
     t.onclick = e => {
       const b = e.target.closest('[data-t]');
@@ -2479,7 +2601,7 @@
       show = () => {
         h.set({
           keep: 1,
-          html: `${g ? `<p class="how1"><span class="soft-t">${WORDS.panels.howHardItIs}</span> <b>${P.modeName(g)}</b></p>` : ''}<div class="cols"><div class="gap"><label>Sounds<input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-r="sfx"></label><label>Music<input type="range" min="0" max="1" step="0.05" value="${s.music}" data-r="music"></label><div class="line2"><span class="grow">${WORDS.panels.sizeOfWriting}</span>${['Small', 'Medium', 'Big'].map((n, i) => btn('size', n, '', s.text === i ? '' : 'soft', `data-v="${i}" style="min-height:2em;padding:.1em .5em .2em"`)).join('')}</div>${LL.Count.place() ? on('count', WORDS.count.countMe, WORDS.count.never) : ''}</div><div class="gap">${on('plain', WORDS.panels.plainLetters, WORDS.panels.easierToRead)}${on('left', 'Left-handed', WORDS.panels.swapsTheButtonsOver)}${on('calm', WORDS.panels.lessMovement, WORDS.panels.noShakingLessWeather)}${on('hints', WORDS.panels.explainThings, WORDS.panels.aBoxTheFirst)}</div></div>${g ? `<div class="cols own2"><div class="line2"><span class="grow">${WORDS.panels.saveTheGame}<br><span class="soft-t">${WORDS.panels.itSavesItself}</span></span>${btn('save', WORDS.panels.saveNow, '', 'soft')}</div><div class="line2"><span class="grow">${WORDS.panels.whatsBeenSaid}<br><span class="soft-t">${WORDS.panels.messagesAndWhat}</span></span>${btn('brief', WORDS.panels.readIt, '', 'soft')}</div></div>` : ''}${LL.Remind.can() ? `<div style="margin-top:.5em">${on('remind', WORDS.remind.fromTheRabbits, LL.Remind.blocked() ? WORDS.remind.phoneSaysNo : WORDS.remind.whenYouHavent)}</div>` : ''}${LL.Store && LL.Store.on() ? `<div class="row wrap" style="margin-top:.5em">${btn('noads', LL.Store.free() ? WORDS.panels.noAdvertsPaid : WORDS.panels.playWithoutAdverts, '', 'soft')}${LL.Store.choices() ? btn('adset', WORDS.panels.advertChoices, '', 'soft') : ''}${LL.Store.test() ? btn('adtest', WORDS.panels.advertTest, '', 'soft') : ''}</div>` : ''}`,
+          html: `${g ? `<p class="how1"><span class="soft-t">${WORDS.panels.howHardItIs}</span> <b>${P.modeName(g)}</b></p>` : ''}<div class="cols"><div class="gap"><label>Sounds<input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-r="sfx"></label><label>Music<input type="range" min="0" max="1" step="0.05" value="${s.music}" data-r="music"></label><div class="line2"><span class="grow">${WORDS.panels.sizeOfWriting}</span>${['Small', 'Medium', 'Big'].map((n, i) => btn('size', n, '', s.text === i ? '' : 'soft', `data-v="${i}" style="min-height:2em;padding:.1em .5em .2em"`)).join('')}</div>${UI.buzz ? on('buzz', WORDS.panels.aBuzz, WORDS.panels.whenAJobsDone) : ''}${LL.Count.can() ? on('count', WORDS.count.countMe, WORDS.count.never) : ''}</div><div class="gap">${on('plain', WORDS.panels.plainLetters, WORDS.panels.easierToRead)}${on('left', 'Left-handed', WORDS.panels.swapsTheButtonsOver)}${on('calm', WORDS.panels.lessMovement, WORDS.panels.noShakingLessWeather)}${on('hints', WORDS.panels.explainThings, WORDS.panels.aBoxTheFirst)}</div></div>${g ? `<div class="cols own2"><div class="line2"><span class="grow">${WORDS.panels.saveTheGame}<br><span class="soft-t">${WORDS.panels.itSavesItself}</span></span>${btn('save', WORDS.panels.saveNow, '', 'soft')}</div><div class="line2"><span class="grow">${WORDS.panels.whatsBeenSaid}<br><span class="soft-t">${WORDS.panels.messagesAndWhat}</span></span>${btn('brief', WORDS.panels.readIt, '', 'soft')}</div></div>` : ''}${LL.Remind.can() ? `<div style="margin-top:.5em">${on('remind', WORDS.remind.fromTheRabbits, LL.Remind.blocked() ? WORDS.remind.phoneSaysNo : WORDS.remind.whenYouHavent)}</div>` : ''}${LL.Store && LL.Store.on() ? `<div class="row wrap" style="margin-top:.5em">${btn('noads', LL.Store.free() ? WORDS.panels.noAdvertsPaid : WORDS.panels.playWithoutAdverts, '', 'soft')}${LL.Store.choices() ? btn('adset', WORDS.panels.advertChoices, '', 'soft') : ''}${LL.Store.test() ? btn('adtest', WORDS.panels.advertTest, '', 'soft') : ''}</div>` : ''}`,
           on: {
             brief() {
               P.brief();
@@ -2499,6 +2621,7 @@
               s[v] = s[v] ? 0 : 1;
               if (v === 'count') LL.Count.set(s.count);
               if (v === 'hints' && s.hints) LL.Help.back();
+              if (v === 'buzz') UI.buzz();
               M.saveSet();
               show();
             },
@@ -2527,7 +2650,7 @@
       title: 'About',
       icon: 'heart4',
       w: 46,
-      html: `<div class="cols"><div class="gap"><p class="big">${WORDS.panels.aGameForAReal}</p><p>${WORDS.panels.theLuckyLopIs}</p><p>${WORDS.panels.theCareFactsCome}</p><p class="soft-t">${WORDS.panels.allThePeopleAnd}</p><div class="row wrap">${btn('go', WORDS.panels.theRealRescue, '', 'soft', `data-v="https://theluckylop.co.uk/${play ? 'about' : ''}"`)}${btn('go', WORDS.panels.realCareGuides, '', 'soft', 'data-v="https://theluckylop.co.uk/rabbit-care/"')}${btn('go', 'Privacy', '', 'soft', 'data-v="https://theluckylop.co.uk/game-privacy"')}${play ? btn('go', 'Terms', '', 'soft', 'data-v="https://theluckylop.co.uk/game-terms"') : ''}${shop && !LL.Store.free() ? btn('noads', WORDS.panels.noAdverts, '', 'soft') : ''}</div></div><div class="gap">${LL.Out.done() ? `<p class="big">${WORDS.panels.goodToKnow}</p>` : `<p class="big">${WORDS.panels.stillInDevelopment}</p><p>${WORDS.panels.someThingsMayGoWrong} </p>`}<div>${btn('fault', WORDS.panels.somethingWrong, '', 'soft')}</div>${shop ? tickRow(1, LL.Store.free() ? WORDS.panels.noAdvertsThankYou : WORDS.panels.freeWithAShort) : tickRow(1, WORDS.panels.freeWithNoAdverts)}${tickRow(1, WORDS.panels.noAccountNeeded)}${LL.Count.place() ? tickRow(1, WORDS.count.players) : ''}${tickRow(1, WORDS.panels.yourRescueIsSaved)}</div></div>`,
+      html: `<div class="cols"><div class="gap"><p class="big">${WORDS.panels.aGameForAReal}</p><p>${WORDS.panels.theLuckyLopIs}</p><p>${WORDS.panels.theCareFactsCome}</p><p class="soft-t">${WORDS.panels.allThePeopleAnd}</p><div class="row wrap">${btn('go', WORDS.panels.theRealRescue, '', 'soft', `data-v="https://theluckylop.co.uk/${play ? 'about' : ''}"`)}${btn('go', WORDS.panels.realCareGuides, '', 'soft', 'data-v="https://theluckylop.co.uk/rabbit-care/"')}${btn('go', 'Privacy', '', 'soft', 'data-v="https://theluckylop.co.uk/game-privacy"')}${play ? btn('go', 'Terms', '', 'soft', 'data-v="https://theluckylop.co.uk/game-terms"') : ''}${shop && !LL.Store.free() ? btn('noads', WORDS.panels.noAdverts, '', 'soft') : ''}</div></div><div class="gap">${LL.Out.done() ? `<p class="big">${WORDS.panels.goodToKnow}</p>` : `<p class="big">${WORDS.panels.stillInDevelopment}</p><p>${WORDS.panels.someThingsMayGoWrong} </p>`}<div>${btn('fault', WORDS.panels.somethingWrong, '', 'soft')}</div>${shop ? tickRow(1, LL.Store.free() ? WORDS.panels.noAdvertsThankYou : WORDS.panels.freeWithAShort) : tickRow(1, WORDS.panels.freeWithNoAdverts)}${tickRow(1, WORDS.panels.noAccountNeeded)}${LL.Count.can() ? tickRow(1, WORDS.count.players) : ''}${tickRow(1, WORDS.panels.yourRescueIsSaved)}</div></div>`,
       on: {
         go(v) {
           LL.Out.link(v);
@@ -2558,6 +2681,8 @@
               A.play('no');
               return;
             }
+            /* it's only just got here, so nobody needs telling where they'd got to */
+            s.at = Date.now();
             const i = M.slots().findIndex(x => !x);
             h.close();
             if (i >= 0) M.begin(i, s);

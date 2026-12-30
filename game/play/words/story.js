@@ -1,9 +1,12 @@
 /* The story, chapter by chapter: who turns up, what they say, and everything you can say back.
    Change anything between the quote marks. "you" is what the player says and "them" is what they say back.
-   small: small print under an answer, for what it costs or does. A line inside [0, '...'] is the storyteller. end: one last line, whatever you said.
+   small: small print under an answer, for what it costs or does. A line inside [0, '...'] is the storyteller.
+   last: what they go on to say, whatever you said. end: one last line from the storyteller
    ask: 1 is a question. They answer it, and you still have to choose. mind: who remembers it, and what for: those words are in people/.
    {n} is the rabbit's name, {s} she or he, {S} the same with a capital, {h} her or him, {p} her or his, {P} the same with a capital */
 (D => {
+  /* she's already helping, in a new rescue */
+  const rota = tone => g => (g.beats.hand ? D.TONE[tone] : 'Opens Helpers on the computer');
   D.BEATS = [
     /* ---------- chapter 1 ---------- */
     {
@@ -15,34 +18,34 @@
       say: [
         'Only you, is it? All these rabbits, and only you?',
         "I'm Brenda. I'm at number nine. I've been watching you off my landing for three days, and I can't stand it any longer.",
-        'Do you want a hand?'
+        'What are you doing for money, love?'
       ],
       opts: [
         {
           tone: 'kind',
-          you: "Yes, please. I've no idea what I'm doing.",
-          them: [
-            'Nobody has, love. You just have to look busy.',
-            [0, "She rolls her sleeves up. She's brought her own gloves."]
-          ]
+          you: "I've got a jar.",
+          them: [[0, 'She picks it up, and gives it a shake.'], "That's not a jar, love. That's a maraca."]
         },
         {
           tone: 'funny',
           you: 'Three days? You could have brought a chair.',
-          them: ["There's a chair on the landing already. And a flask.", 'Right. Where do you want me?']
+          them: ["There's a chair on the landing already. And a flask.", "And I've not forgotten what I asked you."]
         },
         {
           tone: 'blunt',
           you: 'I can manage.',
           them: [
             'I can see that.',
-            [0, "She stands there until you've run out of things to say. Then she puts her gloves on."],
-            "There. Now we're managing."
+            [0, 'She takes a piece of hay out of your ear, has a look at it, and gives it back to you.']
           ],
           fx: { mind: { brenda: ['manage', 12] } }
         }
       ],
-      end: "Brenda helps when you run out of day now. She'll bake for cake sales, too."
+      last: [
+        "Everybody round here's got a shed full of things they'd pay somebody to take away. So you ask for them, and you sell them on BunBay.",
+        "I sold my husband's golf clubs on there. He thinks it was squirrels."
+      ],
+      end: "You can ask people for things to sell now. It's on Thump, on the computer."
     },
     {
       id: 'appeal',
@@ -109,7 +112,13 @@
           fx: { mind: { keith: ['only', 10] } }
         }
       ],
-      end: "Keith's going to bring you something back."
+      last: [
+        [0, "Ten minutes later he's back, with an empty barrow and a biscuit tin."],
+        "Fair's fair. That's carrots, greens and a few herbs. Don't rattle it. They've only just settled down.",
+        [0, 'He picks up a bit of your soil, smells it, and puts it in his top pocket.'],
+        "That's good soil, that. It's wasted on grass."
+      ],
+      end: "He's marked you out a vegetable patch in the yard, with four sticks and some string. Dig it over, and you can sow something."
     },
     {
       id: 'celeb',
@@ -223,6 +232,15 @@
         },
         { ask: 1, tone: 'nosy', you: 'Have you got any rabbits yourself?', them: ['Had one. He ran the farm.'] }
       ],
+      /* the sign's only for land that isn't yours yet */
+      last: (g, S) =>
+        S.landStage(g, 'meadow') < 0
+          ? [
+              [0, 'He goes back to the tractor, and comes back with a post, a hammer and a sign.'],
+              "That field next door's mine. The wife wrote the sign. I'd have put 'Field'.",
+              "Find a few of them a home first. Then I'll see about the gate."
+            ]
+          : [],
       end: 'You can repeat your last order in one press now.'
     },
     {
@@ -407,26 +425,26 @@
         {
           tone: 'kind',
           you: "That's brilliant. Show me.",
-          small: 'Opens Helpers on the computer',
+          small: rota('kind'),
           them: ["It's on the wall, and it's on the computer. I'm on it three times. I ran out of people."],
           fx: { join: 'brenda' }
         },
         {
           tone: 'funny',
           you: 'When do I get a day off?',
-          small: 'Opens Helpers on the computer',
+          small: rota('funny'),
           them: ["I did look for one, love. I'll keep looking."],
           fx: { join: 'brenda' }
         },
         {
           tone: 'blunt',
           you: "You've spelled 'Wednesday' wrong.",
-          small: 'Opens Helpers on the computer',
+          small: rota('blunt'),
           them: ["I've spelled it how you say it. It's laminated now."],
           fx: { join: 'brenda' }
         }
       ],
-      end: 'Helpers is on the computer now.'
+      end: g => (g.help.length > 1 || g.beats.hand ? '' : 'Helpers is on the computer now.')
     },
     {
       id: 'femi',
@@ -557,7 +575,7 @@
           you: "I'm so sorry. I'll put some thick mats down.",
           small: '£18. Quiet at once',
           them: ['That is very good of you.', 'I had prepared for an argument. I shall have to put it away again.'],
-          fx: { cash: -18, pem: 1 }
+          fx: { cash: -18, pem: 1, fix: 1 }
         },
         {
           tone: 'funny',

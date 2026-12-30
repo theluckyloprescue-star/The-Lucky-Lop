@@ -327,7 +327,6 @@
       'cottage',
       'glass',
       'tea',
-      'clock',
       'band',
       'winter',
       'farm',
@@ -428,6 +427,12 @@
       );
     },
     pair(c, w, h, e, r) {
+      /* the last of the photos Lorna sent */
+      if (e.y !== undefined && r[1]) {
+        const im = LL.Panels.lornaPic({ i: 3, s: e.y, end: 'ok' }, 340, round((340 * h) / w), r),
+          k = max(1, 1.12 * (w > h * 1.4 ? 1 : 1.2));
+        return void c.drawImage(im, (w - w * k) * 0.45, (h - h * k) * 0.8, w * k, h * k);
+      }
       c.drawImage(place('out', w, h, e.d), 0, 0);
       const k = h / 64;
       put(c, rab(r[0], 'loaf', k), w * 0.5 - h * 0.24, h * 0.93);
@@ -541,6 +546,47 @@
         h * 4,
         { s: 1, sh: 0 }
       );
+    },
+    half(c, w, h, e) {
+      const a = LL.halfArt;
+      if (e.x === 'map') {
+        c.drawImage(place('table', w, h, e.d), 0, 0);
+        const p = keep('halfmap', a.map),
+          s = min((w * 0.94) / p.width, (h * 0.86) / p.height);
+        c.imageSmoothingEnabled = true;
+        c.drawImage(
+          p,
+          round((w - p.width * s) / 2),
+          round((h - p.height * s) / 2),
+          round(p.width * s),
+          round(p.height * s)
+        );
+        c.imageSmoothingEnabled = false;
+        return;
+      }
+      c.drawImage(place('out', w, h, e.d), 0, 0);
+      /* in a little one they stand further back, or there's no room for what they found */
+      const little = h < 56,
+        x = w * (little ? 0.66 : 0.62),
+        who = k => (little ? put(c, face(k, 0), w * 0.21, h + 5, { sh: 0, s: 0.75 }) : person(c, k, w * 0.2, h));
+      if (e.x === 'sun') {
+        item(
+          c,
+          keep('halfsun', () => a.flowers(4, 0)),
+          x,
+          h * 0.97,
+          w * 0.8,
+          h * 0.94
+        );
+        return who('keith');
+      }
+      if (e.x === 'watch') return item(c, keep('halfwatch', a.watch), w * 0.5, h * 0.92, w * 0.8, h * 0.8);
+      if (e.x === 'cash') {
+        item(c, keep('halfcash', a.cash), x, h * 0.92, w * 0.66, h * 0.72);
+        return who('willie');
+      }
+      item(c, keep('halfsign', a.enamel), x, h * 0.9, w * 0.66, h * 0.72);
+      who('keith');
     },
     sat(c, w, h, e) {
       c.drawImage(place(e.x === 'night' ? 'night' : e.x === 'cake' ? 'table' : 'out', w, h, e.d), 0, 0);
@@ -694,7 +740,8 @@
     mom(c, w, h, e) {
       const cut = /^(wave|rhub|kseat|news|smell|proud)$/.test(e.x);
       c.drawImage(place('out', w, h, e.d), 0, 0);
-      item(c, 'mo_' + e.x, w * 0.5, cut ? h + 1 : h * 0.93, w * 0.9, h, cut ? { sh: 0 } : {});
+      const up = /^(bats|swallow|geese)$/.test(e.x) ? round(h * 0.4) : 0;
+      item(c, 'mo_' + e.x, w * 0.5, cut ? h + 1 : h * 0.93, w * 0.9, h, cut ? { sh: 0 } : { up });
     },
     won(c, w, h, e) {
       c.drawImage(place('table', w, h, e.d), 0, 0);
@@ -770,6 +817,8 @@
       (e.k === 'all' ||
         (e.k === 'built' && BIG.includes(e.x)) ||
         (e.k === 'land' && e.x === 'field') ||
+        e.k === 'half' ||
+        e.k === 'ch' ||
         (e.k === 'beat' && e.x === 'gopen')));
   /* how Ivy was sitting when you took it */
   LL.sits = e => ['front', 'loaf', 'side', 'flop'][floor(rnd(e.d, 3, 17) * 4)];

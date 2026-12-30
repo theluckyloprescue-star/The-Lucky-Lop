@@ -88,6 +88,7 @@ z 0000/0000/1111/0001/0110/1000/1111
 £ 0011/0100/0100/1110/0100/0100/1111`);
   const width = s => [...s].reduce((n, c) => n + (c === ' ' ? 3 : (G[c] || G['?'])[0].length + 1), -1);
   const text = (p, s, x, y, c, sh) => {
+    if (p.text) return p.text(s, x, y, c, sh);
     for (const ch of s) {
       if (ch === ' ') {
         x += 3;
@@ -160,6 +161,14 @@ z 0000/0000/1111/0001/0110/1000/1111
         p.set(x, y, g[0]);
         p.set(x - 1, y - 1, g[0]);
         p.set(x + 1, y - 1, g[3]);
+      } else if (se === 'winter') {
+        /* no flowers in the snow, just what's left of the grass */
+        p.set(x, y, '#8d9a8c');
+        p.set(x, y - 1, '#a7b3a2');
+        p.set(x - 1, y - 2, '#a7b3a2');
+        p.set(x + 1, y - 3, '#c2ccbd');
+        p.set(x + 1, y - 1, '#8d9a8c');
+        p.set(x + 1, y + 1, g[0]);
       } else {
         const c = SEASON[se].fl[(rnd(i, 4) * 3) | 0];
         p.set(x, y - 1, c);
@@ -220,7 +229,7 @@ z 0000/0000/1111/0001/0110/1000/1111
     p.outline(INK);
     return p;
   };
-  const LEAF = (p, cx, cy, r, ramp, seed) => {
+  const LEAF = (p, cx, cy, r, ramp, seed, up = 0) => {
     for (let k = 0; k < 3; k++)
       for (let i = 0; i < r * 5; i++) {
         const a = rnd(i, k, seed) * 6.283,
@@ -229,7 +238,7 @@ z 0000/0000/1111/0001/0110/1000/1111
           y = cy + Math.sin(a) * d * 0.88 - k * r * 0.2;
         p.soft([[x, y, 3.6 - k * 0.5, 3.1 - k * 0.5]], ramp, {
           depth: 3,
-          bias: -0.34 + k * 0.2 - ((y - cy) / r) * 0.22
+          bias: -0.34 + up + k * 0.2 - ((y - cy) / r) * 0.22
         });
       }
   };
@@ -281,6 +290,17 @@ z 0000/0000/1111/0001/0110/1000/1111
       const x = (3 + rnd(i, seed, 8) * 14) | 0,
         y = (3 + rnd(i, seed, 9) * 7) | 0,
         c = SEASON[se].fl[(seed + (i % 3 === 0)) % 3];
+      if (se === 'winter') {
+        /* last summer's, gone to seed, with a bit of snow on */
+        if (i > 3) continue;
+        const X = 4 + i * 4 + (x % 2),
+          c = i % 2 ? '#a08d74' : '#857158';
+        p.line(X, y, X - (i % 3) + 1, 13, c);
+        p.set(X - 1, y - 1, c);
+        p.set(X + 1, y - 1, c);
+        if (i % 3) p.set(X, y - 1, '#ffffff');
+        continue;
+      }
       p.line(x, y, x, y + 3, g[0]);
       p.rect(x - 1, y - 1, 3, 2, c);
       p.set(x, y - 2, c);
@@ -288,9 +308,28 @@ z 0000/0000/1111/0001/0110/1000/1111
     }
     return p;
   };
+  /* it sits down on the ground, wider at the bottom than it is at the top */
   const bush = (se, seed = 1, r = 10) =>
     thing(r * 2 + 12, r * 2 + 8, p => {
-      LEAF(p, r + 6, r + 5, r, se === 'spring' ? SEASON.summer.leaf : SEASON[se].leaf, seed);
+      const L = se === 'spring' ? SEASON.summer.leaf : SEASON[se].leaf,
+        cx = r + 6,
+        by = r * 2 + 6;
+      LEAF(p, cx, r + 5, r, L, seed);
+      /* it's got shoulders, and they're never quite the same */
+      for (const q of [-1, 1])
+        LEAF(
+          p,
+          cx + q * r * (0.5 + rnd(q + 2, seed, 12) * 0.12),
+          r * 1.5 + 3,
+          r * (0.5 + rnd(q + 5, seed, 12) * 0.12),
+          L,
+          seed + q + 9,
+          0.1
+        );
+      for (let y = by; y < p.h; y++) for (let x = 0; x < p.w; x++) p.hole(x, y);
+      for (let x = 0; x < p.w; x++)
+        for (let y = by - 2; y < by; y++)
+          if (p.on(x, y)) p.set(x, y, y === by - 1 || rnd(x >> 1, y, seed) > 0.4 ? L[0] : L[1]);
       if (se === 'summer' || se === 'spring')
         for (let i = 0; i < 6; i++) {
           const x = r + 6 + (rnd(i, seed) - 0.5) * r * 1.4,
@@ -298,8 +337,18 @@ z 0000/0000/1111/0001/0110/1000/1111
           p.rect(x, y, 2, 2, i % 2 ? '#ff8fb0' : '#ffdbe6');
         }
     });
-  /* a Peak-style dry stone wall */
-  const wall = (len, se, seed = 1) =>
+  /* a Peak-style dry stone wall. It's put up a length at a time, and there's no line down the side of one unless the wall stops there:
+     ends is 1 for the left, 2 for the right */
+  const wall = (len, se, seed = 1, ends = 0) => {
+    const w = stones(len, se, seed);
+    for (const [end, x] of [
+      [1, 0],
+      [2, len + 1]
+    ])
+      if (!(ends & end)) for (let y = 0; y < w.h; y++) w.d[(y * w.w + x) * 4 + 3] = 0;
+    return w;
+  };
+  const stones = (len, se, seed) =>
     thing(len + 2, 20, p => {
       const s = ['#4d4a59', '#6e6a75', '#8f8a8c', '#afa8a0', '#cdc4b4'];
       p.rect(1, 5, len, 14, s[0]);
@@ -337,6 +386,7 @@ z 0000/0000/1111/0001/0110/1000/1111
     });
   const WOOD = ['#50301f', '#7a4a2c', '#a3683c', '#c78a52', '#e3b077'];
   const planks = (p, x, y, w, h, ramp = WOOD, v = 1, step = 6) => {
+    if (p.planks) return p.planks(x, y, w, h, ramp, v, step);
     for (let j = 0; j < h; j++)
       for (let i = 0; i < w; i++) {
         const q = v ? i : j,
@@ -427,6 +477,7 @@ z 0000/0000/1111/0001/0110/1000/1111
         p.rect(x + 2, y + 2, 16, 5, '#8fc4e0');
         p.line(x + 4, y + 11, x + 11, y + 3, '#d5eef7');
         p.rect(x + 9, y + 2, 2, 12, '#f4ead2');
+        if (LL.glass) LL.glass(p, x + 2, y + 2, 16, 12);
         p.rect(x - 1, y + 16, 22, 5, '#8b4a2f');
         for (let i = 0; i < 7; i++) {
           p.oval(x + 1 + i * 3, y + 15 + (i % 2), 2, 2, ['#ee4630', '#ffd400', '#ff8fb0'][i % 3]);

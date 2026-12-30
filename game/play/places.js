@@ -61,13 +61,100 @@
   };
 
   /* ---------- small things ---------- */
-  L.bramble = i =>
-    thing(34, 24, p => {
-      for (let k = 0; k < 9; k++)
-        p.oval(6 + rnd(k, i, 1) * 22, 9 + rnd(k, i, 2) * 11, 6, 4.4, ['#23502f', '#2f6a3c', '#3f7f45'][k % 3]);
-      for (let k = 0; k < 10; k++)
-        p.oval(5 + rnd(k, i, 3) * 24, 7 + rnd(k, i, 4) * 13, 1.4, 1.4, k % 3 ? '#5a2450' : '#c4453a');
-      for (let k = 0; k < 6; k++) p.set(5 + rnd(k, i, 5) * 24, 6 + rnd(k, i, 6) * 12, '#8ccb5d');
+  /* a tangle of it: canes that go up and over and down again, leaves in threes, and whatever's out on it at this time of year */
+  const BRAMBLE = {
+    spring: ['#1f4a38', '#2f6b45', '#4b9150', '#83c45c', '#c3ea88'],
+    summer: ['#1b4034', '#28593f', '#3f7f45', '#64a551', '#9bcf68'],
+    autumn: ['#3f2030', '#74302f', '#b04a2e', '#dc8438', '#f4c25e'],
+    winter: ['#2b3440', '#3f4f4c', '#5d7466', '#d3e0ec', '#ffffff']
+  };
+  L.bramble = (i, se = 'summer') =>
+    thing(52, 36, p => {
+      const G = 33,
+        C = BRAMBLE[se],
+        CANE = ['#4a2433', '#84414a', '#c07a68'],
+        ends = [];
+      /* underneath, it's all shadow */
+      p.soft(
+        [
+          [14, G - 4, 10, 4.4],
+          [38, G - 4, 10, 4.2],
+          [26, G - 7, 15, 7]
+        ],
+        [C[0], C[0], C[0], C[1], C[1]],
+        { depth: 5, fur: 2.4, seed: i }
+      );
+      const threes = (x, y, a, up) =>
+        p.part(
+          t => {
+            for (const [d, l] of [
+              [-1.15, 2.6],
+              [1.15, 2.6],
+              [0, 3.4]
+            ])
+              t.soft([[x + cos(a + d) * l, y + sin(a + d) * l * 0.9, 2.9, 1.9, a + d]], C, { depth: 1.7, bias: up });
+          },
+          C[0],
+          0.9
+        );
+      for (let k = 0; k < 8; k++) {
+        const q = k % 2 ? 1 : -1,
+          x0 = 26 - q * (8 - ((k * 3) % 8) * 2) + (rnd(k, i, 1) - 0.5) * 7,
+          w = 8 + rnd(k, i, 2) * 6,
+          h = 10 + ((k * 5) % 8) * 1.3 + rnd(k, i, 3) * 3,
+          at = u => [max(8, min(44, x0 + q * w * (u * 1.1))), G - 3 - sin(u * PI * 0.86) * h];
+        for (let u = 0; u <= 1; u += 0.02) {
+          const [x, y] = at(u);
+          p.set(round(x), round(y) + 1, CANE[0]);
+          p.set(round(x), round(y), CANE[u > 0.25 && u < 0.7 ? 2 : 1]);
+        }
+        /* thorns */
+        for (const u of [0.24, 0.42, 0.6]) {
+          const [x, y] = at(u);
+          p.set(round(x) - q, round(y) - 1, CANE[2]);
+        }
+        for (const u of se === 'winter' ? [0.36, 0.86] : [0.2, 0.44, 0.68, 0.94]) {
+          const [x, y] = at(u);
+          threes(
+            x,
+            y,
+            (u < 0.4 ? -PI / 2 : q > 0 ? 0.3 : PI - 0.3) + (rnd(k, i, u * 50) - 0.5) * 1.5,
+            0.02 + (0.5 - k / 16) * -0.2
+          );
+        }
+        ends.push(at(0.56 + rnd(k, i, 4) * 0.3));
+      }
+      /* and more of it along the front, where it's rooted */
+      for (let k = 0; k < 6; k++)
+        threes(9 + k * 6.8 + rnd(k, i, 7) * 3, G - 3 - rnd(k, i, 8) * 4, -PI / 2 + (rnd(k, i, 9) - 0.5) * 2, -0.16);
+      /* flowers, then green ones, then red, then black, and then nothing but snow */
+      ends.forEach(([x, y], k) => {
+        x = round(x);
+        y = round(y) + 2;
+        if (se === 'spring') {
+          if (k % 2) return;
+          for (const [a, b] of [
+            [-1, 0],
+            [1, 0],
+            [0, -1],
+            [0, 1]
+          ])
+            p.set(x + a, y + b, b < 0 ? '#ffffff' : '#ffdbe6');
+          p.set(x, y, '#f0b429');
+        } else if (se !== 'winter')
+          for (const [a, b] of [
+            [0, 0],
+            [2, 1],
+            [-1, 2]
+          ]) {
+            const ripe = se === 'autumn' ? k % 4 : k % 3 === 0,
+              c = ripe ? ['#241630', '#4a2a5c', '#a98ac8'] : ['#7a1f2c', '#c4453a', '#ff9a82'];
+            p.rect(x + a, y + b, 3, 2, c[0]);
+            p.rect(x + a, y + b, 2, 2, c[1]);
+            p.set(x + a, y + b, c[2]);
+          }
+      });
+      if (se === 'winter') LL.FieldArt.settle(p, 3);
     });
   L.stake = () =>
     thing(30, 38, p => {
@@ -396,27 +483,6 @@
       p.rect(6, 14, 32, 2, '#dccca2');
       p.rect(6, 25, 32, 2, '#dccca2');
     });
-  /* on the front of the shed. up: somebody small is out */
-  L.clock = (h, m, up) =>
-    thing(30, 40, p => {
-      for (let j = 0; j < 10; j++) p.rect(15 - j * 1.3, 2 + j, 1 + j * 2.6, 1, j % 4 === 3 ? '#5a2f2a' : '#8f4a3a');
-      p.rect(4, 12, 22, 25, WOOD[3]);
-      p.rect(4, 12, 1, 25, WOOD[4]);
-      p.oval(15, 21, 8, 8, '#8a6438');
-      p.oval(15, 21, 6.8, 6.8, '#fffaf0');
-      const q = (a, r, c) => p.line(15, 21, 15 + sin(a) * r, 21 - cos(a) * r, c);
-      q((((h % 12) + m / 60) / 12) * PI * 2, 3.6, INK);
-      q((m / 60) * PI * 2, 5.6, '#a93325');
-      p.rect(11, 30, 8, 7, up ? '#2a1c18' : '#a93325');
-      if (up) {
-        p.rect(12, 29, 1, 4, '#ffffff');
-        p.rect(16, 29, 1, 4, '#ffffff');
-        p.oval(14.5, 34, 3, 2.6, '#ffffff');
-        p.set(13, 34, INK);
-        p.set(16, 34, INK);
-      } else p.rect(15, 30, 1, 7, '#7a2422');
-    });
-
   /* ---------- while it is going up ---------- */
   L.base = w =>
     thing(w + 6, 20, p => {
@@ -695,11 +761,11 @@
         if (!see(X, Y)) continue;
         i % 3
           ? put(
-              spr('br' + (i % 5), () => L.bramble(i % 5)),
+              spr('br' + se + (i % 5), () => L.bramble(i % 5, se)),
               X,
               Y,
               Y,
-              12
+              15
             )
           : bush(X, Y, i);
       }
@@ -707,11 +773,11 @@
         L.PULL[k].forEach(([X, Y], i) => {
           if (!pulled.includes(k + i))
             put(
-              spr('br' + (i % 5), () => L.bramble(i % 5)),
+              spr('br' + se + (i % 5), () => L.bramble(i % 5, se)),
               X,
               Y,
               Y,
-              12
+              15
             );
         });
     }
@@ -891,18 +957,9 @@
           50
         );
     });
-    if (own.clock) {
-      put(
-        spr('clk0', () => new Px(30, 40)),
-        480,
-        88,
-        150.65
-      );
-      sc.clock = sc.items[sc.items.length - 1];
-    }
     /* the ones on the way */
     for (const b of S.building(g)) {
-      if (['poster', 'clock'].includes(b.k)) continue;
+      if (b.k === 'poster') continue;
       const [x, y] = L.at(g, b.k),
         w = L.WIDE[b.k],
         h = b.k === 'play' ? 128 : b.k === 'farm' ? 12 : 36;
@@ -965,6 +1022,8 @@
     /* the ones that could be next */
     if (g.opening >= 9 && !grown)
       for (const k of S.signs(g)) {
+        /* Mr Oddy's got a sign of his own there already */
+        if (k === S.landSign(g)) continue;
         const [x, y] = L.sign(g, k);
         put(
           spr('stake', () => L.stake()),
@@ -1007,6 +1066,7 @@
     } else if (W === L.W) s.push([950, 538, 500, 100]);
   };
   L.sign = (g, k) => {
+    if (k === 'gate') return [100, 260];
     const [x, y] = L.at(g, k);
     return k === 'field'
       ? [480, 530]

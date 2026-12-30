@@ -3,12 +3,12 @@
 (globalThis.WORDS = globalThis.WORDS || {}).count = {
   /* the note on the title screen, once */
   title: 'We count our players',
-  what: 'How many people play, and how far they get. Never who you are.',
+  what: 'How you play, and for how long. Never who you are.',
   fine: "That's fine",
   no: "Don't count me",
   off: "You won't be counted.",
   /* Settings and About */
   countMe: 'Count me',
-  never: 'Just totals, never who you are',
-  players: 'We count players, never who they are'
+  never: 'How you play, never who you are',
+  players: 'We see what gets played, never who by'
 };

@@ -27,7 +27,8 @@
     ['photo', 'Photographer', 'Take 12 photos', 'rose'],
     ['stash', 'All of Ivy', "Find everything in Ivy's stash", 'ears'],
     ['phone', 'The Quiet Phone', 'Finish the story', 'cup', 5],
-    ['lingo', 'You Speak Rabbit', 'Fill the phrasebook', 'ears']
+    ['lingo', 'You Speak Rabbit', 'Fill the phrasebook', 'ears'],
+    ['rude', 'Find the watch of rudeness', 'Keep it all to yourself', 'watch', 1, 1]
   ];
 
   /* ---------- the five chapters ---------- */

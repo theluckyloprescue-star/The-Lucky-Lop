@@ -195,7 +195,7 @@
         n = Object.values(l).reduce((a, b) => a + b, 0),
         f = S.orderCost(g, l, 1);
       set(
-        WORDS.panels.foodStore,
+        WORDS.panels.foodStore + (n ? P.h.leaves(c, 'span') : ''),
         'bale',
         `<div class="list">${Object.keys(D.SUP)
           .map(k => {
@@ -204,7 +204,7 @@
               cm = S.coming(g, k),
               lo = S.supLow(g, k),
               full = g.sup[k] + cm + ((l[k] || 0) + 1) * u.lasts > S.room(g, k) * 1.15;
-            return `<div class="card line2 sup">${`<button class="see" data-a="see" data-v="${k}" aria-label="More about ${u.n.toLowerCase()}">${pic(u.pic, 1)}<span class="grow"><b>${u.n}</b> <span class="soft-t">${gbp(S.supPrice(g, k))} a ${u.one}</span><br>${S.amount(g, k)}. <span class="${lo && !cm ? 'bad-t' : 'soft-t'}">${d < 1 ? WORDS.stock.lessThanADay : cap(S.days(min(99, floor(d)))) + ' left'}${cm ? WORDS.stock.moreComing : ''}</span></span></button>`}<span class="step">${btn('less', '-', '', 'soft', `data-v="${k}" ${l[k] ? '' : 'disabled'} aria-label="Fewer"`)}<span>${l[k] || 0}</span>${btn('more', '+', '', 'soft', `data-v="${k}" ${full ? 'disabled' : ''} aria-label="More"`)}</span></div>`;
+            return `<div class="card line2 sup">${`<button class="see" data-a="see" data-v="${k}" aria-label="More about ${u.n.toLowerCase()}">${pic(u.pic, 1)}<span class="grow"><b>${u.n}</b> <span class="soft-t">${gbp(S.supPrice(g, k))} a ${u.one}</span>${(S.deal(g) || {}).k === k ? ` <span class="deal1">${WORDS.level.bargainHalf}</span>` : ''}<br>${S.amount(g, k)}. <span class="${lo && !cm ? 'bad-t' : 'soft-t'}">${d < 1 ? WORDS.stock.lessThanADay : cap(S.days(min(99, floor(d)))) + ' left'}${cm ? WORDS.stock.moreComing : ''}</span></span></button>`}<span class="step">${btn('less', '-', '', 'soft', `data-v="${k}" ${l[k] ? '' : 'disabled'} aria-label="Fewer"`)}<span>${l[k] || 0}</span>${btn('more', '+', '', 'soft', `data-v="${k}" ${full ? 'disabled' : ''} aria-label="More"`)}</span></div>`;
           })
           .join('')}</div>`,
         {
@@ -226,7 +226,7 @@
           order() {
             S.order(g, l);
             A.play('spend');
-            leave(WORDS.stock.orderedItComes + when(g.day + 2) + ', at 9:00.');
+            leave(WORDS.stock.orderedItComes + when(g.day + S.orderDays(g)) + ', at 9:00.');
           },
           fast() {
             S.order(g, l, 1);
@@ -245,7 +245,7 @@
           btn(
             'order',
             'Order',
-            n ? gbp(c) + ', ' + when(g.day + 2) : 'nothing yet',
+            n ? gbp(c) + ', ' + when(g.day + S.orderDays(g)) : 'nothing yet',
             '',
             n && c <= g.cash ? '' : 'disabled'
           ),
@@ -344,7 +344,7 @@
     if (!q) return empty();
     const x = D.LEFT[q.i];
     once('box');
-    A.play('note');
+    A.play('page');
     return UI.open({
       title: WORDS.stock.leftAtTheGate,
       help: 'gifts',

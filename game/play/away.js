@@ -1165,7 +1165,8 @@
     }
     return skyC;
   };
-  A.sleep = () => {
+  /* shut: the rescue's closed, so there's nobody at the window and no light on */
+  A.sleep = shut => {
     const g = W.g,
       se = SE[S.season(g.day)],
       snow = se === 'winter',
@@ -1180,7 +1181,7 @@
       se,
       screen(x, w, h, t) {
         x.drawImage(
-          once(w + 'x' + h + se + k + g.day, () => {
+          once(w + 'x' + h + se + k + g.day + (shut ? 'x' : ''), () => {
             const p = new Px(w, h),
               c = dull
                 ? ['#1a1e33', '#22273f', '#2d334d', '#3b425c', '#4b526b']
@@ -1225,15 +1226,17 @@
             p.rect(sx - 2, sy - 44, 56, 46, '#120f1c');
             for (let j = 0; j < 12; j++)
               p.rect(sx - 6 + j * 0.4, sy - 45 - j, 64 - j * 0.8, 1, snow ? '#c6d3e6' : '#1a1626');
-            p.rect(sx + 6, sy - 34, 22, 18, '#ffd98a');
-            p.rect(sx + 6, sy - 34, 22, 3, '#ffeebc');
-            p.oval(sx + 17, sy - 20, 6, 5, '#2b2233');
-            p.oval(sx + 17, sy - 25, 4.4, 4, '#2b2233');
-            p.oval(sx + 12, sy - 23, 1.8, 5, '#2b2233');
-            p.oval(sx + 22, sy - 23, 1.8, 5, '#2b2233');
+            p.rect(sx + 6, sy - 34, 22, 18, shut ? '#26304d' : '#ffd98a');
+            p.rect(sx + 6, sy - 34, 22, 3, shut ? '#34406a' : '#ffeebc');
+            if (!shut) {
+              p.oval(sx + 17, sy - 20, 6, 5, '#2b2233');
+              p.oval(sx + 17, sy - 25, 4.4, 4, '#2b2233');
+              p.oval(sx + 12, sy - 23, 1.8, 5, '#2b2233');
+              p.oval(sx + 22, sy - 23, 1.8, 5, '#2b2233');
+            }
             p.rect(sx + 16, sy - 34, 1, 18, '#3a2e44', 0.5);
             p.rect(sx + 4, sy - 15, 26, 2, '#3a2e44');
-            for (let i = 0; i < 5; i++) p.oval(sx + 17, sy + 2, 22 - i * 4, 3, '#ffd98a', 0.06);
+            if (!shut) for (let i = 0; i < 5; i++) p.oval(sx + 17, sy + 2, 22 - i * 4, 3, '#ffd98a', 0.06);
             /* pens, and a tree */ for (let i = 0; i < 2 + min(3, (g.pens.length / 2) | 0); i++) {
               const X = round(w * 0.03) + i * 34,
                 Yy = h - round(h * 0.055) - (i % 2) * 2;

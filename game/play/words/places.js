@@ -27,7 +27,7 @@
     comfort: {
       n: 'Dig boxes and tunnels',
       price: 170,
-      ch: 1,
+      lv: 2,
       max: 1,
       aisle: 'Homes',
       pic: 'tunnel',
@@ -45,14 +45,24 @@
       gain: 'About £10 a week each'
     },
     stall: {
-      n: 'Better stall',
-      price: 80,
-      ch: 1,
+      n: 'A proper stall',
+      price: 120,
+      lv: 3,
       max: 1,
       aisle: 'Fundraising',
       pic: 'stall',
-      d: 'A proper table with a roof.',
-      gain: 'People spend 80p more'
+      d: "A counter and a striped awning, by the gate for good. The folding table goes back under Brenda's stairs.",
+      gain: "More people stop, whatever the weather. They spend 80p more at Saturday sales too"
+    },
+    honesty: {
+      n: 'An honesty box',
+      price: 25,
+      ch: 1,
+      max: 1,
+      aisle: 'Fundraising',
+      pic: 'honesty',
+      d: "A tin with a slot in the top. It sells what's on your table while you get on.",
+      gain: "Sells things every day, when you're not there"
     },
     greensbed: {
       n: 'Greens bed',
@@ -99,7 +109,7 @@
     camera: {
       n: 'Night camera',
       price: 45,
-      ch: 1,
+      lv: 2,
       max: 1,
       aisle: 'Yard',
       pic: 'nightcam',
@@ -109,7 +119,7 @@
     haystore: {
       n: 'Dry hay store',
       price: 140,
-      ch: 2,
+      lv: 5,
       max: 1,
       aisle: 'Garden',
       pic: 'bale',
@@ -119,7 +129,7 @@
     beds: {
       n: 'Raised beds',
       price: 180,
-      ch: 2,
+      lv: 6,
       max: 1,
       aisle: 'Garden',
       pic: 'bed',
@@ -130,7 +140,7 @@
     insulation: {
       n: 'Roof insulation',
       price: 160,
-      ch: 2,
+      lv: 5,
       max: 1,
       aisle: 'Weather',
       pic: 'roll',
@@ -140,7 +150,7 @@
     quietroom: {
       n: 'Quiet room',
       price: 240,
-      ch: 2,
+      lv: 7,
       max: 1,
       aisle: 'Homes',
       pic: 'quiet',
@@ -150,18 +160,32 @@
     office: {
       n: 'Filing cabinet',
       price: 120,
-      ch: 2,
+      lv: 6,
       max: 1,
       aisle: 'Yard',
       pic: 'files',
       d: 'Good records. Helpers can order for you.',
       gain: 'Supplies order themselves'
     },
+    gate: {
+      n: 'Proper gate and fence',
+      price: 120,
+      ch: 2,
+      max: 1,
+      aisle: 'Yard',
+      art: 1,
+      pic: 'gate',
+      days: 1,
+      goal: 1,
+      d: 'A gate that shuts behind you, and a fence where the hedge gives up.',
+      gain: "Nobody gets out who shouldn't"
+    },
     hut: {
       n: "Helpers' hut",
       price: 260,
       ch: 2,
       max: 1,
+      goal: 1,
       aisle: 'Yard',
       pic: 'mugs',
       d: 'Somewhere to sit, and a second kettle.',
@@ -170,7 +194,7 @@
     aircon: {
       n: 'Air con',
       price: 450,
-      ch: 3,
+      lv: 11,
       max: 1,
       aisle: 'Weather',
       pic: 'aircon',
@@ -180,7 +204,7 @@
     shop: {
       n: 'Rescue shop',
       price: 600,
-      ch: 3,
+      lv: 10,
       max: 1,
       aisle: 'Fundraising',
       pic: 'shop',
@@ -190,6 +214,7 @@
   };
   D.WHY = {
     fitout: 'The shed fit-out',
+    gate: 'A proper gate and fence',
     run: 'A new run',
     comfort: 'Dig boxes and tunnels',
     greensbed: 'The greens bed',
@@ -215,17 +240,17 @@
     solar: {
       n: 'Solar panels',
       price: 420,
-      ch: 3,
+      lv: 9,
       max: 1,
       aisle: 'Yard',
       pic: 'solar',
       d: 'Three of them, on the shed roof.',
-      gain: 'Bills are £4 a day lower'
+      gain: 'Less to pay for electric, for good'
     },
     van: {
       n: 'Second-hand van',
       price: 680,
-      ch: 3,
+      lv: 11,
       max: 1,
       aisle: 'Yard',
       pic: 'van',
@@ -446,7 +471,7 @@
     play: {
       n: 'Play run',
       price: 150,
-      ch: 2,
+      lv: 7,
       max: 1,
       aisle: 'Places',
       pic: 'run',
@@ -460,6 +485,7 @@
       price: 120,
       ch: 3,
       max: 1,
+      goal: 1,
       aisle: 'Places',
       pic: 'gate',
       days: 1,
@@ -469,7 +495,7 @@
     workshop: {
       n: 'Workshop',
       price: 220,
-      ch: 3,
+      lv: 8,
       max: 1,
       aisle: 'Places',
       pic: 'tools',
@@ -483,6 +509,7 @@
       price: 260,
       ch: 3,
       max: 1,
+      goal: 1,
       aisle: 'Places',
       pic: 'house',
       land: 'field',
@@ -493,7 +520,7 @@
     glass: {
       n: 'Greenhouse',
       price: 200,
-      ch: 4,
+      lv: 12,
       max: 1,
       aisle: 'Places',
       pic: 'herb',
@@ -507,6 +534,7 @@
       price: 350,
       ch: 4,
       max: 1,
+      goal: 1,
       aisle: 'Places',
       pic: 'mug',
       land: 'field',
@@ -517,7 +545,7 @@
     poster: {
       n: "Ivy's four-poster bed",
       price: 300,
-      ch: 3,
+      lv: 14,
       max: 1,
       aisle: 'Luxuries',
       pic: 'crown',
@@ -526,23 +554,10 @@
       d: 'Velvet curtains. She has been hinting.',
       gain: 'Only lovely. No other use at all'
     },
-    clock: {
-      n: 'A clock that chimes',
-      price: 500,
-      ch: 3,
-      max: 1,
-      aisle: 'Luxuries',
-      pic: 'clock',
-      lux: 1,
-      homes: 30,
-      days: 3,
-      d: 'For the front of the shed. Somebody small comes out on the hour.',
-      gain: 'Only lovely. Often right'
-    },
     summer: {
       n: "Ivy's summerhouse",
       price: 800,
-      ch: 3,
+      lv: 10,
       max: 1,
       aisle: 'Luxuries',
       pic: 'heart4',
@@ -556,12 +571,11 @@
     band: {
       n: 'Bandstand',
       price: 1200,
-      ch: 5,
+      lv: 15,
       max: 1,
       aisle: 'Luxuries',
       pic: 'tune',
       lux: 1,
-      homes: 50,
       land: 'orchard',
       days: 3,
       d: 'Under the apple trees, with lights.',
@@ -570,12 +584,11 @@
     winter: {
       n: 'Winter garden',
       price: 1600,
-      ch: 5,
+      lv: 8,
       max: 1,
       aisle: 'Luxuries',
       pic: 'flower',
       lux: 1,
-      homes: 70,
       land: 'field',
       days: 3,
       d: 'Glass, palm trees and a warm bench.',
@@ -584,12 +597,11 @@
     farm: {
       n: 'The old farmhouse',
       price: 2400,
-      ch: 5,
+      lv: 16,
       max: 1,
       aisle: 'Luxuries',
       pic: 'house',
       lux: 1,
-      homes: 100,
       land: 'meadow',
       days: 3,
       d: "It's stood dark on the hill since before you came.",
@@ -659,7 +671,6 @@
     band: 'A bandstand! Does it do weddings?',
     winter: 'Palm trees. In Sheffield.',
     farm: 'I remember that house when it was dark. Look at it now.',
-    clock: "Your clock is four minutes fast, and I wouldn't change it.",
     summer: 'Is it true that she has a summerhouse?'
   };
   D.TEANEWS = [
@@ -707,6 +718,7 @@
   /* ---------- words ---------- */
   /* what Brenda says when you are both looking at an empty patch of grass */
   D.SITESAY = {
+    gate: '"It\'s held on with string, love. I should know. It\'s my string."',
     hut: '"A kettle, two chairs, and a door that shuts. That\'s all anybody wants."',
     shop: '"People keep asking for a mug with Ivy on it. I keep saying one day."',
     garden: '"She has been sitting on that patch for weeks. I think she has chosen it."',
@@ -720,7 +732,6 @@
     barn: '"First dates should have a roof."',
     class: '"If you teach the little ones, they go home and teach their parents."',
     poster: '"Curtains? For a rabbit? ... What colour?"',
-    clock: '"It\'ll be wrong by Thursday. I love it already."',
     summer: '"A veranda. She will never speak to us again."',
     band: '"I can hear it now. Mostly the tuba."',
     winter: '"Palm trees. In Sheffield. Go on, then."',
@@ -748,7 +759,7 @@
     winter: "It's warm in there, whatever the weather.",
     farm: 'The key was in the drawer in the workshop. It had been there all along.',
     poster: 'She has not come out since.',
-    clock: "It's four minutes fast.",
+    gate: "It shuts behind you. Everybody's had a go.",
     hut: 'Two chairs, and a second kettle.',
     shop: "There's a mug with Ivy on it."
   };

@@ -82,18 +82,30 @@
     c.height = h;
     return c;
   };
+  /* somebody off home: the gate, the family, and who's looking out of the carrier */
+  const goodbye = (x, f, w, h, season) => {
+    const { scenery, carrier, person, heart } = LL.snapKit,
+      L = M.famLook(f.fam || 0),
+      H = round(h * 0.62);
+    x.drawImage(scenery('gate', w, h, season), 0, 0);
+    person(x, L, w * 0.3, h);
+    carrier(x, w * 0.62, h * 0.96, H * 1.3, H, [f]);
+    heart(x, w * 0.46, h * 0.1, h > 70 ? 2 : 1);
+  };
   const photo = (f, w, h) => {
     const { scenery, put, rab } = LL.snapKit,
       c = cv(w, h),
       x = c.getContext('2d'),
       ivy = f.k === 'ivy',
       season = ['spring', 'summer', 'autumn', 'winter'][S.season(f.day || G().day)],
-      pose = { flop: 'flop', binky: 'hop1', ivy: 'loaf', friends: 'front', better: 'front' }[f.k] || 'side',
+      pose =
+        { flop: 'flop', binky: 'hop1', ivy: 'loaf', friends: 'front', better: 'front', home: 'front' }[f.k] || 'side',
       r = ivy ? { id: 'ivy' } : f,
       p = rab(r, pose, ivy ? 0.9 : 1),
       s = max(1, floor((h * (pose === 'hop1' ? 0.62 : 0.78)) / p.height)),
       y = round(h * (pose === 'hop1' ? 0.74 : 0.94));
     x.imageSmoothingEnabled = false;
+    if (f.k === 'home') return (goodbye(x, f, w, h, season), c);
     x.drawImage(scenery(ivy ? 'rug' : 'out', w, h, season), 0, 0);
     if (f.k === 'friends') {
       put(x, p, w * 0.4, y, { s });
@@ -129,7 +141,8 @@
   };
 
   /* ---------- the page ---------- */
-  P.thumpApp = (h, page, t, again) => {
+  /* other(app, page): over to something else on the computer */
+  P.thumpApp = (h, page, t, again, other) => {
     const g = G(),
       cq = S.comment(g),
       al = g.album || [],
@@ -146,7 +159,11 @@
       on = new Set();
       last = null;
     }
-    t = t || 'talk';
+    /* till you've got a page of your own, it's only good for asking what people don't want any more */
+    const mine = S.pageOpen(g),
+      /* or straight to what you'd say about one of your photos */
+      one = t && t.post;
+    t = !mine ? 'sell' : one ? 'post' : t || 'talk';
     const mix = (l, n) => S.shuffle({ r: g.day * 31 + n * 7 }, { a: l }).a,
       side = 'style="justify-content:flex-start;text-align:left"',
       num = k => 12 + floor(S.hash(g.seed, g.day, k) * 160),
@@ -163,7 +180,7 @@
         who: 'page',
         when: when(f.day),
         t: f.t || WORDS.thump.aPhotoOf(f.n),
-        ph: { k: f.k, n: f.n, coat: f.coat, day: f.day },
+        ph: { k: f.k, n: f.n, coat: f.coat, day: f.day, fam: f.fam },
         n: f.likes,
         l: u.l.map(([who, x]) => T.say(who, x)),
         more: u.more,
@@ -225,6 +242,13 @@
         return null;
       },
       q = asking(),
+      /* far enough down to read this one, clear of the arrow at the bottom */
+      downTo = (e, soft) => {
+        const y = h.pan.querySelector('.body');
+        if (!e || !y) return;
+        const n = e.getBoundingClientRect().bottom - y.getBoundingClientRect().bottom + UI.p * 26;
+        if (n > 0) y.scrollBy({ top: n, behavior: soft && !W.calm ? 'smooth' : 'auto' });
+      },
       /* you've answered: your comment goes under their post, and stays there until you go somewhere else */
       said = (o, b) => {
         last = { ...q, opts: '', end: back(o), l: [T.say('page', b.textContent.trim(), '', 'new')], cls: 'fresh' };
@@ -232,10 +256,7 @@
         M.save();
         again('talk');
         /* down to your comment, and what came of it */
-        const y = h.pan.querySelector('.body'),
-          e = h.pan.querySelector('.fresh .end');
-        if (e)
-          y.scrollTop += Math.max(0, e.getBoundingClientRect().bottom - y.getBoundingClientRect().bottom + UI.p * 26);
+        downTo(h.pan.querySelector('.fresh .end'));
       };
 
     if (t === 'post')
@@ -247,13 +268,13 @@
                 .slice(-8)
                 .map(p => {
                   const r = p.k !== 'ivy' && g.rab.find(x => x.name === p.n);
-                  return `<button class="soft" data-a="post" data-v="${p.id}"><span class="ph" data-ph="${esc(JSON.stringify({ k: p.k, n: p.n, coat: p.coat, day: p.day }))}"></span><small>${p.n}${r && r.know.t ? ', ' + low(D.TRAITS[r.trait].n) : ''}</small></button>`;
+                  return `<button class="soft" data-a="post" data-v="${p.id}"><span class="ph" data-ph="${esc(JSON.stringify({ k: p.k, n: p.n, coat: p.coat, day: p.day, fam: p.fam }))}"></span><small>${p.n}${r && r.know.t ? ', ' + low(D.TRAITS[r.trait].n) : ''}</small></button>`;
                 })
                 .join(
                   ''
                 )}</div>${g.ch > 1 ? `<p class="soft-t">${WORDS.panels.peopleSponsorRabbitsThey}</p>` : ''}</div>`
             : `<div class="card"><p>${WORDS.panels.youNeedAPhoto}</p></div>`;
-    else if (t === 'sell') [body, more] = P.askPage(() => again('sell'));
+    else if (t === 'sell') [body, more] = P.askPage(() => again('sell'), other);
     else if (t === 'me')
       body = `<div class="card tp me"><div class="cover"></div><div class="hd">${T.av('page')}<div class="grow"><b class="big">${WORDS.thump.theLuckyLop}</b><small>${WORDS.thump.rabbitRescue}, ${WORDS.thump.followers(many(S.follow(g)))}</small></div></div></div><div class="card about"><b>${WORDS.thump.about}</b><div class="line2">${pic('thump')}<span class="grow">${WORDS.thump.followersWord}</span><b>${many(S.follow(g))}</b></div><div class="line2">${pic('people')}<span class="grow">Supporters</span><b>${S.supporters(g)}</b></div>${
         g.ch > 1
@@ -277,7 +298,31 @@
         g.sale && g.sale.st === 'asked'
           ? `<div class="card line2">${pic('talk')}<span class="grow">${WORDS.thump.haveAnswered(g.sale.l.length)}</span>${btn('tab', WORDS.thump.haveALook, '', 'soft', 'data-v="sell"')}</div>`
           : ''
-      }${feed
+      }${
+        S.liftSeen(g)
+          ? T.post({
+              key: 'light',
+              who: D.LIFT.seen[0],
+              when: when(S.liftSeen(g)),
+              t: D.LIFT.seen[1],
+              n: 3,
+              l: D.LIFT.said.map(([w, t]) => T.say(w, t))
+            })
+          : ''
+      }${(g.cross || [])
+        /* somebody's noticed a rabbit who's been left */
+        .filter(c => c.day <= g.day && g.day - c.day < 8)
+        .map(c =>
+          T.post({
+            key: 'x' + c.day + c.n,
+            who: c.who,
+            when: when(c.day),
+            t: D.SEENIT[c.i].replace(/\{n\}/g, c.n),
+            n: num(7 + c.i) + 40,
+            l: []
+          })
+        )
+        .join('')}${feed
         .slice(last && last.post ? 1 : 0)
         .map((f, i) => own(f, i + 1))
         .join(
@@ -285,15 +330,15 @@
         )}${!q && !last && !feed.length ? `<div class="card"><p>${WORDS.panels.nobodyNeedsPuttingRight}</p></div>` : ''}`;
 
     const NAV = [
-      ['talk', WORDS.thump.home, 'house', ask],
-      ['post', WORDS.panels.postAPhoto, 'camera', S.canPost(g)],
-      g.fundOpen ? ['sell', WORDS.asking.thingsToSell, 'box', 0] : null,
-      ['me', WORDS.panels.yourPage, 'people', 0]
+      mine && ['talk', WORDS.thump.home, 'house', ask],
+      mine && ['post', WORDS.panels.postAPhoto, 'camera', S.canPost(g)],
+      S.sellOpen(g) && ['sell', WORDS.asking.thingsToSell, 'box', 0],
+      mine && ['me', WORDS.panels.yourPage, 'people', 0]
     ].filter(Boolean);
     page(
       'Thump',
       'thump',
-      `<div class="fb"><nav><div class="who">${T.av('page')}<div class="grow"><b>${WORDS.thump.theLuckyLop}</b><small>${WORDS.thump.followers(many(S.follow(g)))}</small></div></div>${NAV.map(
+      `<div class="fb"><nav><div class="who">${T.av('page')}<div class="grow"><b>${WORDS.thump.theLuckyLop}</b><small>${mine ? WORDS.thump.followers(many(S.follow(g))) : WORDS.thump.noPageYet}</small></div></div>${NAV.map(
         ([k, n, i, dot]) =>
           `<button data-a="tab" data-v="${k}" class="${t === k ? 'on' : ''}"><span class="ic">${pic(i, UI.fit1(i, 15))}</span><span class="grow">${n}</span>${dot ? '<b class="ping">1</b>' : ''}</button>`
       ).join('')}</nav><div class="feed">${body}</div></div>`,
@@ -343,13 +388,14 @@
           page(
             WORDS.thump.newPost,
             'thump',
-            `<div class="fb two"><div class="card tp"><div class="hd">${T.av('page')}<div class="grow"><b>${WORDS.thump.theLuckyLop}</b><small>${ph.n}</small></div></div><div class="ph" data-ph="${esc(JSON.stringify({ k: ph.k, n: ph.n, coat: ph.coat, day: ph.day }))}"></div></div><div class="feed"><p class="big">${WORDS.panels.whatDoYouWrite}</p>${o.map((x, i) => btn('cap', x.t, '', 'soft', `data-v="${i}" ${side}`)).join('')}</div></div>`,
+            `<div class="fb two"><div class="card tp"><div class="hd">${T.av('page')}<div class="grow"><b>${WORDS.thump.theLuckyLop}</b><small>${ph.n}</small></div></div><div class="ph" data-ph="${esc(JSON.stringify({ k: ph.k, n: ph.n, coat: ph.coat, day: ph.day, fam: ph.fam }))}"></div></div><div class="feed"><p class="big">${WORDS.panels.whatDoYouWrite}</p>${o.map((x, i) => btn('cap', x.t, '', 'soft', `data-v="${i}" ${side}`)).join('')}</div></div>`,
             {
               desk: () => go('post'),
               cap(i) {
                 const r = S.post(g, ph, o[+i].ok, o[+i].t);
                 last = {
                   post: 1,
+                  first: g.feed[0].first,
                   ok: r.ok,
                   t: r.ok
                     ? WORDS.panels.thumpsLikes(many(r.likes)) +
@@ -380,5 +426,18 @@
     h.held = 0;
     h.pan.classList.add('thumps');
     draw(h.pan);
+    /* what they've said comes in one at a time (ui.css has the same times), and you can hear each one */
+    if (!W.calm)
+      h.pan
+        .querySelectorAll('.fresh .cmt')
+        .forEach((_, i) => setTimeout(() => h.dead || A.play('pip', 1, i), 600 + i * 500));
+    /* the first time anybody's ever answered you, so you're taken down to what they said */
+    if (last && last.first) {
+      last.first = 0;
+      setTimeout(() => {
+        if (!h.dead) downTo(h.pan.querySelector('.fresh .cmt'), 1);
+      }, 1100);
+    }
+    if (one && al.some(x => x.id === one)) h.on.post(one);
   };
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

@@ -1,12 +1,13 @@
 /* What there is to wear: names, what's said about each thing, prices and colours. How each one's drawn is in cloth.js, and the rules are in js/you.js.
    Change anything between the quote marks.
      n      its name. d: what's said about it. dc: said about one colour instead
-     at     top, legs, feet, head or neck
+     at     top, legs, feet, head, neck or wrist
      start  the colours you have from the beginning
      van    the colours Denise sells from her van, and web: the ones on Eventually. price: in pounds
      se     when it's sold: 0 spring, 1 summer, 2 autumn, 3 winter. Any time, if it isn't here
      gift   somebody gives you this one, and who gives it to you
      many   there are two of it, so people say "them"
+     found  the colour of something that's only ever dug up. Nobody's told about it until they've got it
      rare   never for sale. need: how many. of: what's counted. tag: what's on the label until it's yours */
 (D => {
   D.WEAR = {
@@ -300,6 +301,14 @@
       web: ['teal', 'yellow', 'pink', 'denim', 'olive'],
       se: [0, 1],
       price: 12
+    },
+
+    /* ---------- on your wrist ---------- */
+    watch: {
+      at: 'wrist',
+      n: 'Gold watch',
+      d: "It's stopped at ten to three. It's still a very good watch, and Willie knows you've got it.",
+      found: 'gold'
     },
 
     /* ---------- round your neck ---------- */

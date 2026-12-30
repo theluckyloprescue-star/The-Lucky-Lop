@@ -1,4 +1,4 @@
-/* The Lucky Lop: the lovely bits. The clock on the shed, the band, Ivy's four-poster, the farmhouse fire,
+/* The Lucky Lop: the lovely bits. The band, Ivy's four-poster, the farmhouse fire,
    a painted pebble for every rabbit, how the yard looked before, and the little projects people bring you.
    Nothing here earns anything, and nothing here is ever late */
 (LL => {
@@ -20,29 +20,6 @@
     { btn } = P.h,
     spr = W.spr,
     SE = () => D.SEASONS[S.season(G().day)];
-
-  /* ---------- the clock. Four minutes fast, and somebody very small comes out on the hour ---------- */
-  const clock = dt => {
-    const sc = W.scene,
-      g = G();
-    if (!g || !sc) return;
-    const m = W.min + 4,
-      h = floor(m / 60);
-    if (Ld.hr !== undefined && h === Ld.hr + 1 && S.has(g, 'clock')) {
-      Ld.up = 9;
-      if (!sc.away) A.play('chime');
-    }
-    Ld.hr = h;
-    Ld.up = max(0, (Ld.up || 0) - dt);
-    if (!sc.clock) return;
-    const q = floor(m / 5) * 5,
-      up = Ld.up > 0 && floor(Ld.up * 1.6) % 3 ? 1 : 0,
-      k = (q % 720) + 'u' + up;
-    if (sc.clock.k !== k) {
-      sc.clock.k = k;
-      sc.clock.c = spr('clk' + k, () => Ld.clock(floor(q / 60), q % 60, up));
-    }
-  };
 
   /* ---------- the village band ---------- */
   const tuba = () =>
@@ -163,23 +140,19 @@
 
   /* ---------- a painted pebble for every rabbit ---------- */
   const PEB = ['#ee4630', '#ffd400', '#4a90bd', '#6cb36a', '#ff8fb0', '#a688bd', '#f59a4a', '#7cc4b0'];
-  Ld.pebbles = (put, g) => {
-    const l = g.gone.slice(0, 99),
-      X = [];
-    for (let i = 0; i < 99; i++) {
-      const r = i % 2,
-        c = i >> 1;
-      const x = 98 + c * 11 + r * 5;
-      X.push([x > 452 ? x + 56 : x, 211 + r * 5]);
-    }
-    l.forEach((r, i) =>
+  Ld.pebbles = (put, g) =>
+    g.gone.slice(0, 99).forEach((r, i) =>
       put(
         spr('peb' + ((i * 3) % 8), () => Ld.pebble(PEB[(i * 3) % 8])),
-        X[i][0],
-        X[i][1],
+        ...Ld.pebbleAt(i),
         90
       )
     );
+  /* where each of them goes, in two rows along the top of the path, with a gap for the shed door */
+  Ld.pebbleAt = i => {
+    const r = i % 2,
+      x = 98 + (i >> 1) * 11 + r * 5;
+    return [x > 452 ? x + 56 : x, 211 + r * 5];
   };
   P.pebbles = () => {
     const g = G(),
@@ -732,7 +705,6 @@
   M.staffTick = dt => {
     st(dt);
     if (!G() || !W.scene) return;
-    clock(dt);
     band(dt);
     night(dt);
   };
@@ -764,7 +736,7 @@
         LL.light(t, [0.8, 0.86, 0.95]);
         p.blit(t, i * 40 - 26, f - t.h + 4 + (i % 2) * 4);
       }
-      for (let x = 0; x < w; x += 80) p.blit(LL.wall(80, se, x), x, f - 14);
+      for (let x = 0; x < w; x += 80) p.blit(LL.wall(80, se, x), x - 1, f - 14);
       LL.grass(p, se, 0, f + 2, w, h - f - 2);
       p.rect(0, f + 2, w, 5, LL.SEASON[se].g[0], 0.5);
       const s = LL.shed(se, g.style || {});

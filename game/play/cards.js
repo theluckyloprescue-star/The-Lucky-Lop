@@ -321,6 +321,9 @@
     return p;
   };
 
+  /* the same table's used for wrapping parcels: www/bunbay.js */
+  LL.cardTable = table;
+
   /* ---------- inside, the envelope and the stamps ---------- */
   const IW = 152,
     IH = 176;
@@ -839,6 +842,7 @@
       redraw();
     };
     me = {
+      id: 'card',
       cls: 'mk cards',
       help: 'thanks',
       inside: 1,

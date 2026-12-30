@@ -2,7 +2,7 @@
 (root => {
   const D = (root.LD = {});
   /* raise this for every version that goes out, with package.json and android/app/build.gradle */
-  D.VERSION = '0.20.0';
+  D.VERSION = '0.32.1';
   D.SEASONS = ['spring', 'summer', 'autumn', 'winter'];
   D.WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -140,11 +140,41 @@ if (typeof module !== 'undefined') {
     'phone',
     'asking',
     'post',
+    'half',
+    'poorly',
+    'lift',
+    'bond',
+    'ties',
+    'level',
+    'pieces',
+    'gatestall',
+    'sunday',
+    'mug',
+    'evening',
+    'fortnight',
+    'patch',
+    'bunbay',
     'remind',
+    'radio',
     'screens/asking',
     'screens/thump',
     'screens/cards',
     'screens/post',
+    'screens/half',
+    'screens/poorly',
+    'screens/lift',
+    'screens/bond',
+    'screens/ties',
+    'screens/level',
+    'screens/pieces',
+    'screens/gatestall',
+    'screens/sunday',
+    'screens/mug',
+    'screens/evening',
+    'screens/diary',
+    'screens/fortnight',
+    'screens/patch',
+    'screens/bunbay',
     'screens/remind',
     'screens/away',
     'screens/care',
@@ -188,6 +218,9 @@ if (typeof module !== 'undefined') {
     'screens/tools',
     'screens/ui',
     'screens/visits',
+    'screens/weeks',
+    'screens/rare',
+    'screens/radio',
     'screens/wild',
     'screens/yard',
     'screens/you'

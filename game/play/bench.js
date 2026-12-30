@@ -389,7 +389,8 @@
     house(x0 + 33, y0 + 3, 9, 5, 3);
     house(x0 + 45, y0 + 1, 7, 4, 4);
   };
-  const far = (L, se, k, s) => {
+  /* L.vx: where the village is, if you're not sat on the bench */
+  const land = (L, se, k, s) => {
     const p = new Px(L.w, L.foot + 6),
       hz = X.SKY[k][2],
       c = LAND[se],
@@ -418,13 +419,14 @@
       hz
     );
     fields(p, L, f, foot, c, hz, s);
-    village(p, L, round(L.w * 0.6), f(round(L.w * 0.64)) + round(12 * u), hz, se === 'winter');
-    if (B.at !== 'bench3') {
+    const vx = L.vx ?? round(L.w * 0.6);
+    village(p, L, vx, f(vx + round(L.w * 0.04)) + round(12 * u), hz, se === 'winter');
+    if (B.at !== 'bench3' || L.vx) {
       B.flock = Array.from({ length: 7 }, (_, i) => {
         const x = round(L.w * (0.77 + rnd(i, 1, 61) * 0.18));
         return [x, f(x) + round((4 + rnd(i, 2, 61) * 5) * u), i % 2];
       });
-      return p.canvas();
+      return p;
     }
     /* next door's field, with next door's sheep in it */
     const e = ridge(L.sky + 31 * u, 3 * u, 88 * u, 4),
@@ -448,8 +450,9 @@
       const x = round(L.w * (0.2 + i * 0.115 + rnd(i, 1, 62) * 0.06));
       return [x, e(x) + round((10 + rnd(i, 2, 62) * 9) * u), i % 2, 1];
     });
-    return p.canvas();
+    return p;
   };
+  const far = (...a) => land(...a).canvas();
 
   /* ---------- the yard ---------- */
   /* the yard's own drawings have a black line round them. From here they're further off, so the line goes soft and they take some of the sky's colour */
@@ -715,6 +718,8 @@
       B.lit.push([x + q, y - 7, 6, 5, 1]);
     }
   };
+  /* the window by the shed door looks the same way as the bench, so it's got the same hills and the same hedge: windowyard.js */
+  B.art = { land, mix, dot, HEDGE, EARTH, BLOOM };
   /* put one of the yard's drawings in the picture, and remember its windows for after dark */
   const place = (p, o, x, y, hz, k) => {
     const q = soften(o, hz, k),
@@ -1676,6 +1681,7 @@
     start(at === 'bench3' ? at : 'bench');
     B.ivy = W.ivyOut && !W.ivyBusy && !W.ivyRide && !W.ivyAway && !S.mustWash(W.g, 'ivy') ? 1 : 0;
     const o = {
+      id: 'bench',
       cls: 'seat',
       seat: 1,
       draw: paint,

@@ -105,7 +105,7 @@
           you: "I'll get it mended properly.",
           small: "£42. It won't come back",
           them: ["My brother-in-law'll do it. He never stops talking, but he does stop drips."],
-          fx: { cash: -42 }
+          fx: { cash: -42, fix: 1 }
         },
         {
           you: "Where's the bucket?",
@@ -134,7 +134,7 @@
           you: 'Right. Mend all of it.',
           small: "£58. It's got bigger",
           them: ['Thank you, love.', [0, 'It goes very quiet in there. You miss the beat a bit.']],
-          fx: { cash: -58 }
+          fx: { cash: -58, fix: 1 }
         },
         {
           tone: 'funny',
@@ -162,7 +162,7 @@
           you: "I'll get some better locks.",
           small: '£26. It gives up for good',
           them: ["That's right. Let it go and look at somebody else's.", [0, "It goes and looks at Mr Pemberton's."]],
-          fx: { mind: { keith: ['fox', 4] }, cash: -26 }
+          fx: { mind: { keith: ['fox', 4] }, cash: -26, fix: 1 }
         },
         {
           you: "I'll go round and check them all.",
@@ -552,13 +552,13 @@
           you: "I'll pay to have it mended. Yours as well.",
           small: '£62',
           them: ["You don't have to do mine.", [0, 'You do his as well. He has to go and look at a hedge.']],
-          fx: { mind: { keith: ['run', 5] }, cash: -62 }
+          fx: { mind: { keith: ['run', 5] }, cash: -62, fix: 1 }
         },
         {
           you: "I'll mend it myself.",
           small: '£14 and 3 hours',
           them: [[0, "It's mended. It leans a bit."], "It's not leaning. It's looking at something."],
-          fx: { mind: { keith: ['run', 5] }, cash: -14, min: 180, you: -14 }
+          fx: { mind: { keith: ['run', 5] }, cash: -14, min: 180, you: -14, fix: 1 }
         }
       ]
     },
@@ -632,7 +632,7 @@
           you: "They'll be all right.",
           small: 'Everybody will be frightened',
           them: ['Are you sure?', [0, 'It goes on for an hour. Nobody comes out for breakfast.']],
-          fx: { hearts: -0.3, well: -9 }
+          fx: { hearts: -0.3, well: -9, bang: 1 }
         }
       ]
     },
@@ -784,7 +784,8 @@
       gap: 0,
       title: '"That\'s my rabbit"',
       why: 'He says he saw {n} online',
-      r: g => ((g.posts || 0) >= 2 ? rab(g, r => /found|left/.test(r.from) && !r.star && r.pen.length === 1) : null),
+      r: g =>
+        (g.posts || 0) >= 2 ? rab(g, r => /found|left/.test(r.from) && !r.star && !r.pair && r.pen.length === 1) : null,
       say: ["You've got my rabbit. I saw it on Thump, and I'd know it anywhere.", 'Which one is it, again?'],
       opts: [
         {

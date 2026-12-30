@@ -1,8 +1,11 @@
 /* The Lucky Lop: every sound is made here, live, so there are no sound files to load.
-   Quiet by design: soft plucks, soft thuds, and music that gains an instrument as the rescue grows. */
+   Quiet by design: soft plucks and soft thuds. The music's in tune.js. */
 (LL => {
   const A = (LL.Audio = { on: 1, sfx: 0.8, music: 0.5, ready: 0 });
-  let ac, out, sBus, mBus, rBus, noise, rain, wind;
+  let ac, out, sBus, mBus, rBus, warm, noise, rain, wind;
+  /* a bit up or down, and a bit louder or softer: see VARY */
+  let bend = 1,
+    loud = 1;
   const rnd = (a, b) => a + Math.random() * (b - a),
     now = () => ac.currentTime;
 
@@ -32,8 +35,8 @@
     rBus.connect(out);
     /* a small warm room for the music */
     const echo = ac.createDelay(1),
-      fb = ac.createGain(),
-      warm = ac.createBiquadFilter();
+      fb = ac.createGain();
+    warm = ac.createBiquadFilter();
     echo.delayTime.value = 0.33;
     fb.gain.value = 0.26;
     warm.type = 'lowpass';
@@ -49,8 +52,6 @@
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     A.ready = 1;
     A.levels();
-    beat = now() + 0.3;
-    bar = 0;
   };
   A.levels = () => {
     if (!ac) return;
@@ -71,10 +72,10 @@
     const o = ac.createOscillator(),
       g = ac.createGain();
     o.type = type;
-    o.frequency.setValueAtTime(f, t);
-    if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len);
+    o.frequency.setValueAtTime(f * bend, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to * bend), t + len);
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.006);
+    g.gain.linearRampToValueAtTime(vol * loud, t + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0008, t + len);
     o.connect(g);
     g.connect(bus);
@@ -87,11 +88,11 @@
       g = ac.createGain();
     s.buffer = noise;
     b.type = type;
-    b.frequency.setValueAtTime(f, t);
-    if (to) b.frequency.exponentialRampToValueAtTime(to, t + len);
+    b.frequency.setValueAtTime(f * bend, t);
+    if (to) b.frequency.exponentialRampToValueAtTime(to * bend, t + len);
     b.Q.value = q;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, len / 4));
+    g.gain.linearRampToValueAtTime(vol * loud, t + Math.min(0.012, len / 4));
     g.gain.exponentialRampToValueAtTime(0.0008, t + len);
     s.connect(b);
     b.connect(g);
@@ -99,11 +100,56 @@
     s.start(t, Math.random());
     s.stop(t + len + 0.02);
   };
+  /* something that comes up and goes away again, instead of starting with a knock: a wave, a breath, an owl.
+     type 'noise' for the wave, or the shape of a note. up: how much of it's spent getting there */
+  const swell = (f, t, len, vol, type, to, bus = sBus, up = 0.4) => {
+    const g = ac.createGain();
+    let s;
+    if (type === 'noise') {
+      const b = ac.createBiquadFilter();
+      s = ac.createBufferSource();
+      s.buffer = noise;
+      s.loop = true;
+      b.type = 'bandpass';
+      b.Q.value = 0.6;
+      b.frequency.setValueAtTime(f, t);
+      b.frequency.exponentialRampToValueAtTime(to || f, t + len * up);
+      b.frequency.exponentialRampToValueAtTime(f, t + len);
+      s.connect(b);
+      b.connect(g);
+    } else {
+      s = ac.createOscillator();
+      s.type = type;
+      s.frequency.setValueAtTime(f, t);
+      s.frequency.exponentialRampToValueAtTime(to || f, t + len);
+      s.connect(g);
+    }
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + len * up);
+    g.gain.linearRampToValueAtTime(vol * 0.6, t + len * (0.4 + up * 0.6));
+    g.gain.linearRampToValueAtTime(0, t + len);
+    g.connect(bus);
+    s.start(t);
+    s.stop(t + len + 0.03);
+  };
+  /* a tawny owl: one long one, a gap where you think that's it, and then the wobbly one */
+  const owl = (t, v, bus) => {
+    const hoo = (d, len, f, q, up) => {
+      swell(f, t + d, len, 0.05 * v * q, 'sine', f * 0.95, bus, up);
+      swell(f * 2, t + d, len * 0.8, 0.005 * v * q, 'sine', f * 1.9, bus, up);
+    };
+    hoo(0, 0.7, 800, 1, 0.2);
+    hoo(1.75, 0.13, 770, 0.5, 0.3);
+    for (let i = 0; i < 6; i++) hoo(2.05 + i * 0.085, 0.1, 775 + (i % 2) * 16, 0.55 + i * 0.05, 0.4);
+    hoo(2.56, 0.85, 810, 1, 0.15);
+  };
   const N = n => 440 * 2 ** ((n - 69) / 12),
     pluck = (n, t, v, len = 0.5, bus = sBus) => {
       tone(N(n), t, len, v, 'triangle', 0, bus);
       tone(N(n + 12), t, len * 0.5, v * 0.22, 'sine', 0, bus);
     };
+  /* what the music's played with: tune.js */
+  A.kit = { tone, hiss, pluck, N, now: () => (ac ? now() : 0), ac: () => ac, bus: () => mBus };
 
   const S = {
     step: t => hiss(t, 0.06, 0.06, rnd(700, 1100), 1.4),
@@ -162,6 +208,21 @@
       for (let i = 0; i < 3; i++) hiss(t + i * 0.11, 0.045, 0.05, rnd(1800, 2600), 3);
     },
     hop: t => tone(105, t, 0.08, 0.13, 'sine', 62),
+    /* somebody lying down all in one go, some way off */
+    /* a shooting star, a long way up. n: which. 9 is the big one */
+    fall: (t, v, n = 0) => {
+      const k = n > 8 ? 74 : 84 + [0, 7, 2, 9, 4, 12, 5, 7][n % 8];
+      tone(N(k), t, n > 8 ? 2.6 : 0.9, 0.02 * v, 'sine', N(k) * 0.985, rBus);
+      tone(N(k + 12), t, n > 8 ? 1.7 : 0.5, 0.006 * v, 'sine', N(k + 12) * 0.97, rBus);
+      if (n > 8) {
+        swell(900, t, 2.4, 0.012, 'noise', 380, rBus, 0.5);
+        [79, 81, 86].forEach((m, i) => tone(N(m), t + 0.5 + i * 0.34, 1.5, 0.009, 'sine', 0, rBus));
+      }
+    },
+    flump: (t, v = 1) => {
+      tone(96, t, 0.2, 0.2 * v, 'sine', 46);
+      hiss(t + 0.02, 0.12, 0.05 * v, 320, 0.7, 'lowpass');
+    },
     thump: t => {
       tone(92, t, 0.3, 0.5, 'sine', 38);
       hiss(t, 0.08, 0.12, 220, 0.8, 'lowpass');
@@ -231,6 +292,18 @@
       pluck(91, t + 0.1, 0.12, 0.45);
     },
     beep: t => tone(988, t, 0.3, 0.028, 'square'),
+    /* a photo booth, humming to itself. And then setting off */
+    hum: t => {
+      tone(82, t, 2.6, 0.09, 'triangle', 86);
+      tone(123.5, t + 0.1, 2.4, 0.05, 'sine', 129);
+      tone(165, t + 0.3, 1.9, 0.025, 'triangle', 160);
+      for (let i = 0; i < 5; i++) tone(740 + (i % 2) * 110, t + 0.3 + i * 0.4, 0.05, 0.012, 'square');
+    },
+    whirr: t => {
+      for (let i = 0; i < 16; i++) hiss(t + i * (0.13 - i * 0.004), 0.05, 0.05, 700 + i * 170, 3);
+      tone(110, t, 1.7, 0.08, 'triangle', 440);
+      tone(165, t + 0.2, 1.5, 0.04, 'sine', 660);
+    },
     knock: t =>
       [0, 0.14, 0.28].forEach(d => {
         tone(190, t + d, 0.07, 0.2, 'sine', 120);
@@ -251,7 +324,112 @@
       hiss(t + 0.2, 0.18, 0.1, 640, 0.9);
     },
     grow: t => [67, 71, 74, 79, 83].forEach((n, i) => pluck(n, t + i * 0.08, 0.1, 0.5)),
+    /* an old gate or a hatch, and a spade finding something */
+    creak: t => {
+      tone(170, t, 0.14, 0.05, 'sawtooth', 240);
+      tone(230, t + 0.13, 0.2, 0.04, 'sawtooth', 130);
+    },
+    /* a gate that shuts behind you */
+    latch: t => {
+      hiss(t, 0.03, 0.06, 2300, 3);
+      tone(620, t, 0.05, 0.03, 'triangle', 480);
+      tone(980, t + 0.05, 0.04, 0.016, 'triangle');
+    },
+    /* the lamp by the bed, and then the window */
+    lamp: t => {
+      hiss(t, 0.02, 0.1, 2100, 3);
+      tone(1250, t, 0.025, 0.045, 'triangle', 700);
+      tone(190, t + 0.014, 0.06, 0.08, 'sine', 130);
+    },
+    /* the radio in the office. n: 1 it's going on, 0 it's going off. A click either way, and a bit of a crackle while it finds the station */
+    radio: (t, v, n) => {
+      hiss(t, 0.02, 0.09, 1900, 3);
+      tone(900, t, 0.03, 0.04, 'triangle', 520);
+      if (!n) return;
+      swell(1500, t + 0.05, 0.5, 0.03, 'noise', 3200);
+      tone(620, t + 0.12, 0.22, 0.007, 'sine', 1240);
+      tone(1240, t + 0.3, 0.16, 0.005, 'sine', 990);
+    },
+    hinge: t => {
+      hiss(t, 0.04, 0.05, 1500, 2);
+      tone(210, t + 0.01, 0.05, 0.05, 'sine', 150);
+      tone(290, t + 0.1, 0.34, 0.013, 'sawtooth', 372);
+      tone(376, t + 0.4, 0.3, 0.009, 'sawtooth', 300);
+      swell(420, t + 0.1, 2.2, 0.03, 'noise', 900);
+    },
+    owl: (t, v = 1) => owl(t, v, sBus),
+    /* somebody's said something under your post. n: how many have already, and it goes up as they do */
+    pip: (t, v = 1, n = 0) => pluck(79 + [0, 2, 5, 7, 9][n % 5], t, 0.055 * v, 0.2),
+    /* one for each colour. It goes up to the seventh note and stops there, so it wants finishing, and the second bow comes back down and finishes it */
+    bow: (t, v = 1, n = 0) => {
+      const up = [72, 74, 76, 77, 79, 81, 83],
+        m = n < 7 ? up[n] : up[13 - n] + 12;
+      tone(N(m), t, 1.9, 0.05 * v, 'sine');
+      tone(N(m + 12), t + 0.01, 1.1, 0.016 * v, 'sine');
+      tone(N(m + 19), t + 0.02, 0.5, 0.006 * v, 'sine');
+      pluck(m, t, 0.022 * v, 0.5);
+    },
+    clang: t => {
+      tone(523, t, 0.7, 0.13, 'triangle', 516);
+      tone(1318, t, 0.4, 0.05, 'sine', 1300);
+      hiss(t, 0.05, 0.12, 2600, 2);
+    },
     lift: t => tone(140, t, 0.22, 0.09, 'triangle', 240),
+    /* the other side of the back wall: a goose, a vegetable coming up, a door, and somebody who isn't pleased */
+    honk: t => {
+      tone(392, t, 0.15, 0.05, 'sawtooth', 330);
+      tone(415, t + 0.19, 0.22, 0.05, 'sawtooth', 305);
+    },
+    pull: t => {
+      hiss(t, 0.1, 0.09, 900, 1, 'bandpass', 2200);
+      tone(210, t + 0.05, 0.1, 0.16, 'sine', 620);
+    },
+    /* seeds going in, a can of water, and something coming up out of the ground. Each one's a bit higher than the last */
+    seed: t => {
+      hiss(t, 0.025, 0.05, rnd(3600, 5200), 4);
+      tone(rnd(1500, 2100), t, 0.03, 0.022, 'sine', 900);
+    },
+    pour: (t, v = 1) => {
+      hiss(t, 0.42, 0.05 * v, 2300, 0.6, 'bandpass', 3100);
+      for (let i = 0; i < 7; i++) tone(rnd(700, 1500), t + i * 0.05, 0.05, 0.022 * v, 'sine', rnd(1100, 2000));
+    },
+    pop: (t, v = 1, n = 0) => {
+      const f = N(60 + [0, 2, 4, 7, 9][n % 5] + Math.floor(n / 5) * 12);
+      hiss(t, 0.06, 0.06 * v, 1000, 1, 'bandpass', 2400);
+      tone(f * 0.5, t, 0.1, 0.12 * v, 'sine', f);
+      tone(f, t + 0.05, 0.2, 0.08 * v, 'triangle');
+    },
+    /* a light coming on. n: how many are on already, and it goes up as they do */
+    lit: (t, v = 1, n = 0) => {
+      const s = 55 + [0, 2, 5, 7, 9][n % 5] + Math.floor(n / 5) * 12;
+      hiss(t, 0.025, 0.05 * v, 4600, 4);
+      tone(N(s + 12), t, 0.7, 0.05 * v, 'sine');
+      tone(N(s + 24), t, 0.3, 0.016 * v, 'sine');
+      tone(N(s), t, 0.5, 0.03 * v, 'triangle');
+    },
+    /* and all of them on */
+    alight: t => {
+      [48, 60, 64, 67, 72, 76, 79].forEach((n, i) => {
+        tone(N(n), t + i * 0.07, 3.4 - i * 0.2, i ? 0.05 : 0.09, i ? 'triangle' : 'sine');
+        tone(N(n + 12), t + i * 0.07, 1.6, 0.014, 'sine');
+      });
+    },
+    /* a bit of sticky tape */
+    stick: t => {
+      hiss(t, 0.16, 0.07, 3100, 2, 'bandpass', 1500);
+      hiss(t + 0.17, 0.05, 0.12, 900, 1, 'lowpass');
+      tone(300, t + 0.17, 0.06, 0.07, 'sine', 190);
+    },
+    slam: t => {
+      tone(84, t, 0.3, 0.5, 'sine', 36);
+      hiss(t, 0.12, 0.26, 340, 0.7, 'lowpass');
+      for (let i = 0; i < 3; i++) hiss(t + 0.08 + i * 0.05, 0.03, 0.05 - i * 0.012, 2100, 3);
+    },
+    cross: t => {
+      tone(196, t, 0.12, 0.07, 'sawtooth', 190);
+      tone(185, t + 0.15, 0.12, 0.07, 'sawtooth', 179);
+      tone(147, t + 0.3, 0.46, 0.09, 'sawtooth', 138);
+    },
     drop: t => {
       tone(120, t, 0.16, 0.24, 'sine', 60);
       hiss(t, 0.08, 0.08, 500, 0.8);
@@ -293,6 +471,15 @@
     },
     step2: t => {}
   };
+  /* Nothing you do twice sounds quite the same twice. Only noises: a note that's off is worse than a note you've heard before */
+  const VARY = new Set(
+    (
+      'step stepin hay water greens tidy munch hop thump dig hammer creak hinge latch pull seed pour ' +
+      'slam drop page stamp type brush1 bristle stick knock hang lift door photo pick lamp tick1'
+    ).split(' ')
+  );
+  /* what you feel as well, if you've got a phone in your hand. One for something shutting, two for something big, and nothing else, or you'd stop noticing */
+  const FEEL = { latch: 1, lamp: 1, stamp: 1, trophy: 2, alight: 2 };
   /* an ice cream van, a long way off */ S.icevan = t =>
     [
       [76, 0],
@@ -311,14 +498,22 @@
       tone(N(n), t + d, 0.5, 0.026, 'triangle');
       tone(N(n + 12), t + d, 0.3, 0.01);
     });
-  A.play = (k, vol) => {
+  /* n: which one of a run it is, for the sounds that go up */
+  A.play = (k, vol, n) => {
+    if (FEEL[k] && LL.UI && LL.UI.buzz) LL.UI.buzz(FEEL[k]);
     if (!A.ready || !A.on || !S[k]) return;
+    if (VARY.has(k)) {
+      bend = 2 ** (rnd(-1.6, 1.6) / 12);
+      loud = rnd(0.85, 1.1);
+    }
     try {
-      S[k](now() + 0.004, vol);
+      S[k](now() + 0.004, vol, n);
     } catch (e) {
       /* a sound is never worth stopping for */
     }
+    bend = loud = 1;
   };
+  A.has = k => !!S[k];
 
   /* rain, wind and small animals */
   const loop = (f, q, type) => {
@@ -337,8 +532,53 @@
     s.start();
     return g;
   };
-  let birdAt = 0;
-  A.scene = { inside: 0, weather: 'sun', season: 0, min: 600, homes: 0, mood: 'day' };
+  let birdAt = 0,
+    hearAt = 0;
+  /* what a room sounds like with nobody talking. Each one says how long until it wants to do it again */
+  const HEAR = {
+    /* a fire's mostly cracks */
+    fire: t => {
+      for (let i = 0; i < 3; i++)
+        hiss(t + rnd(0, 0.5), rnd(0.012, 0.045), rnd(0.02, 0.075), rnd(900, 3600), 2, 'bandpass', 0, rBus);
+      if (Math.random() < 0.12) tone(rnd(120, 180), t + 0.2, 0.05, 0.05, 'sine', 80, rBus);
+      return rnd(0.2, 0.7);
+    },
+    /* in it comes, and out it goes, and in it comes */
+    sea: t => {
+      swell(380, t, 4.2, 0.09, 'noise', 1500, rBus, 0.45);
+      swell(1500, t + 3.1, 3.4, 0.035, 'noise', 2600, rBus, 0.2);
+      return rnd(5.6, 7.4);
+    },
+    /* somebody else's telly, through a cushion */
+    telly: t => {
+      const n = (3 + Math.random() * 5) | 0,
+        b = rnd(105, 190);
+      for (let i = 0; i < n; i++)
+        tone(b * rnd(0.85, 1.2), t + i * 0.16 + rnd(0, 0.04), 0.13, 0.02, 'triangle', b * rnd(0.8, 1.1), rBus);
+      return n * 0.17 + rnd(0.3, 1.5);
+    },
+    clock: t => {
+      hiss(t, 0.014, 0.016, 2500, 7, 'bandpass', 0, rBus);
+      hiss(t + 1, 0.014, 0.012, 1900, 7, 'bandpass', 0, rBus);
+      return 2;
+    },
+    /* something's on the stove, and something's in the sink */
+    pots: t => {
+      if (Math.random() < 0.6) swell(1300, t, 1.8, 0.012, 'noise', 2100, rBus);
+      else {
+        const f = rnd(1500, 2300);
+        tone(f, t, 0.16, 0.012, 'triangle', f * 0.99, rBus);
+        tone(f * 1.5, t + 0.01, 0.1, 0.006, 'sine', 0, rBus);
+      }
+      return rnd(1.2, 3.4);
+    },
+    /* eleven miles an hour */
+    bus: t => {
+      for (let i = 0; i < 6; i++) tone(rnd(50, 54), t + i * 0.11, 0.13, 0.07, 'triangle', 46, rBus);
+      return 0.66;
+    }
+  };
+  A.scene = { inside: 0, weather: 'sun', season: 0, min: 600, homes: 0, shine: 0, mood: 'day', hear: '' };
   A.tick = () => {
     if (!A.ready || ac.state !== 'running') return;
     const s = A.scene,
@@ -347,102 +587,33 @@
       rain = loop(2600, 0.5, 'highpass');
       wind = loop(300, 0.8, 'bandpass');
     }
-    rain.gain.setTargetAtTime(s.quiet ? 0 : s.weather === 'rain' ? (s.inside ? 0.018 : 0.05) : 0, t, 0.8);
+    rain.gain.setTargetAtTime(
+      s.quiet || s.weather !== 'rain' ? 0 : (s.inside ? 0.018 : 0.05) * (1 - 0.7 * (s.shine || 0)),
+      t,
+      0.8
+    );
     wind.gain.setTargetAtTime(s.quiet ? 0 : s.season === 3 ? (s.inside ? 0.05 : 0.11) : 0.02, t, 1.5);
+    /* the music's a bit rounder with a roof over it */
+    warm.frequency.setTargetAtTime(s.inside ? 1900 : 2600, t, 0.6);
+    if (HEAR[s.hear] && !s.quiet && t > hearAt) hearAt = t + HEAR[s.hear](t);
     if (t > birdAt && !s.quiet) {
       birdAt = t + rnd(1.6, 6);
       const v = s.inside ? 0.3 : 1;
       if (s.min > 1210 || s.min < 390) {
         if (s.season === 1 || s.season === 0)
           for (let i = 0; i < 5; i++) tone(4200, t + i * 0.06, 0.03, 0.008 * v, 'square', 0, rBus);
-        else if (Math.random() < 0.3) {
-          tone(420, t, 0.3, 0.035 * v, 'sine', 380, rBus);
-          tone(420, t + 0.5, 0.7, 0.035 * v, 'sine', 360, rBus);
+        else if (Math.random() < 0.12) {
+          owl(t, 0.7 * v, rBus);
+          birdAt = t + rnd(9, 20);
         }
-      } else if (s.weather !== 'rain' && s.season < 3) {
+      } else if ((s.weather !== 'rain' || s.shine > 0.5) && s.season < 3) {
         const b = rnd(2200, 3600),
           n = (2 + Math.random() * 4) | 0;
         for (let i = 0; i < n; i++)
           tone(b * rnd(0.9, 1.2), t + i * 0.11, 0.09, 0.022 * v, 'sine', b * rnd(0.8, 1.3), rBus);
       }
     }
-    song(t);
-  };
-
-  /* music: four gentle chords, a wandering tune, and more players as more rabbits find homes */
-  let beat = 0,
-    bar = 0,
-    last = 0;
-  const KEYS = [0, 2, -3, -5],
-    CH = [
-      [60, 64, 67, 71],
-      [57, 60, 64, 67],
-      [53, 57, 60, 64],
-      [55, 59, 62, 65]
-    ],
-    PENTA = [72, 74, 76, 79, 81, 84, 86, 88];
-  const TUNES = {
-    day: [2, -1, 3, -1, 4, 3, 2, -1, 1, -1, 2, 3, 1, -1, -1, -1, 2, -1, 4, -1, 5, 4, 3, -1, 2, 1, 0, -1, 1, -1, -1, -1],
-    dusk: [
-      4, -1, -1, 3, 2, -1, -1, -1, 1, -1, -1, 2, 0, -1, -1, -1, 3, -1, -1, 2, 1, -1, -1, -1, 0, -1, 1, -1, 0, -1, -1, -1
-    ],
-    busy: [0, 2, 3, -1, 4, 3, 4, -1, 5, 4, 3, 2, 3, -1, 1, -1, 0, 2, 3, -1, 4, 5, 6, -1, 5, 4, 3, 1, 0, -1, -1, -1],
-    band: [4, 4, 5, 4, 3, -1, 2, -1, 3, 3, 4, 3, 2, -1, 1, -1, 2, 2, 3, 4, 5, -1, 6, -1, 5, 4, 3, 1, 0, -1, 0, -1]
-  };
-  const song = t => {
-    if (A.music <= 0) {
-      beat = Math.max(beat, t);
-      return;
-    }
-    const s = A.scene,
-      mood = s.mood,
-      night = mood === 'dusk' || mood === 'title',
-      brass = mood === 'band',
-      E = brass ? 0.19 : mood === 'busy' ? 0.21 : night ? 0.36 : 0.29;
-    if (beat < t - 1) beat = t + 0.1;
-    while (beat < t + 0.35) {
-      const i = bar % 32,
-        c = CH[(bar >> 3) % 4],
-        k = KEYS[s.season] || 0,
-        ply = s.homes,
-        rest = (bar >> 7) % 4 === 3 && mood !== 'busy' && !brass;
-      if (brass) {
-        /* oom, pah */ if (i % 4 === 0) {
-          tone(N(c[i % 8 ? 2 : 0] - 24), beat, E * 1.8, 0.1, 'triangle', 0, mBus);
-          tone(N(c[i % 8 ? 2 : 0] - 12), beat, E * 1.4, 0.022, 'square', 0, mBus);
-        } else if (i % 4 === 2) for (const n of c.slice(1)) tone(N(n), beat, E * 0.8, 0.02, 'square', 0, mBus);
-        const n = TUNES.band[i];
-        if (n >= 0) {
-          tone(N(PENTA[n]), beat, E * 1.6, 0.035, 'sawtooth', 0, mBus);
-          tone(N(PENTA[n] - 12), beat, E * 1.6, 0.03, 'triangle', 0, mBus);
-        }
-        if (i % 4 === 0) tone(90, beat, 0.12, 0.1, 'sine', 46, mBus);
-        else if (i % 2 === 0) hiss(beat, 0.06, 0.02, 5200, 1, 'highpass', 0, mBus);
-      } else if (!rest) {
-        if (i % 8 === 0) {
-          for (const n of c.slice(0, 3)) tone(N(n - 12 + k), beat, E * 8.4, 0.034, 'sine', 0, mBus);
-          tone(N(c[0] - 24 + k), beat, E * 3.6, 0.1, 'triangle', 0, mBus);
-        }
-        if (i % 8 === 4) tone(N(c[0] - 24 + k), beat, E * 3, 0.06, 'triangle', 0, mBus);
-        if (i % 2 === 0 || mood === 'busy')
-          pluck(c[[0, 2, 1, 3][(bar >> (mood === 'busy' ? 0 : 1)) % 4]] + k, beat, 0.032, E * 2.4, mBus);
-        const tune = TUNES[night ? 'dusk' : mood] || TUNES.day,
-          on = (bar >> 5) % 3 !== 2,
-          n = tune[i];
-        if (on && n >= 0) {
-          last = Math.max(
-            0,
-            Math.min(7, n + ((bar >> 5) % 2 && Math.random() < 0.3 ? (Math.random() < 0.5 ? 1 : -1) : 0))
-          );
-          pluck(PENTA[last] + k - (night ? 12 : 0), beat, 0.062, E * 3.4, mBus);
-          if (ply >= 3) tone(N(PENTA[last] + k - 12), beat, E * 2.6, 0.02, 'sine', 0, mBus);
-        }
-        if (ply >= 1 && !night && i % 4 === 2) hiss(beat, 0.05, 0.014, 6000, 1, 'highpass', 0, mBus);
-        if (ply >= 2 && !night && i % 8 === 0) tone(96, beat, 0.14, 0.07, 'sine', 48, mBus);
-        if (ply >= 5 && i % 8 === 6) pluck(c[1] + 12 + k, beat, 0.024, E * 3, mBus);
-      }
-      beat += E * (i % 2 ? 0.96 : 1.04);
-      bar++;
-    }
+    /* the music's in tune.js */
+    A.song(t);
   };
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

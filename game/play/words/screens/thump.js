@@ -14,6 +14,7 @@
   sharedAPost: 'Shared a post',
   answer: 'What do you say?',
   followers: n => `${n} followers`,
+  noPageYet: 'No page yet',
   followersWord: 'Followers',
   newFollowers: n => (n === 1 ? ' One new follower.' : ` ${n} new followers.`),
   stoppedFollowing: n => (n === 1 ? ' Somebody stopped following you.' : ` ${n} people stopped following you.`),

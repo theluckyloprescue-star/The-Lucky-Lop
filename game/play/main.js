@@ -82,12 +82,17 @@
     g: { ...g, out: g.out.filter(e => e.k !== 'morning') },
     look: M.look,
     at: Date.now(),
-    place: W.scene.away ? ['office', 250, 228] : [W.scene.id, Math.round(P.x), Math.round(P.y)]
+    place: W.scene.away ? W.scene.back || ['office', 250, 228] : [W.scene.id, Math.round(P.x), Math.round(P.y)]
   });
   M.save = () => {
     if (!g || g.over || M.slot === undefined) return;
     const s = JSON.stringify(M.pack());
     let ok = store.set('ll.save.' + M.slot, s);
+    for (const i of [0, 1, 2])
+      if (!ok && store.get('ll.fine.' + i)) {
+        store.del('ll.fine.' + i);
+        ok = store.set('ll.save.' + M.slot, s);
+      }
     /* no room left on the phone? Today matters more than a Sunday from a month ago */
     for (const k of OLDER.slice().reverse())
       for (const i of [0, 1, 2])
@@ -122,6 +127,12 @@
     });
     for (const k of OLDER.slice(l.length + 1)) store.del('ll.week.' + M.slot + k);
   };
+  /* the last morning when everything was all right, for lift.js. Nothing in the game mentions it */
+  M.keepFine = () => S.wasFine(M.g) && !S.way(M.g).safe && store.set('ll.fine.' + M.slot, JSON.stringify(M.pack()));
+  M.fineDay = () =>
+    [good(parse(store.get('ll.fine.' + M.slot))), ...M.sundays().filter(w => S.wasFine(w.g))]
+      .filter(w => w && w.g.seed === g.seed && w.g.day < g.day)
+      .sort((a, b) => b.g.day - a.g.day)[0];
   M.saveSet = () => {
     store.set('ll.set', JSON.stringify(UI.set));
     A.sfx = UI.set.sfx;
@@ -134,6 +145,7 @@
     store.del('ll.save.' + i);
     for (const k of OLDER) store.del('ll.week.' + i + k);
     store.del('ll.old.' + i);
+    store.del('ll.fine.' + i);
   };
 
   /* ---------- getting around ---------- */
@@ -268,7 +280,7 @@
       W.puff(x, y - 2, 3);
     });
     A.play(SND[j]);
-    UI.haptic && UI.haptic(1);
+    UI.buzz && UI.buzz();
     M.toolJob(j, x, y);
     if (!r.left && g.min < S.DUSK) LL.Panels.notice(p);
     if (!r.left) {
@@ -365,6 +377,8 @@
       /* somebody in here is in the middle of something */
       tale = !jobs.length && LL.Panels.plotIn(p),
       bad = l.find(r => r.q && r.q.now),
+      /* somebody you've already been told about */
+      needs = !ivy && !bad && l.find(r => S.ails(r).some(x => x.o.w > 0)),
       /* something to see to, and the notes are where you do it */
       ail =
         !ivy &&
@@ -394,6 +408,14 @@
               cls: 'red',
               do: () => LL.Panels.rush(bad.id)
             }
+          : needs
+            ? {
+                label: S.say(WORDS.poorly.needsRebecca, needs),
+                icon: 'phone',
+                cls: 'red',
+                do: () => LL.Panels.ring(needs.id),
+                alt: jobs.length ? { label: S.JOB[jobs[0]].n, n: jobs.length, icon: 'hand', do: () => M.job(p) } : look
+              }
           : jobs.length
             ? {
                 label: jobs[0] === 'tidy' && S.tool(g, 'broom') ? WORDS.main.sweepItOut : S.JOB[jobs[0]].n,
@@ -419,7 +441,7 @@
   M.spots = () => {
     const L = [],
       o = W.scene.id;
-    if (W.scene.away) return L;
+    if (W.scene.away) return W.scene.spots ? W.scene.spots() : L;
     const add = s => {
         if (s.label) L.push({ r: 34, icon: 'hand', ...s });
       },
@@ -562,7 +584,7 @@
         LL.Panels.moreSights(g, add);
         add({
           id: 'sign',
-          at: [330, 284],
+          at: [W.signAt(g), 284],
           r: 22,
           label: WORDS.main.readTheSign,
           icon: 'eye',
@@ -587,6 +609,7 @@
           do: () => M.rest('bench')
         });
       }
+      for (const s of LL.gateSpots(g)) add(s);
       if (W.ivyOut && !W.ivyRide && !pop) {
         const b = W.ivy;
         add({
@@ -644,6 +667,29 @@
           icon: 'phone',
           n: g.voice.length,
           do: () => LL.Panels.phone(g.voice[0])
+        });
+      if (S.paperHere(g))
+        add({
+          id: 'paper',
+          at: [LL.MAT[0] - 8, LL.MAT[1] - 17],
+          r: 26,
+          box: [LL.MAT[0] - 18, LL.MAT[1] - 16, 36, 18],
+          first: 1,
+          label: WORDS.sunday.pickUpThePaper,
+          icon: 'post',
+          do: () => LL.Panels.paper()
+        });
+      if (S.onDesk(g))
+        add({
+          id: 'bills',
+          at: [LL.POST[0] + 14, 172],
+          r: 20,
+          box: [LL.POST[0] - 14, LL.POST[1] - 20, 28, 22],
+          first: 1,
+          label: WORDS.sunday.openTheEnvelopes,
+          icon: 'post',
+          n: S.onDesk(g),
+          do: () => LL.Close.bills()
         });
       if (S.tinsHere(g))
         add({
@@ -728,6 +774,19 @@
         do: () => LL.Panels.scrap(pal && 'with', pal)
       });
       add({ id: 'keys', at: [172, 163], r: 14, label: WORDS.main.lockUpForThe, icon: 'key', do: () => M.lockUp() });
+      if (LL.weekArt.there(g))
+        add({
+          id: 'weeks',
+          at: [163, 160],
+          r: 14,
+          tiny: 1,
+          box: [157, 10, 28, 26],
+          label: S.calDue(g) ? WORDS.weeks.putLastWeekUp : WORDS.weeks.theCalendar,
+          icon: 'photo',
+          n: S.calDue(g) ? 1 : 0,
+          dot: 1,
+          do: () => LL.Panels.weeks()
+        });
       if (LL.herPoster(g) && !W.ivyAway && !W.ivyBusy && g.min >= 1080 && g.tucked !== g.day)
         add({ id: 'tuck', at: [424, 240], r: 34, first: 1, label: WORDS.main.tuckHerIn, icon: 'moon', do: M.tuck });
       if (S.has(g, 'fitout'))
@@ -757,16 +816,18 @@
       d -= s.first ? 24 : 0;
       if (s.id === M.want) d -= 60;
       if (UI.spot && s.id === UI.spot.id) d -= 5;
-      if (s.soft) d += 18;
+      /* a soft one gives way to anything else you're near. With a number of its own, it only comes up once you've tapped it */
+      if (s.soft) d += s.soft < 2 ? 18 : s.id === M.want ? 0 : s.soft;
       if (d < bd) {
         bd = d;
         b = s;
       }
     }
-    /* the scrapbook's on the table under the big plan. Whichever's nearer gets the big button, and the other one gets the small one */
-    if (b && (b.id === 'scrap' || b.id === 'board')) {
-      const o = M.spots().find(s => s.id === (b.id === 'scrap' ? 'board' : 'scrap'));
-      if (o && !b.alt && P.y < 190 && P.x < 140) b = { ...b, alt: o };
+    /* the scrapbook's on the table under the big plan, and the calendar's over the key. Whichever's nearer gets the big button, and the other one gets the small one */
+    const twin = b && { scrap: 'board', board: 'scrap', keys: 'weeks', weeks: 'keys' }[b.id];
+    if (twin && !b.alt && P.y < 190 && (twin === 'keys' || twin === 'weeks' || P.x < 140)) {
+      const o = M.spots().find(s => s.id === twin);
+      if (o) b = { ...b, alt: o };
     }
     /* Ivy has come to see you: she gets the big button if you have not gone anywhere, and whatever you are standing at gets the small one */
     const pop = LL.Panels.popSpot();
@@ -913,7 +974,12 @@
     S.snap(g, r.id === 'ivy' ? 'ivy' : m.k, r);
     A.play('photo');
     M.flash = 1;
-    UI.toast(WORDS.main.aPhotoOfName(r.name, g.posts ? WORDS.main.postItOnThump : WORDS.main.postItFromThe), {
+    UI.toast(
+      WORDS.main.aPhotoOfName(
+        r.name,
+        !S.pageOpen(g) ? WORDS.fortnight.onYourPhone : g.posts ? WORDS.main.postItOnThump : WORDS.main.postItFromThe
+      ),
+      {
       pic: 'photo',
       cls: 'good'
     });
@@ -1105,9 +1171,11 @@
       g.held = { ids: e.ids, pen: e.pen };
       M.bring();
     } else if (k === 'voice') UI.toast(WORDS.main.missedCallRingBack, { pic: 'phone', cls: 'bad', sound: 'no' });
-    else if (k === 'app')
+    else if (k === 'app') {
+      /* if they're already at the gate, for somebody who isn't going with them after all, they go home and wait to hear */
+      if (e.back) M.off('fam' + e.id);
       UI.toast(e.back ? WORDS.main.aFamilyHasWritten : WORDS.main.aFamilyWouldLike, { pic: 'people', sound: 'yes' });
-    else if (k === 'booked') {
+    } else if (k === 'booked') {
       const a = g.apps.find(x => x.id === e.id);
       if (a) UI.toast(WORDS.main.tomorrow1400A(D.FAMILIES[a.fam][0]), { pic: 'house', cls: 'good' });
     } else if (k === 'back') {
@@ -1133,7 +1201,7 @@
       if (a) M.family(a);
     } else if (k === 'beat') M.visitor();
     else if (k === 'sale') M.giver();
-    else if (k === 'saleoff') M.giverGone();
+    else if (k === 'saleoff') M.giverGone(e.i);
     else if (k === 'visit') {
       A.play('bell');
       UI.toast(WORDS.main.theVetIsHere, { pic: 'talk' });
@@ -1227,6 +1295,17 @@
         `${e.n} ${e.first ? '' : 'more '}monthly ${e.n > 1 ? 'sponsors' : 'sponsor'}${r ? ' for ' + r.name : ''}. ${e.first ? WORDS.main.theyPayEverySunday : ''}`.trim(),
         { pic: 'heart4', cls: 'good', sound: 'coin' }
       );
+    },
+    hallam: () => LL.Panels.hallam(),
+    lorna: () => LL.Panels.lornaHome(),
+    mended: e => {
+      const l = [e.a, e.b].map(id => S.rabbit(g, id));
+      if (l.every(Boolean)) UI.toast(LD.MENDED[e.i].replace(/\{a\}/g, l[0].name).replace(/\{b\}/g, l[1].name), { pic: 'heart4', cls: 'good', sound: 'heart', ms: 4200 });
+    },
+    vethome: e => {
+      W.refresh();
+      const n = nameOf(e.id);
+      if (n) UI.toast(WORDS.poorly.theyAreHome(n, n.includes(' and ')), { pic: 'carrier', cls: 'good', sound: 'good', ms: 3600 });
     },
     spread: e => UI.toast(WORDS.main.hasCaughtSomethingFrom(e.b, e.a), { pic: 'eye', cls: 'bad', sound: 'no' }),
     pair: e => {
@@ -1437,8 +1516,11 @@
         { pic: 'moon', cls: k === 2 ? 'bad' : '' }
       );
   };
+  /* late: 'out' if you've only just come home from a music night, so there's no evening left to do anything with */
   M.lockUp = async late => {
-    if (M.cut || M.ending) return;
+    if (M.cut || M.ending || M.bedtime) return;
+    const run = M.run;
+    let eve = null;
     /* nobody goes to bed with a rabbit in a carrier outside, or a family still waiting to take somebody home */
     const no = !late && S.cantLeave(g);
     if (no) {
@@ -1463,25 +1545,51 @@
       if (W.npcs.some(x => x.talk)) u.push(WORDS.main.somebodyIsWaitingOutside);
       const q = g.q.some(e => (e.k === 'ring' || e.k === 'knock') && !S.chatty(e.c));
       if (q && g.min < 1000) u.push(WORDS.main.thePhoneMayStill);
-      const v = await UI.ask(
-        WORDS.main.lockUp,
-        u.length ? WORDS.main.beforeYouGo + UI.list(u) + '.' : WORDS.main.everythingIsDoneSleep,
-        [[WORDS.main.lockUp2, '', u.length ? 'red' : 'green'], [WORDS.main.stayABitLonger]],
-        { icon: 'key' }
-      );
-      if (v !== 0) return;
+      const what = u.length ? WORDS.main.beforeYouGo + UI.list(u) + '.' : '';
+      /* the first Saturday from day 14, everybody's coming round, and that's your evening (lantern.js) */
+      const lamps = S.lampDue(g);
+      eve = S.eveningOn(g) && !lamps
+        ? await LL.Panels.tonight(what)
+        : (await UI.ask(
+            WORDS.main.lockUp,
+            what || WORDS.main.everythingIsDoneSleep,
+            [[WORDS.main.lockUp2, '', what ? 'red' : 'green'], [WORDS.main.stayABitLonger]],
+            { icon: 'key' }
+          )) === 0;
+      if (!eve || run !== M.run) return;
+      if (lamps) eve = { k: 'lamps' };
+    }
+    /* somebody can't be left till the morning. If you do go out to Rebecca's, you still go to bed after */
+    if (g.rab.some(r => !S.away(r) && S.ails(r).some(S.cantWait))) {
+      M.bedtime = 1;
+      await LL.Panels.bedtime();
+      M.bedtime = 0;
+      if (run !== M.run) return;
     }
     M.ending = 1;
     M.cut = 1;
     if (!late) LL.Hints.did('home');
-    if (late === 1) UI.toast(WORDS.main.itIsNineOclock, { pic: 'moon' });
+    if (eve && eve.k === 'lamps') {
+      await LL.Panels.lanterns();
+      if (run !== M.run) return;
+    }
     A.play('night');
     await M.fade(1);
     UI.closeAll();
     const at = g.min,
+      /* before the day's added up, so anything you finish by torchlight counts as finished */
+      e =
+        !eve || !eve.k
+          ? null
+          : eve.k === 'lamps'
+            ? { k: 'lamps', t: [] }
+            : eve.k === 'soup'
+              ? S.soup(g, 1)
+              : S.evening(g, eve.k, eve.pal),
       sum = S.endDay(g);
     sum.at = at;
     sum.how = late || 0;
+    sum.did = LL.Panels.didTonight(e);
     g.eve = sum;
     W.npcs = [];
     W.extra = [];
@@ -1492,6 +1600,9 @@
     P.done = null;
     P.actT = 0;
     M.save();
+    /* it's all been written down by now, so if the game gets shut in the middle of this there's nothing lost */
+    await LL.Panels.evening(e);
+    if (run !== M.run) return;
     LL.Away.shut();
     LL.Away.sleep();
     M.fade(0);
@@ -1525,6 +1636,7 @@
     P.dir = 'u';
     M.settle();
     if (S.wd(g.day) === 0) M.keepWeek();
+    M.keepFine();
     M.save();
     if (LL.Demo.over(g)) return LL.Demo.done();
     A.play('morning');
@@ -1532,6 +1644,11 @@
     await M.fade(0);
     M.cut = 0;
     if (run !== M.run) return;
+    if (M.back) {
+      M.back = 0;
+      await LL.Panels.whereWereWe();
+      if (run !== M.run) return;
+    }
     LL.Panels.morning();
   };
 
@@ -1561,10 +1678,17 @@
   M.begin = async (slot, st) => {
     /* the website's demo has ten days in it */
     if (LL.Demo.over(st.g)) return LL.Demo.end(st);
+    /* a rescue brought in from somewhere else can bring its kept morning with it */
+    if (st.fine) {
+      store.set('ll.fine.' + slot, JSON.stringify(st.fine));
+      delete st.fine;
+    }
     M.run++;
     M.waiting = null;
     M.working = 0;
     M.slot = slot;
+    /* a few days since you were last here, and somebody tells you where you'd got to */
+    M.back = st.at && Date.now() - st.at > S.EVE.away * 864e5 ? 1 : 0;
     UI.closeAll();
     await M.fade(1);
     LL.Close.clear();
@@ -1572,6 +1696,7 @@
     M.mood = null;
     $('title').classList.remove('on');
     UI.onTitle = 0;
+    LL.Lens.close();
     LL.Count.told();
     W.nobody = 0;
     W.focus = null;
@@ -1621,8 +1746,18 @@
     M.settle();
     M.save();
     await M.fade(0);
+    if (M.back) {
+      const run = M.run;
+      M.back = 0;
+      await LL.Panels.whereWereWe();
+      if (run !== M.run) return;
+    }
     if (g.min <= S.OPEN + 1) LL.Panels.morning();
-    else UI.toast(WORDS.main.welcomeBackDayMin(S.dayName(g.day), S.clock(g.min)), { pic: 'paw' });
+    else {
+      UI.toast(WORDS.main.welcomeBackDayMin(S.dayName(g.day), S.clock(g.min)), { pic: 'paw' });
+      /* anything you closed the game on before you'd been told */
+      if ((g.warns && g.warns.length) || (g.wobs && g.wobs.length) || S.letterDue(g)) LL.Panels.warnings();
+    }
   };
   /* me: your name, your look and your photos, from the booth */
   M.newGame = (slot, me, mode) => {
@@ -1630,28 +1765,6 @@
     const s = S.newGame({ mode });
     Object.assign(s.me, me);
     M.begin(slot, { g: s });
-  };
-  /* the yard behind the title is your own, as you left it, on a quiet evening */
-  M.ownYard = () => {
-    try {
-      const s = M.slots()
-        .filter(Boolean)
-        .sort((a, b) => b.at - a.at)[0];
-      if (!s || !(s.g.opening >= 9 || s.g.day > 2)) return null;
-      const d = JSON.parse(JSON.stringify(s.g));
-      S.check(d);
-      d.min = 1085;
-      d.opening = 9;
-      d.q = [];
-      d.out = [];
-      d.call = null;
-      d.mom = null;
-      for (const r of d.rab) r.sign = null;
-      for (const p of d.pens) p.j = { water: 1000, hay: 1000, hay2: 1000, tidy: 1000, greens: 500 };
-      return d;
-    } catch (e) {
-      return null;
-    }
   };
   M.title = async () => {
     M.run++;
@@ -1670,44 +1783,7 @@
     M.cut = 0;
     M.frozen = 0;
     UI.onTitle = 1;
-    const own = M.ownYard(),
-      d = own || S.newGame({ seed: 11 });
-    if (!own) {
-      d.day = 4;
-      d.min = 1085;
-      d.opening = 9;
-      d.own = { greensbed: 1, fitout: 1, run: 1 };
-      d.pens.push({ id: 'B', kind: 'run', j: {}, muck: 0 });
-      const n = S.star(d, 'nutmeg'),
-        b = S.star(d, 'bramble'),
-        w = S.star(d, 'wilf');
-      n.pen = 'A';
-      b.pen = w.pen = 'B';
-      b.pair = w.id;
-      w.pair = b.id;
-      for (const r of [n, b, w]) {
-        r.well = 95;
-        r.hearts = 4;
-        d.rab.push(r);
-      }
-      for (const p of d.pens) p.j = { water: 1000, hay: 1000, hay2: 1000, tidy: 1000, greens: 500 };
-      d.ivy.lv = 4;
-    }
-    W.g = d;
-    W.min = 1085;
-    W.npcs = [];
-    W.extra = [];
-    W.buns = {};
-    W.ivy = null;
-    W.ivyAway = 0;
-    W.ivyBusy = 0;
-    W.me(M.look || S.LOOK);
-    W.go('yard', 428, 350);
-    P.act = 'sit';
-    P.dir = 'r';
-    W.ivyOut = 1;
-    W.focus = { x: 404, y: 262 };
-    W.snap();
+    LL.Name.known() ? LL.Name.behind() : LL.Name.start();
     LL.Panels.title();
     M.fade(0);
   };
@@ -1775,9 +1851,10 @@
       W.sparks(wx, wy, 3, ['#fff6df']);
     }
   };
-  M.goTo = t => {
+  /* on: it's the second half of the same walk, after the shed door */
+  M.goTo = (t, on) => {
     if (!g || UI.busy() || M.cut) return;
-    A.play('tap');
+    on || A.play('tap');
     const sp = M.spots(),
       o = W.scene.id,
       w = t.w;
@@ -1787,9 +1864,12 @@
       return;
     }
     const inside =
-      ['computer', 'phone', 'board', 'ivy', 'Q', 'tins'].includes(w) || (w === 'door' && !W.scene.inside)
+      ['computer', 'phone', 'board', 'ivy', 'Q', 'tins', 'paper', 'bills', 'kettle'].includes(w) ||
+      (w === 'door' && !W.scene.inside) ||
+      /* wherever Ivy is, to sit with her */
+      (w === 'her' && !W.ivyOut)
         ? 1
-        : ['visitor', 'gate', 'bench', 'heap', 'make', 'special', 'tool', 'A', 'B', 'C', 'D', 'E', 'X', 'N'].includes(w)
+        : ['visitor', 'gate', 'bench', 'heap', 'make', 'special', 'tool', 'patch', 'her', 'A', 'B', 'C', 'D', 'E', 'X', 'N'].includes(w)
           ? 0
           : -1;
     let want = w;
@@ -1803,19 +1883,26 @@
     if (!!W.scene.inside !== !!indoors) {
       const d = sp.find(s => s.id === 'door');
       if (d)
-        W.walk(P, d.at[0], d.at[1] + (o === 'yard' ? 2 : 0), () => {
-          d.do();
+        W.walk(P, d.at[0], d.at[1] + (o === 'yard' ? 2 : 0), async () => {
+          await d.do();
+          /* through the door and on to whatever it was, unless you've gone your own way */
+          if (W.scene.id !== o && !P.path && !stick.on && !Object.values(keys).some(Boolean)) M.goTo(t, 1);
         });
       return;
     }
     const id =
         {
-          bench: o === 'office' ? 'rug' : 'bench',
+          bench: 'bench',
+          kettle: 'kettle',
+          her: o === 'yard' ? 'ivy' : 'penivy',
           heap: 'heap',
+          patch: 'patch',
           computer: 'pc',
           phone: 'phone',
           board: 'board',
           tins: 'tins',
+          paper: 'paper',
+          bills: 'bills',
           make: 'make',
           visitor: null,
           gate: 'gate',
@@ -1823,7 +1910,7 @@
         }[w] || (w === 'visitor' ? null : 'pen' + want),
       s =
         w === 'visitor'
-          ? sp.find(s => s.id[0] === 'n' && s.id !== 'nbrenda_y')
+          ? sp.find(s => s.id[0] === 'n' && s.id !== 'nbrenda_y' && s.id !== 'nhalf_keith')
           : w === 'special'
             ? sp
                 .filter(s => s.id.startsWith('special') || s.id === 'nbrenda_y')
@@ -1941,6 +2028,8 @@
     });
     addEventListener('keydown', e => {
       if (e.target.closest && e.target.closest('input,textarea')) return;
+      /* some phones' keyboards send one with nothing in it */
+      if (!e.key) return;
       const k = e.key.toLowerCase();
       A.start();
       if (k.startsWith('arrow') || k === ' ') e.preventDefault();
@@ -1962,6 +2051,8 @@
       }
       if (!g && !LL.Close.on) return;
       if (LL.Close.on) {
+        /* some of them have something to move about */
+        if (LL.Close.on.key && !M.cut && LL.Close.on.key(k)) return;
         if (k === 'escape') LL.Close.back();
         else if (go && !(document.activeElement && document.activeElement.closest('#close button')) && !e.repeat) {
           e.preventDefault();
@@ -1986,7 +2077,7 @@
       else if (k === 'escape' || k === 'p') LL.Panels.menu();
     });
     addEventListener('keyup', e => {
-      const k = e.key.toLowerCase();
+      const k = (e.key || '').toLowerCase();
       delete keys[k];
       if (k === 'e' || k === ' ' || k === 'enter') M.held = 0;
     });
@@ -2074,6 +2165,7 @@
   };
   const marks = () => {
     W.marks = [];
+    if (g && W.scene.marks) W.scene.marks();
     if (!g || W.scene.away) return;
     const o = W.scene.id;
     if (M.task) {
@@ -2110,19 +2202,29 @@
       if (bad && (!j || (W.t | 0) % 3 === 0)) ic('bang', x, y, 0, 'pen' + p.id);
       else if (j) ic(j, x, y, x * 0.01, 'pen' + p.id);
       else if (LL.Panels.plotIn(p)) ic('what', x, y, x * 0.01, 'pen' + p.id);
+      else if (S.wobOf(g, S.inPen(g, p)[0])) ic('heart0', x, y, x * 0.01, 'pen' + p.id);
       if (j && late) W.marks[W.marks.length - 1].hot = 1;
     }
     if (o === 'yard') {
       if (g.call) ic('ring', 480, 36, 0, 'door');
       if (S.canGo(g) || S.canMorn(g)) W.marks.push({ x: 44, y: 196, id: 'gate' });
       if (S.cardDue(g) || M.letter() || S.postIn(g)) ic('bang', 66, 172, 0, 'post');
+      /* the old gate in the back wall, till you've been through it once */
+      if (S.halfOpen(g) && !S.half(g).been) ic('what', LL.Field.GATE[0], LL.Field.GATE[1] - 20, 0, 'backgate');
+      /* the vegetables are ready, or there's a patch to dig */
+      const vg = LL.Patch.mark(g);
+      if (vg) ic(vg[0], vg[1], vg[2], 0, 'patch');
     } else {
       if (g.call) ic('ring', 196, W.scene.phoneAt[1] - 22, 0, 'phone');
       if (W.npcs.some(n => n.talk && n.where === 'yard' && !n.leaving)) ic('talk', 250, 214, 1, 'door');
       /* something new on the computer */
       if (LL.Panels.unseen(g)) W.marks.push({ x: 272, y: 84, id: 'pc', still: 1, c: W.spr('pcdot', redDot) });
       if (g.stashDue) ic('what', 446, 196, 0, 'stash');
+      /* the biscuit tin, if nobody's had the lid off it */
+      if (S.halfFound(g)) ic('what', LL.Half.shelf[0], LL.Half.shelf[1] - 15, 0, 'halfb');
       if (S.tinsHere(g)) ic('what', LL.TINS[0], LL.TINS[1] - 34, 0, 'tins');
+      if (S.paperHere(g)) ic('what', LL.MAT[0], LL.MAT[1] - 18, 0, 'paper');
+      else if (S.onDesk(g)) ic('what', LL.POST[0], LL.POST[1] - 22, 0, 'bills');
       if (S.parcels(g).length) ic('what', 290, 220, 0, 'parcel');
     }
   };
@@ -2178,7 +2280,15 @@
         : 0;
     if (!UI.talking) for (const n of W.npcs) n.say = 0;
     if (play) {
-      if ((!busy || view()) && !M.cut && !M.frozen && !M.ending) {
+      /* somewhere you can walk about that isn't home: the clock waits for you, and so does everybody else */
+      if (W.scene.walk) {
+        if (!busy && !M.cut) {
+          W.scene.tick(dt);
+          /* all but what you've just won: that can't wait till you're home */
+          const i = g.out.findIndex(e => e.k === 'wear' || e.k === 'trophy');
+          if (i >= 0) M.happen(g.out.splice(i, 1)[0]);
+        }
+      } else if ((!busy || view()) && !M.cut && !M.frozen && !M.ending) {
         if (g.min < S.END) {
           /* sitting on the bench makes the day go by, but not while Ivy is there */
           clock += dt * (view() ? 12 : M.waiting && !LL.Panels.popOn() ? 40 : 2.4);
@@ -2195,7 +2305,10 @@
           }
           LL.Panels.vanTick();
         }
-        if (g.out.length && !(COMING.includes(g.out[0].k) && W.npcs.some(n => n.leaving && !/^by_/.test(n.name))))
+        if (
+          g.out.length &&
+          !(COMING.includes(g.out[0].k) && W.npcs.some(n => n.leaving && !/^(by|half)_/.test(n.name)))
+        )
           M.happen(g.out.shift());
         gateTick(dt);
         M.hours();
@@ -2225,17 +2338,14 @@
       else if (q.seat && !LL.Bench.on && !busy && !M.cut && !LL.Panels.popDue()) LL.Bench.open(q.seat, q.said);
       else if (g.min >= q.to) M.getUp(q.to === S.DUSK ? WORDS.main.fourOclockTimeFor : WORDS.main.itIsGettingLate);
     }
-    if (busy && P.path && !M.cut) {
+    if (busy && P.path && !M.cut && !LL.Side.on) {
       P.path = null;
       P.then = null;
       P.move = 0;
     }
     if (hypot(x, y) > 0.2) M.want = null;
     W.update(dt, x, y);
-    if (UI.onTitle && W.focus) {
-      W.focus.x = 404 + Math.sin(t / 9000) * 10;
-      W.focus.y = 262 + Math.sin(t / 13000) * 8;
-    }
+    if (UI.onTitle) LL.Name.drift(t);
     LL.Help.step(dt);
     LL.Hints.step(dt);
     LL.Remind.step(dt);
@@ -2262,29 +2372,37 @@
   };
   const show = dt => {
     const cl = LL.Close.on;
-    if (cl) LL.Close.paint(ctx, dt);
-    else W.draw(ctx);
+    /* where anything that goes over the whole picture is drawn: on the camera's own canvas, if it's leaning in or pulling back */
+    let x = ctx;
+    /* it was looking at a close-up that's gone, or one's come up in front of it */
+    if (LL.Lens.on && LL.Lens.flat !== (cl ? 1 : 0)) LL.Lens.close();
+    if (LL.Lens.on) x = LL.Lens.paint(dt);
+    else {
+      if (cl) LL.Close.paint(ctx, dt);
+      else W.draw(ctx);
+      LL.Lens.hide();
+    }
     const { w, h } = W.view;
     if (M.flash > 0) {
-      ctx.globalAlpha = M.flash;
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, w, h);
-      ctx.globalAlpha = 1;
+      x.globalAlpha = M.flash;
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, w, h);
+      x.globalAlpha = 1;
       M.flash -= dt * 4;
     }
     if (iris < 1) {
       const r = Math.round(hypot(w, h) * 0.62 * iris),
-        mid = UI.onTitle || W.scene.screen || cl,
+        mid = UI.onTitle || W.scene.screen || W.over || cl || x !== ctx,
         px = mid ? w / 2 : P.x - W.cam.x,
         py = mid ? h / 2 : P.y - 22 - W.cam.y;
-      ctx.fillStyle = '#17131d';
-      ctx.beginPath();
-      ctx.rect(0, 0, w, h);
+      x.fillStyle = '#17131d';
+      x.beginPath();
+      x.rect(0, 0, w, h);
       if (r > 0) {
-        ctx.moveTo(px + r, py);
-        ctx.arc(px, py, r, 0, 6.2832);
+        x.moveTo(px + r, py);
+        x.arc(px, py, r, 0, 6.2832);
       }
-      ctx.fill('evenodd');
+      x.fill('evenodd');
     }
     const s = UI.view.s,
       q = v => Math.round((v - Math.floor(v)) * s * UI.view.dpr) / UI.view.dpr;
@@ -2302,9 +2420,11 @@
           inside: cl || W.scene.inside ? 1 : 0,
           weather: (cl && cl.weather) || S.weather(v).k,
           season: S.season(v.day),
-          min: W.min,
+          min: W.scene.min || W.min,
           homes: v.homes,
-          mood: M.mood || (UI.onTitle ? 'title' : W.min > 1080 ? 'dusk' : 'day')
+          shine: W.shine,
+          mood: M.mood || A.mood(v),
+          hear: (!cl && W.scene.hear) || ''
         });
       A.tick();
     }

@@ -19,6 +19,7 @@
   itGoesAndThen: p => `"It goes ${p}, and then it does it all again."`,
   howLongIsIt: '"How long is it?" It\'s quite long.',
   isItTheSort: '"Is it the sort rabbits like?" It\'s exactly the sort rabbits like.',
+  didYouGrowThese: '"Did you grow these?" You did. The robin helped.',
   whichPartDoThey: '"Which part do they chew?" All of it.',
   keepYourFingerDown: 'Keep your finger down.',
   tapWhatGoesIn: need => `Tap what goes in: ${need}.`,
@@ -116,5 +117,6 @@
   inTheBoxFor: 'In the box for the stall:',
   ofA: a => `of ${a}`,
   oneADayIt: 'One a day. It takes about 45 minutes.',
-  leaveIt: 'Leave it'
+  leaveIt: 'Leave it',
+  fromThePatch: 'That comes out of the vegetable patch'
 };

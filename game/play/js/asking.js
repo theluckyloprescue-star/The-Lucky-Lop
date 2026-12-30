@@ -1,7 +1,7 @@
-/* The Lucky Lop: asking on Thump for things to sell. You put a post up, three people say what they've got, you pick one, and they
-   bring it round themselves. Then you choose a price and sell it. The words are in www/words/asking.js
+/* The Lucky Lop: asking on Thump for things to sell. You put a post up, a few people say what they've got, you pick one, and they
+   bring it round themselves. After that you put it on BunBay: js/bunbay.js. The words are in www/words/asking.js
    g.sale: what's happening with it now
-     st: asked (l: who's answered), coming (day, at), here (they're at the gate), got (you've got it, on day)
+     st: asked (l: who's answered), coming (day, at), here (they're at the gate)
      i: which thing, out of D.SELL
    g.askedFor: the day of the last post. g.askSeen: what's been round lately, so nothing comes twice in a row */
 (root => {
@@ -20,7 +20,7 @@
   };
   /* why you can't ask just now, or nothing if you can */
   S.canAskFor = g =>
-    !g.fundOpen
+    !S.sellOpen(g)
       ? WORDS.asking.notYet
       : g.sale
         ? WORDS.asking.oneAtATime
@@ -66,10 +66,14 @@
     if (s.st === 'here' || (s.st === 'coming' && s.day < g.day)) left(g);
     else if (s.st === 'coming' && s.day === g.day) at(s.at, 'sale');
   };
+  /* it's yours now, and it's on the shelf until you put it up. Comes back with which thing it is */
   const got = g => {
-      const x = S.thing(g);
-      g.sale = { st: 'got', i: g.sale.i, day: g.day };
+      const i = g.sale.i,
+        x = D.SELL[i];
+      g.sale = null;
+      g.bun.shelf.push({ i, day: g.day });
       S.owed(g, S.nm(x.who), x.n, x.ty);
+      return i;
     },
     left = got;
   S.saleHere = g => {
@@ -79,45 +83,12 @@
     g.q.push({ t: g.min + 150, k: 'saleoff' });
     return 1;
   };
-  /* they've waited long enough, so they leave it for you */
-  S.saleOff = g => {
-    if (!g.sale || g.sale.st !== 'here') return;
-    left(g);
-    return 1;
-  };
+  /* they've waited long enough, so they leave it for you. Says which thing it was, or -1 */
+  S.saleOff = g => (!g.sale || g.sale.st !== 'here' ? -1 : left(g));
   S.saleMet = g => {
     if (!g.sale || g.sale.st !== 'here') return;
     got(g);
     S.tick(g, 5);
-  };
-  S.canSell = g =>
-    !g.fundOpen
-      ? WORDS.asking.notYet
-      : !g.sale || g.sale.st !== 'got'
-        ? WORDS.asking.nothingToSell
-        : g.soldDay === g.day
-          ? WORDS.asking.tryAgainTomorrow
-          : '';
-  const sold = (g, a) => {
-    g.sale = null;
-    g.raised += a;
-    S.count(g, 'raised', a);
-    g.money = [...(g.money || []), { day: g.day + 1, n: WORDS.asking.thingsSold, a }];
-  };
-  /* too much, and nobody wants it: have another go tomorrow. Too little, and it's gone in minutes */
-  S.sell = (g, i) => {
-    const x = S.thing(g),
-      r = Math.sign(x.ok - i);
-    if (r >= 0) sold(g, x.p[i]);
-    else g.soldDay = g.day;
-    S.tick(g, 20);
-    return { r, a: x.p[i] };
-  };
-  /* whoever's at the desk sells it if it's been sitting there since yesterday. The new ones let it go for a pound less */
-  S.deskSells = (g, less) => {
-    if (S.canSell(g) || g.sale.day >= g.day) return;
-    const x = S.thing(g);
-    sold(g, x.p[x.ok] - less);
   };
   /* a rescue from when people left boxes of things to sell: whatever was in there is sold for them, and the money comes the next morning */
   S.boxGone = g => {

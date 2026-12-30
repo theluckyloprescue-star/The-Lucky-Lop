@@ -21,6 +21,7 @@
     d.beats.gopen = d.beats.bunting = d.beats.keith = 1;
     d.fundOpen = 1;
     S.check(d);
+    d.grow.look = S.LOOKS;
     d.rab = [];
     d.q = [];
     for (const id of ['Q', 'B', 'C', 'D', 'E'])

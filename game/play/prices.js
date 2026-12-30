@@ -41,25 +41,27 @@
   /* ---------- the card with the price on it ---------- */
   const track = k => {
     const p = D.PRICES[k],
-      at = v => clamp(((v - p.lo) / (p.hi - p.lo)) * 100, 0, 100),
+      /* what you've made can only go up so far */
+      hi = S.priceTop(G(), k),
+      at = v => clamp(((v - p.lo) / (hi - p.lo)) * 100, 0, 100),
       /* half a step wider on each side, so the marker is never half in one colour and half in the next */
       z = S.zones(G(), k),
       snap = (x, up) => (up ? floor(x / p.step + 0.001) + 0.5 : Math.ceil(x / p.step - 0.001) - 0.5) * p.step,
-      e = [p.lo, snap(z[0]), snap(z[1]), snap(z[2], 1), snap(z[3], 1), p.hi].map(at);
-    return `<div class="track" data-t="${k}">${[0, 1, 2, 3, 4].map(i => `<i class="z${i}" style="left:${e[i]}%;width:${e[i + 1] - e[i]}%"></i>`).join('')}<i class="now" style="left:${at(S.priceOf(G(), k))}%"></i><span class="lo">${money(p.lo)}</span><span class="hi">${money(p.hi)}</span></div>`;
+      e = [p.lo, snap(z[0]), snap(z[1]), snap(z[2], 1), snap(z[3], 1), hi].map(at);
+    return `<div class="track" data-t="${k}">${[0, 1, 2, 3, 4].map(i => `<i class="z${i}" style="left:${e[i]}%;width:${e[i + 1] - e[i]}%"></i>`).join('')}<i class="now" style="left:${at(S.priceOf(G(), k))}%"></i><span class="lo">${money(p.lo)}</span><span class="hi">${money(hi)}</span></div>`;
   };
   const card = (k, o) => {
     const p = D.PRICES[k],
       v = S.priceOf(G(), k),
       last = !o.keys.some(x => !o.seen.has(x));
-    return `<div class="pcard"><div class="p1"><span class="grow"><b>${p.n}</b> <small>${p.per || ''}</small></span><span class="step2">${C.btn('less', '-', v <= p.lo ? 'off' : '')}<b class="num">${money(v)}</b>${C.btn('more', '+', v >= p.hi ? 'off' : '')}</span></div>${track(k)}<div class="p2">${face(p.who, 0.5)}<span class="grow said">${S.priceSay(G(), k, v)}</span><span class="look">${people(k, v)}</span>${C.btn('keep', last ? (o.keys.length > 1 ? WORDS.prices.keepThesePrices : WORDS.prices.keepThisPrice) : WORDS.prices.nextOne, 'main')}</div></div>`;
+    return `<div class="pcard"><div class="p1"><span class="grow"><b>${p.n}</b> <small>${p.per || ''}</small></span><span class="step2">${C.btn('less', '-', v <= p.lo ? 'off' : '')}<b class="num">${money(v)}</b>${C.btn('more', '+', v >= S.priceTop(G(), k) ? 'off' : '')}</span></div>${track(k)}<div class="p2">${face(p.who, 0.5)}<span class="grow said">${S.priceSay(G(), k, v)}</span><span class="look">${people(k, v)}</span>${C.btn('keep', last ? (o.keys.length > 1 ? WORDS.prices.keepThesePrices : WORDS.prices.keepThisPrice) : WORDS.prices.nextOne, 'main')}</div></div>`;
   };
 
   /* keys: which prices. Resolves when they are kept */
   C.prices = (keys, kind) =>
     new Promise(done => {
       const g = G(),
-        o = { keys, seen: new Set(), cls: 'prices', help: 'price' };
+        o = { id: 'prices', keys, seen: new Set(), cls: 'prices', help: 'price' };
       /* only what the bar's asking about now: anything you've been past still has a price, and can be tapped to go back to it */
       let k = keys.find(x => S.tag(g, x) === undefined) || keys[0],
         bump = 0;

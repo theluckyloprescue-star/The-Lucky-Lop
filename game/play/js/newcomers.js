@@ -25,7 +25,7 @@
   S.STAY = 3;
   S.newIn = g => g.rab.filter(r => r.q);
   S.quar = g => ['N', 'Q'].map(id => S.pen(g, id)).filter(Boolean);
-  const taken = (g, p) => S.inPen(g, p).length > 0 || g.booked.some(b => b.pen === p.id);
+  const taken = (g, p) => S.inPen(g, p).length > 0 || !!S.keptFor(g, p.id) || g.booked.some(b => b.pen === p.id);
   S.newPen = g => {
     const l = S.quar(g);
     if (l.length) return l.find(p => !taken(g, p)) || null;
@@ -260,12 +260,12 @@
 
   /* ---------- Rebecca's first look ----------
      Any day from the morning after they come. She reads what you've written, and works out what it is. What you wrote never changes the bill */
-  S.LOOK = 24;
+  S.GLANCE = 24;
   const JABS = S.JABS,
     NEUT = S.NEUT,
     COST = { nails: 0, ears: 55, mat: 35, tooth: 40 },
-    RUSH = { gut: 95, chest: 90, flies: 110, tilt: 95, hurt: 85 };
-  S.RUSH = Object.keys(RUSH);
+    RUSH = ['gut', 'chest', 'flies', 'tilt', 'hurt'];
+  S.RUSH = RUSH;
   const price = (g, n) => round(n * S.vetMul(g) * (g.beats.vet1 ? 1 : 0.5));
   S.firstNo = (g, r) =>
     !r.q
@@ -281,7 +281,7 @@
   S.first = (g, id) => {
     const r = S.rabbit(g, id),
       l = both(g, r).filter(x => x.q),
-      o = { id, l: l.map(x => x.id), look: price(g, S.LOOK * l.length), finds: [], wait: '', half: !g.beats.vet1 };
+      o = { id, l: l.map(x => x.id), look: price(g, S.GLANCE * l.length), finds: [], wait: '', half: !g.beats.vet1 };
     for (const x of l)
       for (const k of x.q.f)
         o.finds.push({
@@ -304,18 +304,11 @@
     o.c = o.look + o.finds.reduce((n, x) => n + x.c, 0);
     return o;
   };
-  /* can the rest be done as well, and if not, why? Her own fee never gets anybody turned away: it goes on what you owe */
-  S.restNo = (g, o, n) =>
-    g.cash - o.c - n >= 0 || (S.vetLv(g) > 1 && g.vet.tab + o.c + n <= 250) ? '' : WORDS.life.notEnoughMoneyYet;
+  /* can the rest be done as well, and if not, why? Everything's paid for on the day, or it doesn't get done */
+  S.restNo = (g, o, n) => (g.cash - o.c - n >= 0 ? '' : WORDS.life.notEnoughMoneyYet);
   const pay = (g, a, b) => {
-    if (g.cash - a - b >= 0) {
-      S.pay(g, WORDS.life.vetTreatment, -a);
-      if (b) S.pay(g, WORDS.life.jabsAndNeutering, -b);
-      return 0;
-    }
-    g.vet.tab += a + b;
-    g.vet.by = g.vet.by || g.day + 10;
-    return g.vet.by;
+    S.pay(g, WORDS.life.vetTreatment, -a);
+    if (b) S.pay(g, WORDS.life.jabsAndNeutering, -b);
   };
   /* what's found is found, and put right if it can be. The new words for it all come from the page */
   const found = (g, f) => {
@@ -383,7 +376,8 @@
       a = !o.wait && yes.jabs ? o.jabs : 0,
       b = !o.wait && yes.neut ? o.neut : 0,
       t = S.vetTime(g, l[0]);
-    o.later = pay(g, o.c, a + b);
+    if (g.cash < o.c) return null;
+    pay(g, o.c, a + b);
     S.vetXp(g, o.wait === 'ill' ? 2 : 1);
     for (const f of o.finds) found(g, f);
     for (const x of l) {
@@ -429,7 +423,7 @@
   };
 
   /* ---------- the ones who can't wait ----------
-     One press. The clock stops, Rebecca sees to it whatever you've got in the bank, and it counts as their first look */
+     One press. The clock stops, and it counts as their first look. What happens if nobody rings is in js/poorly.js */
   S.rushIn = g => S.newIn(g).find(r => r.q.now);
   const rushed = (g, r, c) => {
     const k = r.q.now,
@@ -446,12 +440,26 @@
     } else r.well = max(40, min(r.well, 48));
     if (k === 'hurt') r.rest = 2;
     seen(g, l);
-    return { ...o, k, c, later: pay(g, c, 0) };
+    pay(g, c, 0);
+    return { ...o, k, c };
   };
-  S.rushCost = (g, r) => round(RUSH[r.q.now] * S.vetMul(g)) + S.first(g, r.id).c;
+  S.rushCost = (g, r) =>
+    S.bill(
+      g,
+      S.ails(r).find(x => x.a === 'new')
+    ) + S.first(g, r.id).c;
   S.rush = (g, id) => {
     const r = S.rabbit(g, id),
-      o = rushed(g, r, S.rushCost(g, r));
+      late = (r.q.w || 0) > 1;
+    if (g.cash < S.rushCost(g, r)) return null;
+    const o = rushed(g, r, S.rushCost(g, r));
+    g.grace = g.day;
+    if (late) {
+      /* she's had to wait, so she stops at the surgery for a night or two. Not if there are babies coming */
+      const n = (r.q || r.kits || r.due ? 0 : S.nightsFor(o.k)) | 0;
+      if (n) S.stay(g, r, n);
+      return { ...o, late, nights: n, till: n ? g.day + n : 0 };
+    }
     S.vetXp(g, 2);
     S.count(g, 'spotted');
     g.stats.spotted++;
@@ -466,12 +474,7 @@
     for (const r of S.newIn(g)) {
       if (!r.q) continue;
       if (r.q.now) {
-        /* nobody rang, so somebody else had to */
-        const c = S.rushCost(g, r) + round(60 * S.vetMul(g));
-        rushed(g, r, c);
-        S.vetXp(g, -2);
-        trust(g, -0.4, WORDS.sim.aRabbitWasUnwell);
-        note(g, S.say(WORDS.newcomers.sheCameOutAt(c), r), { bad: 1 });
+        r.well = max(8, r.well - 12);
         continue;
       }
       const n = g.day - r.q.by;
@@ -495,7 +498,7 @@
       if (r.q.soon && g.day > r.q.d) {
         r.q.now = r.q.soon;
         delete r.q.soon;
-      } else if (r.missHay && !r.q.now && rnd(g) < 0.4) r.q.now = 'gut';
+      } else if (g.day > 7 && r.missHay && !r.q.now && rnd(g) < 0.4) r.q.now = 'gut';
       r.missHay = 0;
     }
   };
@@ -605,19 +608,23 @@
           first: g.beats.vet1 ? 0 : 1,
           c: price(
             g,
-            l.reduce((n, x) => n + S.LOOK + (x.jabs ? 0 : JABS) + (x.neut ? 0 : NEUT), 0)
+            l.reduce((n, x) => n + S.GLANCE + (x.jabs ? 0 : JABS) + (x.neut ? 0 : NEUT), 0)
           )
         }
       : vet(g, r);
   };
-  S.vetCan = (g, r, later) => (r.q ? S.firstNo(g, r) : can(g, r, later));
-  S.vetGo = (g, id, later) => {
+  S.vetCan = (g, r) =>
+    r.q
+      ? S.firstNo(g, r) ||
+        (g.cash < (r.q.told ? S.first(g, r.id).c : price(g, S.GLANCE)) ? WORDS.life.notEnoughMoneyYet : '')
+      : can(g, r);
+  S.vetGo = (g, id) => {
     const r = S.rabbit(g, id);
-    if (!r.q) return go(g, id, later);
+    if (!r.q) return go(g, id);
     const o = S.first(g, id),
       yes = S.restNo(g, o, o.jabs + o.neut) ? {} : { jabs: 1, neut: 1 },
       q = S.firstDo(g, id, yes);
-    return { c: q.paid, t: q.t, later: q.later, both: q.l.length > 1, ill: null, rest: q.did.neut };
+    return q && { c: q.paid, t: q.t, both: q.l.length > 1, ill: null, rest: q.did.neut };
   };
 
   const start = S.startDay,
@@ -669,7 +676,11 @@
       if (r.q.now) add(S.say(WORDS.newcomers.somethingsWrongWith, r), r.pen, 2);
       else if (g.day >= r.q.d + 1)
         add(
-          g.day > r.q.by ? WORDS.newcomers.shouldHaveBeen(n) : WORDS.newcomers.vetBy(n, S.dayName(r.q.by)),
+          g.day > r.q.by
+            ? WORDS.newcomers.shouldHaveBeen(n)
+            : g.day === r.q.by
+              ? WORDS.newcomers.vetIsToday(n)
+              : WORDS.newcomers.vetBy(n, S.dayName(r.q.by)),
           r.pen,
           g.day > r.q.by ? 2 : g.day === r.q.by ? 1 : 0
         );

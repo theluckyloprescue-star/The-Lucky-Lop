@@ -41,6 +41,7 @@
   feet: 'Feet',
   hats: 'Hats',
   neck: 'Neck',
+  wrist: 'Wrist',
   nothingOn: 'Nothing on here.',
   notYoursYet: 'Not yours yet',
   soFar: (n, of) => `${n} out of ${of} so far.`,
@@ -49,6 +50,7 @@
   fromEventually: day => `From Eventually, ${day}`,
   fromTheFamilies: day => `From fifty families, ${day}`,
   fromSomebody: (n, day) => `From ${n}, ${day}`,
+  dugUp: day => `You dug it up, ${day}`,
   shutTheDoors: 'Shut the doors',
   takeItOff: 'Take it off',
   turnRound: 'Turn round',
@@ -56,6 +58,7 @@
   firstPhotos: 'Get some photos',
   /* something new */
   fromNm: n => `From ${n}`,
+  youDugItUp: "You dug it up, and it's all yours.",
   itCame: many => (many ? 'They came!' : 'It came!'),
   theFamiliesCard:
     "There's a card in with them. Fifty families have signed it, and so have some of the rabbits. One of them's eaten a corner.",

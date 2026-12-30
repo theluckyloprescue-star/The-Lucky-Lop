@@ -18,7 +18,7 @@
   /* what a hat does to the hair under it */
   const UNDER = { quiff: 'short', bun: 'lowbun', afro: 'afrohat' };
 
-  /* o: skin, hair, top, leg (five tones each), style, hat, glasses, beard, apron, logo, sex, wear. dir: 'd'|'u'|'r'. f: 0-3.
+  /* o: skin, hair, top, leg (five tones each), style, hat, glasses, beard, hay, apron, logo, sex, wear. dir: 'd'|'u'|'r'. f: 0-3.
      act: ''|'sit'|'carry'|'tend'|'wave'. say: mouth open
      style: short, crop, quiff, curly, afro, bob, long, pony, bun, plaits or bald */
   LL.walker = (o, dir = 'd', f = 0, act = '', say = 0, blink = 0) => {
@@ -30,6 +30,7 @@
       hat,
       glasses,
       beard,
+      hay,
       apron,
       logo = 0,
       boots = ['#24503a', '#3a7a4b', '#6cb36a'],
@@ -45,14 +46,17 @@
       F = on.feet,
       H = on.head,
       N = on.neck,
+      wrist = on.wrist,
       lid = H ? H.kind : hat,
       style = (wear && lid && lid !== 'scarf' && UNDER[o.style]) || o.style || 'short';
     const sit = act === 'sit',
       w = 34,
       h = sit ? 42 : 56,
       cx = 17,
-      st = [0, 1, 0, -1][f],
-      up = sit ? 0 : f % 2 ? 0 : 1,
+      /* waving's all in the arm. The feet stay where they are */
+      still = act === 'wave',
+      st = still ? 0 : [0, 1, 0, -1][f],
+      up = sit ? 0 : f % 2 && !still ? 0 : 1,
       back = dir === 'u',
       side = dir === 'r',
       /* a man's shoulders are a little wider, and a woman's a little narrower */
@@ -124,8 +128,7 @@
           p.rect(x, y, w1, 4, b[2]);
           p.rect(x, y, w2 - 1, 1, b[3]);
           p.rect(x, y + 4, w1, 1, '#241a1c');
-          if (!back)
-            for (const j of sit ? [1] : [-2, 0, 2]) p.rect(x + (prof ? 4 : 2), y + j, 2, 1, LACE);
+          if (!back) for (const j of sit ? [1] : [-2, 0, 2]) p.rect(x + (prof ? 4 : 2), y + j, 2, 1, LACE);
         } else {
           p.rect(x, y + 1, w1, 4, b[2]);
           p.rect(x, y + 1, w1, 1, b[3]);
@@ -159,7 +162,11 @@
         knee =
           kind === 'shorts'
             ? (s, u, v, i) =>
-                (sit ? (side ? u > 4 : abs(u) > 7.5) : v + ty > (only ? 43 : 39)) ? skin[i] : L.f ? L.f(s, u, v, i) : leg[i]
+                (sit ? (side ? u > 4 : abs(u) > 7.5) : v + ty > (only ? 43 : 39))
+                  ? skin[i]
+                  : L.f
+                    ? L.f(s, u, v, i)
+                    : leg[i]
             : null;
       only1(skirt ? 'you' : 'legs');
       if (sit) {
@@ -247,11 +254,11 @@
         }, 0.3);
       /* the part of a coat that hangs below the waist, and swings a little. It is all one shape with the body */
       const tail =
-        T && T.len
-          ? sit
-            ? [side ? cx - 1 : cx, 34.5, side ? 6.6 : 9.6, 3.6]
-            : [cx + (side ? -st * 0.9 : st * 0.6), 32 + T.len / 2, side ? 5.5 : wide + 0.7, T.len / 2 + 4]
-          : null,
+          T && T.len
+            ? sit
+              ? [side ? cx - 1 : cx, 34.5, side ? 6.6 : 9.6, 3.6]
+              : [cx + (side ? -st * 0.9 : st * 0.6), 32 + T.len / 2, side ? 5.5 : wide + 0.7, T.len / 2 + 4]
+            : null,
         hem = tail ? tail[1] + tail[3] : 0;
 
       /* ---------- hair that hangs behind ---------- */
@@ -319,7 +326,8 @@
           edge = T.trim || a;
         if (side) {
           if (T.on === 'bands') D1(-6, 2, 12, 2, SILVER);
-          if (T.neck === 'zip' || T.neck === 'lapel' || T.neck === 'cardi') D1(4, -6, 1, tail ? hem - ty + 6 : 14, a[0]);
+          if (T.neck === 'zip' || T.neck === 'lapel' || T.neck === 'cardi')
+            D1(4, -6, 1, tail ? hem - ty + 6 : 14, a[0]);
           if (T.neck === 'lapel') D1(1, -7, 3, 3, edge[2]);
           if (T.neck === 'shirt') D1(1, -7, 3, 2, a[4]);
           if (T.on === 'pockets') D1(-2, 4, 4, 1, a[0]);
@@ -391,7 +399,19 @@
             D1(-2, j, 1, 1, '#ffd400');
             D1(2, j, 1, 1, '#ffd400');
           }
-        if (T.on === 'fourth') for (const [x, y] of [[-2, -3], [-2, -2], [-2, -1], [-1, -1], [0, -3], [0, -2], [0, -1], [0, 0], [0, 1]]) D1(x + 1, y, 1, 1, '#fff6df');
+        if (T.on === 'fourth')
+          for (const [x, y] of [
+            [-2, -3],
+            [-2, -2],
+            [-2, -1],
+            [-1, -1],
+            [0, -3],
+            [0, -2],
+            [0, -1],
+            [0, 0],
+            [0, 1]
+          ])
+            D1(x + 1, y, 1, 1, '#fff6df');
         if (T.on === 'pencil') {
           D1(2, 0, 3, 3, a[1]);
           D1(3, -3, 1, 3, '#ffd400');
@@ -467,7 +487,10 @@
         const ear = (x, r) =>
           part(t => {
             t.soft([[x, ty + 0.4, 1.9, 5, r]], T.a, { depth: 2 });
-            t.soft([[x, ty + 0.8, 0.7, 3, r]], ['#c87c84', '#e2a09f', '#e2a09f', '#f0bfb8', '#f0bfb8'], { depth: 2, k: 1 });
+            t.soft([[x, ty + 0.8, 0.7, 3, r]], ['#c87c84', '#e2a09f', '#e2a09f', '#f0bfb8', '#f0bfb8'], {
+              depth: 2,
+              k: 1
+            });
           }, 0.5);
         if (side) {
           part(t => t.soft([[cx - 4.6, ty - 5.6, 3.4, 3]], T.a, { depth: 3 }), 0.4);
@@ -488,34 +511,82 @@
       }
 
       const hand = (x, y) => only || p.oval(x, y, 1.9, 1.9, skin[2]);
+      /* a watch, over the cuff, just above the hand. x, y is the hand, and up is 1 if the arm's in the air */
+      const watch = (x, y, up = 0) => {
+        if (!wrist || only) return;
+        const a = wrist.a,
+          X = round(x) - 2,
+          Y1 = round(y) + (up ? 2 : -4);
+        p.rect(X, Y1 + 1, 5, 2, INK, 0.4);
+        p.rect(X, Y1, 5, 2, a[2]);
+        p.rect(X, Y1, 1, 2, a[1]);
+        p.rect(X + 4, Y1, 1, 2, a[1]);
+        p.rect(X + 1, Y1, 2, 1, a[4]);
+        if (back) return;
+        /* the face of it */
+        p.rect(X + 1, Y1 - 1, 3, 1, a[3]);
+        p.rect(X + 1, Y1, 3, 2, '#fffaf0');
+        p.set(X + 2, Y1 + 1, '#d8c08a');
+        p.set(X + 3, Y1, '#d8c08a');
+        p.rect(X + 1, Y1 + 2, 3, 1, a[2]);
+      };
       if (side) {
         if (act === 'carry' || act === 'tend') {
           sleeve([[cx + 5, ty, 5, 2.3]], 0, x => x > cx + 4.5);
           hand(cx + 10.4, ty + 0.4);
+          if (wrist) {
+            const y = round(ty - 2);
+            p.rect(cx + 7, y, 2, 5, wrist.a[2]);
+            p.rect(cx + 7, y, 2, 1, wrist.a[3]);
+            p.rect(cx + 7, y + 4, 2, 1, wrist.a[1]);
+            p.rect(cx + 6, y + 1, 4, 3, wrist.a[2]);
+            p.rect(cx + 6, y + 1, 1, 3, wrist.a[3]);
+            p.rect(cx + 7, y + 1, 2, 3, '#fffaf0');
+            p.set(cx + 7, y + 2, '#d8c08a');
+            p.set(cx + 8, y + 1, '#d8c08a');
+          }
         } else if (act === 'wave') {
-          sleeve([[cx + 4.4, ty - 6, 2.3, 5.4, 0.5]], 0, high(ty - 7));
-          hand(cx + 7.4, ty - 12);
+          /* out in front and up, well clear of their face */
+          const sw = f % 2 ? 1.5 : 0;
+          sleeve([[cx + 5.8 + sw * 0.4, ty - 4.6, 2.3, 6, 0.86 - sw * 0.08]], 0, high(ty - 7));
+          hand(cx + 10.6 + sw * 0.6, ty - 9.8 + sw * 0.6);
+          watch(cx + 10 + sw * 0.6, ty - 9.8 + sw * 0.6, 1);
         } else {
           const s = sit ? 0.6 : st * 0.5;
           sleeve([[cx + (sit ? 3 : st * 2.8), ty + 0.4, 2.4, 6, -s]], 0, low(ty));
           hand(cx + (sit ? 7 : st * 6), ty + 6.4 - abs(st) * 1.2);
+          watch(cx + (sit ? 6 : st * 5), ty + 6.4 - abs(st) * 1.2);
         }
       } else
         for (const q of [-1, 1]) {
           if (act === 'carry' && !back) {
             sleeve([[cx + q * 6, ty + 1, 2.4, 4.6, q * 0.7]], 0, low(ty + 1));
             hand(cx + q * 3.4, ty + 4.6);
+            if (q > 0) watch(cx + 5, ty + 5.4);
           } else if (act === 'wave' && q > 0) {
             const sw = f % 2 ? 1.6 : 0;
             sleeve([[cx + out + 0.7, ty - 7, 2.3, 5.6, 0.35]], 0, high(ty - 8));
             hand(cx + out + 2.3 + sw, ty - 13.4);
+            if (!back) watch(cx + out + 2 + sw, ty - 13.4, 1);
           } else {
             const k = st * q;
             sleeve([[cx + q * out, ty - k * 0.8, 2.4, 6 - abs(k) * 0.5, -q * 0.16]], 0, low(ty));
             hand(cx + q * (out + 0.8), ty + 6.6 - k * 1.2);
+            /* it's on their left arm, so it swaps sides when they turn round */
+            if (q === (back ? -1 : 1)) watch(cx + q * (out + 0.6), ty + 6.6 - k * 1.2);
           }
         }
 
+      /* a bit of hay, stuck in the corner of a mouth, with the seeds still on the end */
+      const stalk = (x, y, n) => {
+        for (let i = 0; i < n; i++) {
+          const X = round(x + i),
+            Y1 = round(y - i * 0.34);
+          if (i < n - 1) p.set(X, Y1 + 1, INK, 0.5);
+          p.set(X, Y1, i > n - 4 ? '#c98f3a' : '#f3d983');
+          if (i > n - 4) p.set(X, Y1 - 1, '#f8e6a4');
+        }
+      };
       /* ---------- the head ---------- */
       only1('you');
       const HD = side ? [[cx + 0.8, hy, 6.8, 7]] : [[cx, hy, 7.1, 7.1]];
@@ -534,7 +605,10 @@
         if (style === 'crop') S([[cx, hy + 5.4, 4.6, 1.8]], skin, { depth: 2 });
         if (style === 'quiff') part(t => t.soft([[cx + 0.6, hy - 6.6, 6, 3.4]], hair, { depth: 4, fur: 0.8 }), 0.25);
         if (style === 'afro' || style === 'afrohat')
-          S([[cx, hy + (style === 'afro' ? -1.4 : 0.6), 10.8, style === 'afro' ? 9.6 : 7.4]], hair, { fur: 1.5, depth: 6 });
+          S([[cx, hy + (style === 'afro' ? -1.4 : 0.6), 10.8, style === 'afro' ? 9.6 : 7.4]], hair, {
+            fur: 1.5,
+            depth: 6
+          });
         if (style === 'curly')
           S(
             [
@@ -631,6 +705,7 @@
         p.rect(cx + 2, hy + 3.4, 2, 1, '#f0948a', 0.7);
         p.rect(cx + 5, hy + 4.6, say ? 2 : 2, say ? 2 : 1, sex === 'f' ? '#c4505a' : '#a34f4a');
         if (beard) S([[cx + 2.4, hy + 5, 4.4, 2.8]], hair, { fur: 1 });
+        if (hay) stalk(cx + 6, hy + 4.6, 6);
         if (glasses) {
           p.rect(cx + 3, hy - 1, 4, 1, INK);
           p.rect(cx + 3, hy + 3, 4, 1, INK);
@@ -742,6 +817,7 @@
           S([[cx, hy + 6, 5.4, 2.8]], hair, { fur: 1 });
           p.rect(cx - 1, hy + 4.6, 2, 1, '#a34f4a');
         }
+        if (hay) stalk(cx, hy + 4.6, 9);
         if (glasses)
           for (const x of [cx - 5, cx + 1]) {
             p.rect(x, hy - 1, 4, 1, INK);
@@ -770,7 +846,8 @@
           if (back) R1(-4, -5, 3, 8);
           else if (side) R1(-6, -5, 3, 8);
           part(
-            t => cloth(t.soft([[cx + (side ? 0.4 : 0), ty - 6.4, side ? 5.8 : 6.6, 2.4]], a, { depth: 2, bias: 0.1 }), N),
+            t =>
+              cloth(t.soft([[cx + (side ? 0.4 : 0), ty - 6.4, side ? 5.8 : 6.6, 2.4]], a, { depth: 2, bias: 0.1 }), N),
             0.5
           );
           if (!back && !side) R1(2, -5, 3, 8);
@@ -813,6 +890,18 @@
 
       /* ---------- on your head ---------- */
       only1('head');
+      /* a camera flash on a strap */
+      if (o.flash) {
+        p.rect(cx - 7, hy - 5, 14, 2, '#23202e');
+        if (!back) {
+          const x = side ? cx + 5 : cx + 3.4;
+          p.oval(x, hy - 6, 4.4, 4.4, INK);
+          p.oval(x, hy - 6, 3.6, 3.6, '#c3c8d6');
+          p.oval(x - 0.4, hy - 6.4, 2.4, 2.4, '#e6e9f0');
+          p.oval(x, hy - 6, 1.5, 1.6, '#ffe9a0');
+          p.set(round(x - 1), round(hy - 7), '#ffffff');
+        }
+      }
       if (lid) {
         const c = H ? H.a : FELT[hat];
         if (lid === 'scarf') {
@@ -870,17 +959,43 @@
     keep.forEach((y, i) => n.d.set(c.d.subarray(y * row, (y + 1) * row), (c.h - keep.length + i) * row));
     return n;
   };
+  /* everyday things for anybody who only calls in. Worked out from what they look like, so they always turn up in the same ones */
+  const LEGS = ['jeans:denim', 'cords:brown', 'work:grey', 'jeans:black', 'cords:olive', 'work:navy', 'jeans:grey'],
+    FEET = [
+      'boots:brown',
+      'trainers:white',
+      'wellies:navy',
+      'boots:black',
+      'trainers:red',
+      'wellies:green',
+      'trainers:blue',
+      'boots:tan'
+    ],
+    dressed = x => {
+      const wear = {};
+      let n = 7;
+      for (const c of [x.n, x.skin, x.hair, x.top, x.style].join()) n = (n * 31 + c.charCodeAt(0)) % 9973;
+      const on = {
+        legs: x.top === 'suit' ? 'work:black' : LEGS[n % LEGS.length],
+        feet: x.top === 'suit' ? 'boots:black' : FEET[(n >> 3) % FEET.length],
+        ...x.on
+      };
+      for (const k in on) wear[k] = LL.cut(on[k]);
+      return wear;
+    };
   /* a person made from the lists in data.js. Somebody with clothes of their own is already made */
   LL.who = (k, look) => {
     const D = globalThis.LD,
       x = typeof k === 'string' ? D.PEOPLE[k] : k;
     if (x.wear) return x;
     if (x.me) return { ...x, ...LL.me(x.me) };
+    const wear = x.leg ? null : dressed(x);
     return {
       ...x,
+      ...(wear && { wear, leg: wear.legs.a }),
       skin: D.SKIN[x.skin || 'a'],
       hair: D.HAIR[x.hair || 'brown'],
-      top: D.TOP[x.top || 'navy'],
+      top: wear && wear.top ? wear.top.a : D.TOP[x.top || 'navy'],
       style: x.style || (x.long ? 'long' : 'short')
     };
   };

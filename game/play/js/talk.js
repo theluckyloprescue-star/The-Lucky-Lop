@@ -10,7 +10,7 @@
      An answer is either a short list, [what you say, small print, what it does, how it ends], or it has names:
        you    what you say
        tone   kind, funny, blunt, nosy or no. It is shown under the answer unless there is small print
-       small  small print, when something needs saying first, such as how long it takes
+       small  small print, when something needs saying first, such as how long it takes. It can be a function as well
        them   what they say back. [0, '...'] is the storyteller. It can be a function, when it depends on something
        fx     what it does
        ask    1 for a question. They answer it, and you still have to choose
@@ -31,6 +31,9 @@
   const some = (l, g, r) => (typeof l === 'function' ? l(g, S, r) : l) || null;
   S.them = (g, o, r) => some(o.them, g, r);
   S.opens = (g, b, r) => some(b.say, g, r) || [];
+  /* what they go on to say, whatever you said, and then one last line from the storyteller */
+  S.lastWords = (g, b, r) => some(b.last, g, r) || [];
+  S.ending = (g, b, i) => (Array.isArray(b.end) ? b.end[i] : typeof b.end === 'function' ? b.end(g, S) : b.end) || '';
   S.whom = g => (g.twr ? S.anybody(g, g.twr) : null);
   const optNo = S.optNo;
   S.optNo = (g, b, i, deep) => {
@@ -140,7 +143,8 @@
     morning: g => g.min < 720,
     dusk: g => g.min >= 1080,
     sunday: g => S.wd(g.day) === 0,
-    tired: g => g.you < 45,
+    /* the other two, calm and frazzled, are in mug.js */
+    tired: g => S.how(g) < S.MUG.fine,
     /* somebody new in the last two days, somebody poorly, somebody who has just gone home */
     fresh: g => g.rab.some(r => !S.away(r) && !r.star && g.day - r.in < 3),
     ill: g => g.rab.some(r => !S.away(r) && r.ill && r.ill.vet),

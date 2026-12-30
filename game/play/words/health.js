@@ -215,6 +215,59 @@
         damp: "It's been wet out, and the damp got in. The roof could do with some insulation."
       },
       now: 1
+    },
+    eye: {
+      see: '{n} keeps one eye half shut.',
+      row: 'Eyes and nose',
+      find: 'one eye wet and sore',
+      a: [
+        ['Wipe it with cold tea', 0],
+        ['Book the vet', 1, 55],
+        ['Give it a few days', 0]
+      ],
+      ok: 'Drops, morning and evening.',
+      bad: 'It could be hay dust, a scratch or a bad tooth. Only a vet can tell which.',
+      why: 'Hay dust gets everywhere.'
+    },
+    bite: {
+      see: '{n} has a wet patch on {p} back.',
+      row: 'Coat',
+      find: 'two small holes, under the fur',
+      a: [
+        ['Wash it and leave it', 0],
+        ['Put a plaster on it', 0],
+        ['Book the vet', 1, 60]
+      ],
+      ok: 'Cleaned and stitched.',
+      bad: "Bites go bad under the fur, where you can't see it happening. A vet needs to look.",
+      why: 'Even best friends fall out, now and then.'
+    },
+    teeth: {
+      see: '{n} keeps dropping {p} hay.',
+      row: 'Eating',
+      find: 'only chewing on one side',
+      a: [
+        ['Book the vet', 1, 140],
+        ['Only give {h} soft things', 0],
+        ['Give {h} something harder', 0]
+      ],
+      ok: 'Smoothed off, and on soft food for a week.',
+      bad: "It hurts to chew. Whatever {s} eats, {p} teeth still need the vet.",
+      why: "Rabbits' teeth never stop growing."
+    },
+    tilt: {
+      see: '{n} is a bit wobbly on {p} back legs.',
+      row: 'Behaviour',
+      find: "wobbly, and missed an easy hop",
+      a: [
+        ['See how {s} is tomorrow', 0],
+        ['Put {h} back to bed', 0],
+        ['Go to the vet now', 1, 130]
+      ],
+      ok: 'Medicine every day, and something soft on the floor.',
+      bad: 'Wobbly today can be a head tilt by the morning. Go now.',
+      why: "It's nothing you did. A lot of rabbits carry something for years, and it never shows.",
+      now: 1
     }
   };
 
@@ -282,7 +335,7 @@
       seen: 'holds {p} head on one side',
       job: 'Medicine for',
       days: 9,
-      vet: 95,
+      vet: 130,
       twice: 1,
       ever: 1,
       d: 'Medicine, a soft floor and a lot of patience.',
@@ -306,7 +359,7 @@
   D.VETLV = [
     "You've only just met.",
     'She knows your name.',
-    'You can pay later, up to £250.',
+    '5% off everything.',
     '10% off everything.',
     'A nurse checks everybody on Mondays.',
     "20% off. She's got your number, and answers it."

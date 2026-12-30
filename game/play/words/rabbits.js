@@ -418,19 +418,9 @@
   /* things you find out by sitting with them properly */
   D.LOVES = ['parsley', 'basil', 'mint', 'dill', 'coriander', 'carrot tops', 'watercress', 'rocket'];
   D.FEARS = ['umbrellas', 'the broom', 'hats', 'sneezing', 'the wheelbarrow', 'whistling', 'big coats', 'carrier bags'];
-  D.MATE = {
-    calm: 'Would like a calm friend',
-    lively: 'Would like a lively friend',
-    any: 'Gets on with nearly everybody'
-  };
   D.LEARN = {
     love: '{n} loves {x}. {S} can hear you pick it.',
-    fear: "{n} doesn't like {x}. You'll leave it outside.",
-    mate: {
-      calm: '{n} likes it calm. A quiet friend would suit {h}.',
-      lively: '{n} gets bored alone. A lively friend would suit {h}.',
-      any: '{n} is easy company. Nearly anybody would do.'
-    }
+    fear: "{n} doesn't like {x}. You'll leave it outside."
   };
 
   /* where they came from: [from, how they arrive, three things you notice as they come to trust you] */
@@ -570,86 +560,6 @@
       'Biscuit tried the wheelbarrow again. It was full of rain.',
       "Biscuit sleeps in your hood now. He doesn't really fit."
     ]
-  };
-
-  /* ---------- making friends. Two rabbits, neutral ground, and you with a cup of tea going cold ---------- */
-  D.BOND = [
-    {
-      d: 'They both look at the wall. Not at each other.',
-      a: [['Leave them to it', 1], ['Push them together'], ['Give up']],
-      w: 'Ignoring each other is a very good start.'
-    },
-    {
-      d: '{a} chases {b}, once round.',
-      a: [['Watch closely', 1], ['Grab {a}'], ['Clap']],
-      w: 'A little chasing is how they sort things out.'
-    },
-    {
-      d: 'Both go stiff. Ears flat back.',
-      a: [['Separate them now', 1], ['Wait and see'], ['Take a photo']],
-      w: 'Stiff, with flat ears, means a fight is coming.',
-      bad: 1
-    },
-    {
-      d: '{a} puts {pa} head down in front of {b}.',
-      a: [['Turn {a} round'], ['Leave them to it', 1], ['Lift {b} up']],
-      w: 'Head down means "please wash my ears".'
-    },
-    {
-      d: '{b} washes {a}, once, very quickly.',
-      ph: 'groom',
-      know: "That's grooming. It's how friends say so.",
-      a: [['Say nothing', 1], ['Cheer'], ['Swap them round']],
-      w: 'Washing each other is as good as it gets.'
-    },
-    {
-      d: 'A small tuft of fur floats past.',
-      a: [['Panic'], ['Check them both, then watch', 1], ['Leave the room']],
-      w: "A little fur is normal. A bite isn't. So you look."
-    },
-    {
-      d: 'They circle each other, faster and faster.',
-      ph: 'circle',
-      know: "That's circling, but it's too fast to be friendly.",
-      other: 1,
-      a: [['Slide a board between them', 1], ['Put your hand in'], ['Wait and see']],
-      w: 'Fast circles can turn into a fight. Never use your hand.',
-      bad: 1
-    },
-    {
-      d: '{a} is eating. {b} starts eating too.',
-      a: [['Give them more hay', 1], ['Take the hay away'], ['Start again']],
-      w: 'Eating side by side means they both feel safe.'
-    },
-    {
-      d: '{a} climbs on {b}. {b} looks at you.',
-      a: [['Shout'], ['Give them a moment, and watch', 1], ['Take {b} home']],
-      w: "It's about who's in charge. It usually settles."
-    },
-    {
-      d: '{b} is stuck in a box with one way out.',
-      a: [['Swap it for one with two', 1], ['Shut the box'], ['Let {a} in as well']],
-      w: 'Every hide needs two ways out, so nobody gets trapped.'
-    },
-    {
-      d: "They've been calm for ten minutes.",
-      a: [["Stop while it's going well", 1], ['Carry on until dark'], ['Leave them alone all night']],
-      w: 'End on a good note. Same again tomorrow.'
-    },
-    {
-      d: '{a} flops down next to {b}.',
-      ph: 'flop',
-      know: "That's a flop. Nobody does that next to somebody they're scared of.",
-      a: [["Don't move at all", 1], ['Join in'], ['Take {a} away']],
-      w: "Flat out, beside a stranger. That's trust."
-    }
-  ];
-  D.BONDSAY = {
-    start: "They haven't been introduced.",
-    cold: "They've agreed to ignore each other.",
-    warm: 'They sit at the same end now.',
-    near: 'They share a pile of hay.',
-    done: 'They sleep in a heap.'
   };
 
   /* ---------- the first time you meet something. Shown once, short, with the handbook page it belongs to ---------- */

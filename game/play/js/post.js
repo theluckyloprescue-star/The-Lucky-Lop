@@ -115,12 +115,18 @@
   };
 
   /* ---------- what he brings ---------- */
-  const right = (g, x) => !x.pal || Object.keys(g.pals || {}).length > 0;
+  const right = (g, x) => (!x.pal || Object.keys(g.pals || {}).length > 0) && !x.half;
   const pack = g => {
     const m = S.mail(g),
       l = [];
     if (due(g)) l.push('home');
     if (g.me && parcels(g).some(his)) l.push('wear');
+    /* Kay writes once, about a week after Keith's heard all about it */
+    const h = g.half;
+    if (h && h.fin && !h.marg && g.day - h.fin > 5 && l.length < 2) {
+      h.marg = 1;
+      l.push(D.POST.findIndex(x => x.half));
+    }
     const add = n => {
       const p = D.POST.map((x, i) => i).filter(i => right(g, D.POST[i]) && !m.seen.includes(i) && !l.includes(i));
       if (!p.length) return;

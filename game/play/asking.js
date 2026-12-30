@@ -308,14 +308,16 @@
   const post = (who, t, end = '', cls = '') =>
     `<div class="card line2 ${cls}">${who}<span class="grow">${t}</span>${end}</div>`;
   let fresh = 0;
-  /* the page: [what's on it, what the buttons do]. again: show it once more */
-  P.askPage = again => {
+  /* the page: [what's on it, what the buttons do]. again: show it once more. other(app): over to something else on the computer */
+  P.askPage = (again, other) => {
     const now = fresh;
     fresh = 0;
     const g = G(),
       s = g.sale,
       x = S.thing(g),
       no = S.canAskFor(g),
+      /* what's already on the shelf, waiting to go up */
+      got = g.bun.shelf[0],
       T = P.tp,
       /* your post, with whoever's answered underneath */
       mine = (l, end = '') =>
@@ -342,13 +344,11 @@
         M.save();
         again();
       },
-      sellit() {
-        P.sellAt(again);
-      }
+      sellit: () => other('bun')
     };
     if (!s)
       return [
-        `<div class="card tp"><div class="hd">${T.av('page')}<div class="grow"><b>${WORDS.thump.theLuckyLop}</b><small>${WORDS.thump.newPost}</small></div></div><p class="tx">${WORDS.asking.hasAnybodyGot}</p><div class="row end">${no ? `<span class="soft-t">${no}.</span>` : btn('askfor', WORDS.asking.putItUp)}</div></div><p class="soft-t">${WORDS.asking.peopleHaveSheds}</p>`,
+        `${got ? post(pic('sell_' + D.SELL[got.i].k, 1.4), WORDS.asking.youHave(D.SELL[got.i].n, S.nm(D.SELL[got.i].who)), btn('sellit', WORDS.bunbay.bunBay, '', 'soft')) : ''}<div class="card tp"><div class="hd">${T.av('page')}<div class="grow"><b>${WORDS.thump.theLuckyLop}</b><small>${WORDS.thump.newPost}</small></div></div><p class="tx">${WORDS.asking.hasAnybodyGot}</p><div class="row end">${no ? `<span class="soft-t">${no}.</span>` : btn('askfor', WORDS.asking.putItUp)}</div></div><p class="soft-t">${WORDS.asking.peopleHaveSheds}</p>`,
         on
       ];
     if (s.st === 'asked')
@@ -368,53 +368,17 @@
     const day = s.day === g.day ? WORDS.asking.thisAfternoon : WORDS.asking.tomorrow,
       who = S.giver(g);
     return [
-      s.st === 'got'
-        ? post(
-            pic('sell_' + x.k, 1.4),
-            WORDS.asking.youHave(x.n, who),
-            btn('sellit', WORDS.asking.choosePrice, '20 min', S.canSell(g) ? 'soft' : '')
-          )
-        : mine(
-            [
-              T.say(x.who, x.say),
-              T.say('page', WORDS.asking.yesPlease),
-              T.say(x.who, D.GIVERS[x.who][s.day > g.day ? 'tomorrow' : 'today'])
-            ],
-            `<p class="end">${pic('gate')} ${s.st === 'here' ? WORDS.asking.isAtTheGateWith(who, x.n) + '.' : WORDS.asking.isBringing(who, x.n, s.day === g.day && s.at < 720 ? WORDS.asking.today : day)}</p>`
-          ),
+      mine(
+        [
+          T.say(x.who, x.say),
+          T.say('page', WORDS.asking.yesPlease),
+          T.say(x.who, D.GIVERS[x.who][s.day > g.day ? 'tomorrow' : 'today'])
+        ],
+        `<p class="end">${pic('gate')} ${s.st === 'here' ? WORDS.asking.isAtTheGateWith(who, x.n) + '.' : WORDS.asking.isBringing(who, x.n, s.day === g.day && s.at < 720 ? WORDS.asking.today : day)}</p>`
+      ),
       on
     ];
   };
-  /* one line about it, for the Fundraising page */
-  P.askLine = () => {
-    const g = G(),
-      s = g.sale,
-      x = S.thing(g),
-      no = S.canAskFor(g);
-    if (!x)
-      return post(
-        pic('appThump', 0.8),
-        `<b>${WORDS.asking.thingsToSell}</b>${no && !s ? ` <span class="soft-t">${no}.</span>` : ''}`,
-        no && !s ? '' : btn('askthump', s ? WORDS.asking.pickOne.split(',')[0] : WORDS.asking.askOnThump)
-      );
-    if (s.st === 'got')
-      return post(
-        pic('sell_' + x.k),
-        WORDS.asking.youHave(x.n, S.giver(g)) + (S.canSell(g) ? ` <span class="soft-t">${S.canSell(g)}.</span>` : ''),
-        S.canSell(g) ? '' : btn('sell', WORDS.asking.sellIt, '20 min')
-      );
-    return post(
-      pic('sell_' + x.k),
-      s.st === 'here'
-        ? WORDS.asking.isAtTheGateWith(S.giver(g), x.n) + '.'
-        : WORDS.asking.isBringing(
-            S.giver(g),
-            x.n,
-            s.day > g.day ? WORDS.asking.tomorrow : s.at < 720 ? WORDS.asking.today : WORDS.asking.thisAfternoon
-          )
-    );
-  };
-
   /* ---------- at the gate ---------- */
   const talk = async () => {
     const g = G(),
@@ -434,7 +398,8 @@
     if (M.g !== g) return;
     M.off('giver');
     M.save();
-    P.sellAt();
+    /* the first one, somebody walks you through. After that it's on the shelf until you want it */
+    if (!g.bun.n && !g.bun.l.length) P.computer('bun');
   };
   M.giver = now => {
     const g = G(),
@@ -456,26 +421,10 @@
     });
     n.carry = W.spr('sell:' + x.k, art(x.k));
   };
-  /* they couldn't wait, so it's by the gate, and somebody's brought it in */
-  M.giverGone = () => {
-    const g = G(),
-      x = S.thing(g);
+  /* they couldn't wait, so it's by the gate, and somebody's brought it in. i: which thing it was */
+  M.giverGone = i => {
+    const x = D.SELL[i];
     M.off('giver');
-    if (x) UI.toast(WORDS.asking.leftByTheGate(S.giver(g), x.n) + '.', { pic: 'sell_' + x.k });
-  };
-
-  /* ---------- choosing a price for it ---------- */
-  P.sellAt = back => {
-    const g = G(),
-      no = S.canSell(g);
-    if (no) {
-      if (g.sale && g.sale.st === 'got') UI.toast(no + '.', { now: 1 });
-      return;
-    }
-    const h = UI.open({ title: WORDS.asking.thingsToSell, help: 'selling', icon: 'coin', w: 42, on: {} });
-    P.sell(h, () => {
-      h.close();
-      back && back();
-    });
+    if (x) UI.toast(WORDS.asking.leftByTheGate(S.nm(x.who), x.n) + '.', { pic: 'sell_' + x.k });
   };
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

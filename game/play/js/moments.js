@@ -238,8 +238,7 @@
       say: WORDS.moments.nAndMHave,
       do0: (g, r, e) => {
         const o = S.rabbit(g, e.id2);
-        r.know.mate = 1;
-        if (o) o.know.mate = 1;
+        for (const x of [r, o]) if (x) S.likeAll(x);
       }
     },
     snap: {
@@ -322,7 +321,8 @@
       rest: 99,
       w: 2,
       stay: 1,
-      if: g => se(g) === 1 && S.sd(g.day) > 4,
+      /* not if you've planted some yourself */
+      if: g => se(g) === 1 && S.sd(g.day) > 4 && !(g.half && g.half.sow),
       say: [WORDS.moments.aSunflowerHasCome, WORDS.moments.theSunflowerIsTaller]
     },
     bees: {

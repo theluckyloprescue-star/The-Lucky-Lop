@@ -74,7 +74,7 @@
     const w = S.word(g, k, 1),
       why = D.PASS[k].why,
       bye = S.bye(g, k),
-      v = await UI.talk(k, w.a ? w.t : [...w.t, bye], w.a ? w.a.map(a => [a[1], D.TONE[a[0]]]) : null, { why });
+      v = await LL.Panels.company(k, w.a ? w.t : [...w.t, bye], w.a ? w.a.map(a => [a[1], D.TONE[a[0]]]) : null, { why });
     if (w.a) await UI.talk(k, v >= 0 ? [].concat(S.answer(g, k, w, v), bye) : bye, null, { why });
     n.say = 0;
     /* that's the chat they came for */

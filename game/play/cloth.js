@@ -105,7 +105,8 @@
      legs     kind: long, shorts, skirt or dungs
      feet     kind: wellies, trainers, boots or slips
      head     kind: flat, woolly, sun, scarf or bucket
-     neck     kind: scarf, bow, tie or hankie */
+     neck     kind: scarf, bow, tie or hankie
+     wrist    kind: watch */
   const CUT = (LL.CUT = {
     jumper: { neck: 'round' },
     rescue: { neck: 'round', on: 'logo' },
@@ -144,7 +145,8 @@
     scarf: { kind: 'scarf', pat: 'band', b: 'cream' },
     bowtie: { kind: 'bow' },
     tie: { kind: 'tie' },
-    hankie: { kind: 'hankie', pat: 'dots' }
+    hankie: { kind: 'hankie', pat: 'dots' },
+    watch: { kind: 'watch' }
   });
   /* two colours that would clash with themselves */
   const OTHER = { stripe: { cream: 'navy', white: 'navy' }, loud: { blue: 'orange', teal: 'pink' }, scarf: { cream: 'red', white: 'red' } };
@@ -174,6 +176,7 @@
       sex: l.sex,
       glasses: l.glasses,
       beard: l.beard,
+      hay: l.hay,
       freckles: l.freckles,
       top: wear.top.a,
       leg: wear.legs ? wear.legs.a : undefined,
@@ -633,6 +636,34 @@
         }
         for (let y = 23; y < 27; y++) row(p, a, y, y - 21, 32 - y);
         for (let y = 6; y < 27; y++) for (let x = 1; x < 11; x++) if (p.on(x, y) && (x + y) % 7 < 2) p.set(x, y, a[4]);
+      }),
+    /* laid out flat: the strap, the case, and hands that stopped a long time ago */
+    watch: c =>
+      piece(19, 36, p => {
+        const a = c.a;
+        /* links, and the middle ones are a step out from the rest */
+        for (let y = 1; y < 35; y++) {
+          if (y > 10 && y < 25) continue;
+          const o = y < 4 || y > 31 ? 1 : 0;
+          for (let x = 5 + o; x < 14 - o; x++) {
+            const mid = x > 6 && x < 12;
+            p.set(x, y, a[(y + (mid ? 2 : 0)) % 4 === 0 ? (mid ? 1 : 0) : mid ? (x === 7 ? 4 : x < 10 ? 3 : 2) : x < 7 ? 3 : 1]);
+          }
+        }
+        p.rect(16, 16, 2, 4, a[3]);
+        p.rect(16, 19, 2, 1, a[1]);
+        p.oval(9.5, 18, 8, 8.4, a[1]);
+        p.oval(9.2, 17.6, 7.5, 7.9, a[2]);
+        p.oval(8.8, 17.1, 6.8, 7.2, a[3]);
+        p.oval(9.5, 18, 6.1, 6.5, a[1]);
+        p.oval(9.5, 18, 5.4, 5.8, '#ecdcb8');
+        p.oval(9.2, 17.6, 4.9, 5.3, '#fffaf0');
+        for (const [x, y] of [[9, 13], [13, 18], [9, 22], [5, 18]]) p.set(x, y, a[1]);
+        /* ten to three */
+        for (const [x, y] of [[9, 18], [10, 18], [11, 18], [12, 17], [8, 17], [7, 17], [6, 16], [5, 15]]) p.set(x, y, INK);
+        for (const [x, y] of [[9, 19], [9, 20]]) p.set(x, y, '#d9402e');
+        for (const [x, y] of [[3, 14], [4, 13], [5, 12], [3, 15]]) p.set(x, y, a[4]);
+        p.set(4, 14, '#ffffff');
       }),
     /* hung up by the middle, the way you'd leave one on a hook */
     hankie: c =>

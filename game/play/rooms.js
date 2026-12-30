@@ -32,6 +32,7 @@
       .join(
         ''
       )}</div><div class="c-bl">${v.stuck ? '' : (v.paint ? C.btn('paint', WORDS.rooms.newColour, 'soft') : '') + C.btn('out', v.out || WORDS.rooms.goOutside, 'soft')}</div>`;
+  let at = '';
   const room = (v, o) => {
     const ui = () => page(v),
       show = (say, d) => {
@@ -40,6 +41,7 @@
         if (C.on === me) C.ui(ui());
       },
       me = {
+        id: 'room_' + at,
         inside: 1,
         weather: S.weather(G()).k,
         ui,
@@ -845,6 +847,7 @@
     light(p, w / 2, 60, 210, 150, '#ffd98a', 0.035, 10);
     return p;
   };
+  P.h.barnIn = barnIn;
   const barn = () => {
     const g = G(),
       seen = new Set(),
@@ -1340,6 +1343,7 @@
     const g = G();
     g.been = g.been || {};
     g.been[k] = g.day;
+    at = k;
     if (ROOMS[k]) return ROOMS[k]();
     if (k === 'band') return M.band(1);
     return P.ivy({ place: k });

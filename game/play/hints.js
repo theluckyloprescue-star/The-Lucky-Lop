@@ -61,8 +61,7 @@
       k: 'sip',
       box: 'cup',
       t: () => WORDS.hints.theMugIsLow,
-      when: g => g.you < 42 && g.min < 1140,
-      done: () => P.act === 'sit',
+      when: g => S.how(g) < S.MUG.fine && g.min < 1140,
       at: () => '.you'
     },
     {
@@ -143,6 +142,17 @@
     place();
     LL.Audio.play('hint');
     if (UI.heard) UI.heard('', h.t());
+  };
+  /* somebody in the yard says something you can overhear. It's the same bubble, and it isn't a reminder, so it doesn't use the day's one up */
+  H.say = (t, at, done) => {
+    if (H.on) return 0;
+    shown = 4;
+    H.on = { at, done };
+    el = document.getElementById('hint');
+    el.innerHTML = `<p>${t}</p><i></i>`;
+    el.className = 'on';
+    place();
+    return 1;
   };
   H.hide = () => {
     if (!H.on) return;

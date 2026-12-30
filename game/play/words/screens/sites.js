@@ -2,8 +2,6 @@
    Change anything between the quote marks. Leave the ${...} parts: the game puts a name or a number there */
 (globalThis.WORDS = globalThis.WORDS || {}).sites = {
   youHaveItNeeds: (cash, ceil) => `You have ${cash}. It needs ${ceil} more.`,
-  lessThanADay: 'less than a day',
-  thatLeavesOfHay: (left, b) => `That leaves ${left}: ${b} of hay and bills.`,
   somethingSpecialCouldGo: 'Something special could go here',
   notYet: 'Not yet',
   stopSaving: 'Stop saving',

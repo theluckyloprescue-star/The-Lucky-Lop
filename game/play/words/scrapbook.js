@@ -17,6 +17,7 @@
       land: 58,
       proj: 52,
       beat: 50,
+      half: 61,
       ch: 48,
       in: 46,
       first: 45,
@@ -195,6 +196,17 @@
       gary: ['Gary', "A year old, and his ears still haven't come in. We had to tell him."],
       coin: ['78p and a button', "She didn't want to have a rabbit. She wanted to pay for one."]
     },
+    /* the half map: the two halves together, what was under the last stone, and where the sign and the seeds went */
+    half: {
+      map: [
+        'Both halves of it',
+        "It was under the old shed floor. Keith had the other half, and he'd been using it as a bookmark."
+      ],
+      cash: ['The last stone', "£100 in a tea tin, and Willie's got half of it. He counted it twice."],
+      watch: ['The last stone', "A gold watch in a tea tin. Willie's not in this one. He wouldn't come out."],
+      sign: ['Beware of the rabbit', 'It was in with the treasure. Keith held it straight.'],
+      sun: ['The seeds from the tin', "They were older than most of Keith's tools, and they still came up."]
+    },
     sat: {
       boot: [
         '{m} in the tin, and only one argument.',
@@ -254,7 +266,8 @@
       rainy: 'A thousand pounds, put by.',
       quiet5: 'Five quiet days. They did everybody good.',
       photo: 'Twelve photos, and only three of them are of a thumb.',
-      phone: "It didn't ring."
+      phone: "It didn't ring.",
+      rude: "It's still ten to three. It's always ten to three."
     },
     foster: [['A spare room', "{who} can have somebody to stay. That's one more pen, with carpet."]],
     card: ['A letter about {n}', 'How {n} is getting on', '{n}, in the post'],
@@ -351,7 +364,6 @@
       cottage: 'A quiet first night for anybody new. Lights out by eight.',
       glass: "Warm, bright, and full of parsley. It won't stay full.",
       tea: 'Four tables, and Brenda in charge of all of them.',
-      clock: 'Somebody small comes out on the hour, and everybody stops to look.',
       band: 'Under the apple trees, with lights. The band asked if they could live there.',
       winter: 'Palm trees, with snow on the outside of the glass.',
       farm: "It'd been dark up there for years. There's a light on now."

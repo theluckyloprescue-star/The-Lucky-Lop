@@ -86,7 +86,11 @@
     fans: 0
   });
   S.nm = k => D.PEOPLE[k].n.replace(/,.*/, '');
-  S.away = r => !!r.pen && r.pen[0] === 'F';
+  S.foster = r => !!r.pen && r.pen[0] === 'F';
+  /* not in the yard: with a foster home, staying at the surgery, or at Lorna's */
+  S.staying = r => r.pen === 'V' || r.pen === 'L';
+  S.away = r => S.foster(r) || S.staying(r);
+  const { hash } = S;
   const both = (g, r) => [r, S.partner(g, r)].filter(Boolean),
     cap = t => t[0].toUpperCase() + t.slice(1);
   S.cap = cap;
@@ -159,25 +163,23 @@
   };
 
   /* ---------- getting to know somebody ---------- */
-  const FACT = ['love', 'fear', 'mate'];
+  const FACT = ['love', 'fear', 'mate'],
+    /* each time you learn something about them, you learn what they're like with others as well: see S.like in js/bond.js */
+    WITH = { love: 'bold', fear: 'share', mate: 'live' };
   S.knows = r => FACT.reduce((n, k) => n + (r.know && r.know[k] ? 1 : 0), 0);
   S.fact = (r, k) =>
     k === 'love' ? 'Loves ' + D.LOVES[r.love] : k === 'fear' ? 'Dreads ' + D.FEARS[r.fear] : D.MATE[r.mate];
   S.learn = (g, r) => {
-    const k = FACT.find(k => !r.know[k] && (k !== 'mate' || !r.pair));
+    const k = FACT.find(k => !r.know[k] && (k !== 'mate' || !r.pair)),
+      w = WITH[k];
     if (!k) return null;
-    r.know[k] = 1;
+    r.know[k] = r.know[w] = 1;
     S.count(g, 'learned');
     return {
       k,
       id: r.id,
-      t: S.say(
-        (k === 'mate' ? D.LEARN.mate[r.mate] : D.LEARN[k]).replace(
-          '{x}',
-          k === 'love' ? D.LOVES[r.love] : D.FEARS[r.fear]
-        ),
-        r
-      )
+      t: k === 'mate' ? '' : S.say(D.LEARN[k].replace('{x}', k === 'love' ? D.LOVES[r.love] : D.FEARS[r.fear]), r),
+      w: S.say(D.LIKE[w][S.like(r)[w]][1], r)
     };
   };
   /* the story of where they were before, a line at a time as they come to trust you */
@@ -236,24 +238,24 @@
     well(r, 3);
     if (r.ill.left > 0.01) return;
     const k = r.ill.k,
-      I = D.ILL[k];
+      I = D.ILL[k],
+      /* about half of them keep a bit of a tilt. The others get over it altogether */
+      ever = I.ever && (k !== 'tilt' || hash(g.seed, r.day, 77) < 0.55);
     r.ill = null;
-    if (I.ever) r.ever = k;
+    if (ever) r.ever = k;
     r.well = Math.max(r.well, 66);
     r.posted = g.day;
     S.count(g, 'healed');
     trust(g, 0.07, r.name + WORDS.life.isBetter);
     g.today.heal = 1;
     g.S += 1;
-    out(g, 'healed', { id: r.id, k, t: S.say(I.ok, r), ever: I.ever });
+    out(g, 'healed', { id: r.id, k, t: S.say(I.ok, r), ever });
   };
   S.illNight = (g, p, m) => {
     for (const r of S.inPen(g, p))
       if (r.ill) {
-        if (!r.ill.vet) {
-          well(r, -6);
-          if (g.day - r.ill.day >= 2) trust(g, -0.1, r.name + WORDS.life.isStillWaitingFor);
-        } else if (m.includes('care') || m.includes('care2')) {
+        if (!r.ill.vet) well(r, -6);
+        else if (m.includes('care') || m.includes('care2')) {
           r.ill.left += 0.5;
           well(r, -5);
           r.ill.miss = g.day;
@@ -279,9 +281,9 @@
     (g.vet.at === 'town' ? 1.1 : 1) *
     Math.pow(0.9, perk(g, 'vet')) *
     S.way(g).vet *
-    (S.vetLv(g) >= 5 ? 0.8 : S.vetLv(g) >= 3 ? 0.9 : 1);
+    (S.vetLv(g) >= 5 ? 0.8 : S.vetLv(g) >= 3 ? 0.9 : S.vetLv(g) >= 2 ? 0.95 : 1);
   S.vetTime = (g, r) => {
-    if (r && S.away(r)) return 15;
+    if (r && S.foster(r)) return 15;
     const h = S.on(g, 'drive');
     return h
       ? D.DUTY.drive.lv[S.helpLv(h)]
@@ -290,15 +292,16 @@
   const JABS = (S.JABS = 70),
     NEUT = (S.NEUT = 118);
   /* what a new rabbit costs at the vet, before anything's wrong with them. LOOK is Rebecca's first look, in newcomers.js */
-  S.vetNew = g => Math.round((S.LOOK + JABS + NEUT) * S.vetMul(g));
+  S.vetNew = g => Math.round((S.GLANCE + JABS + NEUT) * S.vetMul(g));
   /* one trip, one job: either treat what is wrong, or do the jabs and neutering. Partners always go together.
      Somebody who's only just come has a first look instead, in newcomers.js */
   S.vetJob = (g, r) => {
     const l = both(g, r),
       sick = l.filter(x => x.ill && !x.ill.vet),
       m = S.vetMul(g);
+    /* what's wrong with them, and what it comes to, is in js/poorly.js */
     return sick.length
-      ? { ill: sick, c: Math.round(sick.reduce((n, x) => n + D.ILL[x.ill.k].vet, 0) * m) }
+      ? { ill: sick, c: S.things(g, r).reduce((n, x) => n + x.c, 0) }
       : {
           ill: null,
           first: g.beats.vet1 ? 0 : 1,
@@ -308,74 +311,49 @@
         };
   };
   S.vetCost = (g, r) => S.vetJob(g, r).c;
-  S.vetCan = (g, r, later) => {
+  S.vetCan = (g, r) => {
     const J = S.vetJob(g, r),
       l = both(g, r);
     return r.kits
       ? WORDS.life.notWhileTheBabies
-      : l.some(x => x.sign && x.sign.seen)
+      : !J.ill && l.some(x => x.sign && x.sign.seen)
         ? WORDS.life.treatTheProblemFirst
         : !J.ill && l.some(x => x.ill)
           ? WORDS.life.onceTheyAreBetter
-          : g.min > 870
+          : !J.ill && g.min > 870
             ? WORDS.life.before1430Only
-            : later
-              ? S.vetLv(g) < 2
-                ? WORDS.life.sheDoesNotKnow
-                : g.vet.tab + J.c > 250
-                  ? WORDS.life.youAlreadyOweHer
-                  : ''
-              : g.cash - J.c < 0
-                ? WORDS.life.notEnoughMoneyYet
-                : '';
+            : g.cash - J.c < 0
+              ? WORDS.life.notEnoughMoneyYet
+              : '';
   };
-  S.vetGo = (g, id, later) => {
+  /* it's always paid for on the day, and in full. Nobody's been able to owe her since 0.21.0 */
+  S.vetGo = (g, id) => {
     const r = S.rabbit(g, id),
       J = S.vetJob(g, r),
       l = both(g, r),
       c = J.c,
       t = S.vetTime(g, r);
-    if (later) {
-      g.vet.tab += c;
-      g.vet.by = g.vet.by || g.day + 10;
-    } else S.pay(g, J.ill ? WORDS.life.vetTreatment : WORDS.life.jabsAndNeutering, -c);
-    S.vetXp(g, J.ill ? 2 : 1);
-    if (J.ill)
-      for (const x of J.ill) {
-        x.ill.vet = x.vet = g.day;
-        well(x, 6);
-        const p = S.pen(g, x.pen);
-        if (p) {
-          p.j.care = 1;
-          if (g.min >= S.DUSK) p.j.care2 = 1;
-        }
-      }
-    else {
-      g.beats.vet1 = g.beats.vet1 || g.day;
-      for (const x of l) {
-        if (!x.neut) x.rest = 2;
-        x.jabs = x.neut = 1;
-        x.vet = g.day;
-        well(x, 4);
-        const p = S.pen(g, x.pen);
-        if (x.rest && p) {
-          p.j.wound = 1;
-          if (g.min >= S.DUSK) p.j.wound2 = 1;
-        }
+    if (J.ill) return S.tend(g, id);
+    S.pay(g, WORDS.life.jabsAndNeutering, -c);
+    S.vetXp(g, 1);
+    g.beats.vet1 = g.beats.vet1 || g.day;
+    for (const x of l) {
+      if (!x.neut) x.rest = 2;
+      x.jabs = x.neut = 1;
+      x.vet = g.day;
+      well(x, 4);
+      const p = S.pen(g, x.pen);
+      if (x.rest && p) {
+        p.j.wound = 1;
+        if (g.min >= S.DUSK) p.j.wound2 = 1;
       }
     }
     for (const x of l) S.vowMet(g, 'vet', x.id);
     you(g, t > 60 ? -8 : -2);
     S.tick(g, t);
-    return {
-      c,
-      t,
-      later: later ? g.vet.by : 0,
-      both: l.length > 1,
-      ill: J.ill ? J.ill.map(x => x.id) : null,
-      rest: !J.ill && l.some(x => x.rest)
-    };
+    return { c, t, both: l.length > 1, ill: null, rest: l.some(x => x.rest) };
   };
+  /* what somebody owed her from before then. They still pay it the way they were told they could */
   S.payTab = g => {
     const a = g.vet.tab,
       ok = g.cash >= a;
@@ -542,7 +520,7 @@
     if (tag === 'vet') {
       const v = (B.jabs ? 0 : JABS) + (B.neut ? 0 : NEUT);
       return v
-        ? { t: WORDS.life.needsTheVetPounds + Math.round((S.LOOK + v) * (B.pair ? 2 : 1) * S.vetMul(g)), bad: 1 }
+        ? { t: WORDS.life.needsTheVetPounds + Math.round((S.GLANCE + v) * (B.pair ? 2 : 1) * S.vetMul(g)), bad: 1 }
         : { t: WORDS.life.vetWorkAllDone, good: 1 };
     }
     return null;
@@ -828,7 +806,6 @@
   };
 
   /* ---------- making friends ---------- */
-  const kind = r => D.TRAITS[r.trait].kind;
   S.bondNo = (g, r) =>
     g.ch < 2 || (!g.beats.friends && !g.bonds.length)
       ? WORDS.life.laterOn
@@ -853,105 +830,6 @@
                         : r.hearts < 1.8
                           ? WORDS.life.needsToTrustYou
                           : '';
-  S.match = (g, a, b) => {
-    const w = (x, y) => (x.mate === 'any' ? 1 : x.mate === kind(y) ? 1 : -1),
-      n = w(a, b) + w(b, a) - (a.trait === 'bossy' && b.trait === 'bossy' ? 2 : 0);
-    return n >= 2 ? 'good' : n >= 0 ? 'maybe' : 'hard';
-  };
-  S.matchKnown = (a, b) => !!(a.know.mate && b.know.mate);
-  S.bondNeed = (g, m) => Math.ceil({ good: 3, maybe: 4, hard: 6 }[m] * (has(g, 'barn') ? 0.5 : 1));
-  S.bondMax = g => (has(g, 'barn') ? 2 : 1);
-  S.bondOf = (g, id) => g.bonds.find(b => b.a === id || b.b === id);
-  S.mates = (g, r) => g.rab.filter(x => x !== r && !S.bondNo(g, x) && !S.bondOf(g, x.id));
-  S.bondStart = (g, a, b) => {
-    const x = { a: a.id, b: b.id, n: 0, day: 0, wait: 0, m: S.match(g, a, b) };
-    x.need = S.bondNeed(g, x.m);
-    g.bonds.push(x);
-    return x;
-  };
-  S.bondStop = (g, b) => {
-    g.bonds = g.bonds.filter(x => x !== b);
-  };
-  S.bondStage = b => {
-    const q = b.n / b.need;
-    return b.day === 0 ? 'start' : q < 0.34 ? 'cold' : q < 0.67 ? 'warm' : q < 1 ? 'near' : 'done';
-  };
-  S.bondCan = (g, b) => {
-    const l = [b.a, b.b].map(i => S.rabbit(g, i));
-    return l.some(r => !r)
-      ? 'gone'
-      : b.day === g.day
-        ? WORDS.life.onceADayIs
-        : b.wait > g.day
-          ? WORDS.life.giveThemUntil + S.dayName(b.wait)
-          : l.map(r => S.bondNo(g, r)).find(Boolean) || (g.min > 1200 ? WORDS.life.tooLateToday : '');
-  };
-  S.bondSit = (g, b) => {
-    const bad = { good: 0.22, maybe: 0.5, hard: 0.85 }[b.m],
-      q = b.n / b.need,
-      l = [],
-      add = f => {
-        const c = D.BOND.map((m, i) => i).filter(
-          i => !l.includes(i) && !(g.lastBond || []).includes(i) && f(D.BOND[i])
-        );
-        if (c.length) l.push(pick(g, c));
-      };
-    if (rnd(g) < bad * (1 - q * 0.6)) add(m => m.bad);
-    while (l.length < 3) {
-      const n = l.length;
-      add(m => !m.bad);
-      if (l.length === n) {
-        g.lastBond = [];
-      }
-    }
-    g.lastBond = l.slice();
-    const [x, y] = [S.rabbit(g, b.a), S.rabbit(g, b.b)].sort(() => rnd(g) - 0.5),
-      sw = t =>
-        t
-          .replace(/\{pa\}/g, x.sex === 'boy' ? 'his' : 'her')
-          .replace(/\{a\}/g, x.name)
-          .replace(/\{b\}/g, y.name);
-    return l
-      .sort(() => rnd(g) - 0.5)
-      .map(i => {
-        const m = D.BOND[i];
-        return S.shuffle(g, {
-          i,
-          who: x.id,
-          d: sw(m.d),
-          w: sw(m.w),
-          bad: m.bad,
-          a: m.a.map(z => [sw(z[0]), z[1]]),
-          /* a word from the phrasebook, and who's saying it */
-          ph: m.ph,
-          know: m.know,
-          other: m.other,
-          by: (m.d.startsWith('{b}') ? y : x).id
-        });
-      });
-  };
-  /* right = how many you read correctly, slip = you missed a real warning */
-  S.bondDone = (g, b, right, slip) => {
-    const x = S.rabbit(g, b.a),
-      y = S.rabbit(g, b.b);
-    b.day = g.day;
-    S.count(g, 'bonded');
-    you(g, -4);
-    g.today.bond = 1;
-    const was = b.n;
-    if (slip) {
-      b.n = Math.max(0, b.n - 1);
-      b.wait = g.day + 2;
-      for (const r of [x, y]) {
-        r.hearts = Math.max(0, r.hearts - 0.15);
-        well(r, -4);
-      }
-    } else b.n = Math.min(b.need, b.n + [0, 0.25, 0.7, 1.05][right]);
-    S.tick(g, 40);
-    const done = b.n >= b.need - 0.001;
-    if (done) S.pairUp(g, x, y);
-    return { was, now: b.n, need: b.need, slip, done, stage: S.bondStage(b) };
-  };
   S.pairUp = (g, x, y) => {
     S.bondStop(g, S.bondOf(g, x.id));
     x.pair = y.id;
@@ -1010,7 +888,8 @@
   /* the daily round is yours. Nobody is put on it unless you ask, and then they only do what you have left */
   const ROUND = ['am', 'pm'];
   S.HELPAT = { am: 720, eyes: 585, stall: 615, sit: 780, garden: 830, desk: 900, pm: 1140 };
-  S.join = (g, k) => {
+  /* quiet: nobody says so yet, because you're about to choose what they do */
+  S.join = (g, k, quiet) => {
     if (S.helper(g, k)) return;
     const h = { k, duty: 'off', xp: 0, mood: 86, day: g.day, home: 0 };
     g.help.push(h);
@@ -1020,7 +899,7 @@
           h.duty = d;
           break;
         }
-    out(g, 'join', { h: k });
+    if (!quiet) out(g, 'join', { h: k });
   };
   S.on = (g, d) => g.help.filter(h => h.duty === d && h.home !== g.day).sort((a, b) => S.helpLv(b) - S.helpLv(a))[0];
   S.PAY = 18;
@@ -1048,7 +927,7 @@
         out(g, 'tired', { h: h.k });
       }
       if (h.mood > 60) h.warn = 0;
-      if (D.HELP[h.k].paid) S.pay(g, S.nm(h.k) + "'s wages", -S.PAY);
+      if (D.HELP[h.k].paid) S.wageDay(g, h.k);
       const t = S.HELPAT[h.duty];
       if (t) at(t, 'help', { h: h.k, d: h.duty });
     }
@@ -1422,8 +1301,8 @@
   /* ---------- the pet shop, the county, and the map ---------- */
   S.planNo = (g, k) => {
     const e = D.EVENTS[k];
-    return g.ch < (e.ch || 1)
-      ? 'Chapter ' + e.ch
+    return S.shut(g, k)
+      ? S.shut(g, k)
       : (e.need && !g.beats[e.need]) || (k === 'night' && g.help.length < 2)
         ? e.lock
         : '';
@@ -1576,15 +1455,15 @@
     if (f.arr && S.newNo(g)) return S.newNo(g);
     if (f.needHelp && !g.help.some(h => h.home !== g.day)) return WORDS.life.nobodyIsFreeTo;
     if (f.fete && g.plan) return WORDS.life.youHaveSomethingPlanned;
-    if (f.cash < 0 && g.cash + f.cash < 0)
-      return deep || b.opts.some((o, j) => j !== i && !S.optNo(g, b, j, 1)) ? WORDS.life.youDoNotHave + -f.cash : '';
+    const c = f.cash < 0 ? (f.fix ? S.fixCost(g, -f.cash) : -f.cash) : 0;
+    if (c && g.cash < c) return deep || b.opts.some((o, j) => j !== i && !S.optNo(g, b, j, 1)) ? WORDS.life.youDoNotHave + c : '';
     return '';
   };
   S.fx = (g, f, r, b) => {
     const why = b ? b.title.replace('{n}', r ? r.name : '') : '',
       all = g.rab.filter(x => !S.away(x));
     if (f.cash) {
-      S.pay(g, f.cash < 0 ? WORDS.life.oneOffCosts : WORDS.life.oneOffGifts, f.cash);
+      S.pay(g, f.cash < 0 ? WORDS.life.oneOffCosts : WORDS.life.oneOffGifts, f.fix ? -S.fixCost(g, -f.cash) : f.cash);
       if (f.cash > 0 && !f.lose) {
         g.raised += f.cash;
         S.count(g, 'raised', f.cash);
@@ -1595,7 +1474,7 @@
       g.raised += f.money;
       S.count(g, 'raised', f.money);
     }
-    if (f.trust) trust(g, f.trust, why);
+    if (f.trust) trust(g, S.calmer(g, f.trust), why);
     if (f.S) g.S = clamp(g.S + f.S, 5, 9999);
     if (f.good) g.good = clamp(g.good + f.good, 0, 6);
     if (f.you) you(g, f.you);
@@ -1604,10 +1483,10 @@
     if (f.fav) g.fav = clamp(g.fav + f.fav, 0, S.maxFav(g));
     if (f.lap) S.lapStart(g);
     if (f.vetxp) S.vetXp(g, f.vetxp);
-    if (f.pem) g.pem += f.pem;
+    if (f.pem) g.pem += S.calmer(g, f.pem);
     if (f.well) for (const x of [g.ivy, ...all]) well(x, f.well);
     if (f.hearts) for (const x of all) x.hearts = clamp(x.hearts + f.hearts, 0, 5);
-    if (f.mood) for (const h of g.help) h.mood = clamp(h.mood + f.mood, 5, 100);
+    if (f.mood) for (const h of g.help) h.mood = clamp(h.mood + S.calmer(g, f.mood), 5, 100);
     for (const k of ['hay', 'greens', 'pellets', 'litter'])
       if (f[k])
         S.stock(
@@ -1639,8 +1518,10 @@
       if (f.sickr) S.sicken(g, r, f.sickr);
       if (f.lose) {
         S.bondOf(g, r.id) && S.bondStop(g, S.bondOf(g, r.id));
-        const p = S.pen(g, r.pen);
+        const p = S.pen(g, r.pen),
+          m = S.partner(g, r);
         if (p) p.j = {};
+        if (m) m.pair = r.pair = null;
         g.rab = g.rab.filter(x => x !== r);
         const ap = r.away && g.apps.find(a => a.id === r.away);
         if (ap) S.appFree(g, ap);
@@ -1690,28 +1571,6 @@
   };
 
   /* ---------- every morning, and every night ---------- */
-  S.bills = g => {
-    if (g.ch < 2) return Math.round(3 * S.way(g).bill * 10) / 10;
-    const n = g.pens.filter(p => p.id !== 'ivy' && S.inPen(g, p).length).length,
-      h = g.help.filter(x => x.duty !== 'off' && !D.HELP[x.k].paid).length;
-    return Math.max(
-      1,
-      Math.round(
-        S.hard(g) *
-          S.way(g).bill *
-          (3 +
-            n * 0.9 +
-            h * 0.8 +
-            g.foster.length * 0.8 +
-            (S.season(g.day) === 3 ? 2 : 0) +
-            (has(g, 'van') ? 1.5 : 0) +
-            S.specs(g) * 2 +
-            (has(g, 'shop') ? 1.5 : 0) -
-            (has(g, 'solar') ? 4 : 0)) *
-          10
-      ) / 10
-    );
-  };
   S.orderFor = (g, k) => {
     const n =
       g.pens.reduce((s, p) => s + (k === 'litter' ? S.mess(g, p) : S.eats(g, p)), 0) *
@@ -1764,6 +1623,11 @@
   S.nightLife = g => {
     const T = g.today;
     for (const r of g.rab) {
+      if (r.pen === 'V') {
+        well(r, 9);
+        if (r.ill) S.heal(g, r, S.illRate(g, r));
+        continue;
+      }
       if (S.away(r)) {
         well(r, 3);
         r.hearts = Math.min(3.6, r.hearts + (r.hearts < 0.8 ? 0.1 : 0.16));
@@ -1843,14 +1707,8 @@
     for (const b of g.bonds) {
       const x = S.rabbit(g, b.a),
         y = S.rabbit(g, b.b);
-      if (x && y && b.need - b.n <= 1.05 && b.day)
-        add(
-          9.5,
-          'heart4',
-          WORDS.life.oneMoreGoodMeeting + x.name + ' and ' + y.name + WORDS.life.areFriends,
-          b.n,
-          b.need
-        );
+      if (x && y && S.bondDid(b) === 2)
+        add(9.5, 'heart4', WORDS.life.oneMoreGoodMeeting + x.name + ' and ' + y.name + WORDS.life.areFriends, 2, 3);
     }
     if (g.aim && !g.aim.done && g.aim.x - g.aim.have <= Math.max(1, g.aim.x * 0.25) && S.wd(g.day) < 6)
       add(8.5, 'star', S.aimText(g.aim), g.aim.have, g.aim.x);
@@ -1896,8 +1754,6 @@
   };
   /* things worth a look, added to the short list in the corner. u: 2 = now, 1 = today, 0 = when you like */
   S.todoLife = (g, add) => {
-    const v = g.rab.find(r => r.ill && !r.ill.vet && !S.away(r));
-    if (v) add(v.name + WORDS.life.needsTheVetToday + S.vetCost(g, v), v.pen, 2);
     if (S.canMorn(g)) add(WORDS.life.theVetIsHere, 'gate', 2);
     const cr = g.rab.find(r => r.pen === 'X');
     if (cr && S.freePens(g).length) add('Move ' + cr.name + WORDS.life.outOfTheSpare, 'X', 2);
@@ -1917,7 +1773,7 @@
       add(WORDS.life.fetchTwoOfThe, 'computer', g.big.by - g.day < 5 ? 2 : 1);
     const h = g.help.find(h => h.duty !== 'off' && h.mood < 30 && h.home !== g.day);
     if (h) add(S.nm(h.k) + WORDS.life.isGettingTired, 'computer', 0);
-    if (g.you < 24 && S.alone(g) && S.left(g)) add(WORDS.life.youAreWornOut, 'computer', 2);
+    if (S.mugOf(g) === 'frazzled' && S.alone(g) && S.left(g)) add(WORDS.life.youAreWornOut, 'computer', 2);
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 if (typeof module !== 'undefined') {
@@ -1940,6 +1796,24 @@ if (typeof module !== 'undefined') {
   require('./book.js');
   require('./asking.js');
   require('./post.js');
+  require('./half.js');
   require('./gate.js');
+  require('./poorly.js');
+  require('./lift.js');
+  require('./bond.js');
+  require('./ties.js');
+  require('./level.js');
+  require('./pieces.js');
+  require('./gatestall.js');
+  require('./sunday.js');
+  require('./mug.js');
+  require('./evening.js');
+  require('./diary.js');
+  require('./patch.js');
+  require('./bunbay.js');
+  require('./fortnight.js');
+  require('./rare.js');
+  require('./radio.js');
+  require('./window.js');
   module.exports = globalThis.Sim;
 }

@@ -266,19 +266,18 @@
         put(
           c,
           made('bench', () => T.bench()),
-          62,
-          88,
-          { s: 1.5 }
+          40,
+          94,
+          { s: 1.3 }
         );
-        me(c, 62, 84, 'd', 'sit');
-        plate(c, 38, 8, 84, 24);
-        at(c, 'mug', 45, 11, 1);
-        r(c, 63, 15, 52, 10, INK);
-        r(c, 64, 16, 50, 8, '#6b5d48');
-        r(c, 64, 16, 13, 8, RED);
-        r(c, 64, 16, 13, 2, '#ff8a6e');
+        me(c, 40, 91, 'd', 'sit');
+        /* the corner of the screen, a good bit bigger than it is */
+        plate(c, 14, 8, 110, 42);
+        c.drawImage(icon('mug_frayed'), 20, 0, 20, 19, 18, 9, 40, 38);
+        at(c, 'why_ill', 60, 13, 2);
+        at(c, 'why_red', 91, 13, 2);
       },
-      [92, 74]
+      [84, 46]
     ],
     lock: [
       'shed',
@@ -295,6 +294,146 @@
         pic(c, 'key', 95, 74, 3, { sh: 0 });
       },
       [97, 58]
+    ],
+    eve: [
+      'shed',
+      c => {
+        c.globalAlpha = 0.5;
+        r(c, 0, 0, W, H, '#1c1f45');
+        c.globalAlpha = 1;
+        for (const [e, x, y] of [
+          [{ k: 'bake', cake: 'cup' }, 4, 16],
+          [{ k: 'early' }, 90, 16],
+          [{ k: 'friend', who: 'brenda', i: 0 }, 41, 8]
+        ]) {
+          const w = x === 41 ? 50 : 38,
+            h = x === 41 ? 52 : 42;
+          plate(c, x, y, w, h + 16, WHITE);
+          c.drawImage(
+            made(['eve', e.k, w].join(), () => LL.Eve.peek(e, w - 4, h - 2)),
+            x + 2,
+            y + 2
+          );
+          r(c, x + 8, y + h + 4, w - 16, 3, x === 41 ? '#a93325' : '#8a7a63');
+        }
+      },
+      [70, 66]
+    ],
+    radio: [
+      0,
+      c => {
+        r(c, 0, 0, W, H, '#7c9f8a');
+        for (let x = 0; x < W; x += 22) r(c, x, 0, 11, H, '#8bad97');
+        /* the desk, and the line of text he's got to himself */
+        r(c, 0, 62, W, 20, '#8a5230');
+        r(c, 0, 62, W, 2, '#c98d57');
+        r(c, 0, 69, W, 1, '#6d3f26');
+        r(c, 0, 75, W, 7, '#5f3520');
+        r(c, 0, 82, W, 18, '#221822');
+        at(c, 'radio', 5, 84);
+        lines(c, 29, 88, 88, 2, '#ffeccb', 5);
+        c.globalAlpha = 0.25;
+        r(c, 30, 66, 68, 3, INK);
+        c.globalAlpha = 1;
+        at(
+          c,
+          made('radioBig', () => T.radio(1)),
+          28,
+          4,
+          2
+        );
+        /* it's on */
+        for (const f of [-1, 1])
+          for (const i of [0, 1]) {
+            r(c, 91 + f * (7 + i * 5), 5 - i * 2, 2, 6 + i * 4, '#fffdf6');
+          }
+      }
+    ],
+    pane: [
+      0,
+      c => {
+        r(c, 0, 0, W, H, '#25364a');
+        for (let x = 0; x < W; x += 16) r(c, x, 0, 8, H, '#2c4055');
+        r(c, 0, 88, W, 12, '#2b2230');
+        r(c, 0, 84, W, 4, '#4d5680');
+        /* what's outside: your own yard, a lamp still on, and the moon over the hills */
+        const A = LL.paneArt;
+        r(c, 21, 5, 90, 62, INK);
+        r(c, 22, 6, 88, 60, '#8a92c6');
+        r(c, 25, 9, 82, 54, INK);
+        c.drawImage(
+          made('paneOut', () => {
+            const p = new Px(80, 52),
+              o = { se: 'summer', w: 'sun' };
+            p.blit(A.sky(80, 34, o), 0, 0);
+            for (let i = 0; i < 22; i++) p.set(rnd(i, 1, 61) * 80, rnd(i, 2, 61) * 20, i % 3 ? '#9fb0e0' : '#ffffff');
+            const { sin, hypot } = Math,
+              LX = 64;
+            for (let x = 0; x < 80; x++) {
+              /* two lots of hills, and the hedge along the bottom of the yard */
+              const a = round(23 - sin(x / 13 + 1) * 2.4 - sin(x / 5) * 0.6),
+                b = round(27 - sin(x / 17 + 4) * 1.6),
+                h = round(30 - (sin(x * 1.3) + sin(x * 0.7)) * 0.7);
+              p.rect(x, a, 1, 32 - a, '#2b3c74');
+              p.set(x, a, '#3d5290');
+              p.rect(x, b, 1, 34 - b, '#25455f');
+              p.rect(x, h, 1, 36 - h, '#17342f');
+              p.set(x, h, x % 3 ? '#2f5f4c' : '#3f7a58');
+              for (let y = 35; y < 52; y++) {
+                /* the grass, and the warm patch round the lamp. Then the path to the door */
+                const v = A.step(1 - hypot((x - LX) / 30, (y - 45) / 12), x, y, 5),
+                  u = (y - 35) / 17,
+                  way = Math.abs(x - 40 + u * 16) < 1.4 + u * 6;
+                p.set(x, y, way ? '#54503f' : '#1f4a3a');
+                p.set(x, y, way ? '#a08a58' : '#6f8f36', v);
+              }
+            }
+            for (const [x, y] of [
+              [12, 27],
+              [15, 28],
+              [19, 27]
+            ])
+              p.set(x, y, '#ffd98a');
+            /* the bench */
+            for (const [y, c] of [
+              [33, '#7a5236'],
+              [35, '#8f623e'],
+              [38, '#a37248']
+            ])
+              p.rect(9, y, 17, y === 38 ? 2 : 1, c);
+            for (const x of [10, 24]) p.rect(x, 33, 1, 9, '#4a3226');
+            /* the lamp */
+            for (let y = 4; y < 34; y++)
+              for (let x = LX - 14; x < 80; x++) {
+                const v = A.step((1 - hypot(x - LX, y - 18) / 14) * 0.6, x, y, 6);
+                if (v > 0) p.set(x, y, '#ffd08a', v);
+              }
+            p.rect(LX - 1, 21, 2, 25, '#1b1726');
+            p.rect(LX - 3, 45, 6, 2, '#1b1726');
+            p.rect(LX - 4, 14, 8, 8, INK);
+            p.rect(LX - 3, 15, 6, 6, '#fff0b8');
+            p.rect(LX - 3, 12, 6, 2, INK);
+            return p;
+          }),
+          26,
+          10
+        );
+        c.drawImage(
+          made('paneMoon', () => A.moon(14, 7)),
+          46,
+          6
+        );
+        r(c, 14, 67, 104, 1, INK);
+        r(c, 14, 68, 104, 5, '#9aa2d6');
+        r(c, 14, 73, 104, 2, '#6d75a8');
+        r(c, 14, 75, 104, 1, INK);
+        /* and somebody's parcel, all ready */
+        c.drawImage(
+          made('paneParcel', () => A.bake(LL.bunArt.parcel(2, 0, 28, 18), 0, 0, () => [0.62, 0.66, 0.95])),
+          20,
+          76
+        );
+      }
     ],
     plan: [
       'shed',
@@ -496,6 +635,84 @@
         r(c, 103, 20, 14, 3, INK);
       }
     ],
+    ring: [
+      'vet',
+      c => {
+        person(c, 'vet', 34, 80);
+        r(c, 0, 72, W, 28, '#8fa3b5');
+        r(c, 0, 70, W, 3, '#dfe8ef');
+        put(
+          c,
+          made('phone', () => T.phone(0)),
+          34,
+          92,
+          { s: 1.3, sh: 0 }
+        );
+        /* what it comes to */
+        paper(c, 66, 10, 58, 46);
+        for (const [y, w] of [
+          [17, 26],
+          [26, 20]
+        ]) {
+          r(c, 71, y, w, 3, '#8d8a84');
+          r(c, 108, y, 11, 3, INK);
+        }
+        r(c, 71, 36, 48, 1, TAN);
+        r(c, 71, 42, 22, 4, RED);
+        r(c, 105, 42, 14, 4, INK);
+        big(c, 'coin', 74, 68);
+      },
+      [100, 80]
+    ],
+    warnings: [
+      'shed',
+      c => {
+        bun(c, 'e', 'loaf', 36, 90, { k: 1.35, how: { eyes: 'half' } });
+        /* four of them, each redder than the last */
+        ['#fff2a0', '#ffd0a0', '#ff9a80', RED].forEach((q, i) => {
+          plate(c, 10 + i * 29, 10, 25, 24, q, i > 2 ? '#a93325' : TAN);
+          r(c, 21 + i * 29, 15, 3, 9, i > 2 ? '#fff' : INK);
+          r(c, 21 + i * 29, 26, 3, 3, i > 2 ? '#fff' : INK);
+        });
+        big(c, 'phone', 76, 62, 0, RED, '#97302a');
+      },
+      [102, 74]
+    ],
+    lookfor: [
+      'rug',
+      c => {
+        bun(c, 'c', 'front', 42, 96, { k: 2 });
+        /* ears, eyes, chin, feet */
+        for (const [x, y] of [
+          [22, 58],
+          [50, 56],
+          [42, 69],
+          [47, 90]
+        ]) {
+          r(c, x - 2, y - 2, 6, 6, INK);
+          r(c, x - 1, y - 1, 4, 4, YEL);
+        }
+        paper(c, 88, 12, 36, 78);
+        for (let i = 0; i < 4; i++) {
+          tick(c, 92, 19 + i * 18, i < 3);
+          r(c, 105, 22 + i * 18, 14, 3, '#8d8a84');
+        }
+      }
+    ],
+    tilt: [
+      'shed',
+      c => {
+        bun(c, 'b', 'front', 44, 92, { k: 1.4, how: { tilt: 0.62, eyes: 'half' } });
+        /* medicine, and a clean floor */
+        plate(c, 90, 24, 24, 34, '#8fd6f5', '#4a90bd');
+        r(c, 95, 17, 14, 7, INK);
+        r(c, 96, 18, 12, 5, WHITE);
+        r(c, 94, 34, 16, 14, WHITE);
+        r(c, 100.5, 36, 3, 10, RED);
+        r(c, 97, 39.5, 10, 3, RED);
+        bun(c, 'a', 'loaf', 100, 92, { k: 0.95 });
+      }
+    ],
     room: [
       'shed',
       c => {
@@ -524,9 +741,110 @@
     bond: [
       'out',
       c => {
-        bun(c, 'a', 'side', 40, 90, { k: 1.25 });
-        bun(c, 'b', 'side', 92, 90, { k: 1.25, flip: 1 });
-        heart(c, 66, 22, 2);
+        /* two of them, not looking at each other, with the board ready in between */
+        r(c, 63, 34, 7, 58, '#2a2430');
+        r(c, 64, 35, 5, 56, '#c98f52');
+        r(c, 64, 35, 2, 56, '#e0ad6c');
+        r(c, 65, 41, 3, 6, '#2a2430');
+        bun(c, 'a', 'side', 32, 90, { k: 1.25, flip: 1 });
+        bun(c, 'b', 'loaf', 101, 90, { k: 1.25 });
+        heart(c, 66, 14, 2);
+      }
+    ],
+    pals: [
+      'out',
+      c => {
+        bun(c, 'a', 'side', 36, 90, { k: 1.25, how: { flat: 1 } });
+        bun(c, 'b', 'side', 98, 90, { k: 1.25, flip: 1, how: { flat: 1 } });
+        r(c, 63, 20, 7, 26, RED);
+        r(c, 63, 51, 7, 7, RED);
+      }
+    ],
+    palsreal: [
+      'out',
+      c => {
+        bun(c, 'a', 'loaf', 54, 92, { k: 1.3 });
+        bun(c, 'b', 'flop', 82, 95, { k: 1.3, flip: 1 });
+        heart(c, 54, 30, 2);
+        heart(c, 78, 22, 2);
+      }
+    ],
+    keep: [
+      'out',
+      c => {
+        put(
+          c,
+          made('waysout', () => LL.T.tunnel()),
+          68,
+          60,
+          { s: 2 }
+        );
+        bun(c, 'a', 'loaf', 38, 90, { k: 1.15 });
+        bun(c, 'b', 'side', 96, 90, { k: 1.15, flip: 1 });
+        for (const x of [18, 118])
+          put(
+            c,
+            made('bowl2', () => LL.T.water(1)),
+            x,
+            98,
+            { s: 1.4 }
+          );
+      }
+    ],
+    wob: [
+      'out',
+      c => {
+        bun(c, 'a', 'back', 30, 90, { k: 1.2 });
+        bun(c, 'b', 'back', 106, 90, { k: 1.2 });
+        put(
+          c,
+          made('eye', () => LL.P.eye()),
+          68,
+          40,
+          { s: 2 }
+        );
+      }
+    ],
+    lorna: [
+      'rug',
+      c => {
+        bun(c, 'a', 'loaf', 88, 92, { k: 1.15, flip: 1 });
+        bun(c, 'b', 'flop', 112, 95, { k: 1.15, flip: 1 });
+        who(c, globalThis.LD.PEOPLE.lorna, 34, 96, 'r', '', 1.6);
+        heart(c, 100, 26, 2);
+      }
+    ],
+    level: [
+      'rug',
+      c => {
+        [3, 5, 9].forEach((n, i) =>
+          put(
+            c,
+            made('ros' + n, () => LL.rosette(n, 3)),
+            26 + i * 42,
+            84 - (i === 1 ? 8 : 0),
+            { s: 1 }
+          )
+        );
+      }
+    ],
+    grow: [
+      'out',
+      c => {
+        put(
+          c,
+          made('hut', () => Gr.hut('summer')),
+          80,
+          76,
+          { s: 1 }
+        );
+        put(
+          c,
+          made('gt', () => Gr.gate('summer')),
+          66,
+          97,
+          { s: 1 }
+        );
       }
     ],
     ivy: [
@@ -838,6 +1156,30 @@
       },
       [80, 22]
     ],
+    used: [
+      'table',
+      c => {
+        /* what comes in, week by week, and what puts it back */
+        [9, 7, 5, 4].forEach((n, i) => coins(c, 8 + i * 22, 88, n));
+        photo(c, 104, 30, 'a', 'front', 0.1);
+        heart(c, 108, 74, 1.4);
+      }
+    ],
+    loan: [
+      'table',
+      c => {
+        plate(c, 8, 8, 60, 54, '#6a4a8c', '#4a3266');
+        at(c, 'appLoan', 21, 17, 1.1);
+        coins(c, 26, 88, 4);
+        r(c, 46, 74, 12, 3, INK);
+        for (let i = 0; i < 4; i++) r(c, 58 + i, 71 + i, 1, 9 - i * 2, INK);
+        coins(c, 80, 88, 7);
+        coins(c, 102, 88, 6);
+        paper(c, 76, 10, 48, 34, '#f4f0e4');
+        r(c, 81, 16, 24, 4, RED);
+        lines(c, 81, 25, 36, 3, '#8d8a84', 5);
+      }
+    ],
     jar: [
       'shed',
       c => {
@@ -868,6 +1210,21 @@
         lines(c, 35, 56, 58, 3, '#8d7a58', 6);
         pic(c, 'sell_teapot', 112, 34, 1.7);
         pic(c, 'sell_gnome', 116, 74, 1.5);
+      }
+    ],
+    bunbay: [
+      'table',
+      c => {
+        plate(c, 6, 6, 72, 64);
+        c.drawImage(
+          made('bunhelp', () => LL.bunArt.photo({ i: 0 }, 0, 68, 44)),
+          8,
+          8
+        );
+        lines(c, 13, 57, 34, 2, '#8d7a58', 5);
+        plate(c, 50, 54, 24, 12, YEL, '#d9a400');
+        pic(c, 'parcel00', 104, 62, 1.3);
+        pic(c, 'coin', 104, 88, 1.2);
       }
     ],
     price: [
@@ -904,6 +1261,82 @@
         );
         who(c, 'mum', 98, 90, 'l');
         who(c, 'lad', 118, 94, 'l');
+      }
+    ],
+    gate: [
+      'gate',
+      c => {
+        const l = [{ k: 'cup', n: 6, q: 2 }, { o: 0 }, { k: 'pot', n: 2, q: 2 }, { o: 7 }, { k: 'whole', n: 1, q: 2 }];
+        me(c, 52, 78);
+        c.drawImage(
+          made('gst', () => LL.stallArt.inYard(1, l, 0, 0)),
+          4,
+          50
+        );
+        who(c, 'ode', 112, 96, 'l');
+      },
+      [52, 60]
+    ],
+    haggle: [
+      'gate',
+      c => {
+        const a = LL.stallArt,
+          f = made('hagf', () => LL.face({ ...LL.who(D.PEOPLE.fern), tall: 1 }, 0, 0, 'happy'));
+        c.drawImage(f, 6, 16);
+        c.drawImage(a.odd('teapot'), 6, 52);
+        r(c, 0, 92, W, 8, '#a3c9e2');
+        r(c, 0, 92, W, 1, INK);
+        plate(c, 74, 20, 50, 18, YEL, '#d9a400');
+        plate(c, 74, 42, 50, 18, YEL, '#d9a400');
+        plate(c, 74, 64, 50, 18, WHITE, '#e6dcc4');
+        for (let i = 0; i < 3; i++) r(c, 82, 28 + i * 22, 34 - i * 6, 3, INK);
+      },
+      [100, 30]
+    ],
+    honesty: [
+      'gate',
+      c => {
+        r(c, 8, 80, 116, 6, '#cf9555');
+        r(c, 8, 80, 116, 1, '#ecc07e');
+        r(c, 8, 86, 116, 14, '#7a4a2a');
+        r(c, 7, 79, 118, 1, INK);
+        c.drawImage(LL.stallArt.box(), 12, 27);
+        c.drawImage(LL.stallArt.odd('gnome'), 62, 40);
+        paper(c, 74, 10, 44, 24);
+        lines(c, 79, 16, 34, 3);
+      },
+      [40, 36]
+    ],
+    sunday: [
+      'table',
+      c => {
+        const e = (k, x, y, late) =>
+          c.drawImage(
+            made('env' + k, () => LL.sundayArt.envelope({ k, late }, 0)),
+            x,
+            y
+          );
+        c.drawImage(
+          made('calh', () => LL.sundayArt.calendar(2, 0)),
+          72,
+          6
+        );
+        e('water', 58, 40);
+        e('power', 6, 4);
+        e('rent', 10, 36);
+      },
+      [40, 34]
+    ],
+    paper: [
+      'table',
+      c => {
+        r(c, 11, 7, 106, 90, INK);
+        r(c, 12, 8, 104, 88, '#ece4d0');
+        r(c, 12, 8, 104, 1, '#ffffff');
+        r(c, 18, 14, 40, 5, '#3b3440');
+        r(c, 18, 22, 92, 2, '#3b3440');
+        c.drawImage(LL.paperArt.pic('duck'), 60, 28, 78, 66, 18, 27, 78, 66);
+        for (let i = 0; i < 9; i++) r(c, 100, 28 + i * 7, i % 4 === 3 ? 6 : 11, 2, '#a9a08f');
       }
     ],
     grant: [
@@ -988,6 +1421,58 @@
       },
       [68, 54]
     ],
+    next: [
+      'out',
+      c => {
+        const F = LL.fortArt;
+        /* Mr Oddy's three, wondering if you've got anything, and the hedge they're looking over */
+        for (const [x, y, i] of [
+          [76, 48, 0],
+          [104, 44, 1],
+          [91, 53, 2]
+        ])
+          at(
+            c,
+            made('janet' + i, () => F.sheep(i)),
+            x,
+            y
+          );
+        r(c, 0, 62, W, 16, INK);
+        r(c, 0, 63, W, 14, '#2f6540');
+        for (let i = 0; i < 150; i++) {
+          const x = rnd(i, 3, 7) * W,
+            y = 61 + rnd(i, 9, 2) * 14;
+          r(c, x, y, 3, 2, ['#3a7a4a', '#4f9a54', '#6fb85a'][i % 3]);
+        }
+        pic(
+          c,
+          made('oddysign', () => F.sign('')),
+          40,
+          95,
+          1
+        );
+      },
+      [56, 72]
+    ],
+    patch: [
+      'out',
+      c => {
+        const V = LL.patchArt,
+          e = V.earth(96, 48, { rows: 3, wet: 1 });
+        c.drawImage(V.rim(96, 48, 0.8), 17, 35);
+        c.drawImage(e, 22, 40);
+        for (let j = 0; j < 3; j++)
+          for (let i = 0; i < 5; i++) {
+            const q = V.plant(['herb', 'green', 'carrot'][j], 3, 0.92, i, j, '', 1);
+            c.drawImage(q, round(32 + i * 19 - q.width / 2), round(56 + j * 16 - q.height + 4));
+          }
+        pic(c, V.marker('carrot', 1.7), 18, 92);
+        pic(c, V.can(1), 104, 44, 0.8);
+        /* the last of the watering */
+        for (let i = 0; i < 7; i++) r(c, 70 + (i % 4) * 4, 24 + i * 3, 1, 3, i % 2 ? '#d5eef7' : '#8fd6f5');
+      },
+      [64, 74]
+    ],
     tools: [
       'out',
       c => {
@@ -1014,6 +1499,31 @@
         bun(c, 'c', 'flop', 46, 88, { k: 1.05 });
         pic(c, 'fan', 106, 94, 1.3);
       }
+    ],
+    half: [
+      'out',
+      c => {
+        const a = LL.halfArt;
+        paper(c, 8, 5, 77, 62, '#f3e8cc');
+        c.drawImage(made('hmap', a.little), 9, 6);
+        c.drawImage(
+          made('hhole', () => LL.FieldArt.hole(1, 1)),
+          72,
+          66
+        );
+        c.drawImage(
+          made('htok', () => a.token(1)),
+          77,
+          67
+        );
+        c.drawImage(
+          made('hveg', () => LL.FieldArt.pulled('carrot', 'summer', 1)),
+          14,
+          20
+        );
+        c.drawImage(made('hspade', a.spade), 104, -6);
+      },
+      [74, 82]
     ],
     rain: [
       'out',
@@ -1119,6 +1629,61 @@
         at(c, 'curl', 109, 72, 0.8);
       },
       [116, 80]
+    ],
+    /* the calendar, with the third week about to go on */
+    weeks: [
+      0,
+      c => {
+        r(c, 0, 0, W, H, '#8fb39a');
+        for (let x = 4; x < W; x += 24) r(c, x, 0, 12, H, '#84aa90');
+        paper(c, 13, 9, 106, 88, '#fffaf0');
+        r(c, 14, 10, 104, 11, '#c4453a');
+        r(c, 14, 10, 104, 1, '#e0705c');
+        r(c, 14, 20, 104, 1, '#8e2f27');
+        for (let x = 20; x < 116; x += 8) {
+          r(c, x, 5, 2, 8, '#5c6675');
+          r(c, x, 5, 1, 8, '#dfe4ea');
+        }
+        const Q = [
+            [17, 24, '#c25878', '#fdeef2'],
+            [67, 24, '#c25878', '#fdeef2'],
+            [17, 60, '#3f8a4a', '#f1f9e0'],
+            [67, 60, '#3f8a4a', '#f1f9e0']
+          ],
+          snap = (x, y, k, pose, bg, tilt = 0) => {
+            c.save();
+            c.translate(x + 23, y + 16);
+            c.rotate(tilt);
+            c.globalAlpha = 0.25;
+            r(c, -20 + (tilt ? 4 : 1), -13 + (tilt ? 7 : 2), 41, 28, INK);
+            c.globalAlpha = 1;
+            r(c, -21, -14, 41, 28, '#c9b78e');
+            r(c, -21, -14, 40, 27, '#ffffff');
+            r(c, -19, -12, 36, 23, bg);
+            r(c, -19, -12, 36, 8, '#5fa04e');
+            const p = rab(k === 'd' ? { id: 'ivy' } : { coat: COATS[BUN[k]] || COAT(BUN[k]) }, pose, 0.72);
+            c.drawImage(p, round(-1 - p.width / 2), round(11 - p.height));
+            c.restore();
+          };
+        Q.forEach(([x, y, q, bg], i) => {
+          r(c, x, y, 48, 34, bg);
+          r(c, x, y, 48, 3, q);
+          if (i > 1) return;
+          snap(x, y + 2, 'bc'[i], ['loaf', 'front'][i], '#8ec66b');
+          const b = new Px(10, 13);
+          b.rect(0, 0, 10, 13, INK);
+          b.rect(1, 1, 8, 11, q);
+          LL.text(b, String(i + 1), 3, 2, '#ffffff');
+          c.drawImage(b.canvas(), x - 2, y + 1);
+        });
+        const n = new Px(20, 18);
+        for (let i = 0; i < 70; i++)
+          n.set(10 + Math.cos(i / 9.8) * (8 + i / 60), 9 + Math.sin(i / 9.8) * (7 + i / 60), '#d9402e');
+        LL.text(n, '4', 8, 5, '#3f8a4a');
+        c.drawImage(n.canvas(), 81, 69);
+        snap(20, 57, 'a', 'front', '#a5d07c', -0.07);
+      },
+      0
     ]
   };
 

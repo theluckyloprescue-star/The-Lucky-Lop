@@ -49,6 +49,7 @@
     flags: m =>
       m.o && m.o.p ? WORDS.make.itGoesAndThen(m.o.p.map(i => CLOTHN[i]).join(', ')) : WORDS.make.howLongIsIt,
     herb: () => WORDS.make.isItTheSort,
+    bag: () => WORDS.make.didYouGrowThese,
     toy: () => WORDS.make.whichPartDoThey
   };
 
@@ -696,6 +697,7 @@
     },
     flags: { p: [0, 1, 2] },
     herb: { h: ['mint', 'parsley'] },
+    bag: {},
     toy: { t: 'ball' }
   };
   const small = m => {
@@ -762,6 +764,12 @@
       return thing(46, 38, p =>
         o.h.slice(0, m.n || 2).forEach((k, i) => pot1(p, 13 + i * 20, 36, 0.6, '#c9764a', 0, HERBS[k][1]))
       );
+    if (m.k === 'bag') {
+      const n = min(3, m.n || 3),
+        p = new Px(4 + n * 18, 30);
+      for (let i = 0; i < n; i++) LL.bagOn(p, 11 + i * 18, 28, 0.62, i);
+      return p;
+    }
     if (m.k === 'flags')
       return thing(64, 22, p => {
         for (let i = 0; i < 8; i++) {
@@ -790,6 +798,8 @@
       }
     return p;
   };
+  /* the stall by the gate draws them bigger: www/stallart.js */
+  LL.mk = { cupcake, flap, pot1, stampOn, sorry, ICE, PAPER, CLOTH, HERBS };
   LL.madePic = m =>
     W.spr('made:' + JSON.stringify([m.k, m.o || 0, m.n, m.q === 0 ? 1 : 0]), () => {
       const p = small(m);
@@ -1954,6 +1964,7 @@
     }
     const sparks = [];
     me = {
+      id: 'make',
       cls: 'mk',
       inside: 1,
       ui: () => {
@@ -2167,7 +2178,7 @@
     });
   L.WORK = [612, 324];
   L.workAt = (g, put, spr) => {
-    if (!g.fundOpen) return;
+    if (!S.bakeOpen(g)) return;
     const n = min(4, (g.made || []).length);
     put(
       spr('worktable' + n, () => LL.workTable(n)),
@@ -2179,7 +2190,7 @@
     );
   };
   P.makeSpot = (g, add) => {
-    if (!g.fundOpen) return;
+    if (!S.bakeOpen(g)) return;
     const no = S.canMake(g);
     add({
       id: 'make',
@@ -2195,10 +2206,11 @@
   };
 
   /* ---------- what will you make? ---------- */
-  P.make = () => {
+  /* bake: only what you bake, because Brenda's asked you round for it */
+  P.make = bake => {
     const g = G(),
       no = S.canMake(g),
-      l = Object.keys(D.MADE),
+      l = Object.keys(D.MADE).filter(k => !D.MADE[k].grown),
       box = g.made || [];
     const it = k =>
       row(
@@ -2206,20 +2218,24 @@
         k,
         D.MADE[k].t,
         D.MADE[k].d +
-          (D.MADE[k].cost ? ', £' + D.MADE[k].cost : '') +
+          (S.makeCost(g, k) ? ', £' + S.makeCost(g, k) : S.ownCake(g, k) ? ', ' + WORDS.patch.yourOwnCarrots : '') +
           (S.lately(g, k) < 1 ? WORDS.make.soldLastWeekSo : ''),
         no || S.madeNo(g, k),
         { img: `<span class="fit3">${UI.pic('good_' + k, 0.8)}</span>` }
       );
     const h = UI.open({
-      title: WORDS.make.whatWillYouMake,
+      title: bake ? WORDS.fortnight.whatWillYouBake : WORDS.make.whatWillYouMake,
       help: 'make',
-      icon: 'good_card',
-      w: 54,
-      html: `<div class="cols"><div><p class="big">${WORDS.make.atTheTable}</p>${l
-        .filter(k => !D.MADE[k].bake)
-        .map(it)
-        .join('')}</div><div><p class="big">${WORDS.make.inBrendasKitchen}</p>${l
+      icon: bake ? 'good_cup' : 'good_card',
+      w: bake ? 34 : 54,
+      html: `<div class="cols">${
+        bake
+          ? ''
+          : `<div><p class="big">${WORDS.make.atTheTable}</p>${l
+              .filter(k => !D.MADE[k].bake)
+              .map(it)
+              .join('')}</div>`
+      }<div><p class="big">${WORDS.make.inBrendasKitchen}</p>${l
         .filter(k => D.MADE[k].bake)
         .map(it)
         .join(
@@ -2227,7 +2243,7 @@
         )}<div class="card gap" style="margin-top:.4em"><span>${WORDS.make.inTheBoxFor} <b>${box.length}</b> ${WORDS.make.ofA(D.MOST)}</span>${box.length ? '<span class="boxed"></span>' : `<span class="soft-t">${WORDS.make.nothingYetWhateverYou}</span>`}</div></div></div>`,
       foot:
         `<span class="grow soft-t">${no ? no + '.' : WORDS.make.oneADayIt}</span>` +
-        btn('close', WORDS.make.leaveIt, '', 'soft'),
+        btn('close', bake ? WORDS.fortnight.someOtherDay : WORDS.make.leaveIt, '', 'soft'),
       on: {
         go(k) {
           h.close();

@@ -4,6 +4,7 @@
     Gr = (LL.Grow = {});
   /* a tiled roof, a sign, a warm window */
   const tiles = (p, x, y, w, h, c, se) => {
+    if (p.tiles) return p.tiles(x, y, w, h, c, se);
     const W = ['#b9c8da', '#e8eff5', '#ffffff'];
     for (let j = 0; j < h; j++)
       for (let i = 0; i < w; i++) {
@@ -30,6 +31,7 @@
     p.rect(x + 2, y + 2, w - 4, h - 4, glass);
     p.rect(x + 2, y + 2, w - 4, 1, '#ffffff', 0.25);
     p.rect(x + (w >> 1) - 1, y + 2, 2, h - 4, '#f4ead2');
+    if (LL.glass) LL.glass(p, x + 2, y + 2, w - 4, h - 4);
     p.rect(x - 1, y + h, w + 2, 2, WOOD[1]);
   };
   const door = (p, x, y, w, h, c) => {
@@ -64,6 +66,16 @@
       door(p, 49, 46, 21, 35, BLUE);
       p.rect(12, 70, 24, 6, WOOD[2]);
       p.rect(12, 70, 24, 1, WOOD[4]);
+      /* the hook she asked for, and what's on it */
+      p.rect(41, 48, 5, 2, '#8a6438');
+      p.set(43, 50, '#f0b429');
+      p.set(44, 51, '#f0b429');
+      p.set(43, 52, '#c98d1e');
+      p.rect(41, 54, 5, 6, '#efb92e');
+      p.rect(41, 54, 5, 1, '#ffe58a');
+      p.rect(45, 55, 1, 5, '#c98d1e');
+      p.rect(43, 52, 1, 2, '#c98d1e');
+      p.rect(42, 56, 2, 2, '#c4453a');
     });
   /* the van. It has a dent. The dent has a name */
   LL.van = Gr.van = () =>

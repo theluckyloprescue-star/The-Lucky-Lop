@@ -42,6 +42,8 @@
     setTimeout(() => turn.classList.remove('on'), 2600);
   };
   turn.addEventListener('click', () => turn.classList.remove('on'));
+  /* a little tap in your hand: one for something shutting, two for something big. It has its own switch */
+  let tap = navigator.vibrate && matchMedia('(pointer: coarse)').matches ? () => navigator.vibrate(18) : null;
   if (native) {
     const { App, Haptics } = window.Capacitor.Plugins;
     if (App)
@@ -51,9 +53,20 @@
         if (M.g) LL.Panels.menu();
         else App.exitApp();
       });
-    if (Haptics) UI.haptic = () => Haptics.impact({ style: 'LIGHT' }).catch(() => {});
+    if (Haptics) tap = () => Haptics.impact({ style: 'LIGHT' }).catch(() => {});
   } else if ('serviceWorker' in navigator && location.protocol === 'https:' && !LL.host)
     navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (tap)
+    UI.buzz = (n = 1) => {
+      if (UI.set.buzz === 0 || UI.quick) return;
+      try {
+        tap();
+        /* a phone goes on ringing for a moment after the first one, so the second waits for it */
+        if (n > 1) setTimeout(tap, 160);
+      } catch (e) {
+        /* not every phone can */
+      }
+    };
   const go = () =>
     M.boot().then(() => {
       tell();

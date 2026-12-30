@@ -964,13 +964,17 @@
         need = UI.set.calm ? 1.4 : (SLOW[one.trait] || 3.4) * (n > 3 ? 0.6 : 1),
         names = !one.star && !one.handed && !duo && !rush ? S.names(g, 3, one.sex) : [],
         T = D.CARRIER,
+        /* the first one you ever open, and anybody with a story of their own, gets a bit of quiet (held.js) */
+        held = !rush && LL.Held.due('door', one.star),
         v = { st: 0, t: 0, all: 0, gone: 0, say: next('c_shut', T.shut) },
         eyes = duo ? T.eyes2 : T.eyes;
       const text = t => `<p class="say1">${t}</p>`;
       const ui = () =>
-        v.st < 3
-          ? `<div class="c-tl"><div class="nm"><b>${WORDS.newcomers.somebodyNew}</b></div>${text(v.say)}</div><div class="c-br">${v.st ? '' : C.btn('open', WORDS.newcomers.openTheDoor, 'big1')}</div>`
-          : `<div class="c-tl"><div class="nm"><b>${who(l)}</b><small>${duo ? WORDS.newcomers.theyCameTogether : one.sex === 'boy' ? 'Boy' : 'Girl'}</small></div>${text(cap(one.from) + '.')}${text(v.say)}${text(S.say(duo ? WORDS.newcomers.theyStayApart(S.dayName(one.q.by)) : WORDS.newcomers.staysApart(S.dayName(one.q.by)), one))}</div><div class="c-br">${names.length ? `<div class="names">${names.map(n => C.btn('nm', n, 'soft' + (n === one.name ? ' on' : ''), n)).join('')}</div>` : ''}${C.btn('in', WORDS.newcomers.welcomeName(who(l)), 'big1')}</div>`;
+        v.held
+          ? ''
+          : v.st < 3
+            ? `<div class="c-tl"><div class="nm"><b>${WORDS.newcomers.somebodyNew}</b></div>${text(v.say)}</div><div class="c-br">${v.st ? '' : C.btn('open', WORDS.newcomers.openTheDoor, 'big1')}</div>`
+            : `<div class="c-tl"><div class="nm"><b>${who(l)}</b><small>${duo ? WORDS.newcomers.theyCameTogether : one.sex === 'boy' ? 'Boy' : 'Girl'}</small></div>${text(cap(one.from) + '.')}${text(v.say)}${text(S.say(duo ? WORDS.newcomers.theyStayApart(S.dayName(one.q.by)) : WORDS.newcomers.staysApart(S.dayName(one.q.by)), one))}</div><div class="c-br">${names.length ? `<div class="names">${names.map(n => C.btn('nm', n, 'soft' + (n === one.name ? ' on' : ''), n)).join('')}</div>` : ''}${C.btn('in', WORDS.newcomers.welcomeName(who(l)), 'big1')}</div>`;
       const show = () => C.on === me && C.ui(ui()),
         step = (st, say) => {
           v.st = st;
@@ -981,7 +985,9 @@
         open = async () => {
           if (v.st) return;
           A.play('door');
+          if (held) v.held = LL.Held.start();
           step(1, next(duo ? 'c_eyes2' : 'c_eyes', eyes));
+          if (held) return v.held.to(...v.door, 1.7, need * 800, 1);
           if (!rush) return;
           await UI.wait(1300);
           if (C.on !== me) return done();
@@ -1011,6 +1017,9 @@
             Y0 = round(by - (CARR.h - CARR.y) * k),
             aw = round(CARR.a * k),
             ah = round(CARR.b * k);
+          /* what the camera leans in on, and going past it brings them straight out */
+          v.door = [X0 + aw / 2, Y0 + ah * 0.62];
+          if (v.held && v.held.past && v.st === 1) v.t = need;
           v.t += dt;
           backdrop(x, w, h, t, id === 'Q' || id === 'N' ? id : 'A');
           x.fillStyle = 'rgba(18,13,24,.3)';
@@ -1059,6 +1068,8 @@
             if (p >= 1) {
               A.play('hop');
               step(2, S.say(next(duo ? 'c_out2' : 'c_out', duo ? T.out2 : T.out), one));
+              /* the camera backs off as they come out, to make room for them */
+              if (v.held) v.held.end(duo ? 1700 : 1100).then(() => (v.held = 0));
             }
           }
           if (v.st === 2 || v.st === 3)
@@ -1087,7 +1098,7 @@
                 z
               );
             });
-          if (v.st === 2 && v.t > (duo ? 1.9 : 1.1)) {
+          if (v.st === 2 && v.t > (duo ? 1.9 : 1.1) && !v.held) {
             A.play('good');
             step(3);
           }
@@ -1144,13 +1155,51 @@
     if (run !== M.run) return;
     if (at && C.on) await C.close(() => W.sync());
     if (!v || run !== M.run) return M.save();
+    return P.rushGo(id);
+  };
+  /* ringing her about somebody new. She says what it'll cost first, and it's paid for on the day like everything else. Comes back with 1 if it got done */
+  P.rushGo = async id => {
+    const g = G(),
+      run = M.run,
+      r = S.rabbit(g, id);
+    if (!r || !r.q || !r.q.now) return 0;
+    const X = D.RUSH[r.q.now],
+      l = both(r).filter(x => x.q),
+      say = t => S.say(t, r);
     A.play('ring');
     await UI.wait(500);
-    await UI.talk('vet', [say(X.ring)], null, { why: WORDS.newcomers.onThePhone });
-    if (run !== M.run) return;
+    for (;;) {
+      const c = S.rushCost(g, r),
+        no = g.cash < c,
+        o2 = no && !S.loanNo(g),
+        a = await UI.talk(
+          'vet',
+          [say(X.ring), ...(no ? [say(next('r_short', D.REBECCA.short)).replace('{cost}', gbp(c))] : [])],
+          no
+            ? [...(o2 ? [[WORDS.poorly.borrow]] : []), [WORDS.poorly.notNow, WORDS.poorly.youHave(gbp(round(g.cash)))]]
+            : [
+                [WORDS.poorly.goNow, gbp(c)],
+                [WORDS.poorly.notNow, WORDS.poorly.youHave(gbp(round(g.cash)))]
+              ],
+          { why: WORDS.newcomers.onThePhone }
+        );
+      if (run !== M.run) return 0;
+      if (!no && a === 0) break;
+      if (!(no && o2 && a === 0)) {
+        M.save();
+        return 0;
+      }
+      await P.borrow();
+      if (run !== M.run) return 0;
+    }
     let q;
     const o = S.first(g, id),
-      hear = [...X.found.map(say), ...told(g, o, 1), S.say(next('v_after', D.FIRST.after), r)];
+      slow = (r.q.w || 0) > 1,
+      hear = [
+        ...(slow ? [X.found[0], next('r_worse', D.REBECCA.worse)] : X.found).map(say),
+        ...told(g, o, 1),
+        S.say(next('v_after', D.FIRST.after), r)
+      ];
     await LL.Away.trip(
       S.has(g, 'van'),
       () => {
@@ -1158,11 +1207,12 @@
       },
       { stop: () => LL.Away.vetRoom(l, () => UI.talk('vet', hear, null, { why: WORDS.care.atTheVets })) }
     );
-    if (run !== M.run || !q) return;
+    if (run !== M.run || !q) return 0;
     g.beats.vethi = g.beats.vethi || g.day;
     W.refresh();
     M.save();
     await P.seen(q);
+    return 1;
   };
 
   /* ---------- what Rebecca says ----------
@@ -1236,6 +1286,13 @@
       talk.push(line('clear'));
     }
     for (const f of o.finds) if (D.ILL[f.k]) g.beats['ill_' + f.k] = g.beats['ill_' + f.k] || g.day;
+    /* she tells you what it comes to before she starts. If you haven't got it, nothing's done, nothing's charged, and you go home till you have */
+    if (g.cash < o.c) {
+      for (const x of l) if (x.q) x.q.told = 1;
+      talk.push(say(next('r_short', D.REBECCA.short)).replace('{cost}', gbp(o.c)));
+      await UI.talk(v, talk.filter(Boolean), null, about);
+      return null;
+    }
     const yes = {},
       all = o.jabs + o.neut;
     if (o.wait || !all) {
@@ -1297,6 +1354,7 @@
         let q, yes;
         const act = () => {
           if (yes) q = S.firstDo(g, r.id, yes);
+          else S.tick(g, t);
         };
         if (dr) {
           M.cut = 1;
@@ -1322,9 +1380,10 @@
                 yes = await visit(g, r.id);
               })
           });
-        if (run !== M.run || !q) return;
+        if (run !== M.run) return;
         W.refresh();
         M.save();
+        if (!q) return UI.toast(WORDS.poorly.comeBack, { pic: 'coin', cls: 'bad', ms: 4200 });
         await P.seen(q);
         P.pop('home');
       };
@@ -1374,7 +1433,7 @@
       w: 48,
       close: false,
       help: 'first',
-      html: `<div class="cols"><div class="gap"><div class="stage tight"></div><p class="big nm mid">${who(l)}</p>${names.length ? `<p class="soft-t">${WORDS.newcomers.stillTheRightName}</p><div class="row wrap">${names.map(n => btn('nm', n, '', 'soft', `data-v="${n}" style="min-height:2em"`)).join('')}</div>` : `<div class="chips">${chip(icon('tick') + WORDS.newcomers.seenByTheVet, 'good')}${two ? '' : chip(r.sex === 'boy' ? 'Boy' : 'Girl')}</div>`}</div><div class="gap">${X ? bill(X.n, X.did, q.c - q.finds.reduce((n, f) => n + f.c, 0) - q.look) : ''}${q.finds.map(f => bill(name(f), D.FINDS[f.k].did, f.c, f.n >= 0)).join('')}${q.finds.length || X ? '' : `<p class="good-t">${WORDS.newcomers.nothingWrong}</p>`}${bill(WORDS.newcomers.aGoodLook, '', q.look)}${q.did && q.did.jabs ? bill('Jabs', '', q.jabs) : ''}${q.did && q.did.neut ? bill(WORDS.newcomers.neutering, '', q.neut) : ''}<hr><div class="line2"><b class="grow">${q.half ? WORDS.newcomers.halfPrice : WORDS.newcomers.altogether}</b><b>${gbp(paid)}</b></div>${q.later ? `<p class="bad-t">${WORDS.care.youOweTheVet(gbp(g.vet.tab), S.dayName(q.later))}</p>` : ''}${l.some(x => x.rest) ? `<p class="soft-t">${WORDS.care.checkTheStitchesEvery}</p>` : ''}${r.away === 'own' ? `<p>${S.say(WORDS.newcomers.familyComing(S.dayName(r.back)), r)}</p>` : ''}</div></div>`,
+      html: `<div class="cols"><div class="gap"><div class="stage tight"></div><p class="big nm mid">${who(l)}</p>${names.length ? `<p class="soft-t">${WORDS.newcomers.stillTheRightName}</p><div class="row wrap">${names.map(n => btn('nm', n, '', 'soft', `data-v="${n}" style="min-height:2em"`)).join('')}</div>` : `<div class="chips">${chip(icon('tick') + WORDS.newcomers.seenByTheVet, 'good')}${two ? '' : chip(r.sex === 'boy' ? 'Boy' : 'Girl')}</div>`}</div><div class="gap">${X ? bill(X.n, X.did, q.c - q.finds.reduce((n, f) => n + f.c, 0) - q.look) : ''}${q.finds.map(f => bill(name(f), D.FINDS[f.k].did, f.c, f.n >= 0)).join('')}${q.finds.length || X ? '' : `<p class="good-t">${WORDS.newcomers.nothingWrong}</p>`}${bill(WORDS.newcomers.aGoodLook, '', q.look)}${q.did && q.did.jabs ? bill('Jabs', '', q.jabs) : ''}${q.did && q.did.neut ? bill(WORDS.newcomers.neutering, '', q.neut) : ''}<hr><div class="line2"><b class="grow">${q.half ? WORDS.newcomers.halfPrice : WORDS.newcomers.altogether}</b><b>${gbp(paid)}</b></div>${q.nights ? `<p>${WORDS.poorly.homeOn(who(l), S.dayName(q.till), two)}</p>` : ''}${l.some(x => x.rest) ? `<p class="soft-t">${WORDS.care.checkTheStitchesEvery}</p>` : ''}${r.away === 'own' ? `<p>${S.say(WORDS.newcomers.familyComing(S.dayName(r.back)), r)}</p>` : ''}</div></div>`,
       foot: btn(
         'ok',
         free.length

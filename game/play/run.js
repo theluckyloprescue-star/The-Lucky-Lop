@@ -113,7 +113,7 @@
             title: o.ok === 1 ? WORDS.run.goodCall : o.ok ? WORDS.run.thatWillDo : WORDS.run.ohDear,
             icon: o.ok ? 'tick' : 'cross',
             w: 34,
-            html: `<div class="row" style="align-items:flex-start">${frame(face(me))}<div class="grow gap"><p>${o.back}</p><p class="big">${o.say}</p>${o.at ? `<p class="soft-t">${gate ? WORDS.run.theyHaveGoneTo(S.clock(o.at)) : WORDS.run.arrivingAtAboutAt(S.clock(o.at))}</p>` : ''}${o.list ? `<p class="soft-t">${WORDS.run.theyAreOnThe}</p>` : ''}${o.fav !== undefined ? `<p class="soft-t">${WORDS.run.favoursLeftYouGet(o.fav)}</p>` : ''}</div></div>`,
+            html: `<div class="row" style="align-items:flex-start">${frame(face(me))}<div class="grow gap"><p>${o.back}</p><p class="big">${o.say}</p>${o.at ? `<p class="soft-t">${o.morning ? WORDS.run.arrivingInThe(S.clock(600)) : gate ? WORDS.run.theyHaveGoneTo(S.clock(o.at)) : WORDS.run.arrivingAtAboutAt(S.clock(o.at))}</p>` : ''}${o.list ? `<p class="soft-t">${WORDS.run.theyAreOnThe}</p>` : ''}${o.fav !== undefined ? `<p class="soft-t">${WORDS.run.favoursLeftYouGet(o.fav)}</p>` : ''}</div></div>`,
             foot: btn('close', WORDS.run.carryOn)
           });
           M.save();

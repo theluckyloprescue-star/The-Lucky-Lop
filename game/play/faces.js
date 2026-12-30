@@ -396,6 +396,21 @@
       }
       if (girl) p.rect(28, 39, 5, 1, '#d0606c', 0.55);
     }
+    /* a bit of hay between the teeth, with the seeds still on the end */
+    if (o.hay) {
+      p.rect(31, 37, 3, 2, '#fffaf0');
+      for (let i = 0; i < 17; i++) {
+        const x = 32 + i,
+          y = Math.round(38 - i * 0.36 - (i > 9 ? (i - 9) * 0.12 : 0));
+        p.set(x, y + 1, INK, 0.45);
+        p.set(x, y, i % 5 === 4 ? '#c98f3a' : '#f3d983');
+        if (i > 10) {
+          p.set(x, y - 1, i % 2 ? '#f8e6a4' : '#d9a94e');
+          p.set(x, y + 1, i % 2 ? '#c98f3a' : '#a8742c');
+          if (i % 2) p.set(x + 1, y - 2, '#f3d983');
+        }
+      }
+    }
     /* ---------- hair on top ---------- */
     const hr = { depth: 5.5, k: 3.4, fur: 1.1 },
       sides = (l, x, y, rx, ry, q = {}) => part([[30 - x, y, rx, ry], [30 + x, y, rx, ry], ...l], H, { ...hr, ...q }, 0.55);
@@ -467,13 +482,29 @@
           hr,
           0.4
         );
-      if (style === 'bun') part([[30, 3.6, 6.4, 5]], H, { depth: 4 }, 0.6);
+      if (style === 'bun') part([[30, low ? 6.2 : 3.6, 6.4, 5]], H, { depth: 4 }, 0.6);
       if (long) {
         part([[16, 33, 4, 15]], H, hr, 0.5);
         part([[44, 33, 4, 15]], H, hr, 0.5);
       }
     }
     /* ---------- hats ---------- */
+    /* a camera flash, strapped on. It goes off now and then while they're talking */
+    if (o.flash) {
+      for (let x = 15; x < 46; x++) p.rect(x, 14 + Math.round(Math.abs(x - 30.5) * 0.12), 1, 3, x % 6 < 1 ? '#23202e' : '#3d394c');
+      p.oval(38, 11, 9, 9, INK);
+      p.oval(38, 11, 8, 8, '#8f96ab');
+      p.oval(38, 11, 7, 7, '#c3c8d6');
+      p.oval(37.4, 10.4, 5.4, 5.4, '#e6e9f0');
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 + 0.3;
+        p.line(38 + Math.cos(a) * 3.4, 11 + Math.sin(a) * 3.4, 38 + Math.cos(a) * 6.4, 11 + Math.sin(a) * 6.4, '#a4abc0');
+      }
+      p.oval(38, 11, 3.2, 3.6, talk === 1 ? '#ffffff' : '#ffe9a0');
+      p.oval(37.2, 10, 1.4, 1.6, '#ffffff');
+      if (talk === 1) p.oval(38, 11, 6, 6, '#fffbe0', 0.55);
+      p.rect(37, 18, 3, 3, INK);
+    }
     if (lid === 'flat') {
       const c = C ? C.a : ['#3a3226', '#5c5140', '#7f7159', '#a39474', '#c6b896'];
       part(

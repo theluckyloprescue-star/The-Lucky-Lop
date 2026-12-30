@@ -293,7 +293,7 @@
   /* ---------- collection tins. Each one's on a shop counter, and they come back on a Friday, to be counted ----------
      g.tins: { day, l: [how much was in each], done } */
   S.tinsAt = g => D.TINS.slice(0, has(g, 'tin'));
-  const inTins = g => round(has(g, 'tin') * (6 + S.fans(g) * 0.08) * (0.4 + g.trust * 0.18));
+  const inTins = g => round(has(g, 'tin') * (6 + S.fans(g) * 0.08) * (0.4 + g.trust * 0.18) * S.kindness(g) * S.tinLuck(g));
   S.tinsDay = g => {
     const n = has(g, 'tin');
     if (S.wd(g.day) !== 5 || !n) return;

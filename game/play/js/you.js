@@ -7,13 +7,13 @@
     { out } = S.k,
     { hash } = S,
     W = D.WEAR,
-    PARTS = (S.PARTS = ['top', 'legs', 'feet', 'head', 'neck']),
+    PARTS = (S.PARTS = ['top', 'legs', 'feet', 'head', 'neck', 'wrist']),
     dice = (g, n) => hash(g.seed, g.day, 4100 + n),
     id = k => String(k || '').split(':')[0],
     dye = k => String(k || '').split(':')[1] || '';
 
   /* what everybody starts in, and what anybody from an older version was already wearing */
-  S.USUAL = { top: 'rescue:navy', legs: 'work:grey', feet: 'wellies:green', head: '', neck: '' };
+  S.USUAL = { top: 'rescue:navy', legs: 'work:grey', feet: 'wellies:green', head: '', neck: '', wrist: '' };
   S.LOOK = { skin: 'c', hair: 'brown', style: 'short', glasses: 0, beard: 0, freckles: 0 };
   const starts = () => {
     const o = {};
@@ -107,8 +107,8 @@
           l.push({ k: c, got: 1 });
     return [...l, ...S.rares(g).filter(r => !r.got && W[id(r.k)].at === part)];
   };
-  /* you can take off a hat or a scarf. The rest, you'd better leave on */
-  S.canBare = part => part === 'head' || part === 'neck';
+  /* you can take off a hat, a scarf or a watch. The rest, you'd better leave on */
+  S.canBare = part => part === 'head' || part === 'neck' || part === 'wrist';
   S.putOn = (g, k) => {
     if (S.owns(g, k)) g.me.look.on[S.wearPart(k)] = k;
   };

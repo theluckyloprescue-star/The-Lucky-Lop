@@ -102,6 +102,17 @@
       say: 'made',
       pic: 'herb'
     },
+    bag: {
+      n: WORDS.prices.aBagOfGreens,
+      lo: 0.5,
+      hi: 3.5,
+      step: 0.1,
+      a: 1,
+      b: 2,
+      who: 'keith',
+      say: 'made',
+      pic: 'bag'
+    },
     flags: {
       n: WORDS.prices.aStringOfBunting,
       lo: 2,
@@ -311,7 +322,7 @@
       n += ((7 * eat * (k === 'greens' ? max(0.02, 1 - S.garden(g)) : 1)) / D.SUP[k].lasts) * S.supPrice(g, k);
     return n;
   };
-  S.weekCost = g => round(S.weekFood(g) + 7 * S.bills(g));
+  S.weekCost = g => round(S.weekFood(g) + S.due(g).a);
   S.spareCash = g => max(0, round(g.cash - S.weekCost(g)));
   S.saveFor = (g, k) => {
     g.save = g.save === k ? null : k;
@@ -339,6 +350,4 @@
       : /^(Ivy|Roof|Air|Dig)/.test(n)
         ? n.replace(/^(Roof|Air|Dig)/, m => m.toLowerCase())
         : 'the ' + n.toLowerCase();
-  /* how many days of hay and bills are left after spending this much */
-  S.daysOf = (g, left) => max(0, Math.floor(left / max(1, S.weekCost(g) / 7)));
 })(typeof globalThis !== 'undefined' ? globalThis : this);

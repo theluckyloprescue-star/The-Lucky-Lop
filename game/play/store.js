@@ -36,6 +36,15 @@
     words = e => String((e && (e.message || e.errorMessage)) || e || WORDS.store.noReasonGiven).slice(0, 220);
   E.free = () => !!st.free;
   E.state = () => st;
+  /* on a poor signal Google can take an age, or never answer. This gives up after so many seconds, and it's tried again another time */
+  const rest = s => new Promise(r => setTimeout(r, s * 1e3)),
+    soon = (p, s) =>
+      Promise.race([
+        p,
+        rest(s).then(() => {
+          throw new Error(WORDS.store.itNeverAnswered);
+        })
+      ]);
 
   /* ---------- no adverts. Google takes the payment, and this only asks what it has recorded ---------- */
   let price = '',
@@ -44,7 +53,7 @@
     const N = pay();
     if (!N) return 0;
     try {
-      const r = await N.getPurchases({ productType: 'inapp' }),
+      const r = await soon(N.getPurchases({ productType: 'inapp' }), 20),
         p = (r.purchases || []).find(x => x.productIdentifier === ITEM && String(x.purchaseState) === '1');
       st.free = p ? 1 : 0;
       keep();
@@ -81,7 +90,9 @@
     choices = 0,
     full = 0,
     fullAt = 0,
-    up = 0;
+    up = 0,
+    calm = 0,
+    form = null;
   const heard = {},
     note = (E.note = { start: '', load: '', show: '' });
   const hear = async () => {
@@ -95,7 +106,8 @@
       on('interstitialAdFailedToShow', 'no')
     ]);
   };
-  /* Google asks what you are happy with first, where the law says so. No answer, no adverts. The practice codes have no such page to show, so the test app carries on without it */
+  /* Google asks what you are happy with first, where the law says so. No answer, no adverts. The practice codes have no such page to show, so the test app carries on without it.
+     Its page only ever comes up on the title, at bedtime, or when somebody's asked for it. If Google's slower than that, it's left for another night */
   E.start = async () => {
     const N = ads();
     if (ready) return 1;
@@ -104,9 +116,14 @@
     try {
       let ok = 0;
       try {
-        let c = await N.requestConsentInfo({});
+        let c = await soon(N.requestConsentInfo({}), 30);
         if (c.status === 'REQUIRED' && c.isConsentFormAvailable) {
-          c = { ...c, ...(await N.showConsentForm()) };
+          if (!calm && !UI.onTitle) {
+            busy = 0;
+            return 0;
+          }
+          form = N.showConsentForm();
+          c = { ...c, ...(await form) };
           no = !c.canRequestAds;
         }
         choices = c.privacyOptionsRequirementStatus === 'REQUIRED';
@@ -114,8 +131,9 @@
       } catch (e) {
         note.start = words(e);
       }
+      form = null;
       if (ok || TEST) {
-        await N.initialize({ maxAdContentRating: 'General' });
+        await soon(N.initialize({ maxAdContentRating: 'General' }), 40);
         await hear();
         ready = 1;
         note.start = '';
@@ -133,7 +151,7 @@
     loading = 1;
     full = 0;
     try {
-      await ads().prepareInterstitial({ adId: LL.IDS.full, immersiveMode: true });
+      await soon(ads().prepareInterstitial({ adId: LL.IDS.full, immersiveMode: true }), 60);
       full = 1;
       fullAt = Date.now();
       note.load = '';
@@ -204,7 +222,9 @@
     fresh() &&
     (NOW || st.play - st.last >= GAP) &&
     week(M.g) &&
-    !(s.over || s.letter || s.saved || s.rescued || s.win)
+    !(s.over || s.letter || s.saved || s.rescued || s.win || s.hallam) &&
+    /* or straight after everybody's been round with a lantern */
+    !(M.g.fort && M.g.fort.lamp === s.day)
       ? 1
       : 0;
   E.afterDay = async due => {
@@ -218,7 +238,12 @@
       return;
     }
     if (NOW) say(WORDS.store.noAdvertWasReady);
-    if (!ready && week(M.g)) await E.start();
+    if (ready || !week(M.g)) return;
+    /* nobody sits in the dark waiting for Google. Two seconds, or as long as somebody needs once its page is up. It carries on starting by itself */
+    calm = 1;
+    await Promise.race([E.start(), rest(2)]);
+    if (form) await form.catch(() => {});
+    calm = 0;
   };
   /* time you have really been playing, in tens of seconds. An advert is fetched quietly when one is nearly due */
   E.tick = async () => {
@@ -267,7 +292,7 @@
     show1();
     if (!st.free && !price) {
       try {
-        const r = await pay().getProducts({ productIdentifiers: [ITEM], productType: 'inapp' }),
+        const r = await soon(pay().getProducts({ productIdentifiers: [ITEM], productType: 'inapp' }), 20),
           p = (r.products || []).find(x => x.identifier === ITEM);
         price = p ? p.priceString : '';
       } catch (e) {
@@ -314,10 +339,10 @@
           },
           async again() {
             if (wait) return;
-            wait = 1;
+            wait = calm = 1;
             show1();
             if (await E.start()) await E.load(1);
-            wait = 0;
+            wait = calm = 0;
             show1();
           }
         }

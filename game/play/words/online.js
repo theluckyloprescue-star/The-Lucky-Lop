@@ -5,7 +5,12 @@
   D.POSTS = {
     flop: ['{n} did a flop. It means {s} feels safe.', '{n} has fainted. Send help.', "Lazy {n} won't get up."],
     binky: ["{n} did a binky. That's pure joy.", '{n} is trying to escape.', '{n} has fleas, we think.'],
-    ivy: ["Ivy, resting. She'd like you to go away.", "Ivy's sad and needs a cuddle.", 'Pick Ivy up! She loves it!']
+    ivy: ["Ivy, resting. She'd like you to go away.", "Ivy's sad and needs a cuddle.", 'Pick Ivy up! She loves it!'],
+    home: [
+      "{n}'s gone home. They asked us lots of questions, and we asked them more.",
+      "{n}'s gone. First come, first served for the next one!",
+      '{n} has a home. Rabbits make a lovely surprise present!'
+    ]
   };
   /* what people write under your photo. Under each post come three, one the same day and the rest later.
      who: one of the people below, or a number for one of D.USERS. ivy: only things about the picture, never about her */
@@ -61,6 +66,17 @@
       ['smith', "I've saved this one."],
       [0, 'More of these, please.'],
       [4, 'Is that the good rug?']
+    ],
+    home: [
+      ['fern', 'GO ON {n}!! im at work and im crying again'],
+      ['ode', 'That carrier looks very full of hay. Good.'],
+      ['gary', 'bye {n}'],
+      ['chen', "I've never met {n}. I've got something in my eye."],
+      ['busman', 'Saw them at the lights, belted in. I let them go first.'],
+      ['bell', "That's my fiver in there somewhere."],
+      ['lund', 'I trust they were shown where the hay goes.'],
+      ['smith', 'Mine came home in a box like that. He owns the place now.'],
+      [3, 'I know that family. Lovely garden.']
     ],
     wrong: [
       ['chen', "I don't think that's right, is it?"],

@@ -4,6 +4,7 @@
      r:    a few facts about each rabbit, for the page they each get
      l:    things that happened, each written [day, kind, ...]
      w:    one for each week: the picture you chose for the front (c), the words you wrote (t), and what had changed in the yard (y)
+     up:   the last week whose picture's on the calendar in the office
    It changes nothing else in the game, and it never rolls any dice. The words are in words/scrapbook.js, and scrap.js draws the book */
 (root => {
   const S = root.Sim || require('./sim.js'),
@@ -16,7 +17,7 @@
   S.WEEKS = 8;
   S.yearOf = n => ceil(n / S.WEEKS);
 
-  const book = (S.book = g => (g.book = g.book || { from: g.day, r: {}, l: [], w: {} })),
+  const book = (S.book = g => (g.book = g.book || { from: g.day, r: {}, l: [], w: {}, up: 0 })),
     note = (g, k, ...a) => book(g).l.push([g.day, k, ...a]),
     had = (g, k, x) => book(g).l.some(e => e[1] === k && e[2] === x),
     once = (g, k, x, ...a) => had(g, k, x) || note(g, k, x, ...a),
@@ -170,7 +171,7 @@
   };
   const bye = S.goodbye;
   S.goodbye = (g, a) => {
-    const l = a.r.map(id => S.rabbit(g, id)).filter(Boolean),
+    const l = (a.r || []).map(id => S.rabbit(g, id)).filter(Boolean),
       k = l.map(found),
       o = bye(g, a);
     if (o)
@@ -219,7 +220,8 @@
     gifts(g);
     for (const x of S.hers(g).own.slice(n)) note(g, 'hers', x);
   };
-  after('pairUp', (g, o, x, y) => note(g, 'pair', x.id + ',' + y.id));
+  /* if Lorna did it, it's her last photo that goes in */
+  after('pairUp', (g, o, x, y, by) => note(g, 'pair', x.id + ',' + y.id, ...(by === 'lorna' ? [g.lornaS || 0] : [])));
   after('install', (g, o, k) => note(g, 'built', k, +g.own[k] || 1));
   after('next', g => note(g, 'ch', g.ch));
   after('snap', (g, o, k, r) => note(g, 'shot', k, r.id || 'ivy'));
@@ -301,7 +303,10 @@
     if (old && g.day > 1) {
       fill(g);
       S.bookLook(g);
+      delete g.book.up;
     }
+    /* from before there was a calendar on the wall. Everything it's had so far is up already */
+    if (g.book && g.book.up === undefined) S.calPut(g);
     return g;
   };
 
@@ -329,7 +334,7 @@
               : C.sat[e.x]
             : e.k === 'sp' || e.k === 'first'
               ? C[e.k][e.x]
-              : ['met', 'beat', 'tro', 'built', 'gift', 'pair'].includes(e.k)
+              : ['met', 'beat', 'half', 'tro', 'built', 'gift', 'pair'].includes(e.k)
                 ? e.k === 'pair' && C.pair
                 : C[e.k + two] || C[e.k];
     },
@@ -410,6 +415,14 @@
       });
     for (const k in D.SCRAP.met) add('met', S.metOn(g, k) || g.beats[k] || 0, k, { x: k });
     for (const k in D.SCRAP.beat) add('beat', g.beats[k] || g.tw[k] || 0, k, { x: k });
+    const M = g.half || {};
+    for (const [k, d] of [
+      ['map', M.join],
+      [M.end === 'all' ? 'watch' : 'cash', M.x],
+      ['sign', M.fin],
+      ['sun', M.out]
+    ])
+      add('half', d || 0, k, { x: k });
     for (const [k, d] of list(g.land || {})) if (d > 1) add('land', d, k, { x: k });
     for (const [k, d] of list((g.proj && g.proj.done) || {})) add('proj', d, k, { x: k });
     for (const f of g.foster) add('foster', f.day, f.id, { x: f.n });
@@ -480,6 +493,24 @@
   };
   S.bookWords = (g, n) => (book(g).w[n] || {}).t || '';
 
+  /* ---------- the calendar on the office wall ---------- */
+  /* last week, if its picture hasn't gone up yet. Any before that went up by themselves */
+  S.calDue = g => {
+    const n = S.weekOf(g.day) - 1;
+    return n > (book(g).up || 0) ? n : 0;
+  };
+  S.calPut = g => (book(g).up = max(0, S.weekOf(g.day) - 1));
+  /* what there is to choose from: the one that's on the front, the best of the others, and then the yard. Never more than six */
+  S.calPicks = (g, n, all = S.bookAll(g)) => {
+    const f = S.bookFronts(g, all)[n],
+      yard = f.k === 'yard' ? [] : [{ k: 'yard', id: 'yard', d: n * 7 }],
+      l = S.bookWeek(g, n, all)
+        .filter(x => x.id !== f.id)
+        .sort((a, b) => b.w - a.w)
+        .slice(0, 5 - yard.length);
+    return [f, ...l, ...yard];
+  };
+
   /* ---------- the words to go under each picture: [a heading, a line] ---------- */
   const famOf = (r, fam = r.fam) =>
     D.FAMILIES[fam] ? D.FAMILIES[fam][0].replace(/^The /, 'the ') : WORDS.scrap.aGoodFamily;
@@ -540,6 +571,8 @@
         return C.met[e.x];
       case 'beat':
         return C.beat[e.x];
+      case 'half':
+        return C.half[e.x];
       case 'land':
         return [D.LAND[e.x].n, D.LANDSAY[e.x].join(' ')];
       case 'proj':

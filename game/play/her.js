@@ -539,7 +539,7 @@
       352,
       338,
       30
-    );
+    ).flat = 1;
     if (h.toy)
       put(
         spr('htoy' + h.toy, () => small(34, 22, p => toy[h.toy](p, 15, 20, 1))),

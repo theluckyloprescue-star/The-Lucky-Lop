@@ -1,30 +1,128 @@
 /* The jobs your helpers do, and what is said about them. What each helper says is in people/.
    Change anything between the quote marks. {n} is the rabbit's name, {s} she or he, {S} the same with a capital, {h} her or him, {p} her or his, {P} the same with a capital */
 (D => {
+  /* on: what somebody's wearing, out of the wardrobe (words/wardrobe.js). Anybody without it gets everyday trousers and shoes of their own, always the same ones */
   D.PEOPLE = {
     caller: { n: 'From the advert', skin: 'b', hair: 'brown', top: 'yellow', style: 'long' },
-    brenda: { n: 'Brenda', skin: 'a', hair: 'grey', top: 'purple', style: 'bun', glasses: 1 },
-    keith: { n: 'Keith', skin: 'b', hair: 'grey', top: 'green', hat: 'flat', beard: 1 },
-    sam: { n: 'Sam', skin: 'c', hair: 'black', top: 'cream', style: 'curly' },
-    maureen: { n: 'Maureen', skin: 'a', hair: 'ginger', top: 'red', style: 'curly', apron: 1 },
-    farmer: { n: 'Mr Oddy', skin: 'a', hair: 'ginger', top: 'green', hat: 'flat', beard: 1 },
-    vet: { n: 'Rebecca, the vet', skin: 'b', hair: 'black', top: 'blue', style: 'long' },
+    brenda: {
+      n: 'Brenda',
+      skin: 'a',
+      hair: 'grey',
+      top: 'purple',
+      style: 'bun',
+      glasses: 1,
+      on: { top: 'cardigan:purple', legs: 'skirt:navy', feet: 'boots:brown', neck: 'hankie:blue' }
+    },
+    keith: {
+      n: 'Keith',
+      skin: 'b',
+      hair: 'grey',
+      top: 'green',
+      hat: 'flat',
+      beard: 1,
+      on: { legs: 'jeans:denim', feet: 'wellies:green' }
+    },
+    sam: {
+      n: 'Sam',
+      skin: 'c',
+      hair: 'black',
+      top: 'cream',
+      style: 'curly',
+      on: { top: 'hoodie:cream', legs: 'jeans:denim', feet: 'trainers:teal' }
+    },
+    maureen: {
+      n: 'Maureen',
+      skin: 'a',
+      hair: 'ginger',
+      top: 'red',
+      style: 'curly',
+      apron: 1,
+      on: { legs: 'skirt:denim', feet: 'trainers:white' }
+    },
+    farmer: {
+      n: 'Mr Oddy',
+      skin: 'a',
+      hair: 'ginger',
+      top: 'green',
+      hat: 'flat',
+      beard: 1,
+      on: { top: 'wax:olive', legs: 'cords:mustard', feet: 'wellies:black' }
+    },
+    vet: {
+      n: 'Rebecca, the vet',
+      skin: 'b',
+      hair: 'black',
+      top: 'blue',
+      style: 'long',
+      on: { top: 'scrubs:blue', legs: 'work:blue', feet: 'trainers:white' }
+    },
     celeb: { n: 'Rex Dazzle', skin: 'd', hair: 'blonde', top: 'suit' },
-    pemberton: { n: 'Mr Pemberton', skin: 'a', hair: 'grey', top: 'cream', style: 'bald', glasses: 1 },
-    walker: { n: 'The dog walker', skin: 'c', hair: 'brown', top: 'blue', hat: 'woolly' },
-    driver: { n: 'Delivery', skin: 'b', hair: 'brown', top: 'red', hat: 'post' }
+    pemberton: {
+      n: 'Mr Pemberton',
+      skin: 'a',
+      hair: 'grey',
+      top: 'cream',
+      style: 'bald',
+      glasses: 1,
+      on: { legs: 'cords:brown', feet: 'boots:black', neck: 'bowtie:red' }
+    },
+    walker: {
+      n: 'The dog walker',
+      skin: 'c',
+      hair: 'brown',
+      top: 'blue',
+      hat: 'woolly',
+      on: { top: 'fleece:blue', legs: 'jeans:black', feet: 'boots:brown' }
+    },
+    driver: {
+      n: 'Delivery',
+      skin: 'b',
+      hair: 'brown',
+      top: 'red',
+      hat: 'post',
+      on: { legs: 'shorts:navy', feet: 'boots:tan' }
+    }
   };
 
   /* ---------- helpers. All people you have met. good = where they shine, wont = never ask ---------- */
   Object.assign(D.PEOPLE, {
     femi: { ...D.PEOPLE.walker, n: 'Femi' },
-    tess: { n: 'Tess', skin: 'a', hair: 'pink', top: 'blue', style: 'bun' },
-    dave: { n: 'Hutch Dave', skin: 'd', hair: 'brown', top: 'green', hat: 'flat', beard: 1 },
-    ash: { n: 'Ash', skin: 'b', hair: 'blue', top: 'navy', style: 'short' },
+    tess: {
+      n: 'Tess',
+      skin: 'a',
+      hair: 'pink',
+      top: 'blue',
+      style: 'bun',
+      on: { top: 'hoodie:blue', legs: 'jeans:black', feet: 'trainers:pink' }
+    },
+    dave: {
+      n: 'Hutch Dave',
+      skin: 'd',
+      hair: 'brown',
+      top: 'green',
+      hat: 'flat',
+      beard: 1,
+      on: { top: 'check:green', legs: 'jeans:denim', feet: 'boots:tan' }
+    },
+    ash: {
+      n: 'Ash',
+      skin: 'b',
+      hair: 'blue',
+      top: 'navy',
+      style: 'short',
+      on: { legs: 'work:grey', feet: 'boots:black', neck: 'tie:red' }
+    },
     nora: { n: 'Nora, from the paper', skin: 'b', hair: 'black', top: 'yellow', style: 'short', glasses: 1 },
     teacher: { n: 'The teacher', skin: 'c', hair: 'black', top: 'purple', style: 'bun' },
     rep: { n: 'A man with a clipboard', skin: 'a', hair: 'brown', top: 'cream', style: 'short' },
-    donor: { n: 'A lady in a big hat', skin: 'a', hair: 'grey', top: 'suit', style: 'curly' },
+    donor: {
+      n: 'A lady in a big hat',
+      skin: 'a',
+      hair: 'grey',
+      top: 'suit',
+      style: 'curly',
+      on: { legs: 'skirt:purple', feet: 'boots:black', head: 'straw:cream' }
+    },
     olu: { n: 'Olu, from another rescue', skin: 'c', hair: 'black', top: 'green', style: 'curly', glasses: 1 },
     callum: { n: 'Callum, the greengrocer', skin: 'd', hair: 'brown', top: 'red', style: 'short' },
     robin: { n: 'Robin', skin: 'c', hair: 'blue', top: 'red', style: 'curly' },

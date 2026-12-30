@@ -14,6 +14,309 @@
     { min, max, round, floor, sin, cos, PI, hypot, abs, random } = Math,
     G = () => M.g,
     pic = UI.pic;
+  /* fur, feathers, wool and snow, each from dark to light */
+  const GINGER = ['#7a3d14', '#a8581a', '#d9822b', '#efa24a', '#ffcb85'],
+    CREAM = ['#b9a184', '#dcc6a4', '#f3e3c6', '#fdf4e0', '#ffffff'],
+    RUST = ['#6b3418', '#98501f', '#c4742f', '#e09a4c', '#f6c684'],
+    WOOL = ['#a89e98', '#cfc5b8', '#ece3d2', '#fbf5e6', '#ffffff'],
+    FACE = ['#17141f', '#282334', '#3b3547', '#554d60', '#736a7c'],
+    DUCK = ['#a99f8e', '#d3c7ae', '#efe5ce', '#fff8e8', '#ffffff'],
+    SNOW = ['#9db0c8', '#c3d0e0', '#dfe8f2', '#f3f7fb', '#ffffff'],
+    SLUG = ['#5f5a48', '#857e66', '#b0a88c', '#d8d0b0', '#f2ecd4'],
+    LAB = ['#241b1a', '#3b2d29', '#574540', '#77625a', '#9a857b'],
+    MUG = ['#2f6a94', '#3f86b8', '#5aa5d3', '#8fcbe9'],
+    GREEN = ['#1f4a30', '#2f6b34', '#43854a', '#6bb05a', '#a4d67a'],
+    /* light, middle and dark, for one leaf at a time */
+    LEAFS = [
+      ['#ffd45e', '#e9a92f', '#b9761d'],
+      ['#f29a4a', '#d4722a', '#96461c'],
+      ['#e8705a', '#c4453a', '#8a2a26'],
+      ['#c98a4a', '#9a5c2c', '#63361b'],
+      ['#ffbe55', '#dd8f36', '#a55a24']
+    ];
+  /* the garden's birds, a dot at a time */
+  const DOT = {
+      n: '#96643c',
+      d: '#5c3a22',
+      h: '#c08a58',
+      g: '#8f8b90',
+      G: '#b3afb4',
+      k: '#241d2b',
+      w: '#fbf3e2',
+      b: '#dcc7a4',
+      o: '#5a4a40',
+      f: '#8a5a4a',
+      r: '#e25a28',
+      R: '#ff8a4c',
+      a: '#a9b4bf',
+      s: '#1d1925',
+      m: '#3b3345',
+      l: '#5e556c',
+      y: '#ffb52c',
+      Y: '#d9851c',
+      e: '#ffe27a',
+      u: '#25346b',
+      U: '#4a61ad',
+      t: '#b0402c',
+      q: '#6d5b4c',
+      Q: '#96806c',
+      p: '#a8917a',
+      P: '#cdb89f',
+      v: '#33283f',
+      V: '#5a4b70'
+    },
+    dots = l => {
+      const p = new Px(l[0].length, l.length);
+      l.forEach((s, y) => [...s].forEach((c, x) => c !== '.' && p.set(x, y, DOT[c])));
+      return p;
+    },
+    rows = l =>
+      thing(l[0].length + 2, l.length + 2, p =>
+        l.forEach((s, y) => [...s].forEach((c, x) => c !== '.' && p.set(x + 1, y + 1, DOT[c])))
+      ),
+    SMALL = {
+      spar: [
+        '......gGg..',
+        '.....ngGgg.',
+        '.....nwkkoo',
+        '...hnnwkk..',
+        '..hdnnwwk..',
+        '.ndhdnbww..',
+        'dd.ndhbbw..',
+        'd...bbbb...',
+        '.....f.f...'
+      ],
+      spar1: ['..hn.......', '..ndn......', '...ndn.gGg.', '.d.hndngwkg', 'dddnhnnwkoo', '...bbbbwk..', '....bbb....'],
+      rob: [
+        '......nnn..',
+        '.....nhnrR.',
+        '.....nkrroo',
+        '...nharrR..',
+        '..nhnarrR..',
+        '.dnnnarrr..',
+        'dd.nnwwrw..',
+        'd...wwww...',
+        '.....f.f...'
+      ],
+      /* a quick flick of the tail */
+      rob1: [
+        '......nnn..',
+        'd....nhnrR.',
+        'dd...nkrroo',
+        '.dnnharrR..',
+        '..nhnarrR..',
+        '..nnnarrr..',
+        '...nnwwrw..',
+        '....wwww...',
+        '.....f.f...'
+      ],
+      black: [
+        '.......sss..',
+        '......smmks.',
+        '......smeksy',
+        '......smmsyY',
+        '....ssmmss..',
+        '..sslmmsss..',
+        '.ssmllmsss..',
+        'sssmmmsss...',
+        'ss..ssss....',
+        '.....Y.Y....'
+      ],
+      black1: [
+        '.......sss.y',
+        '......smmsyy',
+        '......smesY.',
+        '......smmsyy',
+        '....ssmmss..',
+        '..sslmmsss..',
+        '.ssmllmsss..',
+        'sssmmmsss...',
+        'ss..ssss....',
+        '.....Y.Y....'
+      ],
+      /* wings down, and then up */
+      bat: [
+        '......v...v......',
+        '......vvvvv......',
+        '....VVvevevVV....',
+        '..VVVVvvvvvVVVV..',
+        '.vVVVvvvvvvvVVVv.',
+        'vVVv...vvv...vVVv',
+        'vVv.....v.....vVv',
+        'vv.............vv'
+      ],
+      bat1: [
+        'vv.............vv',
+        'vVv...v...v...vVv',
+        'vVVv..vvvvv..vVVv',
+        '.vVVVvvevevvVVVv.',
+        '..VVVVvvvvvVVVV..',
+        '..v.vVvvvvvVv.v..',
+        '.......vvv.......',
+        '........v........'
+      ],
+      swal: [
+        'uu.........uuu...',
+        '..uuuuuuuuuuukuo.',
+        '...uuUUuuuwwwtt..',
+        'uuu.UUuuwwwww....',
+        '...UUuu..........',
+        '..UUu............',
+        '..uu.............'
+      ],
+      swal1: [
+        '...uu............',
+        '...UUu...........',
+        '....UUuu.........',
+        'uu...UUuuu.uuu...',
+        '..uuuuUUuuuuukuo.',
+        '...uuuuuwwwwwtt..',
+        'uuu...wwwwww.....'
+      ],
+      goose: [
+        '...............ss.',
+        'sw.pppppppppp.sswo',
+        '.swpPPqQQqPPPsss..',
+        '...ppqQQqPPpps....',
+        '.....qQqq.........',
+        '....qqq...........',
+        '...qq.............'
+      ],
+      goose1: [
+        '....qq............',
+        '.....qqq..........',
+        '......qQqq........',
+        '.......qQQqq...ss.',
+        'sw.pppppqQQpp.sswo',
+        '.swpPPPPPPPPPsss..',
+        '...ppPPPPPPpps....'
+      ]
+    };
+  const catSit = f =>
+      thing(29, 30, p => {
+        p.soft(
+          f
+            ? [
+                [21, 24, 4, 1.8, -0.5],
+                [24.6, 19, 1.8, 4.4, 0.2]
+              ]
+            : [
+                [21, 25, 4.4, 1.8, 0.1],
+                [25, 22.4, 1.8, 3.2, -0.2]
+              ],
+          GINGER,
+          { depth: 3, k: 2.4 }
+        );
+        p.part(
+          t =>
+            t.soft(
+              [
+                [12, 18.6, 5.8, 6.6],
+                [12, 24, 7.6, 4.2]
+              ],
+              GINGER,
+              { depth: 5, k: 3, fur: 0.3 }
+            ),
+          INK,
+          0.8
+        );
+        for (const [x, y, w] of [
+          [5, 21, 3],
+          [5, 24, 3],
+          [16, 21, 3],
+          [16, 24, 3]
+        ])
+          p.rect(x, y, w, 1, GINGER[0]);
+        p.part(t => t.soft([[12, 20, 2.8, 4.8]], CREAM, { depth: 3, fur: 0.4 }), GINGER[1], 0.7);
+        for (const x of [9, 15]) p.part(t => t.soft([[x, 27, 2.4, 1.4]], CREAM, { depth: 2 }), INK, 0.6);
+        /* ears, then the rest of the head over the bottom of them */
+        for (const s of [-1, 1])
+          for (let j = 0; j < 6; j++) {
+            const w = 1 + j;
+            p.rect(round(12 + s * 4.6 - w / 2), 1 + j, w, 1, GINGER[s < 0 ? 3 : 2]);
+            if (j > 1 && j < 5) p.rect(round(12 + s * 4.6 - (w - 2) / 2), 2 + j, max(1, w - 2), 1, '#e59a92');
+          }
+        p.part(t => t.soft([[12, 9.4, 6.6, 5.2]], GINGER, { depth: 5, fur: 0.3 }), INK, 0.7);
+        for (const x of [10, 12, 14]) p.rect(x - (x === 12 ? 0 : 0), 4, 1, x === 12 ? 3 : 2, GINGER[0]);
+        p.soft([[12, 12, 3.2, 2.1]], CREAM, { depth: 2 });
+        for (const x of [7, 14]) {
+          p.rect(x, 8, 3, 2, '#b7d64a');
+          p.rect(x, 7, 3, 1, INK);
+          p.rect(x + 1, 8, 1, 2, INK);
+        }
+        p.rect(11, 11, 2, 1, '#e08a8f');
+        p.rect(11, 13, 2, 1, '#9a6a4a');
+        for (const s of [-1, 1]) p.line(12 + s * 5, 12, 12 + s * 8, 11, '#fff2dc');
+      }),
+    /* the same cat from the side */
+    catWalk = f =>
+      thing(41, 30, p => {
+        const far = GINGER.map((c, i) => GINGER[max(0, i - 1)]);
+        /* the far legs, then the tail, then the rest */
+        const leg = (x, d, c) => {
+          p.part(
+            t =>
+              t.soft(
+                [
+                  [x, 20.4, 2, 3.4],
+                  [x + d, 24.4, 1.4, 3.2, d * -0.12]
+                ],
+                c,
+                { depth: 2.4, k: 1.6 }
+              ),
+            INK,
+            0.55
+          );
+          p.rect(round(x + d - 1), 27, 4, 1, '#fdf4e0');
+        };
+        leg(12, f ? 2.4 : -1.6, far);
+        leg(26, f ? -2 : 2.2, far);
+        p.soft(
+          [
+            [6.4, 13.4, 1.7, 4, -0.5],
+            [4.2, 7.4, 1.6, 4.4, 0.1],
+            [5.4, 3.4, 1.5, 1.8, 0.7]
+          ],
+          GINGER,
+          { depth: 2.4, k: 2 }
+        );
+        for (const y of [6, 9]) p.rect(3, y, 3, 1, GINGER[0]);
+        p.soft(
+          [
+            [16.4, 16, 9.6, 4.4],
+            [25, 15.4, 4.6, 4.6]
+          ],
+          GINGER,
+          { depth: 5, k: 3, fur: 0.3 }
+        );
+        for (const [x, h] of [
+          [11, 5],
+          [15, 5],
+          [19, 5],
+          [23, 4]
+        ]) {
+          p.rect(x, 12, 1, h, GINGER[0]);
+          p.set(x + 1, 12 + h, GINGER[0]);
+        }
+        leg(10, f ? -1.8 : 2.2, GINGER);
+        leg(24, f ? 2.2 : -1.8, GINGER);
+        /* ears, and then her head */
+        for (const s of [-1, 1])
+          for (let j = 0; j < 5; j++) {
+            const w = 1 + j;
+            p.rect(round(31.4 + s * 3.4 - w / 2), 3 + j, w, 1, GINGER[s < 0 ? 2 : 3]);
+            if (j > 1) p.rect(round(31.4 + s * 3.4 - (w - 2) / 2), 4 + j, max(1, w - 2), 1, '#e59a92');
+          }
+        p.part(t => t.soft([[31.4, 10.6, 5.4, 4.6]], GINGER, { depth: 5, fur: 0.3 }), INK, 0.7);
+        for (const x of [29, 31, 33]) p.rect(x, 6, 1, 2, GINGER[0]);
+        p.soft([[34.2, 12.6, 2.2, 1.8]], CREAM, { depth: 2 });
+        p.rect(32, 9, 3, 2, '#b7d64a');
+        p.rect(32, 8, 3, 1, INK);
+        p.rect(33, 9, 1, 2, INK);
+        p.rect(35, 11, 2, 1, '#e08a8f');
+        p.rect(34, 13, 2, 1, '#9a6a4a');
+        p.line(30, 12, 27, 12, '#fff2dc');
+      });
   const K = {
     // small pictures, also used in the scrapbook
     hole: () =>
@@ -38,28 +341,30 @@
         p.rect(8, 5, 2, 4, '#ee4630');
         p.rect(2, 10, 6, 1, '#ffd400');
       }),
-    sparrow: f =>
-      thing(9, 9, p => {
-        p.oval(4, 5, 3, 2.5, '#a3683c');
-        p.oval(4, 5.6, 2, 1.6, '#e3c49a');
-        p.oval(6, 3, 1.9, 1.8, '#8a4f22');
-        p.set(7, 2, INK);
-        p.rect(8, 3, 1, 1, '#c98d1e');
-        p.rect(0, 4, 2, 1, '#6b3a1e');
-        if (f) p.rect(3, 2, 3, 2, '#6b3a1e');
-        else {
-          p.set(3, 8, '#6b3a1e');
-          p.set(5, 8, '#6b3a1e');
-        }
-      }),
+    sparrow: f => rows(f ? SMALL.spar1 : SMALL.spar),
+    /* it's caught on the top of a lamp, so it hangs in folds */
     towel: () =>
-      thing(20, 17, p => {
-        p.rect(2, 1, 15, 13, '#ffd400');
-        p.rect(2, 4, 15, 2, '#fff6df');
-        p.rect(2, 9, 15, 2, '#fff6df');
-        p.rect(2, 1, 2, 13, '#fff2a0');
-        p.rect(15, 1, 2, 13, '#d39b18');
-        p.rect(4, 14, 5, 2, '#ffd400');
+      thing(26, 24, p => {
+        for (let x = 2; x < 24; x++) {
+          const u = (x - 13) / 11,
+            top = 2 + round(u * u * 3.4),
+            end = 19 + round(sin(x * 0.9) * 1.1 - u * 1.6),
+            f = sin(x * 0.95 + 0.6);
+          for (let y = top; y < end; y++) {
+            const s = y - top,
+              c = (s > 3 && s < 6) || (s > 10 && s < 13) ? 1 : 0,
+              t = f > 0.45 ? 0 : f < -0.5 ? 2 : 1;
+            p.set(
+              x,
+              y,
+              [
+                ['#ffe45c', '#ffd01f', '#dba21a'],
+                ['#ffffff', '#fbf1da', '#d9c9aa']
+              ][c][t]
+            );
+          }
+          p.set(x, end, x % 2 ? '#fbf1da' : '#d9c9aa');
+        }
       }),
     puddle: () => {
       const p = new Px(56, 18);
@@ -69,43 +374,90 @@
       return p;
     },
     duck: f =>
-      thing(17, 14, p => {
-        p.oval(7, 9, 6, 3.6, '#fff6df');
-        p.oval(6, 8.4, 4, 2, '#e9dcc0');
-        p.oval(12, 4, 2.8, 2.8, '#fff6df');
-        p.rect(14, 4 + (f || 0), 3, 1, '#f0962c');
-        p.set(12, 3, INK);
-        p.rect(0, 7, 2, 1, '#fff6df');
+      thing(27, 20, p => {
+        p.soft(
+          [
+            [11, 13.4, 8.4, 4.6, -0.06],
+            [4, 10.4, 3, 2, 0.7]
+          ],
+          DUCK,
+          { depth: 5, k: 3 }
+        );
+        p.part(t => t.soft([[9.6, 12.4, 5.6, 3, -0.08]], DUCK, { depth: 3, bias: 0.06 }), INK, 0.32);
+        for (const [x, y] of [
+          [5, 13],
+          [7, 14],
+          [10, 14]
+        ])
+          p.rect(x, y, 2, 1, DUCK[1]);
+        p.soft(
+          [
+            [17.6, 9.6, 2.7, 4.6, 0.12],
+            [18.8, 5.4, 3.5, 3.1]
+          ],
+          DUCK,
+          { depth: 3, k: 3 }
+        );
+        p.rect(21, f ? 4 : 5, 4, 1, '#ffb04a');
+        if (f) p.rect(21, 5, 3, 1, '#8a2f22');
+        p.rect(21, 6, f ? 3 : 4, 1, '#d9771f');
+        p.rect(19, 4, 1, 2, INK);
       }),
     mound: () =>
-      thing(24, 12, p => {
-        p.oval(12, 7, 11, 4.6, '#dfe8f2');
-        p.oval(11, 6, 9, 3.6, '#ffffff');
+      thing(28, 14, p => {
+        p.soft(
+          [
+            [13, 9, 11, 4],
+            [10, 6.6, 6, 3.6],
+            [20, 9, 5, 3]
+          ],
+          SNOW,
+          { depth: 4, k: 3 }
+        );
+        for (const [x, y] of [
+          [8, 5],
+          [14, 6],
+          [19, 8]
+        ])
+          p.set(x, y, '#ffffff');
       }),
     /* day by day it shrinks a little, and by the end of the week one ear is on the ground */
     snowr: (n = 0) =>
-      thing(34, 36, p => {
+      thing(36, 38, p => {
         const y = n,
-          fat = n * 0.7;
-        p.oval(15, 26 + y / 2, 12 + (n > 1 ? 1 : 0), 8.6 - fat, '#dbe5f0');
-        p.oval(14, 25 + y / 2, 11 + (n > 1 ? 1 : 0), 7.6 - fat, '#ffffff');
-        p.oval(15, 14 + y, 8.4 - fat, 7.6 - fat, '#e9f0f7');
-        p.oval(14, 13 + y, 7.6 - fat, 6.8 - fat, '#ffffff');
-        for (const s of n > 1 ? [-1] : [-1, 1]) {
-          p.oval(15 + s * (8.6 - fat), 16 + y, 2.9, 7.6 - fat, '#c9d6e6');
-          p.oval(15 + s * (8.8 - fat), 15.4 + y, 2, 6.4 - fat, '#eef4fa');
+          fat = n * 0.7,
+          HY = 14.4 + y;
+        p.soft(
+          [
+            [17, 27 + y / 2, 12 + (n > 1 ? 1 : 0), 8.6 - fat],
+            [17, 32, 13, 3.4]
+          ],
+          SNOW,
+          { depth: 7, k: 3, fur: 0.4 }
+        );
+        for (const x of [10.6, 23.4])
+          p.part(t => t.soft([[x, 33.4, 3.8, 2.1]], SNOW, { depth: 2, bias: 0.08 }), '#8fa3bd', 0.7);
+        p.part(t => t.soft([[17, HY, 8.6 - fat, 7.8 - fat]], SNOW, { depth: 6, fur: 0.4 }), '#8fa3bd', 0.75);
+        for (const s of n > 1 ? [-1] : [-1, 1])
+          p.part(
+            t => t.soft([[17 + s * (9 - fat), HY + 3.2, 3, 8 - fat, s * -0.12]], SNOW, { depth: 3, seed: 3 }),
+            '#8fa3bd',
+            0.8
+          );
+        if (n > 1) p.soft([[30, 34.4, 4.4, 1.8]], SNOW, { depth: 2 });
+        /* bits of coal, a carrot end, and some twigs */
+        for (const x of [13, 20]) {
+          p.rect(x, HY - 2, 2, 3, '#2a2136');
+          p.set(x, HY - 2, '#7a7f96');
         }
-        if (n > 1) {
-          p.oval(28, 33, 4.6, 2, '#c9d6e6');
-          p.oval(28, 32.4, 3.6, 1.3, '#eef4fa');
-        }
-        p.rect(11, 12 + y, 2, 2, INK);
-        p.rect(17, 12 + y, 2, 2, INK);
-        p.rect(14, 15 + y, 2, 1, '#e08a8f');
+        p.rect(16, HY + 1, 3, 2, '#e8762b');
+        p.rect(16, HY + 1, 2, 1, '#ffa552');
         for (const s of [-1, 1]) {
-          p.line(15 + s * 3, 16 + y, 15 + s * (n > 1 ? 6 : 8), 15 + y + (n > 1 ? s : 0), '#6b3a1e');
+          const X = s < 0 ? 12 : 21,
+            Y = round(HY) + (n > 1 && s > 0 ? 1 : 0);
+          p.rect(X - (s < 0 ? 2 : 0), Y + 1, 3, 1, '#7a4a2a').rect(X - (s < 0 ? 2 : 0), Y + 4, 3, 1, '#7a4a2a');
+          p.set(X + s * 3 + (s < 0 ? 0 : 0), Y, '#7a4a2a');
         }
-        p.oval(15, 33, 4, 1.6, '#c9d6e6');
       }),
     prints: () => {
       const p = new Px(360, 130);
@@ -120,18 +472,7 @@
       }
       return p;
     },
-    robin: f =>
-      thing(11, 11, p => {
-        p.oval(5, 6, 3.6, 3.2, '#8a5a34');
-        p.oval(6.4, 6, 2.4, 2.6, '#e2562c');
-        p.oval(6, 3, 2.3, 2.2, '#8a5a34');
-        p.rect(6, 3, 3, 2, '#e2562c');
-        p.set(7, 2, INK);
-        p.rect(9, 3, 1, 1, '#4a3a30');
-        p.rect(0, f ? 4 : 6, 2, 1, '#6b3a1e');
-        p.set(5, 9, '#6b3a1e');
-        p.set(7, 9, '#6b3a1e');
-      }),
+    robin: f => rows(f ? SMALL.rob1 : SMALL.rob),
     balloon: () =>
       thing(17, 36, p => {
         p.oval(8, 8, 7, 7.6, '#c4332a');
@@ -163,25 +504,48 @@
         p.rect(5, 1, 1, 3, '#6b3a1e');
         p.oval(7.6, 2.2, 1.8, 1, '#5fa75a');
       }),
+    /* f: 1 is a pair of ears and not much else, 2 is her looking at you */
     leaves: f =>
-      thing(56, 32, p => {
-        const c = ['#a9542a', '#d9822b', '#f0b429', '#c4453a', '#8a4326', '#e8a13a'];
-        for (let i = 0; i < 150; i++) {
+      thing(64, 40, p => {
+        const at = (x, y, i) => {
+          const [a, b, c] = LEAFS[i % LEAFS.length],
+            s = rnd(i, 7, 91) < 0.5;
+          p.rect(x, y, 4, 2, b);
+          p.rect(x + (s ? 0 : 1), y, 3, 1, a);
+          p.set(x + (s ? 4 : -1), y + (s ? 1 : 0), b);
+          p.rect(x + 1, y + 2, 2, 1, c);
+        };
+        p.soft(
+          [
+            [32, 31, 27, 7.4],
+            [32, 24, 18, 9],
+            [30, 18, 9, 6]
+          ],
+          ['#5a2814', '#7f3d1c', '#a55a24', '#c97a2e', '#e09a40'],
+          { depth: 8, k: 6, fur: 0.8 }
+        );
+        for (let i = 0; i < 135; i++) {
           const a = rnd(i, 1, 91) * PI,
             d = Math.sqrt(rnd(i, 2, 91));
-          p.oval(28 + cos(a) * 25 * d, 28 - sin(a) * 19 * d, 2.8, 1.8, c[i % 6]);
+          at(round(30 + cos(a) * 25 * d), round(35 - sin(a) * 21 * d), i);
         }
         if (f) {
-          for (const s of [-1, 1]) {
-            p.oval(28 + s * 5.4, 13, 2.7, 6, '#77717a');
-            p.oval(28 + s * 5.4, 13, 1.4, 4.4, '#c98f9a');
+          /* her head and no more of her, with the leaves up to her chin */
+          const v = LL.rabbit('ivy', 'front', 0.8, { eyes: f > 1 ? 'open' : 'half' }),
+            y = f > 1 ? 3 : 9;
+          let top = 0;
+          while (top < v.h && ![...Array(v.w).keys()].some(x => v.on(x, top))) top++;
+          for (let j = 0; j < 25; j++)
+            for (let x = 0; x < v.w; x++) {
+              const i = ((j + top) * v.w + x) * 4,
+                X = x + 32 - (v.w >> 1);
+              if (v.d[i + 3]) for (let k = 0; k < 4; k++) p.d[((j + y) * p.w + X) * 4 + k] = v.d[i + k];
+            }
+          for (let i = 0; i < 64; i++) {
+            const x = round(12 + rnd(i, 3, 91) * 37);
+            at(x, min(36, round(y + 21 + abs(x - 30) * 0.12 + rnd(i, 4, 91) * 7)), i + 3);
           }
-          p.oval(28, 19, 7, 4, '#a9a3a8');
-          if (f > 1) {
-            p.rect(24, 19, 2, 2, INK);
-            p.rect(31, 19, 2, 2, INK);
-          }
-          for (let i = 0; i < 16; i++) p.oval(18 + rnd(i, 3, 91) * 20, 22 + rnd(i, 4, 91) * 4, 2.8, 1.8, c[i % 6]);
+          at(34, y, 1);
         }
       }),
     hat: () =>
@@ -191,15 +555,43 @@
         p.oval(8.6, 4, 3, 1.8, '#a385c4');
         p.rect(4, 7, 12, 1.6, '#ffd400');
       }),
-    snail: () =>
-      thing(12, 10, p => {
-        p.rect(0, 7, 10, 2, '#d9b98a');
-        p.rect(9, 3, 1, 4, '#d9b98a');
-        p.rect(11, 3, 1, 4, '#d9b98a');
-        p.oval(4.6, 4.4, 3.6, 3.4, '#a3683c');
-        p.oval(4.6, 4.4, 2.2, 2, '#e3b077');
-        p.oval(4.8, 4.6, 0.9, 0.9, '#8a4f22');
-      }),
+    /* they've got to show up on a path that's nearly the same colour */
+    snail: () => {
+      const p = thing(20, 16, p => {
+        p.soft(
+          [
+            [8, 12.6, 6.6, 1.6],
+            [14, 11.4, 2.6, 2.2, -0.5],
+            [16, 9.2, 2.1, 2.5]
+          ],
+          SLUG,
+          { depth: 2, k: 2 }
+        );
+        p.rect(1, 13, 2, 1, SLUG[2]);
+        p.part(
+          t => {
+            t.soft([[7.8, 7.4, 5.4, 5.2]], ['#5c3118', '#8a4f22', '#bd7a3e', '#e0a868', '#f8d8a4'], { depth: 4 });
+            for (let i = 0; i < 34; i++) {
+              const a = i * 0.36,
+                r = 0.4 + i * 0.115;
+              t.set(round(7.8 + cos(a) * r - 0.5), round(7.4 + sin(a) * r * 0.96 - 0.5), '#8a4f22');
+            }
+            t.rect(5, 3, 2, 1, '#fff0cf');
+          },
+          INK,
+          0.9
+        );
+        p.set(17, 9, INK);
+      });
+      for (const [x, d] of [
+        [15, -1],
+        [17, 1]
+      ]) {
+        p.line(x, 6, x + d, 3, '#5f5a48');
+        p.set(x + d, 2, INK);
+      }
+      return p;
+    },
     web: () => {
       const p = new Px(34, 26),
         c = '#f4fbff';
@@ -231,39 +623,125 @@
         p.rect(11, 0, 2, 2, '#ee4630');
       }),
     lamb: f =>
-      thing(22, 22, p => {
-        p.oval(11, 17, 9, 7, '#fff6df');
-        for (let i = 0; i < 9; i++) p.oval(4 + i * 1.8, 11 + abs(i - 4) * 0.5, 2, 2, '#fff6df');
-        p.oval(11, 9, 4.4, 6, '#3a333f');
-        p.oval(5, 8 + (f ? 1 : 0), 3, 1.6, '#3a333f');
-        p.oval(17, 8 + (f ? 1 : 0), 3, 1.6, '#3a333f');
-        p.oval(11, 3.6, 4, 2.4, '#fff6df');
-        p.rect(8, 8, 2, 2, '#fff6df');
-        p.rect(12, 8, 2, 2, '#fff6df');
-        p.set(9, 9, INK);
-        p.set(12, 9, INK);
+      thing(32, 30, p => {
+        p.soft(
+          [
+            [16, 23, 12, 7],
+            [7, 18, 4.4, 4.4],
+            [25, 18, 4.4, 4.4],
+            [11, 14, 4.4, 4],
+            [21, 14, 4.4, 4]
+          ],
+          WOOL,
+          { depth: 5, k: 2, fur: 0.9 }
+        );
+        for (const s of [-1, 1]) {
+          p.part(
+            t => t.soft([[16 + s * 8.6, 10 + (f ? 2 : 0), 4.4, 2, s * (f ? 0.6 : 0.25)]], FACE, { depth: 2 }),
+            INK,
+            0.8
+          );
+          p.line(16 + s * 7, 10 + (f ? 1 : 0), 16 + s * 10, 10.6 + (f ? 3 : 0), '#a8747c');
+        }
+        p.part(
+          t =>
+            t.soft(
+              [
+                [16, 11, 5, 5.4],
+                [16, 15.6, 3.6, 3.6]
+              ],
+              FACE,
+              { depth: 5 }
+            ),
+          INK,
+          0.8
+        );
+        p.part(
+          t =>
+            t.soft(
+              [
+                [16, 4.6, 4.6, 2.8],
+                [12.4, 6, 2.4, 2.1],
+                [19.6, 6, 2.4, 2.1]
+              ],
+              WOOL,
+              { depth: 3, k: 1.6, fur: 0.6 }
+            ),
+          INK,
+          0.45
+        );
+        for (const x of [12, 18]) {
+          p.rect(x, 9, 3, 3, '#f6ecd4');
+          p.rect(x + (x < 16 ? 1 : 0), 10, 2, 2, INK);
+          p.set(x + (x < 16 ? 1 : 0), 10, '#ffffff');
+        }
+        p.set(14, 16, INK);
+        p.set(17, 16, INK);
+        p.rect(15, 18, 2, 1, INK);
       }),
     mug: () =>
-      thing(14, 12, p => {
-        p.rect(2, 4, 8, 7, '#4a90bd');
-        p.rect(2, 4, 2, 7, '#79b9dc');
-        p.rect(10, 6, 2, 1, '#4a90bd');
-        p.rect(12, 6, 1, 3, '#4a90bd');
-        p.rect(10, 9, 2, 1, '#4a90bd');
-        p.rect(0, 2, 12, 2, '#fff6df');
-        p.rect(4, 1, 4, 1, '#e4d8bf');
+      thing(17, 15, p => {
+        /* a cupful of tea, going cold */
+        for (let x = 0; x < 10; x++)
+          p.rect(2 + x, 4, 1, 9 - (x < 1 || x > 8 ? 1 : 0), MUG[[2, 3, 3, 2, 2, 2, 1, 1, 1, 0][x]]);
+        p.rect(12, 5, 2, 1, MUG[2]);
+        p.rect(14, 6, 1, 4, MUG[1]);
+        p.rect(12, 10, 2, 1, MUG[0]);
+        p.oval(7, 4, 5, 1.8, '#fff6df');
+        p.oval(7, 4.2, 3.9, 1.1, '#8a4f22');
+        p.rect(5, 4, 3, 1, '#c98a4a');
+        p.rect(5, 8, 2, 1, '#fff6df');
+        p.rect(8, 8, 2, 1, '#fff6df');
+        p.rect(5, 9, 5, 1, '#fff6df');
+        p.rect(6, 10, 3, 1, '#fff6df');
+        p.set(7, 11, '#fff6df');
       }),
     sunfl: () =>
-      thing(24, 54, p => {
-        p.rect(11, 18, 2, 35, '#43854a');
-        p.oval(7, 36, 4.6, 2.4, '#5fa75a');
-        p.oval(17, 29, 4.6, 2.4, '#5fa75a');
-        for (let i = 0; i < 14; i++) {
-          const a = (i / 14) * PI * 2;
-          p.oval(12 + cos(a) * 7.8, 11 + sin(a) * 7.8, 2.8, 2.8, i % 2 ? '#ffd400' : '#f0b429');
+      thing(34, 64, p => {
+        const X = j => 16 + round(sin(j / 15) * 1.6),
+          x0 = X(47),
+          y0 = 13;
+        for (let j = 0; j < 48; j++) p.rect(X(j), 62 - j, 1, 1, GREEN[3]).rect(X(j) + 1, 62 - j, 2, 1, GREEN[1]);
+        for (const [y, s, b] of [
+          [54, 1, 5.4],
+          [47, -1, 6.2],
+          [40, 1, 5.6],
+          [33, -1, 4.8],
+          [28, 1, 3.8]
+        ])
+          p.part(
+            t => {
+              const x = X(62 - y) + 1.5 + s * b;
+              t.soft([[x, y, b, b * 0.52, s * 0.32]], GREEN, { depth: 2.4, seed: y });
+              t.line(x - s * b * 0.7, y - 1, x + s * b * 0.6, y + 1, GREEN[1]);
+            },
+            INK,
+            0.6
+          );
+        /* two rounds of petals, the back ones showing between the front ones */
+        const petal = (a, r0, r1, w, c) => {
+          for (let r = r0; r < r1; r += 0.5) {
+            const b = w * sin(PI * min(1, 0.25 + ((r - r0) / (r1 - r0)) * 0.8));
+            for (let q = -b; q <= b; q += 0.5)
+              p.set(
+                round(x0 + 0.5 + cos(a) * r - sin(a) * q),
+                round(y0 - 0.5 + sin(a) * r + cos(a) * q),
+                abs(q) > b - 0.6 ? c[1] : c[0]
+              );
+          }
+        };
+        for (let i = 0; i < 12; i++) petal((i / 12) * PI * 2, 4, 11.4, 2.3, ['#d98a12', '#b5690b']);
+        for (let i = 0; i < 12; i++) {
+          const a = ((i + 0.5) / 12) * PI * 2;
+          petal(a, 4, 11, 1.9, sin(a) < 0.3 ? ['#ffe04a', '#f0a81e'] : ['#fbc52b', '#d98a12']);
         }
-        p.oval(12, 11, 5.4, 5.4, '#6b3a1e');
-        p.oval(11, 10, 3, 3, '#8a4f22');
+        p.oval(x0 + 1, y0, 5.6, 5.4, '#3d2013');
+        p.oval(x0 + 0.6, y0 - 0.5, 4.4, 4.2, '#6b3a1e');
+        for (let i = 0; i < 26; i++) {
+          const a = i * 2.4,
+            r = 0.8 * Math.sqrt(i);
+          p.set(round(x0 + 0.4 + cos(a) * r), round(y0 - 0.6 + sin(a) * r), i % 3 ? '#9a5c2c' : '#c98a4a');
+        }
       }),
     bee: () =>
       thing(7, 7, p => {
@@ -272,30 +750,9 @@
         p.rect(4, 3, 1, 3, INK);
         p.rect(2, 1, 3, 2, '#e9f6fc');
       }),
-    bbird: f =>
-      thing(14, 12, p => {
-        p.oval(6, 7, 4.4, 3.2, '#241d28');
-        p.oval(9.4, 4, 2.5, 2.4, '#2f2735');
-        p.rect(11, f ? 2 : 4, 3, 1, '#f0962c');
-        if (f) p.rect(11, 5, 3, 1, '#f0962c');
-        p.set(10, 3, '#ffd400');
-        p.rect(0, 6, 3, 1, '#241d28');
-        p.set(5, 10, '#f0962c');
-        p.set(7, 10, '#f0962c');
-      }),
-    cat: f =>
-      thing(20, 23, p => {
-        p.oval(9, 16, 5.6, 6, '#d9822b');
-        p.oval(9, 6, 4.6, 4.2, '#d9822b');
-        for (const s of [-1, 1])
-          for (let j = 0; j < 4; j++) p.rect(round(9 + s * 3.4 - (3 - j) / 2 + 0.5), j, 4 - (3 - j), 1, '#b9641c');
-        for (let i = 0; i < 3; i++) p.rect(5, 12 + i * 3, 3, 1, '#b9641c');
-        p.oval(9, 18, 2.6, 3.4, '#fff2dc');
-        p.rect(6, 5, 2, 1, INK);
-        p.rect(10, 5, 2, 1, INK);
-        p.set(9, 7, '#e08a8f');
-        for (let i = 0; i < 7; i++) p.rect(14 + min(i, 3), 21 - i * (f ? 1.6 : 1), 2, 2, '#d9822b');
-      }),
+    bbird: f => rows(f ? SMALL.black1 : SMALL.black),
+    /* f: 0 and 1 are sitting, with the end of the tail going. 2 and 3 are walking off, tail up */
+    cat: f => (f > 1 ? catWalk(f - 2) : catSit(f)),
     hog: () => {
       const p = new Px(120, 60);
       for (let i = 0; i < 26; i++) {
@@ -307,13 +764,32 @@
       return p;
     },
     hoglet: () =>
-      thing(20, 13, p => {
-        p.oval(10, 7, 8, 5.2, '#6b4a34');
-        for (let i = 0; i < 18; i++)
-          p.set(4 + rnd(i, 1, 92) * 12, 2 + rnd(i, 2, 92) * 7, i % 2 ? '#a97a58' : '#4a3024');
-        p.oval(3.6, 9, 3, 2.4, '#d9b98a');
-        p.set(1, 9, INK);
-        p.set(4, 8, INK);
+      thing(25, 17, p => {
+        p.soft([[14, 9, 9.4, 6.6]], ['#3a2418', '#553725', '#775036', '#9c7049', '#c29a6c'], { depth: 6, fur: 1.2 });
+        /* prickles, all lying back */
+        for (let i = 0; i < 40; i++) {
+          const x = round(7 + rnd(i, 1, 92) * 14),
+            y = round(3 + rnd(i, 2, 92) * 9);
+          if (!p.on(x + 2, y + 1) || !p.on(x, y)) continue;
+          p.line(x, y, x + 2, y - 1, i % 2 ? '#e0c190' : '#2f1c12');
+        }
+        p.part(
+          t =>
+            t.soft(
+              [
+                [6, 11.4, 4.6, 3.2, 0.1],
+                [2.8, 12.4, 1.8, 1.5]
+              ],
+              ['#8d6a4a', '#b38f69', '#d6b78d', '#ecd6b2', '#fbeed4'],
+              { depth: 3 }
+            ),
+          INK,
+          0.5
+        );
+        p.rect(1, 11, 2, 2, INK);
+        p.rect(6, 10, 2, 2, INK);
+        p.set(6, 10, '#ffffff');
+        for (const x of [8, 12, 17]) p.rect(x, 15, 3, 1, '#b38f69');
       }),
     kite: () =>
       thing(26, 42, p => {
@@ -325,80 +801,143 @@
         for (let i = 0; i < 18; i++) p.set(13 + round(sin(i / 2.6) * 4), 23 + i, '#fff6df');
         for (const i of [4, 10, 16]) p.rect(11 + round(sin(i / 2.6) * 4), 23 + i, 4, 2, '#ff8fb0');
       }),
-    bat: f =>
-      thing(15, 9, p => {
-        p.oval(7, 4, 1.8, 2.4, '#2a2136');
-        if (f) {
-          p.rect(0, 1, 6, 2, '#2a2136');
-          p.rect(9, 1, 6, 2, '#2a2136');
-          p.rect(1, 3, 3, 1, '#2a2136');
-          p.rect(11, 3, 3, 1, '#2a2136');
-        } else {
-          p.rect(2, 5, 4, 2, '#2a2136');
-          p.rect(9, 5, 4, 2, '#2a2136');
-        }
-        p.set(6, 1, '#2a2136');
-        p.set(8, 1, '#2a2136');
-      }),
+    bat: f => dots(f ? SMALL.bat1 : SMALL.bat),
+    /* he's old, and he's gone grey round the mouth. f: which feet are down */
     dog: f =>
-      thing(32, 21, p => {
-        p.oval(14, 10, 9.6, 5, '#4a3a34');
-        p.oval(13, 9, 7, 3, '#6b564c');
-        for (const [x, o] of [
-          [7, 0],
-          [11, 1],
-          [18, 0],
-          [21, 1]
-        ])
-          p.rect(x + (f ? o : 1 - o), 13, 2, 6, '#3a2c28');
-        p.oval(25, 7, 4.4, 3.8, '#4a3a34');
-        p.oval(28, 9, 2.6, 2, '#c9c2c4');
-        p.rect(29, 8, 2, 1, INK);
-        p.oval(23, 7, 1.6, 3.4, '#3a2c28');
-        p.set(26, 6, INK);
-        p.rect(2, f ? 5 : 7, 4, 2, '#4a3a34');
+      thing(41, 29, p => {
+        const leg = (x, up, c) => {
+          p.part(
+            t =>
+              t.soft(
+                [
+                  [x, 20, 2.2, 3.6],
+                  [x + (up ? 1 : 0), 24, 1.7, 3]
+                ],
+                c,
+                { depth: 2.4, k: 2 }
+              ),
+            INK,
+            0.6
+          );
+          p.rect(round(x - 1 + (up ? 1 : 0)), 26 - (up ? 1 : 0), 4, 1, c[1]);
+        };
+        const far = LAB.map((c, i) => LAB[max(0, i - 1)]);
+        leg(13, f, far);
+        leg(28, !f, far);
+        /* a slow tail */
+        p.soft([[5.4, f ? 11.4 : 12.6, 4.4, 1.6, f ? 0.5 : 0.15]], LAB, { depth: 2 });
+        p.soft(
+          [
+            [17, 14, 11, 5.4, 0.02],
+            [27, 13.4, 5.4, 5.8, -0.2]
+          ],
+          LAB,
+          { depth: 6, k: 4, fur: 0.3 }
+        );
+        leg(9.6, !f, LAB);
+        leg(24.6, f, LAB);
+        p.soft([[29.4, 10, 3.6, 4.6, 0.5]], LAB, { depth: 4, k: 3 });
+        p.part(t => t.soft([[31.6, 7.6, 4.9, 4.4]], LAB, { depth: 5, fur: 0.3 }), LAB[0], 0.5);
+        p.soft(
+          [
+            [35.6, 9.8, 3.2, 2.5],
+            [33.6, 11, 2.2, 1.7]
+          ],
+          ['#7b7377', '#a19a9b', '#c6bfbf', '#e3dedc', '#f7f4f1'],
+          { depth: 3 }
+        );
+        p.rect(37, 7, 3, 2, INK);
+        p.set(37, 7, '#6b6678');
+        p.rect(34, 12, 4, 1, '#5a4a4c');
+        p.rect(33, 6, 2, 2, INK);
+        p.set(33, 6, '#ffffff');
+        p.rect(33, 4, 2, 1, '#c6bfbf');
+        p.part(t => t.soft([[28.8, 9, 2.2, 4.6, 0.12]], far, { depth: 2.6 }), INK, 0.8);
+        /* his collar, and the tag on it */
+        for (let j = 0; j < 7; j++) p.rect(27 + (j >> 1), 11 + j - (j >> 2), 2, 1, j < 2 ? '#ee6a50' : '#c4332a');
+        p.rect(31, 17, 2, 2, '#ffd400');
       }),
     hen: f =>
-      thing(21, 21, p => {
-        p.oval(9, 12, 7, 5.4, '#c0703a');
-        p.oval(8, 11, 5, 3, '#d98a4c');
-        p.rect(0, 6, 4, 6, '#8a4326');
-        const y = f ? 5 : 0;
-        p.oval(15, 6 + y, 2.8, 3.4, '#c0703a');
-        p.rect(14, 1 + y, 3, 2, '#ee4630');
-        p.rect(18, 6 + y, 2, 1, '#f0962c');
-        p.rect(17, 8 + y, 1, 2, '#ee4630');
-        p.set(16, 5 + y, INK);
-        p.rect(8, 17, 1, 3, '#f0962c');
-        p.rect(12, 17, 1, 3, '#f0962c');
-      }),
-    swift: f =>
-      thing(19, 11, p => {
-        p.oval(9, 5, 4, 1.7, '#25346b');
-        p.rect(12, 5, 3, 1, '#b0402c');
-        p.rect(0, 3, 5, 1, '#25346b');
-        p.rect(0, 7, 5, 1, '#25346b');
-        if (f) {
-          p.line(9, 4, 5, 0, '#25346b');
-          p.line(10, 4, 6, 0, '#3c4f94');
-        } else {
-          p.line(9, 6, 6, 10, '#25346b');
-          p.line(10, 6, 7, 10, '#3c4f94');
+      thing(29, 28, p => {
+        const y = f ? 1 : 0;
+        /* tail feathers, one behind another */
+        for (const [x, r, c] of [
+          [3.6, -0.75, 0],
+          [6, -0.45, 1],
+          [8.6, -0.2, 0]
+        ])
+          p.part(
+            t =>
+              t.soft(
+                [[x, 8.6, 2.1, 5.4, r]],
+                c
+                  ? ['#4a2412', '#6f3719', '#96501f', '#b96c2c', '#d99048']
+                  : ['#231a26', '#352a38', '#4d3f50', '#6b5b6c', '#8d7c8c'],
+                { depth: 2.4 }
+              ),
+            INK,
+            0.7
+          );
+        for (const x of [12, 16]) {
+          p.rect(x, 21, 1, 4, '#e8912c');
+          p.rect(x - 1, 25, 4, 1, '#e8912c');
         }
+        p.soft(
+          [
+            [12.4, 15.4, 8, 6],
+            [18, 13.6 + y, 4.6, 4.8]
+          ],
+          RUST,
+          { depth: 6, k: 4, fur: 0.3 }
+        );
+        p.part(t => t.soft([[10.8, 15, 5.2, 3.4, 0.12]], RUST, { depth: 3, bias: -0.12 }), INK, 0.45);
+        for (const [a, b] of [
+          [7, 16],
+          [9, 17],
+          [12, 17],
+          [10, 15]
+        ])
+          p.rect(a, b, 2, 1, RUST[1]);
+        for (const [a, b] of [
+          [17, 17],
+          [19, 15],
+          [15, 19]
+        ])
+          p.set(a, b + y, RUST[4]);
+        const [hx, hy] = f ? [23, 19] : [20.6, 6];
+        p.soft(
+          f
+            ? [
+                [20.4, 15.4, 3, 4, -0.9],
+                [hx, hy, 2.9, 2.7]
+              ]
+            : [
+                [19.6, 10, 3, 5, 0.12],
+                [hx, hy, 3, 2.8]
+              ],
+          RUST,
+          { depth: 3, k: 3 }
+        );
+        for (const [a, b] of f
+          ? [
+              [-3, -4],
+              [-1, -5],
+              [1, -4]
+            ]
+          : [
+              [-3, -4],
+              [-1, -5],
+              [1, -4]
+            ])
+          p.rect(round(hx + a), round(hy + b), 2, 3, b < -4 ? '#ff6a52' : '#e23b2c');
+        p.rect(round(hx + 2.4), round(hy), 3, 1, '#ffb84a');
+        p.rect(round(hx + 2.4), round(hy) + 1, 2, 1, '#c9771d');
+        p.rect(round(hx + 0.6), round(hy) + 2, 2, 3 - (f ? 1 : 0), '#d9332a');
+        p.rect(round(hx), round(hy) - 1, 2, 2, INK);
+        p.set(round(hx), round(hy) - 1, '#ffffff');
       }),
-    goose: f =>
-      thing(15, 9, p => {
-        p.oval(6, 5, 4, 1.8, '#5b4f4a');
-        p.rect(9, 3, 4, 1, '#2a2126');
-        p.rect(12, 3, 2, 1, INK);
-        if (f) {
-          p.line(6, 4, 3, 0, '#8a7b72');
-          p.line(7, 4, 5, 0, '#8a7b72');
-        } else {
-          p.line(6, 5, 4, 8, '#8a7b72');
-          p.line(7, 5, 6, 8, '#8a7b72');
-        }
-      }),
+    swift: f => rows(f ? SMALL.swal1 : SMALL.swal),
+    goose: f => rows(f ? SMALL.goose1 : SMALL.goose),
     sun: () => {
       const p = new Px(104, 46);
       for (let y = 0; y < 46; y++)
@@ -656,7 +1195,7 @@
           n.act = 'sit';
           if (floor(t / 1.7) !== e.zz) {
             e.zz = floor(t / 1.7);
-            W.say(572, 300, 'z', '#fff6df');
+            W.say(572, 300, 'Z', '#fff6df');
           }
         },
         off: (g, e) => bye(e),
@@ -777,8 +1316,8 @@
       },
       apple: { at: () => [566, 520], put: () => [[spr('mapple', K.apple), 578, 512, 540]] },
       leaves: {
-        at: () => [336, 512],
-        put: () => [[spr('mleaf1', () => K.leaves(1)), 340, 506, 506]],
+        at: () => [350, 520],
+        put: () => [[spr('mleaf1', () => K.leaves(1)), 352, 514, 514]],
         step: (g, e, r, t, L, near) => {
           W.ivyBusy = 1;
           W.ivy.hops = [];
@@ -789,10 +1328,10 @@
         },
         off: () => {
           const b = W.ivy;
-          b.x = 340;
-          b.y = 506;
+          b.x = 352;
+          b.y = 514;
           W.ivyBusy = 0;
-          W.puff && W.sparks(340, 490, 22, ['#d9822b', '#f0b429', '#c4453a']);
+          W.puff && W.sparks(352, 498, 22, ['#d9822b', '#f0b429', '#c4453a']);
           b.go(420, 420, 1);
         },
         clear: () => W.ivyOut
@@ -844,12 +1383,12 @@
       snails: {
         at: () => [650, 242],
         put: () => [
-          [spr('msnail', K.snail), 640, 226, 226],
-          [spr('msnail', K.snail), 652, 233, 233]
+          [spr('msnail', K.snail), 636, 224, 224],
+          [spr('msnail', K.snail), 650, 236, 236]
         ],
         step: (g, e, r, t, L) => {
-          L[0].x = round(640 + t * 0.32);
-          L[1].x = round(652 + t * 0.28 + sin(t * 0.1) * 2);
+          L[0].x = round(636 + t * 0.32);
+          L[1].x = round(650 + t * 0.28 + sin(t * 0.1) * 2);
         }
       },
       web: { at: () => [34, 234], put: () => [[spr('mweb', K.web), 32, 206, 208]] },
@@ -915,7 +1454,7 @@
           if (near < 44 && !e.off1) e.off1 = t;
           if (e.off1) {
             q.x += 46 * W.dt;
-            q.c = spr('mcat1', () => K.cat(1));
+            q.c = spr('mcat' + (2 + flap(0, t, 5)), () => K.cat(2 + flap(0, t, 5)));
             if (t - e.off1 > 3) {
               q.c = spr('nil', () => new Px(1, 1));
               if (t - e.off1 > 12) e.over = 1;
@@ -988,7 +1527,7 @@
         step: (g, e, r, t, L) => {
           const n = folk(e, 'walker', 40, 236, { dir: 'r' });
           if (L[0]) {
-            L[0].x = round(n.x + (n.move ? (n.dir === 'l' ? -24 : 24) : 25));
+            L[0].x = round(n.x + (n.move ? (n.dir === 'l' ? -28 : 28) : 29));
             L[0].y = round(n.y + 6);
             L[0].z = n.y + 6;
             const f = n.move ? flap(0, t, 5) : 0,

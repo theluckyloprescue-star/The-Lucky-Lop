@@ -75,12 +75,19 @@
   };
   P.pen = (id, tab = 'now') => {
     if (id === 'ivy') return P.ivy();
-    const g = G(),
-      p = S.pen(g, id);
+    const g = G();
+    let p = S.pen(g, id),
+      cur = 0;
     if (!p) return;
     if (!S.inPen(g, p).length) return P.empty(id);
-    let cur = 0;
     const h = UI.open({ title: '', icon: 'paw', w: 50, html: '', on: {} });
+    /* on a tablet it goes at the side, and a tap on another run turns to whoever's in there */
+    LL.Side.put(h, id, v => {
+      p = S.pen(g, v);
+      cur = 0;
+      tab = 'now';
+      show();
+    });
     const need = (ok, t) => chip(pic(ok ? 'tick' : 'cross') + t, ok ? 'good' : '');
     const now = l => {
       if (l.some(r => r.q)) return P.h.notebook(l.find(r => r.q));
@@ -89,9 +96,11 @@
         one = l[0],
         away = l.find(r => r.away),
         wel = Math.min(...l.map(r => r.well)),
+        /* they've eaten and they've slept, but nobody's happy who isn't speaking to their friend */
+        cross = l.some(r => r.edge > g.day || (S.wobOf(g, r) || {}).w > 1),
         b = S.bondOf(g, one.id),
         tip = l.find(r => r.sign && !r.sign.seen && r.sign.tip);
-      let t = `<div class="line2"><span class="grow">${WORDS.care.trustsPeople}</span>${hearts(Math.min(...l.map(r => r.hearts)))}</div>${l.some(r => r.ill) ? '' : `<div class="line2"><span class="grow">Feeling: <span class="${wel < 55 ? 'bad-t' : 'good-t'}">${low(feel(wel))}</span></span>${bar(wel)}</div>`}`;
+      let t = `<div class="line2"><span class="grow">${WORDS.care.trustsPeople}</span>${hearts(Math.min(...l.map(r => r.hearts)))}</div>${l.some(r => r.ill) ? '' : `<div class="line2"><span class="grow">Feeling: <span class="${wel < 55 || cross ? 'bad-t' : 'good-t'}">${cross && wel >= 55 ? WORDS.care.unsettled : low(feel(wel))}</span></span>${bar(cross ? Math.min(wel, 50) : wel)}</div>`}`;
       for (const r of l.filter(r => r.ill)) {
         const I = D.ILL[r.ill.k],
           n = S.illDays(g, r);
@@ -102,10 +111,14 @@
         if (o) t += `<p class="good-t">${WORDS.care.outInThePlay(who(l), l.length > 1 ? 'are' : 'is')}</p>`;
         else if (S.cotNew(g).some(r => l.includes(r))) t += `<p class="good-t">${WORDS.care.aFirstQuietNight}</p>`;
       }
-      if (tip) t += `<p class="bad-t">${WORDS.care.isWorriedAboutCheck(tip.sign.tip, tip.name)}</p>`;
+      for (const r of l)
+        if (r.edge > g.day) t += `<p class="bad-t">${WORDS.bond.isOnEdge(r.name, S.dayName(r.edge))}</p>`;
+      if (tip)
+        t += `<p class="bad-t">${tip.sign.tip === 'you' ? WORDS.level.yourEyesMore(tip.name) : WORDS.care.isWorriedAboutCheck(tip.sign.tip, tip.name)}</p>`;
+      if (S.wobOf(g, one)) t += row('tie', '', WORDS.ties.theirPage, P.tieSay(one), '', { pic: 'heart0', c: '' });
       if (b) {
         const o = S.rabbit(g, b.a === one.id ? b.b : b.a);
-        t += `<div class="card line2">${pic('heart2')}<span class="grow">${WORDS.care.makingFriendsWithA(o ? o.name : '?')}<br><span class="soft-t">${D.BONDSAY[S.bondStage(b)]}</span></span>${pips(b.n, b.need)}</div>`;
+        t += `<div class="card line2">${pic('heart2')}<span class="grow">${WORDS.care.makingFriendsWithA(o ? o.name : '?')}<br><span class="soft-t">${D.BONDSAY[S.bondStage(b)]}</span></span></div>`;
       }
       if (away && away.back)
         return (
@@ -129,7 +142,7 @@
         t +
         (l.some(r => r.ill && !r.ill.vet)
           ? ''
-          : `<div class="chips"><span class="soft-t">${WORDS.care.beforeANewHome}</span>${need(!any(WORDS.care.needsTheVet) && !any(WORDS.care.restingAfterTheVet), any(WORDS.care.restingAfterTheVet) ? WORDS.care.restingAfterTheVet : WORDS.care.jabsAndNeutering)}${need(!any(WORDS.care.needsMoreTrustIn), WORDS.care.threeHeartsOfTrust)}${need(!any(WORDS.care.needsBuildingUp) && !l.some(r => r.ill), WORDS.care.feelingWell)}</div>`)
+          : `<div class="chips"><span class="soft-t">${WORDS.care.beforeANewHome}</span>${need(!any(WORDS.care.needsTheVet) && !any(WORDS.care.restingAfterTheVet), any(WORDS.care.restingAfterTheVet) ? WORDS.care.restingAfterTheVet : WORDS.care.jabsAndNeutering)}${need(!any(WORDS.care.needsMoreTrustIn), WORDS.care.threeHeartsOfTrust)}${need(!any(WORDS.care.needsBuildingUp) && !l.some(r => r.ill), WORDS.care.feelingWell)}${any(WORDS.ties.notGettingOn) ? need(0, WORDS.ties.gettingOn) : ''}</div>`)
       );
     };
     const about = l => {
@@ -140,7 +153,19 @@
         line = (i, ok, t, q) =>
           `<div class="line2" style="min-height:1.35em">${pic(i)}<span class="grow ${ok ? '' : 'soft-t'}">${ok ? t : q}</span></div>`,
         next = S.TALEAT[r.tale];
-      return `<p>${k.t ? `<b>${T.n}.</b> ${T.d} <span class="soft-t">${S.say(T.fx, r)}.</span>` : S.say(WORDS.care.youDoNotKnow, r)}</p><div class="facts">${line(k.love ? 'heart4' : 'heart0', k.love, 'Loves ' + D.LOVES[r.love], 'Something ' + (r.sex === 'boy' ? 'he' : 'she') + ' loves')}${line('hot', k.fear, 'Dreads ' + D.FEARS[r.fear], 'Something ' + (r.sex === 'boy' ? 'he' : 'she') + ' dreads')}${r.pair ? line('people', 1, 'Has ' + (S.partner(g, r) || {}).name) : line('people', k.mate, D.MATE[r.mate], WORDS.care.theSortOfFriend + (r.sex === 'boy' ? 'he' : 'she') + ' would like')}</div><hr><p class="soft-t">${cap(r.from)}${WORDS.care.hereForAB(g.day - r.day < 1 ? WORDS.care.oneDay : g.day - r.day + 1 + ' days', r.ever ? ' ' + D.ILL[r.ever].n + WORDS.care.forLife : '', r.spon ? WORDS.care.monthlySponsors + r.spon + '.' : '', P.h.plate(g, r.pen))}</p>${L.slice(
+      return `<p>${k.t ? `<b>${T.n}.</b> ${T.d} <span class="soft-t">${S.say(T.fx, r)}.</span>` : S.say(WORDS.care.youDoNotKnow, r)}</p><div class="facts">${line(k.love ? 'heart4' : 'heart0', k.love, 'Loves ' + D.LOVES[r.love], 'Something ' + (r.sex === 'boy' ? 'he' : 'she') + ' loves')}${line('hot', k.fear, 'Dreads ' + D.FEARS[r.fear], 'Something ' + (r.sex === 'boy' ? 'he' : 'she') + ' dreads')}${
+        r.pair
+          ? line('people', 1, 'Has ' + (S.partner(g, r) || {}).name)
+          : line(
+              'people',
+              P.h.likes(r).length,
+              P.h
+                .likes(r)
+                .map((t, i) => (i ? low(t) : t))
+                .join(', '),
+              WORDS.bond.sitToFindOut(r.sex === 'boy' ? "he's" : "she's")
+            )
+      }</div><hr><p class="soft-t">${cap(r.from)}${WORDS.care.hereForAB(g.day - r.day < 1 ? WORDS.care.oneDay : g.day - r.day + 1 + ' days', r.ever ? ' ' + D.ILL[r.ever].n + WORDS.care.forLife : '', r.spon ? WORDS.care.monthlySponsors + r.spon + '.' : '', P.h.plate(g, r.pen))}</p>${L.slice(
         0,
         r.tale
       )
@@ -164,6 +189,13 @@
           pic: 'house'
         })
       );
+      if (r.pair && l.length > 1)
+        o.push(
+          row('tie', '', WORDS.ties.theirPage, P.tieSay(r), '', {
+            pic: S.wobOf(g, r) ? 'heart0' : 'heart4',
+            c: S.wobOf(g, r) ? '' : 'soft'
+          })
+        );
       if (g.ch > 1 && !r.pair)
         o.push(
           b
@@ -214,12 +246,13 @@
       if (!l.length) return h.close();
       cur = Math.min(cur, l.length - 1);
       const one = l[0],
-        sick = l.find(r => r.sign && r.sign.seen),
+        /* somebody who needs Rebecca, or the groomer, and you know it */
+        ail = l.find(r => !r.q && S.ails(r).some(x => x.a === 'ill' || x.o.told)),
+        sick = !ail && l.find(r => r.sign && r.sign.seen),
         J = S.vetJob(g, one),
         nu = l.some(r => r.q),
-        need = !!(J.ill || J.c) && !one.kits,
-        a = need ? S.vetCan(g, one) : '',
-        no = a && S.vetCan(g, one, 1) ? a : '';
+        need = !ail && !!J.c && !one.kits,
+        no = need ? S.vetCan(g, one) : '';
       h.set({
         title: who(l),
         icon: 'paw',
@@ -227,7 +260,7 @@
         help: tab === 'plans' ? 'room' : tab === 'about' ? 'know' : nu ? 'notes' : 'ready',
         nobox: tab === 'about',
         head: `<span>${P.penName(p.id)}</span>`,
-        html: `<div class="cols"><div class="gap"><div class="stage tight"></div>${tab === 'about' && l.length > 1 ? `<div class="tabs" style="margin:0">${l.map((x, i) => `<button data-a="cur" data-v="${i}" class="grow ${i === cur ? 'on' : ''}">${x.name}</button>`).join('')}</div>` : ''}<p>${(nu ? l.slice(0, 1) : l).map((r, i) => seeing(g, r, i)).join(' ')}</p><div class="chips">${(nu && l.length > 1 ? [] : l).map(r => (r.know.t ? chip(l.length > 1 ? r.name + ': ' + low(D.TRAITS[r.trait].n) : D.TRAITS[r.trait].n) : chip(l.length > 1 ? r.name + ': ?' : WORDS.care.notSureYet, 'none'))).join('')}${l.length > 1 ? (nu ? chip(WORDS.newcomers.theyCameTogether) : chip(WORDS.care.bestFriends, 'good')) : chip(one.sex === 'boy' ? 'Boy' : 'Girl')}${l.some(r => r.old) ? chip('Old') : ''}${l.some(r => r.ever) ? chip(WORDS.care.extraCareForLife, 'bad') : ''}</div></div><div class="gap"><div class="tabs" style="margin:0">${[
+        html: `<div class="cols"><div class="gap"><div class="stage tight"></div>${tab === 'about' && l.length > 1 ? `<div class="tabs" style="margin:0">${l.map((x, i) => `<button data-a="cur" data-v="${i}" class="grow ${i === cur ? 'on' : ''}">${x.name}</button>`).join('')}</div>` : ''}<p>${l.length > 1 && S.wobOf(g, one) ? P.tieLine(one) : (nu ? l.slice(0, 1) : l).map((r, i) => seeing(g, r, i)).join(' ')}</p><div class="chips">${(nu && l.length > 1 ? [] : l).map(r => (r.know.t ? chip(l.length > 1 ? r.name + ': ' + low(D.TRAITS[r.trait].n) : D.TRAITS[r.trait].n) : chip(l.length > 1 ? r.name + ': ?' : WORDS.care.notSureYet, 'none'))).join('')}${l.length > 1 ? (nu ? chip(WORDS.newcomers.theyCameTogether) : S.wobOf(g, one) ? chip(P.tieSay(one), 'bad') : chip(WORDS.care.bestFriends, 'good')) : chip(one.sex === 'boy' ? 'Boy' : 'Girl')}${l.some(r => r.old) ? chip('Old') : ''}${l.some(r => r.ever) ? chip(WORDS.care.extraCareForLife, 'bad') : ''}</div></div><div class="gap"><div class="tabs" style="margin:0">${[
           ['now', 'Today'],
           ['about', 'About'],
           ['plans', 'Plans']
@@ -237,13 +270,14 @@
         foot:
           tab === 'plans'
             ? ''
-            : (sick ? btn('treat', 'Treat ' + sick.name, '', 'red', `data-v="${sick.id}"`) : '') +
+            : (ail ? btn('ring', WORDS.poorly.ringRebecca, '', 'red', `data-v="${ail.id}"`) : '') +
+              (sick ? btn('treat', 'Treat ' + sick.name, '', 'red', `data-v="${sick.id}"`) : '') +
               (need
                 ? btn(
                     'vet',
                     nu ? WORDS.newcomers.toTheVets : 'Vet',
                     no ? low(no) : nu ? '' : gbp(J.c),
-                    J.ill && !no ? 'red' : '',
+                    '',
                     no ? 'disabled' : ''
                   )
                 : '') +
@@ -268,6 +302,10 @@
             cur = +v;
             show(1);
           },
+          ring(v) {
+            h.close();
+            P.ring(v);
+          },
           comb() {
             h.close();
             P.brush(l.filter(r => !S.brushNo(g, r)).map(r => r.id));
@@ -288,6 +326,9 @@
           },
           mate() {
             P.mates(one, h, show);
+          },
+          tie() {
+            P.tie(one.id, h, show);
           },
           bond() {
             P.bond(S.bondOf(g, one.id), h, show);
@@ -318,6 +359,7 @@
       if (!h.pan.style.minHeight) h.pan.style.minHeight = `min(${h.pan.offsetHeight}px, 100%)`;
       const st = stage(h.pan.querySelector('.stage'), l, kindOf(one));
       st.pose = l.map((r, i) => posed(g, r, i));
+      if (S.wobOf(g, one) && l.length > 1) P.tieSit(st, S.wobOf(g, one).w);
     };
     show();
     return h;
@@ -330,6 +372,8 @@
       o = [];
     if (kept) return UI.tell(WORDS.care.cleanAndReadySomebody);
     if (p.spare) return UI.tell(WORDS.care.theSpareCrateFine);
+    const gone = g.rab.filter(r => r.was === id && S.away(r));
+    if (gone.length) return UI.tell(WORDS.ties.keptWhile(who(gone)));
     if (g.list.length)
       o.push(row('list', '', WORDS.care.ringTheWaitingList, g.list.length + ' waiting', S.listNo(g), { pic: 'phone' }));
     if (g.big && g.big.left)
@@ -383,6 +427,15 @@
         }
       }
     });
+    LL.Side.put(
+      h,
+      id,
+      v => {
+        h.close();
+        P.pen(v);
+      },
+      1
+    );
   };
 
   /* something there's a word for, and now you know it */
@@ -403,7 +456,12 @@
       );
     if (o.learned)
       b.push(
-        `<div class="line2">${pic({ love: 'heart4', fear: 'hot', mate: 'people' }[o.learned.k])}<p class="grow">${o.learned.t}</p></div>`
+        (o.learned.t
+          ? `<div class="line2">${pic({ love: 'heart4', fear: 'hot' }[o.learned.k])}<p class="grow">${o.learned.t}</p></div>`
+          : '') +
+          (pal
+            ? ''
+            : `<div class="line2">${pic('people')}<p class="grow">${o.learned.w}${o.learned.k === 'mate' ? ` ${WORDS.bond.wants(D.MATE[r.mate])}` : ''}</p></div>`)
       );
     if (o.tale) {
       for (let i = 0; i < o.tale.n - 1; i++) b.push(`<blockquote class="soft-t">${S.taleLine(g, r, i)}</blockquote>`);
@@ -428,18 +486,21 @@
   /* ---------- a trip to the vet ---------- */
   P.trip = (r, h, back) => {
     if (r.q) return P.firstTrip(r, h, back);
+    if (S.vetJob(G(), r).ill) {
+      h.close();
+      return P.ring(r.id);
+    }
     const g = G(),
       l = both(r),
       J = S.vetJob(g, r),
       t = S.vetTime(g, r),
       dr = S.on(g, 'drive'),
       no = S.vetCan(g, r),
-      late = g.ch > 1 ? S.vetCan(g, r, 1) : 'x',
-      go = async later => {
+      go = async () => {
         h.close();
         let q;
         const act = () => {
-          q = S.vetGo(g, r.id, later);
+          q = S.vetGo(g, r.id);
         };
         if (dr || S.away(r)) {
           M.cut = 1;
@@ -453,11 +514,11 @@
           M.cut = 0;
         } else await LL.Away.trip(S.has(g, 'van'), act, { stop: LL.Away.vetStop(r, l) });
         A.play('spend');
-        UI.toast(
-          `${who(l)}: ${q.ill ? WORDS.care.seenByTheVet : q.rest ? WORDS.care.homeAndResting : WORDS.care.backHome}`,
-          { pic: 'tick', cls: 'good', ms: 3400 }
-        );
-        if (q.later) UI.toast(WORDS.care.youOweTheVet(gbp(g.vet.tab), S.dayName(q.later)), { pic: 'coin' });
+        UI.toast(`${who(l)}: ${q.rest ? WORDS.care.homeAndResting : WORDS.care.backHome}`, {
+          pic: 'tick',
+          cls: 'good',
+          ms: 3400
+        });
         if (q.rest && once('rest')) UI.toast(WORDS.care.checkTheStitchesEvery, { pic: 'heart4' });
         P.pop('home');
         M.save();
@@ -466,15 +527,12 @@
       title: WORDS.care.aTripToThe,
       icon: 'carrier',
       help: 'vet',
-      html: `<div class="row" style="align-items:flex-start"><div>${bunny(r, 'loaf', 1.5)}</div><div class="grow gap">${J.ill ? J.ill.map(x => `<p class="big">${x.name} ${S.say(D.ILL[x.ill.k].seen, x)}.</p><p>${WORDS.care.itShouldTakeAbout(S.say(D.ILL[x.ill.k].d, x), S.days(S.illDays(g, x)))}</p>`).join('') : `<p class="big">${who(l)}: ${[l.some(x => !x.jabs) ? 'jabs' : '', l.some(x => !x.neut) ? 'neutering' : ''].filter(Boolean).join(' and ')}</p>${l.some(x => !x.neut) ? `<p>${WORDS.care.thenTwoDaysOf}</p>` : ''}`}${J.first ? `<p class="good-t">${WORDS.care.yourFirstOneIs}</p>` : ''}${l.length > 1 ? `<p class="soft-t">${WORDS.care.theyGoTogetherSo}</p>` : ''}<p class="soft-t">${WORDS.care.youWillBeBack(dr ? S.nm(dr.k) + WORDS.care.drivesSoItOnly + dur(t) : WORDS.care.itTakes + dur(t), S.clock(Math.min(S.END, g.min + t)))}</p>${no ? `<p class="bad-t">${no}.</p>` : ''}</div></div>`,
+      html: `<div class="row" style="align-items:flex-start"><div>${bunny(r, 'loaf', 1.5)}</div><div class="grow gap">${`<p class="big">${who(l)}: ${[l.some(x => !x.jabs) ? 'jabs' : '', l.some(x => !x.neut) ? 'neutering' : ''].filter(Boolean).join(' and ')}</p>${l.some(x => !x.neut) ? `<p>${WORDS.care.thenTwoDaysOf}</p>` : ''}`}${J.first ? `<p class="good-t">${WORDS.care.yourFirstOneIs}</p>` : ''}${l.length > 1 ? `<p class="soft-t">${WORDS.care.theyGoTogetherSo}</p>` : ''}<p class="soft-t">${WORDS.care.youWillBeBack(dr ? S.nm(dr.k) + WORDS.care.drivesSoItOnly + dur(t) : WORDS.care.itTakes + dur(t), S.clock(Math.min(S.END, g.min + t)))}</p>${no ? `<p class="bad-t">${no}.</p>` : P.h.leaves(J.c, 'p', 1)}</div></div>`,
       foot:
         btn('back', 'Back', '', 'soft') +
         '<span class="grow"></span>' +
-        (late !== 'x' && S.vetLv(g) > 1
-          ? btn('later', WORDS.care.payIn10Days, late ? low(late) : gbp(J.c), 'soft', late ? 'disabled' : '')
-          : '') +
         btn('go', WORDS.care.goNow, gbp(J.c), '', no ? 'disabled' : ''),
-      on: { back: () => back(), go: () => go(0), later: () => go(1) }
+      on: { back: () => back(), go }
     });
   };
 
@@ -543,215 +601,5 @@
         }
       }
     });
-  };
-
-  /* ---------- making friends ---------- */
-  const GUESS = {
-    good: [WORDS.care.theyShouldGetOn, 'good-t'],
-    maybe: [WORDS.care.itCouldGoEither, ''],
-    hard: [WORDS.care.itWillTakeA, 'bad-t']
-  };
-  P.mates = (r, h, back) => {
-    const g = G(),
-      l = S.mates(g, r),
-      full = g.bonds.length >= S.bondMax(g);
-    h.set({
-      title: WORDS.care.aFriendFor + r.name,
-      icon: 'heart2',
-      help: 'bond',
-      html: `<p>${r.know.mate ? D.MATE[r.mate] + '.' : WORDS.care.youDoNotKnowWhat(r.name)}</p>${full ? `<p class="bad-t">${WORDS.care.atATimeIs(S.bondMax(g) > 1 ? WORDS.care.twoIntroductions : WORDS.care.oneIntroduction)}</p>` : ''}<div class="list" style="margin-top:.4em">${
-        l
-          .map(x => {
-            const k = S.matchKnown(r, x),
-              m = S.match(g, r, x);
-            return row(
-              'go',
-              x.id,
-              `${x.name}: ${x.know.t ? low(D.TRAITS[x.trait].n) : WORDS.care.notSureYet2}`,
-              k
-                ? `<span class="${GUESS[m][1]}">${GUESS[m][0]}</span>. About ${S.bondNeed(g, m)} good meetings`
-                : x.know.mate
-                  ? D.MATE[x.mate]
-                  : WORDS.care.sitWithThemBoth,
-              full ? ' ' : '',
-              { end: bunny(x, 'side', 0.8) }
-            );
-          })
-          .join('') || `<p>${WORDS.care.nobodyElseIsReady}</p>`
-      }</div>`,
-      foot: btn('back', 'Back', '', 'soft'),
-      on: {
-        back: () => back(),
-        go(v) {
-          const b = S.bondStart(g, r, S.rabbit(g, v));
-          P.bond(b, h, back);
-        }
-      }
-    });
-  };
-  P.bond = (b, h, back) => {
-    const g = G(),
-      l = [b.a, b.b].map(i => S.rabbit(g, i)),
-      no = S.bondCan(g, b),
-      known = S.matchKnown(...l),
-      z = S.bondStage(b);
-    h.set({
-      title: who(l),
-      icon: 'heart2',
-      help: 'bond',
-      html: `<div class="cols"><div class="gap"><div class="stage"></div><div class="line2"><span class="grow">${D.BONDSAY[z]}</span>${pips(b.n, b.need)}</div></div><div class="gap"><p>${z === 'start' ? WORDS.care.theyMeetSomewhereNew : WORDS.care.aBitLongerTogether}</p><p class="soft-t">${WORDS.care.someChasingAndGrumbling}</p>${known ? `<p class="${GUESS[b.m][1]}">${GUESS[b.m][0]}.</p>` : ''}<p class="soft-t">${WORDS.care.theyKeepTheirOwn}</p>${no ? `<p class="bad-t">${no}.</p>` : ''}</div></div>`,
-      foot:
-        btn('back', 'Back', '', 'soft') +
-        '<span class="grow"></span>' +
-        btn('stop', WORDS.care.leaveIt, '', 'soft') +
-        btn('go', WORDS.care.letThemMeet, no ? '' : '40 min', '', no ? 'disabled' : ''),
-      on: {
-        back: () => back(),
-        async stop() {
-          if (
-            b.n > 0 &&
-            (await UI.ask(WORDS.care.stopHere, WORDS.care.willHaveToStart(who(l)), [
-              ['Stop', '', 'red'],
-              [WORDS.care.keepGoing]
-            ])) !== 0
-          )
-            return;
-          S.bondStop(g, b);
-          back();
-        },
-        go() {
-          h.close();
-          P.meet(b);
-        }
-      }
-    });
-    stage(h.pan.querySelector('.stage'), l, 'run');
-  };
-  P.meet = b => {
-    const g = G(),
-      l = [b.a, b.b].map(i => S.rabbit(g, i)),
-      q = S.bondSit(g, b);
-    let i = 0,
-      right = 0,
-      slip = 0,
-      st;
-    const h = UI.open({
-      title: `${l[0].name} meets ${l[1].name}`,
-      icon: 'heart2',
-      w: 48,
-      close: false,
-      html: '',
-      on: {}
-    });
-    /* how each scene looks, before and after you do the right thing: {a}, {b}, which way they face, how far apart, then hearts, a hop, or a board between them */
-    const ACT = [
-      ['back', 'back', 'in', 14, 'loaf', 'loaf', 'out', 14],
-      ['hop1', 'hop1', 'same', 0, 'side', 'loaf', 'in', 26, 0, 1],
-      ['loaf', 'loaf', 'in', -10, 'loaf', 'loaf', 'out', 58],
-      ['eat', 'side', 'in', -10, 'eat', 'wash', 'in', -16, 3],
-      ['loaf', 'wash', 'in', -14, 'half', 'wash', 'in', -16, 3],
-      ['side', 'side', 'in', 20, 'loaf', 'loaf', 'in', 20],
-      ['hop1', 'hop1', 'out', 0, 'loaf', 'loaf', 'in', 44, 0, 1, 1],
-      ['eat', 'side', 'in', 0, 'eat', 'eat', 'in', -6, 2],
-      ['stand', 'loaf', 'in', -30, 'side', 'side', 'in', 14],
-      ['side', 'loaf', 'in', 20, 'side', 'side', 'in', 52],
-      ['loaf', 'loaf', 'in', 4, 'loaf', 'flop', 'in', 4, 2],
-      ['flop', 'loaf', 'in', -8, 'flop', 'half', 'in', -12, 3]
-    ];
-    const pose = (n, after) => {
-      const s = ACT[q[n].i];
-      if (!s) return;
-      const o = after ? 4 : 0,
-        first = l[0].id === q[n].who;
-      st.pose = first ? [s[o], s[o + 1]] : [s[o + 1], s[o]];
-      st.flip = { in: [0, 1], out: [1, 0], same: [0, 0] }[s[o + 2]];
-      st.want = s[o + 3];
-      st.stiff = q[n].i === 2 && !after;
-      st.box = q[n].i === 9 ? (after ? [-1, 2] : [first ? 1 : 0, 1]) : null;
-      if (after) {
-        st.jump = 0;
-        st.board = s[10] || 0;
-        if (s[8]) st.love(s[8]);
-      } else {
-        st.gap = st.want;
-        st.jump = s[9] ? 1 : 0;
-      }
-    };
-    const ON = {
-      pick(v) {
-        const a = q[i].a[+v];
-        if (h.did) return;
-        h.did = 1;
-        if (a.ok) {
-          right++;
-          A.play(q[i].bad ? 'good' : 'heart');
-          pose(i, 1);
-        } else {
-          if (q[i].bad) {
-            slip = 1;
-            W.quake = 2;
-          }
-          A.play(q[i].bad ? 'sad' : 'no');
-          st.all('back');
-          st.want = 44;
-        }
-        h.pan.querySelectorAll('[data-a="pick"]').forEach((x, k) => {
-          x.disabled = true;
-          if (q[i].a[k].ok) {
-            x.disabled = false;
-            x.className = 'green';
-            x.style.pointerEvents = 'none';
-          } else if (+v === k) x.className = 'off';
-          else x.remove();
-        });
-        h.pan.querySelector('.say').innerHTML =
-          `<span class="${a.ok ? 'good-t' : 'bad-t'}">${a.ok ? '' : WORDS.care.notThat}</span>${q[i].w}${newWord(g, q[i], S.rabbit(g, q[i].by))}`;
-        UI.paint(h.pan.querySelector('.say'));
-        h.pan.querySelector('footer').innerHTML = btn('next', i < 2 ? WORDS.care.carryOn : WORDS.care.thatWillDoFor);
-      },
-      next() {
-        if (++i < 3) return show();
-        fin();
-      }
-    };
-    const show = () => {
-      h.did = 0;
-      h.best = q[i].a.findIndex(a => a.ok);
-      h.set({
-        html: `<div class="cols"><div style="flex:1.2"><div class="stage"></div></div><div class="gap"><p class="big">${q[i].d}</p><p class="say soft-t">${q[i].ph && S.knowsWord(g, q[i].ph) ? `<b class="know1">${q[i].know}</b> ` : ''}${WORDS.care.whatDoYouDo}</p>${q[i].a.map((a, k) => btn('pick', a.t, '', 'soft', `data-v="${k}" data-q="none"`)).join('')}</div></div>`,
-        foot: `<span class="grow right soft-t">${WORDS.care.of3I(i + 1)}</span>`,
-        on: ON
-      });
-      st = stage(h.pan.querySelector('.stage'), l, 'run');
-      pose(i);
-    };
-    const fin = () => {
-      const o = S.bondDone(g, b, right, slip);
-      W.min = Math.max(W.min, g.min - 50);
-      A.play(o.done ? 'trophy' : o.slip ? 'sad' : right > 1 ? 'good' : 'yes');
-      h.set({
-        title: o.done
-          ? WORDS.care.theyAreFriends
-          : o.slip
-            ? WORDS.care.enoughForNow
-            : right > 1
-              ? WORDS.care.thatWentWell
-              : WORDS.care.aSlowStart,
-        icon: o.slip ? 'cross' : 'heart4',
-        html: `<div class="cols"><div><div class="stage"></div></div><div class="gap"><p class="big">${o.done ? D.BONDSAY.done : o.slip ? WORDS.care.itNearlyTurnedInto : D.BONDSAY[o.stage]}</p><p>${o.done ? WORDS.care.theyShareOnePen : o.slip ? WORDS.care.nobodyIsHurtGive(S.dayName(g.day + 2)) : right > 1 ? WORDS.care.sameAgainTomorrow : WORDS.care.theyDidNotLearn}</p>${o.done ? '' : `<div class="line2"><span class="grow soft-t">${WORDS.care.soFar}</span>${pips(o.now, o.need)}</div>`}</div></div>`,
-        foot: btn('ok', o.done ? WORDS.care.lookAtThem : 'Right'),
-        on: {
-          ok() {
-            h.close();
-            M.save();
-          }
-        }
-      });
-      st = stage(h.pan.querySelector('.stage'), l, 'run');
-      st.all(o.done ? 'flop' : o.slip ? 'back' : right > 1 ? 'loaf' : 'side');
-      if (o.done) st.love(9);
-    };
-    show();
-    return h.wait;
   };
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

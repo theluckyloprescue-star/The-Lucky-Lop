@@ -208,7 +208,8 @@
   D.BRING2 = {
     jabs: 'They brought {n} back. They had missed their boosters.',
     friend: 'They brought {n} back. The pair had been kept apart.',
-    fit: 'They brought {n} back. The pair needed {fit}.'
+    fit: 'They brought {n} back. The pair needed {fit}.',
+    shaky: "They brought {n} back. They hadn't been friends long, and a new house was too much for them."
   };
 
   /* ---------- asking for money well: whose story you tell, what you say, what you ask for. 2 = best, 1 = fine, 0 = puts people off ---------- */

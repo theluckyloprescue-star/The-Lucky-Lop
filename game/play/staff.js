@@ -81,6 +81,7 @@
     return (
       !!t &&
       h.home !== g.day &&
+      !S.halfBusy(g, h.k) &&
       g.min >= t[0] &&
       g.min < t[1] &&
       !(h.duty === 'stall' && !g.own.shop && (S.wd(g.day) !== 6 || g.min > 600)) &&
@@ -188,7 +189,7 @@
     }
     const w = told ? null : S.word(g, k);
     h.said = (h.said || 0) + 1;
-    const v = await UI.talk(
+    const v = await LL.Panels.company(
       k,
       told ? [D.TELL[h.said % D.TELL.length].replace('{r}', S.rabbit(g, told.id).name), told.t] : w.t,
       w && w.a ? w.a.map(a => [a[1], D.TONE[a[0]]]) : null,

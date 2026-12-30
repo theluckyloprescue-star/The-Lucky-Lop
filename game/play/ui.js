@@ -3,7 +3,7 @@
   const UI = (LL.UI = {
     stack: [],
     view: { w: 780, h: 360, rot: 0, s: 2, dpr: 1 },
-    set: { sfx: 0.8, music: 0.5, plain: 0, text: 1, left: 0, calm: 0, hints: 1 }
+    set: { sfx: 0.8, music: 0.5, plain: 0, text: 1, left: 0, calm: 0, hints: 1, buzz: 1 }
   });
   const A = LL.Audio,
     W = LL.World,
@@ -139,7 +139,7 @@
   UI.face = (who, s = 1) =>
     `<i class="pic" data-face="${UI.esc(typeof who === 'string' ? who : JSON.stringify(who))}" data-s="${s}"></i>`;
   UI.bunny = (r, pose = 'front', k = 1.2, s = 1) =>
-    `<i class="pic" data-bun="${UI.esc(JSON.stringify(r.id === 'ivy' ? 'ivy' : r.coat))}" data-pose="${pose}" data-k="${k}" data-s="${s}"></i>`;
+    `<i class="pic" data-bun="${UI.esc(JSON.stringify(r.id === 'ivy' ? 'ivy' : r.coat))}" data-pose="${pose}" data-k="${k}" data-s="${s}"${r.id && LL.tilt(r) ? ` data-tilt="${LL.tilt(r)}"` : ''}></i>`;
   UI.cup = (t, on, s = 1) => `<i class="pic" data-cup="${t[3]}" data-on="${on ? 1 : ''}" data-s="${s}"></i>`;
   /* how much to shrink a picture so that it is no bigger than this */
   UI.fit1 = (n, most) => {
@@ -187,7 +187,10 @@
       let c;
       if (d.pic) c = UI.canvas('p' + d.pic, () => (LL.P[d.pic] || LL.NIGHTPIC[d.pic] || LL.P.star)());
       else if (d.face) c = UI.facePic(d.face[0] === '{' ? JSON.parse(d.face) : d.face);
-      else if (d.bun) c = UI.rabbitPic(JSON.parse(d.bun), d.pose, +d.k);
+      else if (d.bun)
+        c = d.tilt
+          ? UI.rabbitPic(JSON.parse(d.bun), 'front', +d.k, { tilt: +d.tilt, ...(+d.tilt > 0.4 ? { eyes: 'half' } : {}) })
+          : UI.rabbitPic(JSON.parse(d.bun), d.pose, +d.k);
       else if (d.cup) c = UI.canvas('cup' + d.cup + d.on, () => LL.T.cup(d.on ? 'gold' : 'off', d.cup));
       if (c) i.append(UI.copy(c, s));
     }
@@ -254,7 +257,8 @@
         bk.innerHTML = UI.pic('back');
         hd.prepend(bk);
         const t = ft.textContent.trim();
-        if (!ft.querySelector('button, input')) {
+        /* a page at the side of the screen is too narrow for a note up there (side.js) */
+        if (!ft.querySelector('button, input') && !(t && h.veil.matches('.wide .side'))) {
           if (t) hd.querySelector('h2').insertAdjacentHTML('afterend', `<span class="hnote">${UI.esc(t)}</span>`);
           ft.remove();
         }
@@ -313,7 +317,7 @@
         return LL.Panels.book(v);
       }
       if (k === 'close') {
-        if (o.close === false) return;
+        if (o.close === false && !b.closest('footer')) return;
         if (h.on.close) return h.on.close();
         return h.close();
       }
@@ -403,14 +407,20 @@
       true
     );
   };
-  /* one step back, for the phone's own back button and the Escape key */
+  /* one step back, for the phone's own back button and the Escape key.
+     UI.past: how to get past a picture that's got nothing on it to press, or only a Skip button */
+  UI.past = null;
   UI.back = () => {
     if (UI.talking) {
       UI.talking.next();
       return 1;
     }
     const t = UI.top();
-    if (!t) return 0;
+    if (!t) {
+      if (!UI.past) return 0;
+      UI.past();
+      return 1;
+    }
     const k = t.pan.querySelector('header .bk');
     if (k) k.click();
     else if (t.o.close !== false) t.on.close ? t.on.close() : t.close();
@@ -477,6 +487,7 @@
       const show = () => {
         const [w, t] = list[i];
         cur = w;
+        /* something behind it wants to know which line it's on, and whose */ if (o.on) o.on(i, w);
         heard(w === 'ivy' ? 'Ivy' : w ? (UI.look(w) || {}).n || o.name || '' : '', t);
         full = t;
         shown = 0;
@@ -585,6 +596,30 @@
       show();
       if (!UI.top()) A.play('open');
     });
+  /* a way past something you're only watching, up in the corner. It's on top of whatever's catching taps for the next line.
+     Gives back a way to take it down again, for when it's finished by itself */
+  UI.skip = then => {
+    const b = document.createElement('button');
+    b.id = 'skip';
+    b.className = 'soft';
+    b.textContent = WORDS.ui.skip;
+    const off = () => {
+      b.remove();
+      if (UI.past === go) UI.past = null;
+    };
+    const go = () => {
+      A.play('tap');
+      off();
+      then();
+    };
+    b.onclick = e => {
+      e.stopPropagation();
+      go();
+    };
+    UI.past = go;
+    G.append(b);
+    return off;
+  };
   UI.tell = (text, opts, o) => UI.talk(null, Array.isArray(text) ? text : [text], opts, o);
 
   /* ---- short messages at the top ---- */
@@ -614,6 +649,13 @@
     const key = [tp.pan.offsetTop, tp.pan.offsetLeft, bar.offsetWidth, bar.textContent, T.textContent].join();
     if (key === spot) return;
     spot = key;
+    /* the page is only on one side of the screen, so there's room over the yard */
+    if (LL.Side.on && LL.Side.on.h === tp) {
+      const w = tp.pan.offsetWidth / 2;
+      T.classList.remove('tight');
+      T.style.cssText = `left:${V.w / 2 + (UI.set.left ? w : -w)}px;right:auto;transform:translateX(-50%);align-items:center;max-width:${V.w - w * 2 - UI.f * 2}px`;
+      return;
+    }
     const r = document.createRange();
     r.selectNodeContents(bar);
     const q = r.getBoundingClientRect(),
@@ -712,7 +754,7 @@
     );
   });
 
-  /* ---- round the edges: day, money, trust, energy, jobs, and one big button ---- */
+  /* ---- round the edges: day, money, trust, how you are, jobs, and one big button ---- */
   UI.hudHTML = () =>
     `<div class="tl"><button class="plaque when" data-h="when"></button><div class="jobs"></div></div><div class="tr"><button class="plaque money" data-h="money"></button><button class="plaque trust" data-h="trust"></button><button class="plaque you" data-h="you"></button><button class="menu" data-h="menu" aria-label="Menu">${UI.pic('menu')}</button></div><div class="act"></div>`;
   const last = {};
@@ -747,7 +789,15 @@
     );
     put('.money', `${UI.pic('coin')}<span class="${g.cash < 0 ? 'bad-t' : ''}">${UI.gbp(Math.round(g.cash))}</span>`);
     put('.trust', UI.hearts(g.trust));
-    put('.you', UI.pic('mug') + UI.bar(g.you));
+    {
+      /* it gives a little hop whenever something goes on your mind or comes off it */
+      const y = h.querySelector('.you'),
+        how = UI.how(g);
+      if (last['.you'] !== how) {
+        y.className = `plaque you s-${S.mugOf(g)}${last['.you'] ? ' hop' : ''}`;
+        put('.you', how);
+      }
+    }
     const td = (UI.jobs ? UI.jobs() : S.todo(g)).slice(0, 3);
     put(
       '.jobs',

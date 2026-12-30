@@ -21,6 +21,7 @@
   wentBackToTheir: 'Somebody got their rabbit back',
   /* the list of things to do */
   vetBy: (who, day) => `Take ${who} to the vet by ${day}`,
+  vetIsToday: who => `Take ${who} to the vet today`,
   shouldHaveBeen: who => `${who} should've been to the vet's by now`,
   somethingsWrongWith: "Something's wrong with {n}",
   moveOutOfQuarantine: who => `Move ${who} out of the quarantine pen`,
@@ -28,8 +29,6 @@
   theVetNeedsToSee: who => `The vet needs to see ${who}`,
   stillHaveNotBeen: (who, two) => `${who} still ${two ? "haven't" : "hasn't"} been to the vet's`,
   /* in the morning */
-  sheCameOutAt: c =>
-    `Nobody rang about {n}, so the vet came out in the middle of the night. £${c}. {S}'ll be all right.`,
   wroteSomethingAbout: (who, n) => `${who} wrote something about ${n} in your notebook`,
 
   /* ---- the carrier ---- */

@@ -311,18 +311,23 @@
     for (const y of [4, 7, 10]) p.rect(3, y, 11, 1, WOOD[4]);
     p.line(3, 10, 13, 4, WOOD[3]);
   });
+  P.spade = mk(12, 18, p => {
+    p.rect(3, 1, 6, 2, WOOD[3]);
+    p.rect(3, 1, 6, 1, WOOD[4]);
+    p.rect(5, 3, 2, 7, WOOD[3]);
+    p.rect(5, 3, 1, 7, WOOD[4]);
+    p.rect(2, 9, 8, 6, '#8c97aa');
+    p.rect(3, 15, 6, 1, '#8c97aa');
+    p.rect(4, 16, 4, 1, '#66718a');
+    p.rect(2, 9, 2, 6, '#dfe6ee');
+    p.rect(9, 9, 1, 6, '#66718a');
+  });
   P.tools = mk(15, 15, p => {
     p.rect(6, 5, 2, 9, WOOD[3]);
     p.rect(6, 5, 1, 9, WOOD[4]);
     p.rect(3, 1, 9, 4, '#8c97aa');
     p.rect(3, 1, 9, 1, '#dfe6ee');
     p.rect(11, 2, 3, 1, '#66718a');
-  });
-  P.clock = mk(15, 15, p => {
-    p.oval(7.5, 7.5, 6.4, 6.4, WOOD[3]);
-    p.oval(7.5, 7.5, 5, 5, '#fffaf0');
-    p.rect(7, 4, 1, 4, INK);
-    p.rect(7, 7, 4, 1, '#a93325');
   });
   P.crown = mk(16, 13, p => {
     for (const [x, h] of [
@@ -598,7 +603,14 @@
     for (let i = 0; i < 3; i++) p.rect(4, 6 + i * 3, 14 - i * 4, 1, '#b9a583');
     p.oval(17, 14, 1.6, 1.6, '#ee4630');
   });
-  P.key = () => T.keys();
+  P.key = mk(18, 22, p => {
+    p.rect(2, 2, 14, 4, WOOD[2]);
+    p.rect(2, 2, 14, 1, WOOD[4]);
+    p.oval(9, 10, 3, 3, '#ffd400');
+    p.oval(9, 10, 1.4, 1.4, '#6b4a3a');
+    p.rect(8, 13, 2, 7, '#ffd400');
+    p.rect(10, 17, 2, 1, '#ffd400');
+  });
   P.apphay = () => LL.bale();
   P.appmoney = P.coin;
   /* computer programs */
@@ -634,6 +646,18 @@
     p.oval(21, 21, 4.6, 4.6, '#ffd400');
     p.rect(20, 19, 2, 5, '#a8741c');
     p.rect(19, 21, 4, 1, '#a8741c');
+  });
+  /* a clock with a coin for a face */
+  P.appLoan = app('#6a4a8c', p => {
+    p.oval(15, 16, 9.6, 9.6, INK);
+    p.oval(15, 16, 8.4, 8.4, '#c98f1c');
+    p.oval(15, 15.4, 7.8, 7.8, '#ffd400');
+    p.oval(15, 16, 6, 6, '#ffe98a');
+    p.rect(14, 11, 2, 6, INK);
+    p.rect(14, 15, 6, 2, INK);
+    for (const [x, y] of [[14, 9], [14, 22], [8, 15], [21, 15]]) p.rect(x, y, 2, 1, '#a8741c');
+    p.rect(11, 3, 8, 2, INK);
+    p.rect(13, 5, 4, 2, INK);
   });
   P.appThanks = app('#8fd6f5', p => p.blit(P.note(), 4, 6));
   /* a shopping bag, and a star */

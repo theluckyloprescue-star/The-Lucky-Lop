@@ -193,8 +193,10 @@
     ],
     tilt: [
       "I know. It's a horrible thing to see. As far as {s} can tell, it's the room that's moving.",
-      "There's medicine, and it's slow. Put something soft on the floor, and don't pick {h} up unless you have to.",
-      "I've seen them come back from a lot worse. {S}'s still eating, look. That's what I go by."
+      "Sometimes it's only a bad ear, so I did some tests. It isn't {p} ears. It's called E. cuniculi. I know. I didn't name it.",
+      "It's a tiny parasite, and a lot of the rabbits you've met will be carrying it. Most of them never know. {n}'s has woken up.",
+      "There's medicine every day, and it's slow. Put something soft on the floor, and take away anything {s} could fall off. It spreads in their wee, so give that pen a proper clean.",
+      "I've seen them come back from a lot worse. Some of them keep a bit of a tilt, and they don't seem to mind. {S}'s still eating, look. That's what I go by."
     ]
   };
 })(globalThis.LD);

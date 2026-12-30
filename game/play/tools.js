@@ -255,7 +255,13 @@
   W.lanternOn = () => {
     const g = G();
     return (
-      !!g && !UI.onTitle && S.tool(g, 'lantern') && W.scene && !W.scene.inside && !W.scene.away && W.min >= S.DUSK - 20
+      !!g &&
+      !UI.onTitle &&
+      S.tool(g, 'lantern') &&
+      W.scene &&
+      !W.scene.inside &&
+      (!W.scene.away || W.scene.walk) &&
+      W.min >= S.DUSK - 20
     );
   };
   W.lanternPic = () => spr('lanh', () => lantern(1));

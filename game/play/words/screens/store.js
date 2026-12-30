@@ -2,6 +2,7 @@
    Change anything between the quote marks. Leave the ${...} parts: the game puts a name or a number there */
 (globalThis.WORDS = globalThis.WORDS || {}).store = {
   noReasonGiven: 'no reason given',
+  itNeverAnswered: 'nothing at all. It never answered',
   googlePlayIsStill: "Google Play is still checking the payment. The adverts stop when it's done.",
   googlePlayCouldNot: "Google Play couldn't finish that. Try again in a minute.",
   itDidNotOpen: "It didn't open in time.",

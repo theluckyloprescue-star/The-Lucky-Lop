@@ -57,10 +57,18 @@
     cup: {
       in: 'start',
       ch: 1,
-      n: 'Your energy',
-      why: "The mug shows how much you've got left in you. When you're worn out, everything takes longer.",
-      tap: 'Tea, a sit down, and time with Ivy all help. So does going home before nine.',
-      more: ["There's a bench in the yard and a kettle in the shed. Tea only works once a day."]
+      n: 'How you are',
+      why: "The mug says how you are: calm, fine, frayed or frazzled. The little pictures next to it are what's on your mind, the worst one first.",
+      tap: "Tap it to see why, and what would help. Put something right, and you'll feel it straight away.",
+      now: {
+        why: "The mug's changed. That's you, getting a bit frayed. The little pictures next to it are why, the worst one first.",
+        tap: "Tap it. It says what would help, and you'll walk over there."
+      },
+      more: [
+        "When you're calm, there's one wiser thing you could say to somebody, once a day.",
+        "When you're frazzled, jobs take a bit longer, and one of your answers might come out snappy. It's never anything worse than that.",
+        "Tea, a sit down, and time with Ivy all help, once a day each. So does a good night's sleep."
+      ]
     },
     lock: {
       in: 'start',
@@ -73,6 +81,39 @@
         tap: "The key's by the desk in the shed. Use it whenever you're ready."
       },
       more: ["You don't have to rush off. The evening's yours too."]
+    },
+    eve: {
+      in: 'start',
+      ch: 1,
+      n: 'Evenings',
+      why: "Once you've locked up, the evening's yours. There are five things to do with it, and none of them's the best. They just leave you different in the morning.",
+      tap: "Pick whatever you fancy. Tap it, and that's you locked up.",
+      more: [
+        "Put a film on, and whatever's on your mind weighs less the next day.",
+        "Bake, and there's something new to sell. Go round to somebody's, and you'll hear a bit more of their story.",
+        "Finish the jobs, and nobody goes without, but you won't have sat down. An early night's the best sleep there is.",
+        "If you've got a favourite, somebody's bound to notice."
+      ]
+    },
+    pane: {
+      in: 'start',
+      ch: 1,
+      n: 'Out of the window',
+      why: "The last thing every night, the lamp goes off and you have a look outside. It's always something true: from the day you've had, or on its way in the morning.",
+      more: [
+        "If it's going to rain, you'll see the clouds. If somebody isn't well, there's a light left on for them.",
+        "There's nothing to do. Tap anywhere if you'd sooner get to bed."
+      ]
+    },
+    radio: {
+      in: 'start',
+      ch: 1,
+      n: 'The radio',
+      why: "It's on the desk in the office, and it only gets the one station. There's nothing on it you need to know. It's just nice to have somebody there.",
+      more: [
+        'Tap it to switch it off, and tap it again if you miss him.',
+        "None of the shops are real, so there's no need to go looking for half a door."
+      ]
     },
     plan: {
       in: 'start',
@@ -94,8 +135,8 @@
         x => `You get a letter first, with ${num(x.way.days).toLowerCase()} days to put it right.`,
         x =>
           x.way.safe
-            ? 'In Gentle, nothing can close the rescue.'
-            : 'Three things can close the rescue: no money, no trust, or rabbits left waiting.',
+            ? "In Gentle, nothing can close the rescue. If somebody's left ill for days, Ms Hallam takes them away."
+            : 'Four things can close the rescue: no money, no trust, rabbits left waiting, or somebody ill who never saw Rebecca.',
         'No food, and no money for more? Somebody will lend you some. It costs a favour, or a little trust.',
         'If it closes, you can go back to one of your last four Sundays.'
       ]
@@ -108,7 +149,10 @@
       n: 'Hearts are trust',
       why: 'The hearts are how much somebody trusts you. They need three before they can go to a new home.',
       tap: 'When their jobs are done, watch them and press "Spend time".',
-      more: ["It takes half an hour, and it's a good way to spend one."]
+      more: [
+        "It takes half an hour, and it's a good way to spend one.",
+        'Once somebody trusts you, they come to the wire when you walk past. Until then they watch you over the hay.'
+      ]
     },
     know: {
       in: 'rab',
@@ -208,12 +252,12 @@
       ch: 1,
       n: 'Somebody poorly',
       why: "They need the vet the same day. After that, it's one small job a day until they're better.",
-      tap: 'Look in on them and press "Vet".',
+      tap: 'Look in on them and press "Ring Rebecca".',
       now: {
         n: x => (x.sick ? `${x.sick.name}'s poorly` : 'Somebody poorly'),
         why: x =>
           `${x.sick ? (x.sick.sex === 'boy' ? 'He needs' : 'She needs') : 'They need'} the vet today. After that, it's one small job a day until ${x.sick ? (x.sick.sex === 'boy' ? "he's" : "she's") : "they're"} better.`,
-        tap: x => `Look in on ${x.sick ? (x.sick.sex === 'boy' ? 'him' : 'her') : 'them'} and press "Vet".`
+        tap: x => `Look in on ${x.sick ? (x.sick.sex === 'boy' ? 'him' : 'her') : 'them'} and press "Ring Rebecca".`
       },
       more: [
         'Miss a day, and they slip back.',
@@ -231,12 +275,69 @@
         x => (x.ch > 1 ? 'You choose which practice to use, once a season.' : ''),
         x =>
           x.ch > 1
-            ? "Pay on time and come early, and they'll trust you. That means cheaper bills, a nurse on Mondays, and ten days to pay."
+            ? "Bring them in early, and they'll trust you. That means cheaper bills, and a nurse on Mondays."
             : ''
       ],
       real: [
         'Two quiet days after neutering, and stitches to check',
         'Ask your vet. A boy can still be a dad for up to six weeks.'
+      ]
+    },
+    ring: {
+      in: 'rab',
+      ch: 1,
+      n: 'Ringing Rebecca',
+      why: "She tells you what it'll cost before you go anywhere. You pay all of it on the day. The longer you leave it, the dearer it gets.",
+      tap: 'Press "Go now". If there\'s more than one thing wrong, you can have only the worst one done.',
+      more: [
+        "If you haven't got enough, come back when you have. In an emergency, you can borrow some on the computer.",
+        "Anybody who's really ill stays at the surgery for a night or more. Their friend goes too, so nobody's on their own."
+      ]
+    },
+    warnings: {
+      in: 'rab',
+      ch: 1,
+      n: 'Warnings',
+      why: "If somebody's poorly and you haven't done anything, you get told. There are four warnings, and each one's worse than the last.",
+      tap: 'Press "Ring Rebecca". Ring at the first one, and it\'s usually something small.',
+      more: [
+        "Some things can't wait. Those go straight to the third warning.",
+        'After the final one, Ms Hallam from the County Rescue Scheme comes to look. You can still put it right before she gets here.',
+        x =>
+          x.way.safe
+            ? "If they still haven't seen Rebecca, she takes them away with her."
+            : "If they still haven't seen Rebecca, she closes the rescue.",
+        "The County Rescue Scheme's made up for the game."
+      ]
+    },
+    lookfor: {
+      in: 'rab',
+      ch: 1,
+      n: 'What to look for',
+      more: [
+        "Rabbits hide it when something's wrong. Look at every one of them, every day.",
+        "Not eating, or hardly any droppings? That's an emergency, day or night.",
+        "So is trouble breathing, a bad cut, or a head that's over on one side.",
+        "Look under their tail in warm weather. If there are fly eggs, they can't wait.",
+        'A wet chin, or leaving the hard bits, is often their teeth.',
+        'Shaking their head? Look in their ears. Sitting hunched up? Something hurts.'
+      ],
+      care: 1
+    },
+    tilt: {
+      in: 'rab',
+      ch: 1,
+      n: 'Head tilt',
+      more: [
+        "It's often E. cuniculi, a tiny parasite that a lot of rabbits carry without anybody knowing.",
+        "It can wake up when they're stressed or run down. Ring Rebecca the same day.",
+        'They need medicine, a soft floor, and everything where they can reach it. It passes on in their wee, so keep the pen really clean.',
+        'Some keep a bit of a tilt for good. They can still have a lovely life, and a lovely home.'
+      ],
+      care: 1,
+      real: [
+        'About nine days of medicine',
+        'Usually 28 days, and your vet might want to test their friend as well. Ear trouble can cause a tilt too, so it always needs a vet.'
       ]
     },
     room: {
@@ -249,7 +350,9 @@
             ? "The quarantine pen's for newcomers. Shy rabbits and poorly ones like it too, but nobody new can come while they're in there."
             : '',
         'Zoomy rabbits and diggers want to be outside.',
-        'You can move somebody from their page, under "Plans". It takes ten minutes.'
+        'You can move somebody from their page, under "Plans". It takes ten minutes.',
+        x =>
+          x.wide ? "The yard stays on show next to somebody's page. Tap another run, and the page turns to them." : ''
       ]
     },
     full: {
@@ -272,12 +375,73 @@
       ch: 2,
       n: 'Making friends',
       why: 'Two friends can share one pen, and go to a new home together.',
-      tap: 'Pick somebody for them to meet. It takes a few short visits, and they both need to be neutered first.',
+      tap: 'Watch their ears. If they go flat, slide the board in straight away. Stopping early never loses you anything.',
       more: [
-        'To start, open their page, press "Plans", and choose "Find a friend".',
-        "Calm suits calm, unless you've learned that they want something else.",
-        'They meet on neutral ground. Stop if it turns nasty.',
-        'A pair can go to a family with no rabbit.'
+        'Open their page, press "Plans", and choose "Find a friend". They both need to be neutered first.',
+        "Sit with them both before you choose, so you know what they're like.",
+        'Put their pens side by side, and swap their blankets once a day.',
+        "They can live together once they've eaten side by side, washed each other and slept in a heap."
+      ]
+    },
+    pals: {
+      in: 'rab',
+      ch: 2,
+      n: "Who'd get on, and what to watch for",
+      why: 'One bold and one easy-going is a good match. So are two who like to share. Two bold ones who guard their food are a bad idea.',
+      more: [
+        'Growling, flat ears, or going round and round each other: board in. Then give them a rest the next day.',
+        "The gap between them is how it's going.",
+        'Ignoring each other is a good start. A bit of chasing is fine, if it stops by itself.',
+        "If there's ever a real fight, get something between them that isn't your hands, and have your vet look at them both."
+      ]
+    },
+    palsreal: {
+      in: 'rab',
+      ch: 2,
+      n: 'Making friends with real rabbits',
+      why: "The game's quicker than real life, so here are both.",
+      more: [
+        "If you're doing this at home, go at the slower one's speed.",
+        'Healing after neutering. Here: two days. For real: your vet will say, and a boy can still make babies for up to six weeks.',
+        'The first meeting. Here: 20 minutes. For real: under half an hour, and then slowly longer.',
+        "Being friends. Here: three to six meetings. For real: sometimes it's easy, and sometimes it's weeks or months."
+      ]
+    },
+    keep: {
+      in: 'rab',
+      ch: 2,
+      n: 'Keeping friends together',
+      why: 'Friends like a bowl each, a tunnel with two ways out, and nobody changing anything.',
+      more: [
+        `Open their page, press "Plans", and choose "How they're getting on".`,
+        "If one of them's poorly, take them both. Even a night or two apart can be enough for them to fall out.",
+        "With real rabbits it's the same. If two friends suddenly fall out, one of them might be in pain, so ring your vet."
+      ]
+    },
+    wob: {
+      in: 'rab',
+      ch: 2,
+      n: 'When friends fall out',
+      why: "It's never for no reason, and you'll always be told in plenty of time.",
+      tap: 'Watch them for ten minutes to find out what it is. Put that right, and give it a night.',
+      more: [
+        'It might be pain, time apart, one bowl between two, a new pen, a new neighbour, a loud bang, or moving in too soon.',
+        'The longer you leave it, the more it takes: a second bowl, then you sitting nearby, then a meeting or two.',
+        "Once you've put the cause right, it won't get any worse.",
+        "If they can't live together any more, they'll need a pen each. You can start again, or find each of them somebody new."
+      ]
+    },
+    lorna: {
+      in: 'rab',
+      ch: 2,
+      n: 'Lorna',
+      who: 'lorna',
+      why: "She puts rabbits together for a living. You can ring her once you've made one pair friends yourself.",
+      more: [
+        'She has them for four days, and sends you a photo every evening.',
+        "It's £180 for a new pair, or £120 for two who've fallen out. If it doesn't work, you get half of it back.",
+        "She won't take two who'd never get on. She keeps £30 for finding out.",
+        "People do this for real. If you ever ask one, see where they'll be staying first, and ask for a photo every day."
       ]
     },
     ivy: {
@@ -510,8 +674,57 @@
       tap: 'Stalls, appeals and collection tins bring it in. Tap the coins at the top to see where it went.',
       more: [
         x => `The biggest cost is the vet: about ${x.gbp(x.vet)} for each new rabbit.`,
-        'Every pen, helper and foster home adds a little to the daily bills.',
+        "Every building, helper, foster home and pen with somebody in it adds to Sunday's bills. It says how much before you buy.",
         x => `${num(x.way.debt)} days in debt, and the bank writes to you.`
+      ]
+    },
+    used: {
+      in: 'money',
+      ch: 1,
+      n: 'Not so new any more',
+      why: "Everybody helps out when somewhere's new. That wears off, a bit at a time, over about four weeks. Stalls and appeals bring in less, and the vet costs more.",
+      tap: 'Find good homes. Every one of them brings people back for a month.',
+      more: [
+        'With nobody going home, the collection tins go quiet, and so does the post.',
+        "Rebecca's been knocking a third off for you, and she can't do that for ever."
+      ]
+    },
+    sunday: {
+      in: 'money',
+      ch: 1,
+      n: 'Sundays',
+      why: 'The bills come once a week, on a Sunday, and every one of them says why it is what it is. Wages are in there too.',
+      tap: 'Open them one at a time. Pay it, or leave one till next week if you have to.',
+      more: [
+        'Only one can wait. It comes back red, and it plays on your mind.',
+        "If you don't get to them, they pay themselves on Sunday night.",
+        'The more good homes you find, the more people send you. New families are the best of them.',
+        "Wherever there's a price, it says what you'd have left, and what Sunday's likely to come to."
+      ]
+    },
+    paper: {
+      in: 'money',
+      ch: 1,
+      n: 'The Paper',
+      why: "It's on the mat every Sunday. The front page is often about the week you're going to have. Sometimes it's about a marrow.",
+      more: [
+        'It says what it means for you, and what you can do about it.',
+        "There's never two bad weeks running, and there's usually a word about it the week before.",
+        "The whole week's weather is inside.",
+        'You can read it again from the money book.'
+      ]
+    },
+    loan: {
+      in: 'money',
+      ch: 1,
+      n: 'Borrowed Time',
+      why: x =>
+        `They'll lend you money in an emergency, and they want a lot more of it back. If you borrow £100, you pay back ${x.gbp(100 * x.owe)}.`,
+      tap: 'Press how much you need. They want it all two weeks later, in one go.',
+      more: [
+        "If you haven't got it, they add a fifth and ask again a week later. It never goes past double what you borrowed.",
+        "You can pay it back early, but it doesn't get any cheaper.",
+        "They're made up, like every other shop on the computer."
       ]
     },
     jar: {
@@ -535,6 +748,7 @@
       more: [
         'People give what it costs, and a little over.',
         'Every appeal uses up some goodwill, so leave a gap between them.',
+        "Once you've got a table by the gate, you can write one every two weeks.",
         'Asking on Thump for things to sell, and making a few of your own, fills a quiet hour well.'
       ]
     },
@@ -543,11 +757,21 @@
       ch: 1,
       n: 'Things to sell',
       why: "People have sheds full of things they don't need. Ask on Thump, and they'll tell you what they've got.",
-      tap: 'Put a post up and pick one. They bring it round themselves, and you choose what to sell it for.',
+      tap: 'Put a post up and pick one. They bring it round themselves, and you put it on BunBay.',
+      more: ["If you're busy when they come, they leave it for you.", 'You can ask again after three days.']
+    },
+    bunbay: {
+      in: 'money',
+      ch: 1,
+      n: 'BunBay',
+      why: 'People all over the country buy things here. Some pay what you ask, and some try for less.',
+      tap: 'Choose a photo, some words and a price. Once it sells, wrap it up and leave it by the door.',
       more: [
-        'Something wrong with it means less than the others go for. Better than usual means more.',
-        "If you're busy when they come, they leave it for you.",
-        'You can ask again after three days.'
+        "Every photo does something different, and so does each way of putting it. It's worth more, it goes sooner, or more people make you an offer.",
+        "Green on the bar is about fair. Red on the right won't go at all, unless somebody makes you an offer.",
+        "You can say no to an offer. Nobody minds, and there'll be another one.",
+        'The courier comes first thing in the morning, and you get the money that day.',
+        "Things you've made can go on here too, as long as they'd survive the post. Cakes wouldn't."
       ]
     },
     price: {
@@ -557,7 +781,7 @@
       why: "You decide what things cost. Ask too much and people walk away. Ask too little and you've hardly made a penny.",
       tap: "Green sells. Orange is a gamble, and most of what's in the red comes home again.",
       more: [
-        'Whatever you make to sell keeps the price you first give it, so have a good look at what people think.',
+        "Whatever you make to sell keeps the price you first give it, and it can't be more than about a quarter over what's fair.",
         "A dear price does well on the days people don't mind, and badly on the days they do.",
         'You can change the adoption fee, tickets, tea, and odds and ends whenever you like.'
       ]
@@ -565,10 +789,45 @@
     stall: {
       in: 'money',
       ch: 1,
-      n: 'The Saturday stall',
+      n: 'Saturday sales',
       why: "The more supporters you've got, the more people come. The more you've made or been given, the more there is to sell.",
       tap: 'Pick where to go. On Saturday, set off from the gate between 8:00 and 9:30.',
       more: ["Do the morning round first. You're back at about one."]
+    },
+    gate: {
+      in: 'money',
+      ch: 1,
+      n: 'The stall by the gate',
+      why: "People leave you odds and ends to sell, and everything you make goes on it too. It's always got something to sell.",
+      tap: 'Press Open up, and stand at it for an hour. You can do it once a day, from nine until five.',
+      more: [
+        'Six things fit. Put one away, and something from underneath takes its place.',
+        'You can change the price of anything people have left. Whatever you make keeps the price you first gave it.',
+        "The same faces come back. Have what they like on the table, and they'll tell you a bit more each time.",
+        "Pin up a picture of somebody who's ready for a home. People ask."
+      ]
+    },
+    haggle: {
+      in: 'money',
+      ch: 1,
+      n: 'Haggling',
+      why: "Watch their hands. If they're holding it close, they want it, and they'll pay the lot. Held out, they'd meet you halfway.",
+      tap: "If it's gone back on the table, they're nearly off. Take what they'll give you, or add a biscuit.",
+      more: [
+        'Get it right the first time, and they enjoy it. They tell people, and now and then they put a bit extra in.',
+        "Push somebody too hard, and they'll remember it the next time."
+      ]
+    },
+    honesty: {
+      in: 'money',
+      ch: 1,
+      n: 'The honesty box',
+      why: "It sells things while you're busy. People take what they like, and put the money in.",
+      tap: "Empty it when you go past. Whatever's in it goes with it, if somebody takes it.",
+      more: [
+        "It might get taken in the night. Take it in, and it can't be, but nobody can use it either.",
+        "It's never more than three in a chapter, and nobody tries it again for a week or more."
+      ]
     },
     grant: {
       in: 'money',
@@ -594,8 +853,8 @@
       in: 'money',
       ch: 1,
       n: 'Making and baking',
-      why: "Cards, cakes and toys all sell on a Saturday, and it's a nice way to fill a quiet hour.",
-      tap: "Choose something to make. There's time for one a day, and it goes in the box for the stall.",
+      why: "Cards, cakes and toys all sell, and it's a nice way to fill a quiet hour.",
+      tap: "Choose something to make. There's time for one a day, and it goes with everything else you've got to sell.",
       more: [
         'Let go in the green, and take your baking out when it smells of cake.',
         "If it goes wrong, you can still sell it. It just won't fetch much."
@@ -616,6 +875,43 @@
       n: 'The signs in the yard',
       why: 'A sign with a heart on it is a place where something new could stand.',
       tap: "Read it to see what it would cost. There's no hurry for any of them."
+    },
+    next: {
+      in: 'yard',
+      ch: 1,
+      n: 'The land next door',
+      why: "It's all Mr Oddy's. The more of it you've got, the more there's room to build, and the more rabbits you can help.",
+      tap: "The sign says what's next, and what he's waiting for. When you can buy a bit, the price goes up as well.",
+      more: [
+        'There are three bits: the meadow, the long field, and the orchard. The sign moves on as you get each one.',
+        "There's no hurry. He's had it for years, and so have the sheep."
+      ]
+    },
+    grow: {
+      in: 'yard',
+      ch: 1,
+      n: 'A yard that grows',
+      why: "There are a few things you'll need to build before you can finish each chapter. They're on the big plan, with what they cost.",
+      more: [
+        "Somebody will always tell you why it's needed. There's no hurry, and everyday life carries on until you're ready.",
+        'Everything else you can build is up to you.',
+        "Build what's needed and reach the right level, and one morning the whole yard will have moved on.",
+        "Nothing you've put out ever gets moved."
+      ]
+    },
+    patch: {
+      in: 'yard',
+      ch: 1,
+      n: 'The vegetable patch',
+      why: 'Some of it feeds the rabbits, and the rest you can sell or bake with. It costs next to nothing, too.',
+      tap: 'Dig it, choose a packet, and sow it. Water it every day, and three nights later you can pick it.',
+      more: [
+        'Tap, or run your finger along. It comes to the same thing.',
+        "If you forget to water it, nothing dies. It only waits. It waits on frosty nights too, and when it's raining you needn't bother.",
+        'Carrots give you leafy tops for the shed, and enough for two cakes. Greens are mostly for the shed, with a few bags for the stall. Herbs are mostly for the stall.',
+        "Keith's tin has a packet of each to start you off. After that they're a few pounds, from his allotment.",
+        "The leafy tops are for every day. The orange part's sugary, so that's only a small piece, now and then."
+      ]
     },
     tools: {
       in: 'yard',
@@ -694,12 +990,47 @@
             ? `Tap something to see how it looks on you. Denise is here every ${x.van}, and there's Eventually on the computer, too.`
             : "Look out for presents and for Denise's van, or order something from Eventually, on the computer."
     },
+    level: {
+      in: 'you',
+      ch: 1,
+      n: 'Your level',
+      why: "Everything you do here counts a bit towards the next rosette, so there's no right way to get there.",
+      more: [
+        "You'll only hear about it at bedtime. It says what you can build next, too.",
+        'The same job over and over counts for less and less, so a bit of everything is quicker.',
+        'At levels 3, 6, 9 and 12 you pick one skill out of three, and you keep it for good.',
+        "Your rosettes are on the wall in the office, by the trophies. Tap one to see what it opened, or what it's going to."
+      ]
+    },
     scrap: {
       in: 'you',
       ch: 1,
       n: 'The scrapbook',
       why: 'Every week gets a page: who came, who went home, and anything you noticed along the way.',
       tap: 'Turn the corner to look back. You can choose the photo on the front, and write a few words of your own.'
+    },
+    weeks: {
+      in: 'you',
+      ch: 1,
+      n: 'The calendar',
+      why: "Every Sunday, last week's picture goes up on the office wall. By the end of winter you've got the whole year on it.",
+      more: [
+        "Have whichever picture you like, or your own yard. Tap a week once it's up, and the scrapbook opens there.",
+        'If you miss a Sunday it goes up by itself.',
+        'You can send somebody a week, or the whole page.'
+      ]
+    },
+    /* only once you've got both halves: this one would give it away */
+    half: {
+      in: 'yard',
+      ch: 99,
+      n: "Kay's map",
+      why: "There are three stones with a K on, and they're all under somebody's vegetables.",
+      tap: "Pick a square to dig it up. The more pebbles there are in the hole, the closer you are. Three means it's right next to that one.",
+      more: [
+        "The old gate's in the back wall of your yard, past the last pen. It's a long walk, and the clock waits for you.",
+        "You can stop whenever you like. They've been there for years, so they'll be there tomorrow."
+      ]
     }
   };
 })(globalThis.LD);

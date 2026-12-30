@@ -370,7 +370,8 @@
   /* somebody goes home while they are out playing: the other half carries on */
   const bye = S.goodbye;
   S.goodbye = (g, a) => {
-    /* a name on the small plate of the run they lived in */ for (const id of a.r) {
+    /* a name on the small plate of the run they lived in */
+    for (const id of a.r || []) {
       const b = S.rabbit(g, id),
         p = b && S.pen(g, b.pen);
       if (p) p.was = [...(p.was || []).filter(n => n !== b.name), b.name].slice(-12);

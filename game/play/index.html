@@ -15,6 +15,7 @@
 <body>
 <div id="game">
   <canvas id="c" width="480" height="270" aria-label="The yard at The Lucky Lop"></canvas>
+  <canvas id="lens" width="1" height="1" aria-hidden="true"></canvas>
   <div id="title"></div>
   <div id="stick"><i></i></div>
   <div id="hud"></div>
@@ -26,7 +27,7 @@
   <div id="talk"></div>
   <div id="toasts"></div>
   <!-- the picture's made by tools/make_load.js. data-files is how many scripts there are below, for the bar: tools/words.js checks it -->
-  <div id="load" data-files="181"><img src="dusk.png" alt="" onload="this.className='on'" onerror="this.remove()"><p>Ivy's getting ready. Don't rush her.</p><div class="track"><i></i></div></div>
+  <div id="load" data-files="275"><img src="dusk.png" alt="" onload="this.className='on'" onerror="this.remove()"><p>Ivy's getting ready. Don't rush her.</p><div class="track"><i></i></div></div>
   <script>
   /* before anything else has loaded: the right size of picture, the right way up, and a bar that counts what's really arrived */
   (d => {
@@ -39,6 +40,87 @@
     l.style.setProperty('--p', Math.max(1, Math.round(((15.4 + Math.min(5.4, Math.max(-2, (Math.min(w / 780, h / 360) - 1) * 5.2))) * k) / 10)) / k + 'px');
     i.style.width = (660 * Math.max(1, Math.round((Math.min(w, h) * k) / 300), Math.ceil((w * k) / 660), Math.ceil((h * k) / 350))) / k + 'px';
     d.addEventListener('load', e => { if (e.target.src && e.target.localName === 'script') b.style.width = Math.min(90, (++n / l.dataset.files) * 90) + '%'; }, true);
+  })(document);
+  </script>
+  <!-- if the game never gets off the loading screen, this says so. All of it's here, words too, because any of the game's own files could be the one that's broken. tests/stuck.js checks it -->
+  <script>
+  (function (d) {
+    /* who the details go to. This is the only place it's written */
+    var TO = 'info@theluckylop.co.uk';
+    var AFTER = 5, QUIET = 30, l = d.getElementById('load'), faults = [], n = 0, last = 'none', began = Date.now(), moved = began, up = 0, soon = 0;
+    function going() { return d.getElementById('load') && l.style.opacity !== '0'; }
+    function name(u) { return String(u || '').split('?')[0].split('/').pop(); }
+    function fault(t) {
+      if (!going()) return;
+      t = String(t || 'unknown').slice(0, 400);
+      if (faults.length < 4 && faults.indexOf(t) < 0) faults.push(t);
+      if (up) box().value = details();
+      else if (!soon) soon = setTimeout(show, AFTER * 1000);
+    }
+    /* what went wrong, and the first few places it happened */
+    function said(e, or, where) {
+      var m = e && (e.message || (typeof e === 'string' ? e : '')) || or || 'unknown',
+        at = (String(e && e.stack || '').match(/[\w.-]+\.(js|html)[^\s:)]*:\d+(:\d+)?/g) || []).slice(0, 4).join(', ');
+      at = at || where;
+      return m + (at ? ' (' + at + ')' : '');
+    }
+    function details() {
+      var r = [], v = 'unknown', kind = 'browser', w = window;
+      try { v = LD.VERSION || v; } catch (e) {}
+      try { if (w.Capacitor && w.Capacitor.isNativePlatform()) kind = w.LL && LL.IDS && LL.IDS.play ? 'Google Play' : 'Android app'; } catch (e) {}
+      r.push('Version: ' + v + ', ' + kind);
+      r.push('Got to: ' + n + ' of ' + l.getAttribute('data-files') + ' files, bar at ' + (l.querySelector('.track i').style.width || '0%') + ', last file ' + last);
+      r.push('Waited: ' + Math.round((Date.now() - began) / 1000) + ' seconds');
+      if (!faults.length) r.push('Fault: none noticed, it just stopped');
+      for (var i = 0; i < faults.length; i++) r.push('Fault: ' + faults[i]);
+      try {
+        for (var k = [], j = 0; j < 3; j++) k.push((localStorage.getItem('ll.save.' + j) || '').length);
+        r.push('Size of saved rescues: ' + k.join(', '));
+      } catch (e) { r.push('Saved rescues: this device won\'t let the game look (' + said(e) + ')'); }
+      r.push('Screen: ' + w.innerWidth + ' by ' + w.innerHeight + ', ' + (w.devicePixelRatio || 1));
+      r.push('Device: ' + navigator.userAgent);
+      return r.join('\n');
+    }
+    function box() { return l.querySelector('textarea'); }
+    function tell(t) { l.querySelector('.stuck .msg').textContent = t; }
+    function show() {
+      if (up || !going()) return;
+      up = 1;
+      var s = d.createElement('div');
+      s.className = 'stuck';
+      s.setAttribute('role', 'alert');
+      s.innerHTML = '<h2>The game\'s got stuck</h2><p>Sorry about that. Close it, then open it again. If that doesn\'t help, send us these details and we\'ll look into it.</p><p><b>Don\'t uninstall it</b>, or you could lose your rescue.</p><textarea readonly rows="4" aria-label="Details for the email"></textarea><div class="row"><button type="button" class="soft">Copy the details</button><button type="button">Email the details</button></div><p class="msg" role="status">They go to ' + TO + '</p>';
+      l.appendChild(s);
+      l.className = 'bad';
+      box().value = details();
+      var b = s.querySelectorAll('button');
+      b[0].onclick = function () {
+        var t = box(), done = function (ok) { tell(ok ? 'Copied. You can paste them in an email to ' + TO : 'Press and hold the details, then choose Copy.'); },
+          old = function () { var ok = false; try { t.focus(); t.select(); ok = d.execCommand('copy'); } catch (e) {} done(ok); };
+        try { navigator.clipboard.writeText(t.value).then(function () { done(1); }, old); } catch (e) { old(); }
+      };
+      b[1].onclick = function () {
+        var a = d.createElement('a');
+        a.href = 'mailto:' + TO + '?subject=' + encodeURIComponent('The Lucky Lop game is stuck') + '&body=' + encodeURIComponent('The game got stuck on the loading screen.\n\nAnything else we should know:\n\n\n' + box().value);
+        d.body.appendChild(a);
+        a.click();
+        d.body.removeChild(a);
+        tell('If no email opens, copy the details and send them to ' + TO);
+      };
+    }
+    d.addEventListener('load', function (e) { if (e.target.src && e.target.localName === 'script') { n++; last = name(e.target.src); moved = Date.now(); } }, true);
+    window.addEventListener('error', function (e) {
+      var t = e.target;
+      if (t && t !== window && t.localName) { if (t.localName === 'script' || t.localName === 'link') fault("Couldn't load " + name(t.src || t.href)); }
+      else fault(said(e.error, e.message, name(e.filename) + ':' + e.lineno));
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) { fault(said(e.reason)); });
+    /* or nothing's gone wrong that anybody can see, but it hasn't moved for a good while. Time with the phone put away doesn't count */
+    var tick = setInterval(function () {
+      if (!going()) return clearInterval(tick);
+      if (d.hidden) moved = Date.now();
+      else if (Date.now() - moved > QUIET * 1000) show();
+    }, 1000);
   })(document);
   </script>
 </div>
@@ -88,8 +170,8 @@
 <script src="words/phrasebook.js"></script>
 <script src="words/visitors.js"></script>
 <script src="words/phone.js"></script>
-<script src="words/asking.js"></script><script src="words/post.js"></script><script src="words/remind.js"></script>
-<script src="words/screens/asking.js"></script><script src="words/screens/thump.js"></script><script src="words/screens/cards.js"></script><script src="words/screens/post.js"></script><script src="words/screens/remind.js"></script>
+<script src="words/asking.js"></script><script src="words/post.js"></script><script src="words/half.js"></script><script src="words/poorly.js"></script><script src="words/lift.js"></script><script src="words/bond.js"></script><script src="words/ties.js"></script><script src="words/level.js"></script><script src="words/pieces.js"></script><script src="words/gatestall.js"></script><script src="words/sunday.js"></script><script src="words/mug.js"></script><script src="words/evening.js"></script><script src="words/fortnight.js"></script><script src="words/patch.js"></script><script src="words/bunbay.js"></script><script src="words/remind.js"></script><script src="words/radio.js"></script>
+<script src="words/screens/asking.js"></script><script src="words/screens/thump.js"></script><script src="words/screens/cards.js"></script><script src="words/screens/post.js"></script><script src="words/screens/half.js"></script><script src="words/screens/poorly.js"></script><script src="words/screens/lift.js"></script><script src="words/screens/bond.js"></script><script src="words/screens/ties.js"></script><script src="words/screens/level.js"></script><script src="words/screens/pieces.js"></script><script src="words/screens/gatestall.js"></script><script src="words/screens/sunday.js"></script><script src="words/screens/mug.js"></script><script src="words/screens/evening.js"></script><script src="words/screens/diary.js"></script><script src="words/screens/fortnight.js"></script><script src="words/screens/patch.js"></script><script src="words/screens/bunbay.js"></script><script src="words/screens/remind.js"></script>
 <script src="words/screens/away.js"></script>
 <script src="words/screens/care.js"></script>
 <script src="words/screens/close.js"></script>
@@ -132,6 +214,7 @@
 <script src="words/screens/tools.js"></script>
 <script src="words/screens/ui.js"></script>
 <script src="words/screens/visits.js"></script>
+<script src="words/screens/weeks.js"></script><script src="words/screens/rare.js"></script><script src="words/screens/radio.js"></script>
 <script src="words/screens/wild.js"></script>
 <script src="words/screens/yard.js"></script>
 <script src="words/screens/you.js"></script>
@@ -141,7 +224,7 @@
 <script src="js/make.js"></script>
 <script src="js/land.js"></script>
 <script src="js/ivy.js"></script>
-<script src="js/little.js"></script><script src="js/hers.js"></script><script src="js/moments.js"></script><script src="js/days.js"></script><script src="js/talk.js"></script><script src="js/folk.js"></script><script src="js/calls.js"></script><script src="js/visits.js"></script><script src="js/plots.js"></script><script src="js/you.js"></script><script src="js/newcomers.js"></script><script src="js/book.js"></script><script src="js/asking.js"></script><script src="js/post.js"></script><script src="js/gate.js"></script>
+<script src="js/little.js"></script><script src="js/hers.js"></script><script src="js/moments.js"></script><script src="js/days.js"></script><script src="js/talk.js"></script><script src="js/folk.js"></script><script src="js/calls.js"></script><script src="js/visits.js"></script><script src="js/plots.js"></script><script src="js/you.js"></script><script src="js/newcomers.js"></script><script src="js/book.js"></script><script src="js/asking.js"></script><script src="js/post.js"></script><script src="js/half.js"></script><script src="js/gate.js"></script><script src="js/poorly.js"></script><script src="js/lift.js"></script><script src="js/bond.js"></script><script src="js/ties.js"></script><script src="js/level.js"></script><script src="js/pieces.js"></script><script src="js/gatestall.js"></script><script src="js/sunday.js"></script><script src="js/mug.js"></script><script src="js/evening.js"></script><script src="js/diary.js"></script><script src="js/patch.js"></script><script src="js/bunbay.js"></script><script src="js/fortnight.js"></script><script src="js/rare.js"></script><script src="js/radio.js"></script><script src="js/window.js"></script>
 <script src="cloth.js"></script><script src="people.js"></script>
 <script src="things.js"></script>
 <script src="props.js"></script>
@@ -150,8 +233,10 @@
 <script src="places.js"></script>
 <script src="goods.js"></script>
 <script src="world.js"></script>
+<script src="daylight.js"></script><script src="trust.js"></script>
 <script src="weather.js"></script>
 <script src="audio.js"></script>
+<script src="tune.js"></script>
 <script src="ui.js"></script>
 <script src="close.js"></script>
 <script src="main.js"></script>
@@ -171,7 +256,19 @@
 <script src="prices.js"></script>
 <script src="sites.js"></script>
 <script src="rooms.js"></script><script src="newcomers.js"></script>
-<script src="spots.js"></script><script src="stock.js"></script><script src="make.js"></script><script src="her.js"></script><script src="moments.js"></script><script src="wild.js"></script><script src="snaps.js"></script><script src="scrap.js"></script><script src="days.js"></script><script src="folk.js"></script><script src="thump.js"></script><script src="asking.js"></script><script src="cards.js"></script><script src="post.js"></script><script src="tools.js"></script><script src="notice.js"></script><script src="visits.js"></script><script src="plots.js"></script>
+<script src="spots.js"></script><script src="stock.js"></script><script src="make.js"></script><script src="her.js"></script><script src="moments.js"></script><script src="wild.js"></script><script src="snaps.js"></script><script src="scrap.js"></script><script src="days.js"></script><script src="folk.js"></script><script src="thump.js"></script><script src="asking.js"></script><script src="cards.js"></script><script src="post.js"></script><script src="fieldart.js"></script><script src="laneart.js"></script><script src="halfart.js"></script><script src="half.js"></script><script src="poorly.js"></script><script src="lift.js"></script><script src="bond.js"></script><script src="ties.js"></script><script src="level.js"></script><script src="pieces.js"></script><script src="stallart.js"></script><script src="gatestall.js"></script><script src="paperart.js"></script><script src="sunday.js"></script><script src="mug.js"></script><script src="eveart.js"></script><script src="evehome.js"></script><script src="evefriends.js"></script><script src="evening.js"></script><script src="field.js"></script><script src="digup.js"></script><script src="tools.js"></script><script src="notice.js"></script><script src="visits.js"></script><script src="plots.js"></script><script src="bunbayart.js"></script><script src="bunbay.js"></script><script src="patchart.js"></script><script src="patch.js"></script>
+<script src="fortart.js"></script>
+<script src="fortnight.js"></script>
+<script src="lanternart.js"></script>
+<script src="lantern.js"></script>
+<script src="lens.js"></script>
+<script src="title.js"></script>
+<script src="held.js"></script>
+<script src="rareart.js"></script><script src="rare.js"></script>
+<script src="windowart.js"></script>
+<script src="windowyard.js"></script>
+<script src="window.js"></script>
+<script src="weeks.js"></script><script src="radio.js"></script><script src="side.js"></script>
 <script src="helpart.js"></script>
 <script src="help.js"></script>
 <script src="out.js"></script><script src="remind.js"></script>
