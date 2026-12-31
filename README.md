@@ -17,6 +17,7 @@ theluckylop/
 ├── rabbit-care.html      Rabbit care guide: the hub page linking to each guide
 ├── rabbit-care/          One page per care topic (diet, can-rabbits-eat, housing,
 │                         companionship, behaviour, health, vaccinations, neutering)
+├── rabbit-welfare-reform-act.html  Our campaign page (blog/rabbit-welfare-reform-act.html only forwards old links to it)
 ├── rehome.html           "Need to rehome a rabbit?" page
 ├── game.html             "Play Our Game" page, with how to put the game on a phone or tablet
 ├── game/                 The game itself (see "Our game")
