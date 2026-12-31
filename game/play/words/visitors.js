@@ -53,7 +53,18 @@
   /* one of yours who likes people */
   const friendly = g =>
     g.rab
-      .filter(r => !r.away && !r.q && !r.kits && !r.ill && !r.pair && r.pen && r.pen.length === 1 && r.hearts >= 1)
+      .filter(
+        r =>
+          !r.away &&
+          !r.q &&
+          !r.kits &&
+          !r.ill &&
+          !r.pair &&
+          r.pen &&
+          r.pen.length === 1 &&
+          !globalThis.Sim.away(r) &&
+          r.hearts >= 1
+      )
       .sort((a, b) => b.hearts - a.hearts)[0];
 
   D.TWISTS.push(
@@ -1087,7 +1098,7 @@
       title: 'The girl with the purse',
       why: "It's Saturday",
       say: (g, S, r) =>
-        S.rabbit(g, r.id)
+        r && S.rabbit(g, r.id)
           ? ["I've got 31p this week. And another button.", 'Is {n} hungry?']
           : [
               "I've got 31p this week. Where's {n}?",

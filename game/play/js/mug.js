@@ -73,7 +73,7 @@
     const n = g.min >= K.from ? S.left(g) : 0;
     if (n > 4) add('jobs', min(12, round(n * 0.8)), 'pen', n);
     const out = Object.keys(D.SUP).find(k => S.daysLeft(g, k) < 0.6 && !S.coming(g, k));
-    if (out) add('food', 5, 'computer', D.SUP[out].n);
+    if (out) add(g.sup[out] > 0.05 ? 'foodlow' : 'food', 5, 'computer', D.SUP[out].n.toLowerCase().replace(' box', ''));
     for (const f of g.fret || []) {
       const age = g.day - f.d;
       if (age < LASTS[f.k])

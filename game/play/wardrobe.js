@@ -568,7 +568,7 @@
   let van = 0;
   LL.VANAT = [68, 172];
   LL.myYard = (g, put, spr, sc) => {
-    if (!g.me || !van) return;
+    if (!g.me || !van || LL.Main.only) return;
     put(
       spr('denisevan', () => T.van()),
       LL.VANAT[0],

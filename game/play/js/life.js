@@ -557,7 +557,7 @@
       };
     if ((ans === 'take' && !free) || (ans === 'refer' && g.fav < 1)) return { no: 1 };
     g.stats.calls++;
-    g.call = null;
+    S.answered(g, c);
     g.voice = g.voice.filter(v => v !== c && v.id !== c.id);
     if (ans === 'take') {
       const pen = free.id;
@@ -710,7 +710,8 @@
     out(g, 'moved', { id: r.id, pen: id });
   };
   /* too full? Another rescue will take somebody, if they owe you a favour. No goodbye, no fee, and the pen is yours again */
-  S.transferNo = (g, r) =>
+  S.transferNo = (g, r) => both(g, r).reduce((n, x) => n || transfer1(g, x), '');
+  const transfer1 = (g, r) =>
     g.ch < 2
       ? 'Chapter 2'
       : S.vowed(g, r)
@@ -751,7 +752,9 @@
   };
   S.fosterOf = (g, id) => g.foster.find(f => f.id === id);
   S.fosterFull = (g, f) => g.rab.some(r => r.pen === f.id);
-  S.fosterNo = (g, r, f) =>
+  /* both of a pair go, so both of them get looked at. The first thing in the way is the reason */
+  S.fosterNo = (g, r, f) => both(g, r).reduce((n, x) => n || foster1(g, x, f), '');
+  const foster1 = (g, r, f) =>
     S.fosterFull(g, f)
       ? WORDS.life.hasSomebodyAlready
       : r.kits
@@ -1209,11 +1212,11 @@
       l[0].pair = l[1].id;
       l[1].pair = l[0].id;
     }
+    /* they're in before the drive home's added up, so nobody else can be given the pen on the way */
+    if (!f) S.arrive(g, l, where);
     S.tick(g, has(g, 'van') ? 35 : 65);
     you(g, -4);
-    if (!f) {
-      S.arrive(g, l, where);
-    } else out(g, 'fostered', { id: l[0].id, f: f.id, big: 1 });
+    if (f) out(g, 'fostered', { id: l[0].id, f: f.id, big: 1 });
     trust(g, 0.06, WORDS.life.twoMoreAreOut);
     if (!g.big.left) S.bigEnd(g, 0);
     return l;
@@ -1420,11 +1423,14 @@
     S.trophy(g, 'phone');
     trust(g, 0.3, WORDS.life.thePhoneDidNot);
     g.quietRun = 0;
+    g.endDue = 1;
     out(g, 'win', {});
   };
 
   /* ---------- things that happen for a reason ---------- */
   S.isTwist = id => D.TWISTS.some(t => t.id === id);
+  /* the same scene once you've been introduced to whoever's in it. met: [their scene, what's different] */
+  S.asMet = (g, b) => (b && b.met && g.beats[b.met[0]] ? { ...b, ...b.met[1] } : b);
   S.beatOf = id => D.BEATS.find(b => b.id === id) || D.TWISTS.find(b => b.id === id);
   S.twistFor = g => {
     if (g.day < 6 || g.day - g.twDay < (g.ch < 2 ? 4 : 2) || rnd(g) < 0.18) return null;
@@ -1450,11 +1456,13 @@
   /* why a choice cannot be made. If nothing else is possible, you may always go into debt */
   S.optNo = (g, b, i, deep) => {
     const f = b.opts[i][2];
+    /* she's expecting, so it's a proper pen or nothing. The other answer's always there */
+    if (f === 'cloverA' && !S.freePen(g)) return WORDS.life.noPenFree;
     if (!f || typeof f !== 'object') return '';
     if (f.fav < 0 && g.fav < -f.fav) return WORDS.life.youHaveNoFavours;
     if (f.arr && S.newNo(g)) return S.newNo(g);
     if (f.needHelp && !g.help.some(h => h.home !== g.day)) return WORDS.life.nobodyIsFreeTo;
-    if (f.fete && g.plan) return WORDS.life.youHaveSomethingPlanned;
+    if (f.fete && (g.plan || (g.morn && g.morn.day === g.day + S.toSunday(g)))) return WORDS.life.youHaveSomethingPlanned;
     const c = f.cash < 0 ? (f.fix ? S.fixCost(g, -f.cash) : -f.cash) : 0;
     if (c && g.cash < c) return deep || b.opts.some((o, j) => j !== i && !S.optNo(g, b, j, 1)) ? WORDS.life.youDoNotHave + c : '';
     return '';
@@ -1559,14 +1567,18 @@
     if (f.big) g.big = { left: 7, by: g.day + 16, day: g.day };
     if (f.map) S.mapStart(g);
     if (f.run) {
-      if (has(g, 'run') < 4) g.build.push({ k: 'run', day: g.day + 1, free: 1 });
+      if (has(g, 'run') + [...g.build.filter(b => b.k === 'run'), ...g.q.filter(e => e.k === 'built' && e.b === 'run')].length < 4) g.build.push({ k: 'run', day: g.day + 1, free: 1 });
       else {
         S.stock(g, 'hay', Math.max(0, S.room(g, 'hay') - g.sup.hay), 'gift');
         g.S += 5;
       }
     }
     if (f.tro) S.trophy(g, f.tro);
-    if (f.later) g.force.push({ id: f.later[0], day: S.dueOn(g, f.later[1]), r: r ? r.id : null });
+    if (f.later) {
+      const day = S.dueOn(g, f.later[1]);
+      /* on: they named a day of the week, so that's the only day it can be */
+      g.force.push({ id: f.later[0], day, r: r ? r.id : null, ...(typeof f.later[1] === 'string' ? { on: S.wd(day) } : null) });
+    }
     if (f.min) S.tick(g, f.min);
   };
 
@@ -1685,7 +1697,7 @@
       if (e.by === d) l.push([S.short(e.c) + ': cannot wait any longer', WORDS.life.makeRoomOrAsk]);
     if (g.vet.tab && g.vet.by - d <= 2)
       l.push([WORDS.life.theVetNeedsPounds + g.vet.tab + (g.vet.by === d ? '' : ' by ' + S.dayName(g.vet.by)), '']);
-    if (g.morn && g.morn.day === d) l.push([WORDS.life.theNeuteringMorning, WORDS.life.startBy1100]);
+    if (g.morn && g.morn.day === d) l.push([WORDS.life.theNeuteringMorning, WORDS.life.startBy1130]);
     if (S.weather(g, d).k !== 'hot' && S.weather(g, d + 1).k === 'hot')
       l.push([WORDS.life.veryHotWeatherThe, WORDS.life.shadeTheRuns]);
     if (g.big && g.big.left && g.big.by - d <= 4)

@@ -16,6 +16,7 @@
   thereIsAGlove: "There's a glove on the gate post. Somebody went home yesterday with one cold hand.",
   putItInThe: 'Put it in the window',
   leaveItThere: 'Leave it there',
+  stillOnTheGate: "You leave it waving on the gate. They'll see it as they go past.",
   somebodyWillBeBack: 'Somebody will be back for it.',
   whoIsThat: "Who's that?",
   sixFacesOverThe: 'Six faces over the wall. Class 4B are going home the long way.',

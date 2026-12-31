@@ -3,11 +3,11 @@
 
    D.FILMS     made-up films. n: what it's called. t: what it's like. end: the last line
    D.BAKING    how it went. D.BAKED: what came out. cup, slice and whole are the cupcakes, the flapjack and the carrot cake
-   D.CATCHUP   left: there were jobs left. ahead: there weren't, so you got on with tomorrow's. after: how you feel about it
+   D.CATCHUP   done: the ones that say it's all finished, so they only come up when it is. left: there were jobs left. ahead: there weren't, so you got on with tomorrow's. after: how you feel about it
    D.EARLY     an early night
    D.EVE       an evening round at somebody's. l: their story, one evening at a time, in order. more: any evening after that. id: just a number, all different
    D.SOUP      Brenda, when you've had two bad days running. ask: what she says. yes and no: what you say. done: how it goes. jobs: if she did some of the pens
-   D.THING     what you turn out to like. say: how the game puts it. gifts: what somebody brings you for it, one at a time. any: what Brenda says when it's her who brings it instead
+   D.THING     what you turn out to like. say: how the game puts it. gifts: what somebody brings you for it, one at a time, and ty is what goes in the card to say thank you. any: what Brenda says when it's her who brings it instead
 
    Nobody's ever told off for how they spend an evening, and nothing here says that one's better than another */
 (D => {
@@ -18,7 +18,7 @@
         "It's about a man and a tractor. The tractor's the better actor.",
         "They part at the end. You weren't ready for it."
       ],
-      end: /* waits */ 'Ivy slept through all of it, and woke up for the tractor.' /* until then: 'You watch the names go up, in case the tractor gets one.' */
+      end: 'You watch the names go up, in case the tractor gets one.'
     },
     {
       n: 'The Long Grass',
@@ -34,7 +34,7 @@
         'Everybody had a reason, and nearly all of them were about jam.',
         'It was the man on the tombola. You said so after ten minutes.'
       ],
-      end: /* waits */ "You told Ivy, and Ivy didn't look surprised." /* until then: "It's a shame there was nobody there to hear it." */
+      end: "It's a shame there was nobody there to hear it."
     },
     {
       n: 'Love on the 4.15',
@@ -47,7 +47,7 @@
     {
       n: 'The Haunted Bungalow',
       t: ["It's a ghost story, but there aren't any stairs, so the ghost's always just in the next room."],
-      end: /* waits */ "Ivy thumped at it. It didn't come back after that." /* until then: "You leave the little lamp on when you go to bed. It isn't for any reason." */
+      end: "You leave the little lamp on when you go to bed. It isn't for any reason."
     },
     {
       n: 'Attack of the Giant Marrow',
@@ -63,12 +63,12 @@
         "It's a cartoon. You only put it on for five minutes.",
         'An hour and a half later the goose gives his crown to the duck, and you have to go and find a hankie.'
       ],
-      end: /* waits */ "Ivy didn't think much of the goose." /* until then: "It's the way he put it down so carefully." */
+      end: "It's the way he put it down so carefully."
     },
     {
       n: 'Fence',
       t: ['Three hours about a man who paints a fence. Nobody speaks.', "By the end you'd know that fence anywhere."],
-      end: /* waits */ "It's Ivy's favourite. She likes to know where she is with a thing." /* until then: "You go out the next morning and look at your own with new eyes." */
+      end: "You go out the next morning and look at your own with new eyes."
     },
     {
       n: 'Fast Vans 6',
@@ -84,7 +84,7 @@
         "Everybody's in love with the wrong person, and nobody will open a window.",
         "She marries the gardener. You'd seen how he looked at that hedge."
       ],
-      end: /* waits */ 'Ivy rearranged the blanket all the way through the wedding.' /* until then: 'It was a very good hedge.' */
+      end: 'It was a very good hedge.'
     },
     {
       n: 'Captain Cardigan',
@@ -100,7 +100,7 @@
         "It's in Norwegian, and you can't find how to get the words up.",
         "You think it's about a lighthouse. It might be about a divorce."
       ],
-      end: /* waits */ 'You explained it all to Ivy. She washed one ear at you.' /* until then: "Either way, it's got lovely waves." */
+      end: "Either way, it's got lovely waves."
     },
     {
       n: 'Escape From Allotment 9',
@@ -113,7 +113,7 @@
     {
       n: 'A Christmas Jumper for Colin',
       t: ["It isn't Christmas. It's on anyway.", "Colin says he doesn't want a jumper. He does want a jumper."],
-      end: /* waits */ 'Ivy turned round halfway, and watched you watching it.' /* until then: 'He puts it on at the end, and it fits, and that was all anybody needed.' */
+      end: 'He puts it on at the end, and it fits, and that was all anybody needed.'
     },
     {
       n: 'The one you always put on',
@@ -175,6 +175,11 @@
       "You're still thinking about buckets when you turn the light off.",
       "It's done, and you can feel it in your knees.",
       "You'll be glad of it in the morning."
+    ],
+    done: [
+      'You do the last of it by torchlight. Nobody goes without.',
+      'You put the big light on, roll your sleeves up, and see to the rest of them.',
+      "It's done, and you can feel it in your knees."
     ]
   };
 
@@ -544,6 +549,7 @@
         {
           who: 'maureen',
           n: 'a blanket with sleeves',
+          ty: "Thank you for the blanket. You can hold a cup of tea in it, and we've checked.",
           t: [
             "You're always watching a film, duck. I can see it from the café.",
             "So here. It's a blanket, and it's got arms. You can have a bun and never let the cold in."
@@ -552,6 +558,7 @@
         {
           who: 'keith',
           n: 'a box of old films',
+          ty: 'Thank you for the films. We had to look up how to work half of them.',
           t: [
             'These were at the car boot. Forty films, two quid.',
             "I've not looked what they are. One of them's just somebody's wedding. It's quite good."
@@ -560,6 +567,7 @@
         {
           who: 'dave',
           n: 'a footstool built for two',
+          ty: 'Thank you for the footstool. Our feet have never been so spoilt.',
           t: [
             "I've made you a footstool. It's wide, so there's room for two lots of feet.",
             "Barry's tested it. He was on it for three hours."
@@ -574,6 +582,7 @@
         {
           who: 'brenda',
           n: 'her recipe book, in purple pen',
+          ty: "Thank you for the recipe book. We still don't know how much 'some' is.",
           t: [
             "You're always baking, love. I can smell it from number nine.",
             "So I've written them all out for you. Where it says 'some', I mean more than that."
@@ -582,6 +591,7 @@
         {
           who: 'maureen',
           n: 'a second cake tin',
+          ty: "Thank you for the cake tin. It's already got a cake in it.",
           t: [
             "I've had two of these since I opened, and I've only got the one oven.",
             "Fill them both, duck. You'll get a couple more out of every batch."
@@ -590,6 +600,7 @@
         {
           who: 'pemberton',
           n: 'a wooden spoon, with a label on it',
+          ty: "Thank you for the spoon. We've left the label on.",
           t: [
             "I have brought you a spoon. It was my mother's. I have labelled it, so that there is no confusion.",
             'The label says "Spoon".'
@@ -604,6 +615,7 @@
         {
           who: 'brenda',
           n: 'a tin for taking biscuits round in',
+          ty: 'Thank you for the tin. It came home empty, so that went well.',
           t: [
             "You're out every night, love, and I think it's lovely. You can't go with nothing in your hands, though.",
             "So it's a tin. I've started you off."
@@ -612,6 +624,7 @@
         {
           who: 'keith',
           n: 'a torch for the walk home',
+          ty: "Thank you for the torch. We've stopped walking into the hedge.",
           t: [
             "You've got no light on you, walking back at that time. I SAW you. Well, I didn't, that's what I'm saying."
           ]
@@ -619,6 +632,7 @@
         {
           who: 'brenda',
           n: 'a key to number nine',
+          ty: "Thank you for the key. We'll still knock.",
           t: [
             "That's for our front door. You're here that often, I'm sick of getting up.",
             [0, "She's gone before you can say anything. It's got a bit of purple wool on it."]
@@ -633,6 +647,7 @@
         {
           who: 'dave',
           n: 'a torch you wear on your head',
+          ty: "Thank you for the torch. The rabbits think it's the moon.",
           t: [
             'I saw you with that torch in your teeth. Have this. It goes on your head.',
             "It's meant for drains. You'll get more done, and people will understand you."
@@ -641,6 +656,7 @@
         {
           who: 'pemberton',
           n: 'a very good clipboard',
+          ty: "Thank you for the clipboard. It's got a list on it already.",
           t: [
             'I have noticed your light. I believe we are the same kind of person.',
             'This was my clipboard. It is a good one. It has a pen on a string.'
@@ -649,6 +665,7 @@
         {
           who: 'femi',
           n: 'a flask',
+          ty: "Thank you for the flask. It's midnight and the tea's still hot.",
           t: [
             "If you're going to be out there in the dark, you want a flask. This one's done four winters.",
             "It's got a bite in the lid. That's only Gravy."
@@ -663,6 +680,7 @@
         {
           who: 'brenda',
           n: 'a hot water bottle in a jumper',
+          ty: "Thank you for the hot water bottle. Its jumper's nicer than ours.",
           t: [
             "You're in bed by nine, and I've never been so proud of anybody.",
             "It's a hot water bottle. I've knitted it a jumper, because it looked cold."
@@ -671,11 +689,13 @@
         {
           who: 'keith',
           n: "a sign that says 'Not till seven'",
+          ty: "Thank you for the sign. It's on the door, and nobody's read it.",
           t: ["I've made you a sign for the door. 'Not till seven.'", "I'll still shout. But I'll have seen the sign."]
         },
         {
           who: 'tess',
           n: 'an eye mask with ears',
+          ty: "Thank you for the eye mask. It's very hard to be cross in it.",
           t: [
             "I got you an eye mask. It's got ears on, so the rabbits don't get a shock.",
             'Sleep is when everything mends, you know. That was in the exam.'

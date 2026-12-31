@@ -54,6 +54,8 @@
   about: p => `People round here would call it about ${p}`,
   made: n => `You made it. ${n} left`,
   oneLeft: 'You made it. The last one',
+  nLeft: n => `${n} left`,
+  lastOne: 'The last one',
   left: 'Somebody left it by the gate',
   aPiece: 'each',
   setOnce: 'You set the price the first time you made one, and it stays.',

@@ -48,8 +48,11 @@
     const { App, Haptics } = window.Capacitor.Plugins;
     if (App)
       App.addListener('backButton', () => {
+        if (LL.Update.on) return App.exitApp();
         if (UI.back()) return;
         if (LL.Close.on) return LL.Close.back();
+        /* not in the middle of something going on by itself */
+        if (M.g && (M.cut || M.ending) && !M.only) return;
         if (M.g) LL.Panels.menu();
         else App.exitApp();
       });

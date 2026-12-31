@@ -91,7 +91,7 @@
     fam: { page: 1, when2: g => g.apps.some(a => a.st !== 'home'), know: g => g.homes > 0 },
     homes: { page: 1, when2: g => g.gone.length, know: g => g.homes > 3 },
     help: { page: 1, when2: g => g.help.length, know: g => g.ch > 2 },
-    foster: { page: 1, know: g => g.rab.some(S.away) || g.foster.length > 1 },
+    foster: { page: 1, know: g => g.rab.some(r => S.foster(r)) || g.foster.length > 1 },
     thanks: { page: 1, when2: g => g.owe, know: g => g.thanks > 0 },
     post: { when: g => g.mail && g.mail.st === 'here' && out(), know: () => 0 },
     map: { page: 1, know: seenPage('app_map') },
@@ -201,7 +201,8 @@
       quar: g ? S.quar(g).length : 1,
       sick: g && sick(g),
       want: f && S.rabbit(g, f.want),
-      off: o && S.rabbit(g, o.r[0])
+      off: o && S.rabbit(g, o.r[0]),
+      at: o ? S.clock(S.homeAt(g, o)) : '14:00'
     };
   };
   const say = (v, x) => (typeof v === 'function' ? v(x) : v || '');
@@ -407,7 +408,7 @@
       l = Object.keys(D.BOOK).filter(has),
       read = g ? g.pages : {},
       fresh = k => g && !read[k] && (g.ch > 1 ? D.BOOK[k].ch === g.ch : S.newOrder(g) && LATER[k] && !g.met[key(k)]),
-      h = UI.open({ title: 'Handbook', icon: 'note', w: 54, cls: 'book', on: {} });
+      h = UI.open({ title: 'Handbook', one: 'book', icon: 'note', w: 54, cls: 'book', on: {} });
     let tab = (D.BOOK[id] && D.BOOK[id].in) || 'start';
     const shelves = D.SHELVES.filter(([s]) => l.some(k => D.BOOK[k].in === s)),
       list = () =>

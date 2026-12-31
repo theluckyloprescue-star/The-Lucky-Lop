@@ -103,6 +103,9 @@
     return m > 3 ? -1 : x.first || (!x.u && never(g)) ? 0 : max(0, m - does(x, 'quick'));
   };
 
+  /* too late for anything put up now to go today. at: what time it'll be by then */
+  S.bunLate = (g, x, at) => at >= (x.first || (!x.u && never(g)) ? 1080 : 1050);
+
   /* ---------- putting it up ---------- */
   S.bunUp = g => g.bun.l.filter(x => !x.sold);
   S.bunSold = g => g.bun.l.filter(x => x.sold && !x.door);
@@ -280,7 +283,7 @@
       n++;
     }
     for (const x of S.bunUp(g))
-      if (x.off && x.off.day < g.day && x.off.p >= S.bunWorth(g, x) * 0.88) {
+      if (x.off && x.off.p >= S.bunWorth(g, x) * 0.88) {
         S.bunYes(g, x);
         n++;
       }

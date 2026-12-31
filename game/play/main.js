@@ -77,15 +77,23 @@
     }
     store.set('ll.old', D.VERSION);
   };
+  /* somebody you're in the middle of talking to, on the phone or at the gate, goes back where they were */
+  const line = () => {
+    const c = M.online;
+    if (!c) return null;
+    if (c.gate && !c.note && !g.door) return { door: c };
+    return g.call ? { voice: [...g.voice, c] } : { call: c };
+  };
   M.pack = () => ({
     v: 1,
-    g: { ...g, out: g.out.filter(e => e.k !== 'morning') },
+    g: { ...g, out: g.out.filter(e => e.k !== 'morning'), ...line() },
     look: M.look,
     at: Date.now(),
     place: W.scene.away ? W.scene.back || ['office', 250, 228] : [W.scene.id, Math.round(P.x), Math.round(P.y)]
   });
-  M.save = () => {
-    if (!g || g.over || M.slot === undefined) return;
+  /* a rescue that's closed is only saved by the last page (shut), so opening it again shows you that page */
+  M.save = shut => {
+    if (!g || (g.over && !shut) || M.slot === undefined) return;
     const s = JSON.stringify(M.pack());
     let ok = store.set('ll.save.' + M.slot, s);
     for (const i of [0, 1, 2])
@@ -128,6 +136,11 @@
     for (const k of OLDER.slice(l.length + 1)) store.del('ll.week.' + M.slot + k);
   };
   /* the last morning when everything was all right, for lift.js. Nothing in the game mentions it */
+  /* the copies kept every morning, whichever way the day began */
+  M.keep = () => {
+    if (S.wd(g.day) === 0) M.keepWeek();
+    M.keepFine();
+  };
   M.keepFine = () => S.wasFine(M.g) && !S.way(M.g).safe && store.set('ll.fine.' + M.slot, JSON.stringify(M.pack()));
   M.fineDay = () =>
     [good(parse(store.get('ll.fine.' + M.slot))), ...M.sundays().filter(w => S.wasFine(w.g))]
@@ -379,6 +392,14 @@
       bad = l.find(r => r.q && r.q.now),
       /* somebody you've already been told about */
       needs = !ivy && !bad && l.find(r => S.ails(r).some(x => x.o.w > 0)),
+      ring = needs && {
+        label: S.say(WORDS.poorly.needsRebecca, needs),
+        icon: 'phone',
+        cls: 'red',
+        do: () => LL.Panels.ring(needs.id)
+      },
+      /* she's paid on the day, so if there isn't enough yet the big button's for looking after them, and ringing her's the small one */
+      short = needs && g.cash < (S.things(g, needs)[0] || { c: 0 }).c,
       /* something to see to, and the notes are where you do it */
       ail =
         !ivy &&
@@ -408,21 +429,15 @@
               cls: 'red',
               do: () => LL.Panels.rush(bad.id)
             }
-          : needs
-            ? {
-                label: S.say(WORDS.poorly.needsRebecca, needs),
-                icon: 'phone',
-                cls: 'red',
-                do: () => LL.Panels.ring(needs.id),
-                alt: jobs.length ? { label: S.JOB[jobs[0]].n, n: jobs.length, icon: 'hand', do: () => M.job(p) } : look
-              }
+          : needs && !(jobs.length && short)
+            ? { ...ring, alt: jobs.length ? { label: S.JOB[jobs[0]].n, n: jobs.length, icon: 'hand', do: () => M.job(p) } : look }
           : jobs.length
             ? {
                 label: jobs[0] === 'tidy' && S.tool(g, 'broom') ? WORDS.main.sweepItOut : S.JOB[jobs[0]].n,
                 n: jobs.length,
                 icon: jobs[0] === 'tidy' && S.tool(g, 'broom') ? 'broom' : 'hand',
                 do: () => M.job(p),
-                alt: look
+                alt: ring || look
               }
             : tale
               ? {
@@ -438,7 +453,10 @@
                   : { ...watch, alt: look })
     };
   };
+  /* while a rescue's closing there's only what closed.js says there is */
+  M.only = null;
   M.spots = () => {
+    if (M.only) return M.only.spots();
     const L = [],
       o = W.scene.id;
     if (W.scene.away) return W.scene.spots ? W.scene.spots() : L;
@@ -503,6 +521,12 @@
         add({ id: 'door', at: op.door, r: 24, soft: 1, label: WORDS.main.goOutside, icon: 'door', do: M.leave });
         add({ id: 'keys', at: [172, 158], r: 400, label: WORDS.main.lockUpForThe, icon: 'key', do: () => M.lockUp() });
       }
+      return L;
+    }
+    /* the first morning: until Ivy's had her breakfast there's only her, and the door. The computer and the key can wait */
+    if (M.frozen && !M.task && o === 'office') {
+      if (!W.ivyAway) add(penSpot(S.pen(g, 'ivy')));
+      add({ id: 'door', at: op.door, r: 24, label: WORDS.main.goOutside, icon: 'door', do: M.leave });
       return L;
     }
     const pop = LL.Panels.popSpot();
@@ -622,6 +646,7 @@
               ? WORDS.main.sayHelloToIvy
               : WORDS.main.sitWithIvy,
           icon: 'paw',
+          idle: g.ivy.sat === g.day && !S.mustWash(g, 'ivy'),
           do: () => {
             /* she can smell somebody new on you */
             if (S.mustWash(g, 'ivy')) M.wash(S.pen(g, 'ivy'));
@@ -796,18 +821,13 @@
   };
   /* what the button does: the nearest thing. But if you tapped something, it's that, until you walk off */
   M.want = null;
-  const find = () => {
-    if (M.waiting) {
-      const up = { label: WORDS.main.getUp, icon: 'hand', do: () => M.getUp() },
-        pop = LL.Panels.popSpot();
-      UI.spot = pop ? { ...pop, alt: up } : { id: 'up', at: [P.x, P.y], ...up };
-      return;
-    }
+  /* the nearest thing to a place, out of everything you could do from there */
+  M.nearest = (x, y) => {
     let b = null,
       bd = 1e9;
     for (const s of M.spots()) {
-      let d = hypot(P.x - s.at[0], P.y - s.at[1]);
-      if (s.arrow) d = min(d, hypot(P.x - s.arrow[0], P.y - s.arrow[1]));
+      let d = hypot(x - s.at[0], y - s.at[1]);
+      if (s.arrow) d = min(d, hypot(x - s.arrow[0], y - s.arrow[1]));
       if (d >= s.r) {
         const q = s.box ? by(s.box) : 99;
         if (q >= (s.far || 20)) continue;
@@ -818,11 +838,23 @@
       if (UI.spot && s.id === UI.spot.id) d -= 5;
       /* a soft one gives way to anything else you're near. With a number of its own, it only comes up once you've tapped it */
       if (s.soft) d += s.soft < 2 ? 18 : s.id === M.want ? 0 : s.soft;
+      /* and something that's only there to be looked at gives way to a job. You can still tap it */
+      else if (!s.first && !/^pen/.test(s.id) && (s.idle || s.icon === 'eye')) d += 12;
       if (d < bd) {
         bd = d;
         b = s;
       }
     }
+    return b;
+  };
+  const find = () => {
+    if (M.waiting) {
+      const up = { label: WORDS.main.getUp, icon: 'hand', do: () => M.getUp() },
+        pop = LL.Panels.popSpot();
+      UI.spot = pop ? { ...pop, alt: up } : { id: 'up', at: [P.x, P.y], ...up };
+      return;
+    }
+    let b = M.nearest(P.x, P.y);
     /* the scrapbook's on the table under the big plan, and the calendar's over the key. Whichever's nearer gets the big button, and the other one gets the small one */
     const twin = b && { scrap: 'board', board: 'scrap', keys: 'weeks', weeks: 'keys' }[b.id];
     if (twin && !b.alt && P.y < 190 && (twin === 'keys' || twin === 'weeks' || P.x < 140)) {
@@ -830,10 +862,10 @@
       if (o) b = { ...b, alt: o };
     }
     /* Ivy has come to see you: she gets the big button if you have not gone anywhere, and whatever you are standing at gets the small one */
-    const pop = LL.Panels.popSpot();
+    const pop = M.only ? null : LL.Panels.popSpot();
     if (pop && b && b.id !== 'pop')
       b = pop.first ? { ...pop, alt: b } : hypot(P.x - pop.at[0], P.y - pop.at[1]) < pop.r ? { ...b, alt: pop } : b;
-    const m = M.shot();
+    const m = M.only ? null : M.shot();
     if (b || m) {
       b = b || { id: 'none', none: 1 };
       b.snap = m;
@@ -870,7 +902,7 @@
   /* seat: which bench. You see the view from it, in bench.js. There's no view from the rug, so there you just sit */
   M.rest = async seat => {
     const n = S.left(g);
-    if (n || (g.call && !S.chatty(g.call)) || g.wait || g.door) {
+    if (n || (g.call && !S.chatty(g.call)) || (g.wait && (S.beatOf(g.wait) || {}).who !== 'letter') || g.door) {
       const v = await UI.ask(
         WORDS.main.sitDownNow,
         n
@@ -1121,7 +1153,8 @@
       UI.toast(WORDS.main.thereIsALetter, { pic: 'post', sound: 'knock' });
       return;
     }
-    const who = D.PEOPLE[b.who],
+    const as = S.asMet(g, b).who,
+      who = D.PEOPLE[as],
       /* they came together */
       two = who.with;
     if (!now) {
@@ -1149,7 +1182,7 @@
     const f = D.FAMILIES[a.fam][0];
     if (!now) {
       A.play('bell');
-      UI.toast(f + (/^(The |Jo)/.test(f) ? WORDS.main.areHere : WORDS.main.isHere), { pic: 'house', cls: 'good' });
+      UI.toast(f + (/ and |^The /.test(f) ? WORDS.main.areHere : WORDS.main.isHere), { pic: 'house', cls: 'good' });
     }
     walkIn('fam' + a.id, famLook(a.fam), {
       now,
@@ -1177,7 +1210,8 @@
       UI.toast(e.back ? WORDS.main.aFamilyHasWritten : WORDS.main.aFamilyWouldLike, { pic: 'people', sound: 'yes' });
     } else if (k === 'booked') {
       const a = g.apps.find(x => x.id === e.id);
-      if (a) UI.toast(WORDS.main.tomorrow1400A(D.FAMILIES[a.fam][0]), { pic: 'house', cls: 'good' });
+      if (a)
+        UI.toast(WORDS.main.comingFor(D.FAMILIES[a.fam][0], LL.Panels.h.when(a.when), S.clock(S.homeAt(g, a))), { pic: 'house', cls: 'good' });
     } else if (k === 'back') {
       g.held = { ids: e.ids, pen: (S.rabbit(g, e.ids[0]) || {}).pen, back: e };
       M.bring();
@@ -1488,6 +1522,8 @@
     M.postie(1);
     for (const a of S.famHere(g)) M.family(a, 1);
     if (g.held) M.bring(1);
+    /* Ms Hallam, if the game was shut while she was going round. She hasn't said anything yet */
+    if (S.hallamDue(g) && g.min >= 660 && !g.q.some(e => e.k === 'hallam')) g.q.push({ t: g.min, k: 'hallam' });
     if (g.visit === g.day && g.min >= S.VISIT && !g.q.some(e => e.k === 'visit'))
       walkIn('vet', D.PEOPLE.vet, { now: 1, x: 446, label: WORDS.main.showTheVetRound, talk: () => LL.Panels.visit() });
   };
@@ -1518,7 +1554,7 @@
   };
   /* late: 'out' if you've only just come home from a music night, so there's no evening left to do anything with */
   M.lockUp = async late => {
-    if (M.cut || M.ending || M.bedtime) return;
+    if (M.cut || M.ending || M.bedtime || M.frozen) return;
     const run = M.run;
     let eve = null;
     /* nobody goes to bed with a rabbit in a carrier outside, or a family still waiting to take somebody home */
@@ -1539,6 +1575,7 @@
       if (n) u.push(n + (n > 1 ? WORDS.main.jobsAre2 : WORDS.main.jobIs2) + WORDS.main.notDone);
       if (g.plan && g.plan.day === g.day && g.min <= S.goAt(g.plan.k)[1])
         u.push('the ' + low(D.EVENTS[g.plan.k].n) + WORDS.main.isStillToCome);
+      if (S.canMorn(g)) u.push(WORDS.main.neuteringMorning + WORDS.main.isStillToCome);
       if (g.min < S.DUSK) u.push(WORDS.main.eveningHayAndGreens);
       if (g.call && !S.chatty(g.call)) u.push(WORDS.main.thePhoneIsRinging2);
       if (g.voice.length) u.push(WORDS.main.somebodyIsWaitingForA);
@@ -1590,6 +1627,8 @@
     sum.at = at;
     sum.how = late || 0;
     sum.did = LL.Panels.didTonight(e);
+    /* kept till you've seen it */
+    if (e && e.t.length) sum.eve = e;
     g.eve = sum;
     W.npcs = [];
     W.extra = [];
@@ -1603,6 +1642,10 @@
     /* it's all been written down by now, so if the game gets shut in the middle of this there's nothing lost */
     await LL.Panels.evening(e);
     if (run !== M.run) return;
+    if (sum.eve) {
+      delete sum.eve;
+      M.save();
+    }
     LL.Away.shut();
     LL.Away.sleep();
     M.fade(0);
@@ -1635,8 +1678,7 @@
     W.go('office', 250, 228);
     P.dir = 'u';
     M.settle();
-    if (S.wd(g.day) === 0) M.keepWeek();
-    M.keepFine();
+    M.keep();
     M.save();
     if (LL.Demo.over(g)) return LL.Demo.done();
     A.play('morning');
@@ -1683,14 +1725,20 @@
       store.set('ll.fine.' + slot, JSON.stringify(st.fine));
       delete st.fine;
     }
-    M.run++;
+    /* tapped twice? Only the last one carries on */
+    const run = ++M.run;
     M.waiting = null;
     M.working = 0;
+    M.online = null;
     M.slot = slot;
     /* a few days since you were last here, and somebody tells you where you'd got to */
+    M.due = 0;
+    M.bedtime = 0;
     M.back = st.at && Date.now() - st.at > S.EVE.away * 864e5 ? 1 : 0;
     UI.closeAll();
     await M.fade(1);
+    if (run !== M.run) return;
+    UI.hidehud = 0;
     LL.Close.clear();
     LL.Hints.reset();
     M.mood = null;
@@ -1724,17 +1772,37 @@
     P.carry = null;
     W.min = g.min;
     clock = 0;
+    UI.quiet();
     UI.reset();
     W.npcs = [];
     W.extra = [];
     LL.Panels.vanTick(1);
+    /* it's closed, and you've been here for all of that. This is the last page again */
+    if (g.over && !(g.ended && g.eve && !g.over.seen)) {
+      M.mood = null;
+      LL.Away.shut();
+      LL.Away.sleep(1);
+      await M.fade(0);
+      return run === M.run && LL.Panels.over(g.over.k);
+    }
     if (g.ended && g.eve) {
       W.min = g.eve.at || 1200;
+      /* the evening you'd picked, if the game was shut before you'd seen it */
+      if (g.eve.eve) {
+        W.go('office', 250, 228);
+        await LL.Panels.evening(g.eve.eve);
+        if (run !== M.run) return;
+        delete g.eve.eve;
+        M.save();
+        LL.Away.shut();
+      }
       LL.Away.sleep();
       await M.fade(0);
+      if (run !== M.run) return;
       return LL.Panels.night(g.eve);
     }
     if (g.opening < 9) {
+      M.back = 0;
       const pl = st.place || ['office', 250, 228];
       W.go(...pl);
       M.save();
@@ -1746,15 +1814,18 @@
     M.settle();
     M.save();
     await M.fade(0);
+    if (run !== M.run) return;
     if (M.back) {
-      const run = M.run;
       M.back = 0;
       await LL.Panels.whereWereWe();
       if (run !== M.run) return;
     }
+    const lost = M.lost;
+    M.lost = 0;
+    if (lost) UI.toast(WORDS.main.backToTheLastSave, { pic: 'post', ms: 5200 });
     if (g.min <= S.OPEN + 1) LL.Panels.morning();
     else {
-      UI.toast(WORDS.main.welcomeBackDayMin(S.dayName(g.day), S.clock(g.min)), { pic: 'paw' });
+      if (!lost) UI.toast(WORDS.main.welcomeBackDayMin(S.dayName(g.day), S.clock(g.min)), { pic: 'paw' });
       /* anything you closed the game on before you'd been told */
       if ((g.warns && g.warns.length) || (g.wobs && g.wobs.length) || S.letterDue(g)) LL.Panels.warnings();
     }
@@ -1767,11 +1838,17 @@
     M.begin(slot, { g: s });
   };
   M.title = async () => {
-    M.run++;
+    const run = ++M.run;
     if (g && !UI.onTitle) {
       M.save();
+      /* nothing in the yard moves while it goes dark */
+      M.cut = 1;
       await M.fade(1);
+      if (run !== M.run) return;
     }
+    M.online = null;
+    UI.hidehud = 0;
+    UI.quiet();
     UI.closeAll();
     LL.Close.clear();
     LL.Hints.reset();
@@ -1837,7 +1914,7 @@
         }
       }
     /* the gate itself. On a stall day it's how you set off. Any other day there's nowhere to go yet */
-    const gate = W.scene.id === 'yard' && wx > 10 && wx < 56 && wy > 178 && wy < 212;
+    const gate = !M.only && W.scene.id === 'yard' && wx > 10 && wx < 56 && wy > 178 && wy < 212;
     if (gate && (!hit || bd > 18 || hit.id === 'seegate')) {
       hit = sp.find(s => s.id === 'gate') || null;
       if (!hit) UI.toast(WORDS.main.villageComingSoon, { pic: 'gate', ms: 3200 });
@@ -1853,7 +1930,7 @@
   };
   /* on: it's the second half of the same walk, after the shed door */
   M.goTo = (t, on) => {
-    if (!g || UI.busy() || M.cut) return;
+    if (!g || UI.busy() || M.cut || M.only) return;
     on || A.play('tap');
     const sp = M.spots(),
       o = W.scene.id,
@@ -1869,7 +1946,7 @@
       /* wherever Ivy is, to sit with her */
       (w === 'her' && !W.ivyOut)
         ? 1
-        : ['visitor', 'gate', 'bench', 'heap', 'make', 'special', 'tool', 'patch', 'her', 'A', 'B', 'C', 'D', 'E', 'X', 'N'].includes(w)
+        : ['visitor', 'post', 'gate', 'bench', 'heap', 'make', 'special', 'tool', 'patch', 'her', 'A', 'B', 'C', 'D', 'E', 'X', 'N'].includes(w)
           ? 0
           : -1;
     let want = w;
@@ -1904,22 +1981,29 @@
           paper: 'paper',
           bills: 'bills',
           make: 'make',
+          post: 'post',
           visitor: null,
           gate: 'gate',
           door: 'keys'
         }[w] || (w === 'visitor' ? null : 'pen' + want),
       s =
         w === 'visitor'
-          ? sp.find(s => s.id[0] === 'n' && s.id !== 'nbrenda_y' && s.id !== 'nhalf_keith')
+          ? /* only whoever's really waiting for you, not somebody who's passing by */
+            sp.find(s => /^n(visitor2?|asker|bring|giver|postie|vet|fam.*)$/.test(s.id))
           : w === 'special'
             ? sp
-                .filter(s => s.id.startsWith('special') || s.id === 'nbrenda_y')
+                .filter(s => s.id.startsWith('special') || s.id === 'nby_brenda')
                 .sort((a, b) => hypot(a.at[0] - P.x, a.at[1] - P.y) - hypot(b.at[0] - P.x, b.at[1] - P.y))[0]
             : w === 'tool'
               ? sp.find(s => s.id === 'tool')
               : sp.find(s => s.id === id);
     if (s) M.want = s.id;
     if (s) W.walk(P, s.at[0], s.at[1] + 4);
+    /* it's not time to go yet. You wander over to the gate, and it says when it will be */
+    else if (w === 'gate' && W.scene.id === 'yard') {
+      W.walk(P, W.PLACE.gate[0], W.PLACE.gate[1] + 4);
+      if (g.plan && g.plan.day === g.day && g.min < S.goAt(g.plan.k)[0]) UI.toast(WORDS.main.youCanGoFrom(S.goAt(g.plan.k)[3]), { pic: 'gate', now: 1 });
+    }
   };
   M.input = () => {
     UI.swipes();
@@ -2107,34 +2191,32 @@
         if (b(i) && !padWas[i]) f();
         padWas[i] = b(i);
       };
+    const free = () => !UI.busy() && !M.cut && !!g && !UI.onTitle;
     hit(0, () => {
       if (UI.talking) UI.talking.next();
+      else if (!UI.top() && UI.past) UI.past();
       else if (LL.Close.on && !UI.top()) LL.Close.act();
-      else if (!UI.busy()) {
+      else if (free()) {
         M.held = 1;
         M.act();
       }
     });
     if (!b(0) && padWas.a) M.held = 0;
     padWas.a = b(0);
-    hit(2, () => M.act(1));
-    hit(3, () => M.snap());
+    hit(2, () => free() && M.act(1));
+    hit(3, () => free() && M.snap());
+    /* the same as the phone's own Back button */
     hit(1, () => {
-      const t = UI.top();
-      if (t && t.o.close !== false) t.close();
-      else if (!t) LL.Close.back();
+      if (!UI.back()) LL.Close.back();
     });
-    hit(9, () => {
-      if (!UI.busy() && g) LL.Panels.menu();
-    });
+    hit(9, () => free() && LL.Panels.menu());
     const d = v => (abs(v) > 0.24 ? v : 0);
     return [
       d(p.axes[0] || 0) + (b(15) ? 1 : 0) - (b(14) ? 1 : 0),
       d(p.axes[1] || 0) + (b(13) ? 1 : 0) - (b(12) ? 1 : 0)
     ];
   };
-  const wish = () => {
-    const p = pad();
+  const wish = p => {
     let x = stick.x + p[0],
       y = stick.y + p[1];
     if (keys.a || keys.arrowleft) x--;
@@ -2147,7 +2229,9 @@
 
   /* ---------- what to do next, for the corner of the screen ---------- */
   UI.jobs = () =>
-    M.shut() && !M.task
+    M.only
+      ? []
+      : M.shut() && !M.task
       ? [{ t: WORDS.main.lockUpForThe, w: 'door', u: 2 }]
       : M.task
         ? [{ t: M.task.text, w: 'round', u: 1 }]
@@ -2167,6 +2251,11 @@
     W.marks = [];
     if (g && W.scene.marks) W.scene.marks();
     if (!g || W.scene.away) return;
+    if (M.only) {
+      for (const s of M.only.spots())
+        W.marks.push({ x: s.top[0], y: s.top[1], o: s.top[0] * 0.01, id: s.id, c: W.spr('ic' + s.icon, () => LL.P[s.icon]()) });
+      return;
+    }
     const o = W.scene.id;
     if (M.task) {
       const t = M.task;
@@ -2260,14 +2349,60 @@
   /* ---------- the loop ---------- */
   const frame = t => {
     requestAnimationFrame(frame);
-    if (M.away) return;
+    if (M.away || LL.Update.on) {
+      last = 0;
+      return;
+    }
     if (!last) last = t;
     const dt = min(0.05, (t - last) / 1000);
     if (dt <= 0) return;
     last = t;
-    for (let i = M.fast || 1; i > 0; i--) turn(dt, t);
+    /* a slip in one small part mustn't stop the whole picture, so it's said once and everything else carries on */
+    try {
+      for (let i = M.fast || 1; i > 0; i--) turn(dt, t);
+    } catch (e) {
+      slip(e);
+    }
     show(dt);
   };
+  const slips = new Set(),
+    slip = e => {
+      if (slips.has(e.message)) return;
+      slips.add(e.message);
+      setTimeout(() => {
+        throw e;
+      });
+    };
+  /* something that mustn't stop what comes after it. If it breaks, it's still counted */
+  M.safe = async f => {
+    try {
+      return await f();
+    } catch (e) {
+      slip(e);
+    }
+  };
+  /* back to the last save, for when something's broken and there's no way out of where you are */
+  M.goBack = () => {
+    const s = M.slots()[M.slot];
+    if (!s || s.g.over) return;
+    M.lost = 1;
+    M.begin(M.slot, s);
+  };
+  /* if something breaks while nothing can be pressed, nobody's left standing there for good: it goes back to the last save */
+  addEventListener('unhandledrejection', e => {
+    const x = e.reason,
+      run = M.run;
+    if (!(x instanceof TypeError || x instanceof ReferenceError || x instanceof RangeError)) return;
+    /* no internet isn't something breaking */
+    if (/fetch|network|load/i.test(x.message)) return;
+    let n = 0;
+    const look = () => {
+      if (run !== M.run || !g || !M.cut || M.ending || UI.busy()) return;
+      if (n++ < 8) return setTimeout(look, 500);
+      M.goBack();
+    };
+    look();
+  });
   const turn = (dt, t) => {
     const busy = UI.busy(),
       play = g && !UI.onTitle;
@@ -2279,6 +2414,7 @@
         ? 0.4
         : 0;
     if (!UI.talking) for (const n of W.npcs) n.say = 0;
+    if (M.only) M.only.step(dt);
     if (play) {
       /* somewhere you can walk about that isn't home: the clock waits for you, and so does everybody else */
       if (W.scene.walk) {
@@ -2307,7 +2443,7 @@
         }
         if (
           g.out.length &&
-          !(COMING.includes(g.out[0].k) && W.npcs.some(n => n.leaving && !/^(by|half)_/.test(n.name)))
+          !(COMING.includes(g.out[0].k) && W.npcs.some(n => n.leaving && !/^(by|half|h)_/.test(n.name)))
         )
           M.happen(g.out.shift());
         gateTick(dt);
@@ -2315,13 +2451,16 @@
       }
       const now = W.g.min,
         gap = now - W.min;
-      W.min = gap < 0 || gap > 900 ? now : W.min + min(gap, max(dt * 3.2, gap * dt * 3));
+      /* closed.js has a time of its own */
+      if (!M.only) W.min = gap < 0 || gap > 900 ? now : W.min + min(gap, max(dt * 3.2, gap * dt * 3));
       P.slow = g.you < 20 ? 0.72 : 1;
     }
     M.toolTick(dt);
     LL.Panels.noticeTick(dt);
-    if (play) LL.Panels.plotTick(dt);
-    const [x, y] = busy || M.cut || !play ? [0, 0] : wish();
+    if (play && !M.only) LL.Panels.plotTick(dt);
+    /* the controller's buttons work on pages and pictures too, not only when you're walking about */
+    const pd = pad(),
+      [x, y] = busy || M.cut || !play ? [0, 0] : wish(pd);
     if (P.act === 'sit' && !P.actT && (x || y) && !M.cut && play) M.getUp();
     if (M.waiting) {
       const q = M.waiting;
@@ -2346,9 +2485,11 @@
     if (hypot(x, y) > 0.2) M.want = null;
     W.update(dt, x, y);
     if (UI.onTitle) LL.Name.drift(t);
-    LL.Help.step(dt);
-    LL.Hints.step(dt);
-    LL.Remind.step(dt);
+    if (!M.only) {
+      LL.Help.step(dt);
+      LL.Hints.step(dt);
+      LL.Remind.step(dt);
+    }
     if (play && !busy && !M.cut) {
       find();
       marks();

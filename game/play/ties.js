@@ -442,11 +442,15 @@
       l = z.ids.map(id => S.rabbit(g, id));
       M.save();
       if (l.length < 2) return;
-      await lines([...next('h_' + z.k, L[z.k]).map(t => say(t, l)), ...(z.k === 'ok' ? [] : [L.why + D.MATCH[z.why]])]);
+      await lines([
+        ...next('h_' + z.k, L[z.k]).map(t => say(t, l)),
+        ...(z.k === 'ok' ? [] : ['share', 'mix', 'calm'].includes(z.why) ? [] : [L.why + D.MATCH[z.why]])
+      ]);
     });
     if (run !== M.run || !l || l.length < 2) return;
     if (z.k === 'ok') await P.h.bondFriends(l, {});
     else if (z.back) UI.toast(WORDS.ties.gotBack(z.back), { pic: 'coin', ms: 4200 });
+    if (z.stuck) await UI.tell(WORDS.ties.nowhereToPart(l.map(r => r.name).join(' and ')));
   };
 
   /* ---------- her front room, on a photo ----------

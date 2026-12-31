@@ -85,7 +85,10 @@
     let out = 0;
     for (const r of S.bedtime(g)) {
       if (!S.ail(r)) continue;
-      out = (await P.warn({ id: r.id, k: S.ail(r).k, w: 3, bed: 1 })) || out;
+      /* the friend's staying with Rebecca already, and this one went along. She can see to both of them */
+      out =
+        (S.staying(r) ? await P.ring(r.id, { quiet: 1 }) : await P.warn({ id: r.id, k: S.ail(r).k, w: 3, bed: 1 })) ||
+        out;
       if (run !== M.run) return out;
     }
     g.warns = [];
@@ -198,7 +201,7 @@
       alone = 0;
     const stays = [...new Set(T.filter(t => t.nights).map(t => t.id))],
       left = l.find(x => !T.some(t => t.id === x.id));
-    if (stays.length && left)
+    if (stays.length && left && !S.staying(left))
       alone = await P.stayBoth(S.rabbit(g, stays[0]), left, g.day + max(...T.map(t => t.nights)));
     if (run !== M.run) return 0;
     const act = () =>
@@ -361,36 +364,18 @@
     }).wait;
     M.save();
   };
-  /* what she's got in her arms: her own coat, with two ears and a nose sticking out of it */
-  const bundle = r => {
-    const p = new LL.Px(30, 34),
-      b = LL.rabbit(r.coat, 'front', 0.62, { eyes: 'half' });
-    p.blit(b, 15 - (b.w >> 1), 0);
-    p.soft(
-      [
-        [15, 25, 10.5, 7.5, 0],
-        [9, 22, 6, 5, 0.4],
-        [21, 22, 6, 5, -0.4]
-      ],
-      ['#141c33', '#1f2b4d', '#2d3d69', '#40548a', '#5a70a6'],
-      { k: 3, depth: 5 }
-    );
-    p.line(10, 19, 15, 24, '#141c33');
-    p.line(20, 19, 15, 24, '#141c33');
-    return p.outline('#17131d').canvas();
-  };
-  /* she looks in every pen, and leaves the one she's come about until last */
+  /* she looks in some of the pens. If somebody's still poorly it's the end of the rescue, or in Gentle the end of their time in it, and that's in closed.js */
+  const hears = l => o =>
+    UI.talk('hallam', lines(l, null, { day: S.dayName(o.day || G().day) }), null, { why: WORDS.poorly.scheme });
+  P.hallamSays = { ok: hears(D.HALLAM.ok), fine: hears(D.HALLAM.fine) };
   P.hallam = async () => {
     const g = G(),
       run = M.run,
       live = () => run === M.run;
     await M.quiet();
     if (!live() || !S.hallamDue(g)) return;
-    const need = g.insp.second ? 3 : 4,
-      bad = S.unwell(g)
-        .filter(r => S.ail(r).o.w >= need)
-        .sort((a, b) => S.ail(b).o.w - S.ail(a).o.w)[0],
-      H = D.HALLAM,
+    if (S.unwell(g).some(r => S.ails(r).some(x => (x.o.w || 0) >= (g.insp.second ? 3 : 4)))) return LL.Closed.visit();
+    const H = D.HALLAM,
       me = W.player,
       go = (n, x, y) =>
         Promise.race([new Promise(f => W.walk(n, x, y, f)), wait(1500 + Math.hypot(n.x - x, n.y - y) * 22)]),
@@ -412,20 +397,16 @@
     const hud = UI.hidehud;
     UI.hidehud = 1;
     await M.fade(0);
-    /* the pens outside with somebody in them. If the one she wants is indoors, she finishes at the shed */
-    const pens = g.pens.filter(
-        p => !['ivy', 'Q'].includes(p.id) && S.inPen(g, p).length && (p.id !== 'N' || (bad && bad.pen === 'N'))
-      ),
-      last = bad && pens.find(p => p.id === bad.pen),
-      near = pens.filter(p => p !== last).sort((a, b) => W.penAt(a.id).at[0] - W.penAt(b.id).at[0]),
-      round = [...near.slice(0, 3), ...(last ? [last] : [])],
-      stops = [...round.map(p => W.penAt(p.id).at), ...(bad && !last ? [[W.PLACE.door[0], W.PLACE.door[1] + 16]] : [])];
-    for (const [i, [x, y]] of stops.entries()) {
+    const stops = g.pens
+      .filter(p => !['ivy', 'Q', 'N'].includes(p.id) && S.inPen(g, p).length)
+      .map(p => W.penAt(p.id).at)
+      .sort((a, b) => a[0] - b[0])
+      .slice(0, 3);
+    for (const [x, y] of stops) {
       await go(n, x, y);
       if (!live()) return;
       n.dir = 'u';
       n.path = null;
-      if (i === stops.length - 1 && bad) break;
       n.act = 'tend';
       await wait(650);
       n.act = '';
@@ -438,63 +419,20 @@
     me.y = n.y + 4;
     me.dir = 'l';
     n.dir = 'r';
-    const mate = bad && S.partner(g, bad),
-      o = S.hallam(g),
-      end = async () => {
-        await go(n, 60, 234);
-        if (!live()) return;
-        await M.fade(1);
-        W.gone('hallam');
-        W.focus = null;
-        UI.hidehud = hud;
-      };
-    if (o.k === 'ok' || o.k === 'fine') {
-      await say(o.k === 'ok' ? H.ok : H.fine, null, { day: S.dayName(o.day || g.day) });
-      if (!live()) return;
-      await end();
-      if (!live()) return;
-      W.snap();
-      await M.fade(0);
-      M.cut = 0;
-      return M.save();
-    }
-    /* somebody's still poorly */
-    const L = o.k === 'shut' ? H.shut : H.takes,
-      up = L.findIndex(t => Array.isArray(t) && /picks/.test(t[1])),
-      open = o.second ? H.again : H.looks;
-    await say([...open, ...L.slice(0, up)], bad, {});
+    const o = S.hallam(g);
+    await P.hallamSays[o.k](o);
     if (!live()) return;
-    if (mate && o.k === 'takes') await say([H.takes2], bad, { m: mate.name });
+    await go(n, 60, 234);
     if (!live()) return;
-    n.dir = 'u';
-    n.act = 'tend';
-    await wait(900);
-    n.act = '';
-    n.dir = 'l';
-    n.carry = bundle(bad);
-    W.refresh();
-    if (o.k === 'shut') {
-      const b = W.buns[bad.id];
-      if (b) b.hidden = 1;
-    }
-    await say([L[up]], bad, {});
+    await M.fade(1);
+    W.gone('hallam');
+    W.focus = null;
+    UI.hidehud = hud;
     if (!live()) return;
-    await end();
-    if (!live()) return;
-    if (o.k === 'shut') {
-      await say(L.slice(up + 1), bad, {});
-      if (!live()) return;
-      M.cut = 0;
-      LL.Away.shut();
-      LL.Away.sleep(1);
-      M.fade(0);
-      return P.over('ill');
-    }
     W.snap();
     await M.fade(0);
     M.cut = 0;
     M.save();
-    await P.taken(o);
   };
 
   /* ---------- the end of it ----------
@@ -520,9 +458,15 @@
   P.closed = o => {
     const g = G(),
       r = { name: o.n, sex: o.sex },
-      wk = M.sundays()
-        .filter(w => w.g.day < o.on)
-        .sort((a, b) => b.g.day - a.g.day)[0],
+      /* the last one from before she was ill with anything, whatever it was. If there isn't one, it's the oldest there is */
+      weeks = M.sundays()
+        .filter(w => w.g.day < g.day)
+        .sort((a, b) => b.g.day - a.g.day),
+      well = weeks.find(w => {
+        const q = S.rabbit(w.g, o.id);
+        return !w.g.insp && !(q && S.ails(q).length);
+      }),
+      wk = well || weeks[weeks.length - 1],
       h = UI.open({
         title: WORDS.poorly.hasClosed,
         icon: 'house',
@@ -531,7 +475,7 @@
         veil: 'clear',
         close: false,
         stay: 1,
-        html: `<div class="cols"><div class="gap"><div class="stage tight"></div><p class="soft-t">${WORDS.poorly.allHomes}</p></div><div class="gap"><p class="big">${was(o)}</p>${fact(o.true)}${wk ? `<p class="soft-t">${S.say(WORDS.poorly.beforeAny, r)}</p>` : ''}</div></div>`,
+        html: `<div class="cols"><div class="gap"><div class="stage tight"></div><p class="soft-t">${WORDS.poorly.allHomes}</p></div><div class="gap"><p class="big">${was(o)}</p>${fact(o.true)}${well ? `<p class="soft-t">${S.say(WORDS.poorly.beforeAny, r)}</p>` : ''}</div></div>`,
         foot:
           btn('title', WORDS.poorly.titleScreen, '', 'soft') +
           btn('look', WORDS.poorly.whatToLookFor, '', 'soft') +
@@ -549,9 +493,7 @@
             M.newGame(s, S.meAgain(g.me), g.mode);
           },
           title() {
-            M.drop(M.slot);
             h.close();
-            M.g = null;
             M.title();
           }
         }

@@ -43,7 +43,7 @@
     poly(p, pts.map(([x, y]) => [30.5 + x, y]), c, on);
   };
   const UNDER = { quiff: 'short', bun: 'lowbun', afro: 'afrohat' };
-  /* mood: '', happy or worry for everybody. The photo booth has more: grin, wink, tongue, gasp, cross, puff and flat */
+  /* mood: '', happy or worry for everybody. The photo booth has more: grin, wink, tongue, gasp, cross, puff and flat. fury's for one person, once (closed.js) */
   LL.MOODS = ['', 'grin', 'wink', 'tongue', 'gasp', 'cross', 'puff', 'flat'];
   LL.face = (o, talk = 0, blink = 0, mood = '') => {
     if (o.tape) return machine(talk, blink);
@@ -336,7 +336,7 @@
         p.rect(x, 25 + e, 4, 5, '#ffffff');
         p.rect(x, 25 + e, 4, 1, INK);
         /* gaze: -1 to look left, 1 to look right */
-        const look = mood === 'cross' ? (q < 0 ? 2 : 0) : 1 + (o.gaze || 0);
+        const look = mood === 'cross' || mood === 'fury' ? (q < 0 ? 2 : 0) : 1 + (o.gaze || 0);
         p.rect(x + look, 26 + e, 2, 4, INK);
         p.set(x + look, 26 + e, '#ffffff');
         p.rect(x, 30 + e, 4, 1, S[1], 0.6);
@@ -349,7 +349,7 @@
       if (girl && mood !== 'gasp') p.rect(q < 0 ? x - 1 : x + 4, shut ? 27 : 24 + e, 1, 2, INK);
       const by = mood === 'worry' ? 1 : 0,
         bh = mood === 'gasp' ? -3 : mood === 'flat' || mood === 'cross' ? 2 : 0;
-      p.rect(x - (q < 0 ? 1 : 0), 21 + bh + e / 2 + (q < 0 ? by : 0), 5, e || girl ? 1 : 2, H[1]);
+      if (mood !== 'fury') p.rect(x - (q < 0 ? 1 : 0), 21 + bh + e / 2 + (q < 0 ? by : 0), 5, e || girl ? 1 : 2, H[1]);
       if (by) p.rect(q < 0 ? 24 : 34, 20, 2, 1, H[1]);
       p.oval(q < 0 ? 20.4 : 39.6, 33.4 + e / 2, 2.8, 1.8, '#f0808a', e ? 0.5 : mood === 'puff' ? 0.5 : 0.32);
     }
@@ -375,6 +375,22 @@
     } else if (mood === 'puff') {
       p.rect(28, 37, 5, 2, '#b85f63');
       p.rect(28, 37, 5, 1, '#8f3f47');
+    } else if (mood === 'fury') {
+      if (talk) {
+        /* shouting */
+        const w = talk === 1 ? 6 : 5,
+          h = talk === 1 ? 4 : 2.6;
+        p.oval(30.5, 39, w, h, S[0]);
+        p.oval(30.5, 39, w - 1, h - 1, '#5a1c22');
+        p.rect(27, talk === 1 ? 36 : 37, 8, talk === 1 ? 2 : 1, '#ffffff');
+        if (talk === 1) p.rect(28, 41, 5, 1, '#d9606a');
+      } else {
+        /* and in between */
+        p.rect(27, 38, 8, 1, '#5a1c22');
+        p.rect(25, 39, 2, 1, '#5a1c22');
+        p.rect(35, 39, 2, 1, '#5a1c22');
+        p.rect(28, 40, 6, 1, S[1]);
+      }
     } else if (mood === 'cross') {
       for (let i = 0; i < 9; i++) p.set(26 + i, 38 + (i % 4 < 2 ? 0 : 1), S[0]);
     } else if (talk === 1) {
@@ -596,6 +612,20 @@
         p.set(x + 7, 26, '#ffffff', 0.55);
         if (x === 20) p.rect(28, 26, 4, 1, INK);
       }
+    /* eyebrows right down in the middle, over the top of any glasses, and she's gone red */
+    if (mood === 'fury') {
+      for (const q of [-1, 1]) {
+        p.oval(30 + q * 8.4, 34.4, 3, 2.2, '#d8443c', 0.5);
+        for (let i = 0; i < 9; i++) {
+          const x = q < 0 ? 19 + i : 41 - i,
+            y = 20 + (i >> 1);
+          p.rect(x, y, 1, 3, '#3d3a47');
+          if (i < 7) p.set(x, y, '#6d6a78');
+        }
+      }
+      p.rect(29, 21, 1, 3, S[1]);
+      p.rect(31, 21, 1, 3, S[1]);
+    }
     return p.outline(INK);
   };
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

@@ -548,6 +548,8 @@
   PIC.drop0 = drop(0);
 
   /* ---------- in the corner: how you are, and up to three pictures of why ---------- */
+  /* nearly out of something has the same picture as having none */
+  const pics = k => (k === 'foodlow' ? 'food' : k);
   LL.whys = g => {
     const n = S.worn(g),
       l = S.worries(g);
@@ -561,7 +563,7 @@
       g
     )
       .slice(0, 3)
-      .map(w => UI.pic('why_' + w.k))
+      .map(w => UI.pic('why_' + pics(w.k)))
       .join('')}</span>`;
   };
 
@@ -599,7 +601,7 @@
           ? l
               .map((w, i) => {
                 const n = S.drops(w);
-                return `<div class="line2 whyrow">${UI.pic('why_' + w.k, UI.short ? 1 : 1.5)}<span class="grow">${line(w)}</span><span class="drops" role="img" aria-label="${n} / 3">${[1, 2, 3].map(q => UI.pic('drop' + (q <= n ? 1 : 0))).join('')}</span>${can(w) ? P.h.btn('go', WORDS.mug.takeMe, '', 'soft', `data-v="${i}"`) : ''}</div>`;
+                return `<div class="line2 whyrow">${UI.pic('why_' + pics(w.k), UI.short ? 1 : 1.5)}<span class="grow">${line(w)}</span><span class="drops" role="img" aria-label="${n} / 3">${[1, 2, 3].map(q => UI.pic('drop' + (q <= n ? 1 : 0))).join('')}</span>${can(w) ? P.h.btn('go', WORDS.mug.takeMe, '', 'soft', `data-v="${i}"`) : ''}</div>`;
               })
               .join('') +
             (eased ? `<p class="good-t">${soup ? WORDS.mug.halfAsBadSoup : WORDS.mug.halfAsBad}</p>` : '') +

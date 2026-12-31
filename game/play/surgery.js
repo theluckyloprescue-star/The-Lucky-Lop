@@ -358,7 +358,8 @@
     UI.hidehud = 1;
     await M.fade(0);
     await UI.wait(300);
-    await talk();
+    /* whatever goes wrong in there, you still get to go home */
+    await M.safe(talk);
     await M.fade(1);
     UI.hidehud = hud;
     W.gone('vetr');

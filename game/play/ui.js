@@ -213,7 +213,7 @@
     )
       return null;
     const all = [...h.pan.querySelectorAll('[data-a]')].filter(
-      b => !b.disabled && b.dataset.a !== 'down' && b.dataset.a !== 'help'
+      b => !b.disabled && b.dataset.a !== 'cue' && b.dataset.a !== 'help'
     );
     const acts = all.filter(b => b.dataset.a !== 'close'),
       shut = all.find(b => b.dataset.a === 'close');
@@ -224,7 +224,12 @@
     if (acts.length === 1 && o.close === false) return acts[0];
     return out && o.close !== false && !o.ask ? shut || null : null;
   };
+  /* one: a page that links round to itself (the handbook, your trophies, the scrapbook) is only ever open once. Going back to it shuts what was on top of it, unless one of those is waiting for an answer */
   UI.open = (o = {}) => {
+    if (o.one) {
+      const over = UI.stack.slice(UI.stack.findIndex(h => h.o.one === o.one) >>> 0);
+      if (over.every(h => h.o.close !== false && (h.o.one || !h.o.stay))) over.reverse().forEach(h => h.close());
+    }
     const h = { o, on: o.on || {}, born: Date.now() };
     /* a big moment: messages wait until it has been read */ if (o.quiet)
       for (const t of [...$('toasts').children].reverse()) if (t.again) t.again();
@@ -234,6 +239,8 @@
     h.pan = h.veil.firstChild;
     if (o.w) h.pan.style.setProperty('--w', o.w + 'em');
     h.set = (p = {}) => {
+      /* a new page in the same frame, so a second tap that was meant for the last one doesn't press anything on this one */
+      if (p.title !== undefined && p.title !== o.title && !p.keep) h.born = Date.now();
       if (p.title !== undefined) {
         o.head = o.help = o.foot = '';
         o.nobox = 0;
@@ -246,7 +253,7 @@
         (o.title !== undefined && o.title !== null
           ? `<header>${o.icon ? UI.pic(o.icon, UI.fit1(o.icon, 26)) : ''}<h2>${o.title}</h2>${o.head || ''}${o.help ? `<button data-a="help" data-v="${o.help}" class="soft q${LL.Help && LL.Help.dot(o.help) ? ' dot1' : ''}" aria-label="What is this?">?</button>` : ''}${o.close === false ? '' : `<button data-a="close" aria-label="Close">${UI.pic('cross')}</button>`}</header>`
           : '') +
-        `<div class="body">${o.html || ''}</div><div class="cue"><button data-a="down" class="soft" aria-label="More below">${UI.pic('down')}</button></div>` +
+        `<div class="body">${o.html || ''}</div><div class="cue"><button data-a="cue" class="soft" aria-label="More below">${UI.pic('down')}</button></div>` +
         (o.foot ? `<footer>${o.foot}</footer>` : '');
       const hd = h.pan.querySelector('header'),
         ft = h.pan.querySelector('footer'),
@@ -274,6 +281,17 @@
         UI.place();
       });
       return h;
+    };
+    /* the way out: the cross, a tap outside, the phone's own back button, and Close at the bottom all come through here. A page can do something
+       of its own first, but whatever goes wrong in there, it always shuts */
+    h.leave = (v, b) => {
+      if (!h.on.close) return h.close();
+      try {
+        return h.on.close(v, b, h);
+      } catch (e) {
+        h.close();
+        throw e;
+      }
     };
     h.close = v => {
       if (h.dead) return;
@@ -305,7 +323,7 @@
       if (!b || b.disabled || !h.veil.contains(b)) return;
       const k = b.dataset.a,
         v = b.dataset.v;
-      if (k === 'down') {
+      if (k === 'cue') {
         const n = h.pan.querySelector('.body');
         A.play('tap');
         n.scrollBy({ top: n.clientHeight * 0.8, behavior: UI.set.calm ? 'auto' : 'smooth' });
@@ -318,11 +336,24 @@
       }
       if (k === 'close') {
         if (o.close === false && !b.closest('footer')) return;
-        if (h.on.close) return h.on.close();
-        return h.close();
+        return h.leave(v, b);
       }
       A.play(b.dataset.q || 'tap');
-      h.on[k] && h.on[k](v, b, h);
+      if (!h.on[k]) return;
+      /* if a button ever goes wrong, you're not left on a page that does nothing: it says so, and there's a way off it */
+      const oops = e => {
+        /* it still counts as a fault */
+        setTimeout(() => {
+          throw e;
+        });
+        UI.oops(h);
+      };
+      try {
+        const o = h.on[k](v, b, h);
+        if (o && o.catch) o.catch(oops);
+      } catch (e) {
+        oops(e);
+      }
     });
     UI.stack.push(h);
     $('panels').append(h.veil);
@@ -423,12 +454,35 @@
     }
     const k = t.pan.querySelector('header .bk');
     if (k) k.click();
-    else if (t.o.close !== false) t.on.close ? t.on.close() : t.close();
+    else if (t.o.close !== false) t.leave();
     return 1;
   };
   UI.closeAll = () => {
     for (const h of [...UI.stack]) h.close();
     if (UI.talking) UI.talking.end(-1);
+  };
+  /* a button that didn't work. h: the page it's on. Trying again might be all it needs, and if it isn't, you can get off the page */
+  let oops = 0;
+  UI.oops = async h => {
+    if (oops) return;
+    oops = 1;
+    const M = LL.Main,
+      W = LL.World,
+      cut = M.cut && !LL.Close.on;
+    if (cut) {
+      M.cut = 0;
+      M.fade(0);
+    }
+    const open = UI.stack.includes(h),
+      v = await UI.ask(
+        WORDS.ui.wentWrong,
+        WORDS.ui.yourRescueIsSafe,
+        open ? [[WORDS.ui.tryItAgain], [WORDS.ui.closeThisPage, '', 'soft']] : [[WORDS.ui.carryOn]]
+      );
+    oops = 0;
+    if (v === 1 && UI.stack.includes(h)) h.close();
+    /* it broke halfway to somewhere, and there's no door out of there */
+    if (cut && (!['yard', 'office'].includes(W.scene.id) || W.focus || W.nobody || UI.hidehud)) M.goBack();
   };
   /* a simple question. opts: [[label, small print, class]] */
   UI.ask = (title, text, opts, o = {}) =>
@@ -457,7 +511,14 @@
   /* everything that's said, and every message, so it can be read again later. main.js keeps it. who: a name, nothing for the game itself, 0 for you */
   UI.heard = null;
   const heard = (who, t) => UI.heard && UI.heard(who, String(t).replace(/<[^>]+>/g, ''));
-  UI.talk = (who, lines, opts, o = {}) =>
+  /* one conversation at a time: they share a box, so if somebody's already talking, whoever's next waits till they've finished */
+  UI.talk = (who, lines, opts, o = {}) => {
+    const run = LL.Main && LL.Main.run;
+    return UI.talking
+      ? UI.talking.over.then(() => (run === (LL.Main && LL.Main.run) ? UI.talk(who, lines, opts, o) : -1))
+      : speak(who, lines, opts, o);
+  };
+  const speak = (who, lines, opts, o) =>
     new Promise(done => {
       const box = $('talk'),
         list = (Array.isArray(lines) ? lines : [lines]).map(l => (Array.isArray(l) ? l : [who, l]));
@@ -469,8 +530,10 @@
         faces = [],
         cur,
         bl = 0;
+      let finished;
       const me = (UI.talking = {
         born: Date.now(),
+        over: new Promise(f => (finished = f)),
         end: v => {
           clearInterval(timer);
           box.innerHTML = '';
@@ -480,6 +543,7 @@
           }
           UI.hud(1);
           done(v);
+          finished();
         }
       });
       $('catch').classList.add('on');
@@ -631,6 +695,17 @@
     queue.push([text, o]);
     pump();
   };
+  /* nothing left to say at all: one rescue's messages don't follow you to the next one, or to the title */
+  UI.quiet = () => {
+    queue.length = 0;
+    for (const t of [...$('toasts').children])
+      if (t.again) {
+        clearTimeout(t.off);
+        t.again = null;
+        t.remove();
+        live--;
+      }
+  };
   UI.hush = () => {
     queue.length = 0;
     for (const t of $('toasts').children) t.classList.add('out');
@@ -774,6 +849,7 @@
     const hide = !g || UI.stack.length || UI.talking || UI.hidehud || UI.onTitle || (LL.Close && LL.Close.on);
     h.classList.toggle('gone', !!hide);
     h.classList.toggle('bare', !!g && g.opening < 5);
+    h.classList.toggle('lone', !!(LL.Main && LL.Main.only));
     if (!g || UI.onTitle || (hide && !force)) return;
     if (!h.firstChild) {
       h.innerHTML = UI.hudHTML();

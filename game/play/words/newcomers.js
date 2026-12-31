@@ -358,6 +358,16 @@
       ],
       more: ["It's like the last one. Soft food for a week, and I'll be seeing {h} for good."]
     },
+    /* you can't miss this one, so there's nothing to write down first */
+    tilt: {
+      n: 'Head tilt',
+      do: [],
+      no: [
+        "You'll have seen {p} head before I did. It's a head tilt, and {s}'s dizzy with it.",
+        "It's a head tilt. {S} isn't being nosy. {S}'s working out which way up the room is."
+      ],
+      more: ["It's like the last one. You know what to do, and you did it well last time."]
+    },
 
     /* ---------- surprises ---------- */
     isboy: {

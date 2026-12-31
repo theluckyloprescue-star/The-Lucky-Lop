@@ -84,6 +84,7 @@
   bitSoon: "It's gone all right, so far. You did move them in early, so keep an eye on them for a few days.",
   /* a fight. Nothing funny in here */
   aFight: "They've had a fight",
+  nowhereToPart: "It was over in a few seconds. There's no empty pen to put either of them in, so they're still in together with the board between them. Clear a pen as soon as you can.",
   youPartedThem: "It was over in a few seconds. You got the board between them, and they're back in their own pens.",
   movedTooSoon: 'It started an hour after you moved them in. You heard it from the path. They\'re back in their own pens.',
   isHurt: n => `${n}'s been bitten.`,

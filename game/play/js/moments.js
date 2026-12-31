@@ -67,7 +67,8 @@
       if: g => !g.dona && (g.gone.some(r => r.day === g.day - 1) || (g.lastEvent && g.day - g.lastEvent.day < 2)),
       say: WORDS.moments.thereIsAGlove,
       opts: [[WORDS.moments.putItInThe], [WORDS.moments.leaveItThere]],
-      do: g => {
+      do: (g, v) => {
+        if (v) return WORDS.moments.stillOnTheGate;
         g.mom.glove = g.day;
         return WORDS.moments.somebodyWillBeBack;
       }
@@ -99,7 +100,7 @@
       w: 1.2,
       see: WORDS.moments.talkToKeith,
       talk: 'keith',
-      if: g => g.beats.keith && se(g) < 2 && dry(g),
+      if: g => g.beats.keith && se(g) < 2 && dry(g) && !S.keithBusy(g),
       say: [[WORDS.moments.myRhubarbIsUp, WORDS.moments.iKnowNotFor, WORDS.moments.iOnlyWantedTo]]
     },
     spar: {
@@ -114,7 +115,7 @@
       rest: 12,
       w: 1.2,
       see: WORDS.moments.isThatKeith,
-      if: g => g.beats.keith && sunny(g),
+      if: g => g.beats.keith && sunny(g) && !S.keithBusy(g),
       say: [WORDS.moments.keithSatDownFor, WORDS.moments.heIsNotAsleep]
     },
     roof: {
@@ -591,7 +592,8 @@
   /* the words for one, as a list of lines */
   S.momSay = (g, e) => {
     const u = D.MOM[e.k];
-    if (e.k === 'news') return D.MOMNEWS[(g.mom.told || []).length % D.MOMNEWS.length].map(t => S.momFill(g, e, t));
+    if (e.k === 'news')
+      return D.MOMNEWS[((g.mom.seen.news || {}).n || 0) % D.MOMNEWS.length].map(t => S.momFill(g, e, t));
     let s = typeof u.say === 'function' ? u.say(g) : u.say;
     if (Array.isArray(s)) s = s[(g.mom.seen[e.k] ? g.mom.seen[e.k].n : 0) % s.length];
     return (Array.isArray(s) ? s : [s]).map(t => S.momFill(g, e, t));

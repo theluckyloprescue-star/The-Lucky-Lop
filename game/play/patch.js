@@ -452,8 +452,8 @@
         (r
           ? `<div class="line2 tight">${UI.bunny(r, 'front', 1, 0.8)}<span class="grow good-t">${say2
               .replace(/\{n\}/g, UI.esc(r.name))
-              .replace(/\{s\}/g, r.sex === 'f' ? 'she' : 'he')
-              .replace(/\{p\}/g, r.sex === 'f' ? 'her' : 'his')}</span></div>`
+              .replace(/\{s\}/g, r.sex === 'girl' ? 'she' : 'he')
+              .replace(/\{p\}/g, r.sex === 'girl' ? 'her' : 'his')}</span></div>`
           : '') +
         /* what it says about rabbits, unless there's something else you need to know */
         (o.full || o.over || (r && UI.short) ? '' : `<p class="soft-t pteat">${X.eat}</p>`) +

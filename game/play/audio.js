@@ -425,6 +425,20 @@
       hiss(t, 0.12, 0.26, 340, 0.7, 'lowpass');
       for (let i = 0; i < 3; i++) hiss(t + 0.08 + i * 0.05, 0.03, 0.05 - i * 0.012, 2100, 3);
     },
+    /* a van that isn't yours, coming, and stopping. Then the back of it, and then it going (closed.js) */
+    van: t => {
+      swell(52, t, 3.3, 0.16, 'sawtooth', 66, sBus, 0.3);
+      swell(190, t, 3.3, 0.14, 'noise', 330, sBus, 0.35);
+      hiss(t + 3.15, 0.34, 0.09, 2600, 1.4, 'bandpass', 900);
+    },
+    vanoff: t => {
+      swell(48, t, 4.2, 0.16, 'sawtooth', 84, sBus, 0.35);
+      swell(200, t, 4.4, 0.14, 'noise', 420, sBus, 0.3);
+    },
+    shutter: t => {
+      for (let i = 0; i < 15; i++) hiss(t + i * 0.085, 0.04, 0.05 + i * 0.004, rnd(1500, 2300), 2.4);
+      swell(240, t, 1.35, 0.06, 'noise', 520, sBus, 0.7);
+    },
     cross: t => {
       tone(196, t, 0.12, 0.07, 'sawtooth', 190);
       tone(185, t + 0.15, 0.12, 0.07, 'sawtooth', 179);
@@ -592,11 +606,12 @@
       t,
       0.8
     );
-    wind.gain.setTargetAtTime(s.quiet ? 0 : s.season === 3 ? (s.inside ? 0.05 : 0.11) : 0.02, t, 1.5);
+    /* lone: there's nobody left to make a noise */
+    wind.gain.setTargetAtTime(s.quiet ? 0 : s.lone ? 0.1 : s.season === 3 ? (s.inside ? 0.05 : 0.11) : 0.02, t, 1.5);
     /* the music's a bit rounder with a roof over it */
     warm.frequency.setTargetAtTime(s.inside ? 1900 : 2600, t, 0.6);
     if (HEAR[s.hear] && !s.quiet && t > hearAt) hearAt = t + HEAR[s.hear](t);
-    if (t > birdAt && !s.quiet) {
+    if (t > birdAt && !s.quiet && !s.lone) {
       birdAt = t + rnd(1.6, 6);
       const v = s.inside ? 0.3 : 1;
       if (s.min > 1210 || s.min < 390) {

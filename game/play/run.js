@@ -25,6 +25,8 @@
     const gate = c.gate && !c.note;
     A.play(gate ? 'yes' : 'pick');
     P.pop(gate ? 'guest' : 'desk');
+    /* whoever's on the line is still in the save until they've had an answer (M.pack), so shutting the game now doesn't lose them */
+    if (g.call === c || g.door === c) M.online = c;
     if (g.call === c) g.call = null;
     if (g.door === c) g.door = null;
     if (S.chatty(c)) return P.chat(c);
@@ -100,6 +102,7 @@
         },
         go(v) {
           const o = S.callDo(g, c, v);
+          M.online = null;
           h.close();
           if (gate) M.off('asker');
           else A.play('hang');
@@ -199,6 +202,7 @@
     if (!o || run !== M.run) return;
     const back = S.them(g, o, r);
     S.ringDone(g, x.id, x.opts.indexOf(o));
+    M.online = null;
     A.play('yes');
     if (back) await UI.talk(me, lines(back), null, about);
     if (run !== M.run) return;
@@ -958,6 +962,8 @@
   P.finale = async () => {
     const g = G(),
       run = M.run;
+    /* nothing else comes up in the gaps between the lines: no help box, no phone, nobody at the gate, and the clock stands still */
+    M.ending = 1;
     M.cut = 1;
     M.mood = 'title';
     await M.fade(1);
@@ -984,7 +990,13 @@
     M.mood = null;
     if (run !== M.run) return;
     await UI.wait(1500 / (UI.quick || 1));
-    await LL.Away.ending(() => P.win(1));
+    await LL.Away.ending(() => {
+      M.ending = 0;
+      /* they've seen it now. Until then it plays again if the game's shut (S.check) */
+      delete g.endDue;
+      M.save();
+      return P.win(1);
+    });
     M.save();
   };
   P.lapWin = async e => {

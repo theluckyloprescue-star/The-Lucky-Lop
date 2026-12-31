@@ -100,6 +100,8 @@
       l = two(b),
       no = S.bondCan(g, b),
       ready = S.bondReady(b),
+      /* why they can't share a pen yet, even though they're ready */
+      moveNo = b.met ? S.moveNoIn(g, b) : '',
       side = S.beside(g, ...l),
       way = side ? null : S.sideWay(g, b),
       swap = S.swapNo(g, b),
@@ -130,7 +132,7 @@
                   pic: 'house'
                 })) + row('swap', '', WORDS.bond.swapBeds, WORDS.bond.swapNote, swap, { pic: 'blanket' })
           : ''
-      }<p class="${b.rest > g.day ? 'bad-t' : ''}">${say}</p>${no && !ready ? `<p class="bad-t">${no}.</p>` : ''}${
+      }<p class="${b.rest > g.day ? 'bad-t' : ''}">${say}</p>${(ready ? moveNo : no) ? `<p class="bad-t">${ready ? moveNo : no}.</p>` : ''}${
         S.lornaKnown(g) && !ready
           ? row('lorna', '', WORDS.ties.lornaNew, gbp(S.LORNA.new), S.lornaNo(g, ...l, 'new'), { pic: 'phone' })
           : ''
@@ -139,7 +141,7 @@
         btn('back', 'Back', '', 'soft') +
         '<span class="grow"></span>' +
         btn('stop', WORDS.bond.leaveIt, '', 'soft') +
-        (b.met ? btn('in', WORDS.bond.moveThemIn, '', ready ? '' : 'soft', S.moveNoIn(g, b) ? 'disabled' : '') : '') +
+        (b.met ? btn('in', WORDS.bond.moveThemIn, '', ready ? '' : 'soft', moveNo ? 'disabled' : '') : '') +
         (ready
           ? ''
           : btn('go', WORDS.bond.letThemMeet, no ? '' : WORDS.bond.meetFor(b.met ? 30 : 20), '', no ? 'disabled' : '')),
@@ -238,7 +240,7 @@
       w: 48,
       close: false,
       help: 'bond',
-      html: `<div class="cols"><div class="gap"><div class="stage"></div><p>${z.first === 'early' ? WORDS.bond.movedTooSoon : WORDS.bond.youPartedThem}</p></div><div class="gap"><p class="big">${hurt ? WORDS.bond.isHurt(hurt.name) : WORDS.bond.nobodyHurt}</p>${hurt ? '' : `<p>${WORDS.bond.bothOnEdge(day)}</p>`}${hurt ? (g.cash < c ? `<p class="bad-t">${WORDS.bond.cantPay(c)}</p>` : P.h.leaves(c)) : ''}</div></div>`,
+      html: `<div class="cols"><div class="gap"><div class="stage"></div><p>${z.stuck ? WORDS.bond.nowhereToPart : z.first === 'early' ? WORDS.bond.movedTooSoon : WORDS.bond.youPartedThem}</p></div><div class="gap"><p class="big">${hurt ? WORDS.bond.isHurt(hurt.name) : WORDS.bond.nobodyHurt}</p>${hurt ? '' : `<p>${WORDS.bond.bothOnEdge(day)}</p>`}${hurt ? (g.cash < c ? `<p class="bad-t">${WORDS.bond.cantPay(c)}</p>` : P.h.leaves(c)) : ''}</div></div>`,
       foot: hurt
         ? btn('no', WORDS.bond.notNow, '', 'soft') +
           btn('ring', WORDS.bond.ringRebecca, WORDS.bond.ringCost(c), '', g.cash < c ? 'disabled' : '')
@@ -926,13 +928,13 @@
       help: 'bond',
       html: `<div class="cols"><div class="gap"><div class="stage"></div>${know.length ? `<p class="soft-t">${WORDS.bond.nowYouKnow} ${know.join(' ')}</p>` : ''}${word.map(n => `<p class="know1">${icon('talk', 0.8)} ${WORDS.newcomers.inYourPhrasebook(n)}</p>`).join('')}</div><div class="gap"><p>${WORDS.bond.fromTo(hops(z.from), hops(z.gap))}</p>${
         z.k === 'no'
-          ? `<p>${WORDS.bond.notToBe}</p><p>${D.MATCH[z.why]}</p><p class="soft-t">${WORDS.bond.nowYouKnow} ${l.map(r => `${r.name}: ${low(D.MATE[r.mate])}.`).join(' ')}</p>`
+          ? `<p>${WORDS.bond.notToBe}</p>${['share', 'mix', 'calm'].includes(z.why) ? '' : `<p>${D.MATCH[z.why]}</p>`}<p class="soft-t">${WORDS.bond.nowYouKnow} ${l.map(r => `${r.name}: ${low(D.MATE[r.mate])}.`).join(' ')}</p>`
           : `${done3(b)}<p>${z.k === 'ready' ? WORDS.bond.readySay : z.k === 'rest' ? WORDS.bond.restUntil(S.dayName(b.rest)) : WORDS.bond.sameAgain}</p>`
       }</div></div>`,
       foot:
         z.k === 'ready'
           ? btn('ok', WORDS.bond.later, '', 'soft') +
-            btn('in', WORDS.bond.moveThemIn, '', '', S.moveNoIn(g, b) ? 'disabled' : '')
+            btn('in', WORDS.bond.moveThemIn, S.moveNoIn(g, b), '', S.moveNoIn(g, b) ? 'disabled' : '')
           : btn('ok', WORDS.bond.right),
       on: { ok: () => h.close(0), in: () => h.close(1) }
     });

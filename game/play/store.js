@@ -111,7 +111,7 @@
   E.start = async () => {
     const N = ads();
     if (ready) return 1;
-    if (!N || busy || no) return 0;
+    if (!N || busy || no || LL.Update.on) return 0;
     busy = 1;
     try {
       let ok = 0;
@@ -247,7 +247,7 @@
   };
   /* time you have really been playing, in tens of seconds. An advert is fetched quietly when one is nearly due */
   E.tick = async () => {
-    if (!E.on() || document.hidden || up || st.free) return;
+    if (!E.on() || document.hidden || up || st.free || LL.Update.on) return;
     if (NOW) {
       if (!ready) await E.start();
       return E.load();

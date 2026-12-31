@@ -66,7 +66,7 @@
             `<button data-a="go" data-v="${i}" class="eve e-${c.k}${c.k === mine ? ' mine' : ''}" ${c.no ? 'disabled' : ''}><span class="evpic" data-n="${i}"></span><b>${c.n}</b><small>${c.no || (c.k === mine ? WORDS.evening.yours : c.d)}</small></button>`
         )
         .join('')}</div>`,
-      foot: btn('close', WORDS.evening.stayABit, '', 'soft'),
+      foot: btn('close', WORDS.evening.stayABit, '', 'soft') + (S.soupStep(g) ? btn('soup', D.SOUP.yes) : ''),
       draw(pan) {
         /* one at a time, or an older phone has to think about it before the page comes up */
         const todo = [...pan.querySelectorAll('.evpic')],
@@ -86,6 +86,9 @@
       on: {
         go(v, b, h) {
           h.close(l[+v]);
+        },
+        soup(v, b, h) {
+          h.close({ k: 'soup' });
         }
       }
     }).wait;

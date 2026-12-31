@@ -348,7 +348,6 @@
       await C.close(() => {
         const q = S.walkDone(g, n);
         W.min = max(W.min, g.min - 45);
-        W.gone('brenda_y');
         W.refresh();
         M.save();
         if (q)

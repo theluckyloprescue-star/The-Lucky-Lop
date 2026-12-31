@@ -172,9 +172,8 @@
         .map((x, i) => `<blockquote>${S.taleLine(g, r, i)}</blockquote>`)
         .join('')}${
         (r.notes || []).length
-          ? `<p class="soft-t">${WORDS.newcomers.whatYouWrote} ${r.notes
+          ? `<p class="soft-t">${WORDS.newcomers.whatYouWrote} ${[...new Set(r.notes.map(n => S.noteText(g, r, n)))]
               .slice(0, 3)
-              .map(n => S.noteText(g, r, n))
               .join(' ')}</p>`
           : ''
       }${r.tale < 3 ? `<p class="soft-t">${WORDS.care.itTakesTrustAbout(r.tale ? WORDS.care.thereIsMoreTo : S.say(WORDS.care.sHasAStory, r), next > 4 ? 'four' : next > 2 ? 'three' : 'two')}</p>` : ''}`;
@@ -387,7 +386,8 @@
           { pic: 'carrier', s: 0.45 }
         )
       );
-    if (g.rab.some(S.away)) o.push(row('foster', '', WORDS.care.bringSomebodyBackFrom, '', '', { pic: 'people' }));
+    if (g.rab.some(r => S.foster(r)))
+      o.push(row('foster', '', WORDS.care.bringSomebodyBackFrom, '', '', { pic: 'people' }));
     const mv = g.rab.filter(r => !S.away(r) && !S.moveNo(g, r, id) && (!r.pair || r.id < r.pair));
     if (mv.length) o.push(row('move', '', WORDS.care.moveSomebodyInHere, '10 minutes', '', { pic: 'house' }));
     if (!o.length) return UI.tell(g.ch > 4 ? WORDS.care.cleanReadyAndNot : WORDS.care.cleanEmptyAndReady);

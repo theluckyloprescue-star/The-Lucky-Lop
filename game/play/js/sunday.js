@@ -267,8 +267,8 @@
       paid = g.help.filter(h => D.HELP[h.k].paid && h.duty !== 'off').length;
     for (const k in l) b[k] = (b[k] || 0) + l[k] * nights;
     if (cool(g)) b.power += 5 * nights;
-    /* today's wages are in already */
-    if (paid) b.wages = (b.wages || 0) + paid * S.PAY * (nights - 1);
+    /* today's wages are in already, and Sunday's go in before the envelopes come */
+    if (paid) b.wages = (b.wages || 0) + paid * S.PAY * nights;
     if (s.wait) b[s.wait.k] = (b[s.wait.k] || 0) + s.wait.a;
     return Object.keys(b)
       .map(k => [k, round(b[k])])
@@ -506,12 +506,6 @@
   };
   const supPrice = S.supPrice;
   S.supPrice = (g, k) => supPrice(g, k) * (k === 'hay' && S.paperOn(g, 'hay') ? K.hay : 1);
-  const order = S.order;
-  S.order = (g, l, fast) => {
-    const c = order(g, l, fast);
-    if (!fast && S.paperOn(g, 'drivers')) g.orders[g.orders.length - 1].day++;
-    return c;
-  };
   S.orderDays = g => (S.paperOn(g, 'drivers') ? 3 : 2);
   const newApp = S.newApp;
   S.newApp = (g, o = {}) => {

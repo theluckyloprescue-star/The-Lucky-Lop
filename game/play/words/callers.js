@@ -133,7 +133,7 @@
         take: 'They stay together, always',
         list: 'Sam can manage two more days',
         help: 'Sam has already lost the flat',
-        refer: 'The other rescues are full too'
+        refer: 'Most of them are full too. It takes a favour'
       },
       back: {
         take: "Really? Both of them? OK. I'll bring their blanket. They've sort of only got one blanket.",

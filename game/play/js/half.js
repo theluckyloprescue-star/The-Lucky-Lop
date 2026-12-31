@@ -12,7 +12,8 @@
      sow    the day the seeds went in. out: the first day they were in flower
      Keith's visits. on: the day he's coming, at and off: from when till when. his: the last day he came. told: the day you were told he's here
      wk, wd what he's waiting to come about, and since when
-     owes   Willie's got something to write under the next picture you post
+     owes   Willie's got something to write under the first picture you post, because you haven't got a page yet
+     wall   the day he wrote it on your page instead, because you'd got one with no pictures on it
      marg   1 when Kay's written */
 (root => {
   const S = root.Sim || require('./sim.js'),
@@ -43,6 +44,7 @@
     wk: '',
     wd: 0,
     owes: 0,
+    wall: 0,
     marg: 0
   });
   S.half = g => g.half || (g.half = fresh());
@@ -55,6 +57,8 @@
       m.tin && !m.v
         ? { ...fresh(), tin: m.tin, how: m.how || 0, sow: m.sow || 0, out: m.out || 0, wd: g.day }
         : { ...fresh(), ...m, v: 2 };
+    /* before 0.33.0 you were told he'd written something when there was nowhere to read it */
+    if (g.half.owes) crop(g, g.half);
     return g;
   };
 
@@ -162,6 +166,11 @@
     makeRoom(g, m.at, m.off);
   };
   /* and whether he's here for it now. If you miss him, he comes again on another day */
+  /* he's here to work, or passing by, or about the map, so he can't be sitting in the yard as well */
+  S.keithBusy = g => {
+    const h = S.helper(g, 'keith');
+    return !!((h && h.duty !== 'off' && h.home !== g.day) || S.about(g).who.includes('keith') || S.halfKeith(g));
+  };
   S.halfKeith = g => {
     const k = S.halfWants(g),
       m = S.half(g);
@@ -289,20 +298,23 @@
     m.end = share ? 'half' : 'all';
     if (!share) crop(g, m);
   };
-  /* he puts it under the newest picture you've posted. If you haven't posted one, he waits until you do */
+  /* he puts it under the newest picture you've posted. If you haven't posted one, he writes it on your page. If you haven't got a page, he waits until you do.
+     S.halfWrote says which: 'under', 'page', or nothing if there's nothing to go and read yet */
   const crop = (g, m) => {
     const f = (g.feed || [])[0];
+    m.owes = 0;
     if (f) f.w = g.day;
+    else if (S.pageOpen(g)) m.wall = g.day;
     else m.owes = 1;
   };
+  S.halfWrote = g => ((g.feed || []).some(f => f.w) ? 'under' : S.halfWall(g) ? 'page' : '');
+  /* it's still up on your page until there's enough on there to push it off the bottom */
+  S.halfWall = g => ((g.feed || []).length < 6 && S.half(g).wall) || 0;
   const post = S.post;
   S.post = (g, ...a) => {
     const o = post(g, ...a),
       m = S.half(g);
-    if (m.owes) {
-      m.owes = 0;
-      crop(g, m);
-    }
+    if (m.owes) crop(g, m);
     return o;
   };
   const under = S.under;

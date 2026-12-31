@@ -347,11 +347,6 @@
       "I've been told about a rabbit of yours who's been ill for days and hasn't seen a vet.",
       "I'll be with you on {day}."
     ],
-    /* the start's the same every time */
-    looks: [
-      [0, 'Ms Hallam looks in every pen. She writes something down at each one, and she leaves {n} until last.'],
-      [0, 'She kneels down, and she stays there for a while.']
-    ],
     /* somebody rang Rebecca in time */
     ok: [
       [0, "She goes round every single one of them, and she doesn't hurry. Her pen's the only thing you can hear."],
@@ -369,26 +364,7 @@
       "I can't find anything wrong. I did look.",
       "That's the best thing I ever get to say to anybody. I'll put the folder away.",
       [0, 'She pats somebody on her way out. Twice, like a stamp.']
-    ],
-    again: [[0, 'Ms Hallam comes back, as she said she would. She goes straight to {n}.']],
-    /* nobody did */
-    shut: [
-      'How long has {s} been like this?',
-      [0, 'You tell her.'],
-      'Thank you for telling me the truth.',
-      [0, "She doesn't raise her voice. She picks {n} up, wraps {h} in her own coat, and carries {h} out to Rebecca."],
-      [0, 'Then she comes back in for the keys.']
-    ],
-    /* in Gentle */
-    takes: [
-      'How long has {s} been like this?',
-      [0, 'You tell her.'],
-      'Thank you for telling me the truth.',
-      "I'm taking {n} with me. {S}'ll see Rebecca this afternoon, and then I'll find {h} somewhere else to live. {S} won't be coming back here.",
-      "You can carry on looking after the others. When one of them's ill, you ring your vet the same day.",
-      [0, 'She takes off her own coat, picks {n} up in it, and carries {h} out to the car.']
-    ],
-    takes2: "{m}'s coming too. I'm not splitting them up."
+    ]
   };
   /* one of these comes up afterwards. They're true, and they're about real rabbits. Where each one came from is in docs/research/phase-3.md */
   D.TRUE = [

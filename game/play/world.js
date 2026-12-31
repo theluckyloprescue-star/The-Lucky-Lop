@@ -6,6 +6,8 @@
     W = (LL.World = {}),
     SE = ['spring', 'summer', 'autumn', 'winter'],
     { floor, round, abs, sin, cos, min, max, hypot, random } = Math;
+  /* the yard's being laid out */
+  let laying = 0;
   const cache = new Map(),
     spr = (k, f) => {
       let c = cache.get(k);
@@ -14,11 +16,13 @@
         c = p.canvas();
         /* what its windows look like with a light on inside: daylight.js */
         if (p.glass) c.lit = LL.Daylight.lit(p);
-        /* what it's a picture of, and how to draw it again, for anybody who's looking at it from somewhere else: windowyard.js */
+        /* what it's a picture of */
         c.what = k;
-        c.how = f;
         cache.set(k, c);
       }
+      /* and how to draw it again, for anybody who's looking at the yard from somewhere else: windowyard.js. Only for what's in the yard. f holds on to
+         whatever it was made in, so one from an evening out or the bedtime window would keep all of that evening's pictures for good */
+      if (laying && !c.how) c.how = f;
       return c;
     };
   W.spr = spr;
@@ -67,6 +71,7 @@
   W.quake = 0;
   W.calm = 0;
   W.wind = 0;
+  W.grey = W.black = 0;
 
   /* ---------- the yard ---------- */
   const YW = 960,
@@ -522,7 +527,7 @@
       );
     }
   };
-  const yard = () => {
+  const layYard = () => {
     const g = W.g,
       se = SE[S.season(g.day)],
       own = g.own,
@@ -897,6 +902,14 @@
     }
     sc.items.sort((a, b) => a.z - b.z);
     return grid(sc);
+  };
+  const yard = () => {
+    laying++;
+    try {
+      return layYard();
+    } finally {
+      laying--;
+    }
   };
   W.yardScene = yard;
 
@@ -3229,6 +3242,15 @@
       x.restore();
     } else paint(x, sc, cx, cy, w, h);
     if (W.still) spotlight(x, w, h);
+    /* the colour going out of everything, and then the light (closed.js) */
+    if (W.grey > 0) {
+      x.globalCompositeOperation = 'saturation';
+      x.fillStyle = `rgba(128,128,128,${W.grey})`;
+      x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'source-over';
+      x.fillStyle = `rgba(38,42,66,${W.grey * 0.26})`;
+      x.fillRect(0, 0, w, h);
+    }
     /* things that must stay readable: bubbles, words, hearts, arrows */
     for (const f of W.fx)
       if (f.top) {
@@ -3266,6 +3288,10 @@
       m.sx = m.x - cx;
       m.sy = m.y - c.height / 2 - cy;
       x.drawImage(c, round(m.x - c.width / 2 - cx), round(m.y - c.height + bob - cy));
+    }
+    if (W.black > 0) {
+      x.fillStyle = `rgba(23,19,29,${W.black})`;
+      x.fillRect(0, 0, w, h);
     }
   };
   W.toWorld = (px, py) => [px + floor(W.cam.x), py + floor(W.cam.y)];

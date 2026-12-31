@@ -12,7 +12,8 @@
   S.famWaits = (g, a) =>
     (a.r || []).some(id => {
       const r = S.rabbit(g, id);
-      return r && (S.away(r) || S.ails(r).length || (S.wobOf(g, r) || {}).w > 1);
+      /* somebody in a foster home can be fetched from there. A little sign nobody's noticed doesn't show or get any worse there, so it can't hold them up either */
+      return r && (S.staying(r) || (!S.foster(r) && S.ails(r).length) || (S.wobOf(g, r) || {}).w > 1);
     });
   /* what's in it on that day. but: a family to leave out */
   S.timed = (g, d, but) => {
@@ -51,6 +52,8 @@
     }
   };
 
+  S.spreadSay = g => tell(g, S.spread(g));
+
   /* ---------- making a booking ---------- */
   const yes = S.appYes,
     takes = S.takes,
@@ -74,7 +77,7 @@
   };
   S.planEvent = (g, o) => {
     const p = plan(g, o);
-    tell(g, S.spread(g));
+    S.spreadSay(g);
     return p;
   };
   S.askVisit = g => {

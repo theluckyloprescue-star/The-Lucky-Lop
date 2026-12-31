@@ -594,12 +594,14 @@
   const ready = S.ready;
   S.ready = (g, r) => (r.q ? [WORDS.newcomers.notSeenYet2, ...ready(g, r)] : ready(g, r));
   const morn = S.mornFor;
-  S.mornFor = g => morn(g).filter(r => !r.q);
+  S.mornFor = g => morn(g).filter(r => !r.q && r.away !== 'own');
   /* what you'd expect to pay, going by what you've been told. It doesn't give anything away */
   const vet = S.vetJob,
     can = S.vetCan,
     go = S.vetGo;
   S.vetJob = (g, r) => {
+    /* somebody who's got a home, and is only back for a while, has a vet of their own for the jabs and all that */
+    if (r.away === 'own' && !(r.ill && !r.ill.vet)) return { ...vet(g, r), c: 0 };
     const l = both(g, r).filter(x => x.q);
     return l.length
       ? {

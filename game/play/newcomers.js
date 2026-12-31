@@ -1166,8 +1166,12 @@
     const X = D.RUSH[r.q.now],
       l = both(r).filter(x => x.q),
       say = t => S.say(t, r);
+    /* nothing else can be pressed while it's ringing, or she'd be rung twice */
+    M.cut = 1;
     A.play('ring');
     await UI.wait(500);
+    if (run !== M.run) return 0;
+    M.cut = 0;
     for (;;) {
       const c = S.rushCost(g, r),
         no = g.cash < c,
@@ -1365,7 +1369,7 @@
           A.play('ring');
           await UI.wait(600);
           if (run !== M.run) return;
-          yes = await visit(g, r.id, 1);
+          yes = await M.safe(() => visit(g, r.id, 1));
           if (run !== M.run) return;
           await M.fade(1);
           act();

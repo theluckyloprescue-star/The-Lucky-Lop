@@ -58,7 +58,8 @@
   ];
 
   const rab = (g, f) => {
-    const l = g.rab.filter(r => !r.away && !r.kits && !r.q && f(r));
+    /* somebody who's here, and not at the surgery, or Lorna's, or a foster home */
+    const l = g.rab.filter(r => !r.away && !globalThis.Sim.away(r) && !r.kits && !r.q && f(r));
     return l.length ? l[(g.day * 7) % l.length] : null;
   };
   D.TWISTS = [
@@ -605,7 +606,7 @@
       gap: 45,
       title: 'Fireworks on Friday',
       why: "It's that time of year",
-      c: (g, S) => S.season(g.day) === 2 && S.sd(g.day) >= 3 && S.sd(g.day) <= 9,
+      c: (g, S) => !!g.beats.femi && S.season(g.day) === 2 && S.sd(g.day) >= 3 && S.sd(g.day) <= 9,
       say: [
         "There's a big firework display in the next field on Friday. I saw the van.",
         'My lot spend it in the bath. I have to get in with them.'
@@ -819,7 +820,7 @@
       gap: 15,
       title: "There's a box at the gate",
       why: 'Everybody knows where you are now',
-      c: g => g.trust >= 2.4,
+      c: g => !!g.beats.femi && g.trust >= 2.4,
       say: [
         "This was here when I got in. I think it's been out all night.",
         'There\'s a rabbit in it, and a note. It just says "sorry".'
@@ -880,7 +881,9 @@
     {
       id: 't_rich2',
       forced: 1,
-      who: 'femi',
+      /* until you've been told Femi's name */
+      who: 'walker',
+      met: ['femi', { who: 'femi' }],
       title: '{n} is back',
       why: 'The people with no time for forms had no time for a rabbit',
       say: [
@@ -940,7 +943,13 @@
       gap: 45,
       title: 'The village fete',
       why: "It's summer, and you've got a stall",
-      c: (g, S) => S.season(g.day) === 1 && S.wd(g.day) >= 1 && S.wd(g.day) <= 5 && !g.plan && g.fundOpen,
+      c: (g, S) =>
+        S.season(g.day) === 1 &&
+        S.wd(g.day) >= 1 &&
+        S.wd(g.day) <= 5 &&
+        !g.plan &&
+        !(g.morn && g.morn.day === g.day + S.toSunday(g)) &&
+        g.fundOpen,
       say: [
         "It's the village fete on Sunday, and there's a pitch left! It's next to the marrows.",
         "Everybody goes, love. Even the people who say they're not going."
@@ -1118,6 +1127,8 @@
       gap: 34,
       title: 'Something at the back',
       why: "You can't see back teeth at home. Only a vet can",
+      /* she's looking in somebody's mouth, so it's got to be somebody who's still here */
+      here: 1,
       r: g =>
         rab(g, r => !r.ill && !r.ever && !r.star && r.jabs && g.day - r.day >= 4 && r.pen.length === 1 && !r.pair),
       say: [

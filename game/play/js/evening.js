@@ -58,6 +58,14 @@
   S.check = g => {
     const o = check(g);
     g.nights = { ...none(), ...g.nights };
+    /* these cards used to say "home" and nothing else */
+    for (const x of g.givers || [])
+      if (x.ty === 'home')
+        x.ty = (
+          Object.values(D.THING)
+            .flatMap(t => t.gifts)
+            .find(y => y.n === x.gave) || D.THING.film.gifts[0]
+        ).ty;
     return o;
   };
 
@@ -156,15 +164,16 @@
         left = S.eveLeft(g),
         n = jobs(g, most);
       if (!left) g.nights.ahead = most;
-      const l = left ? D.CATCHUP.left : D.CATCHUP.ahead;
-      return {
-        n,
-        left,
-        t: [
-          l[deal(g, left ? 'catchl' : 'catcha', l.length)],
-          D.CATCHUP.after[deal(g, 'catche', D.CATCHUP.after.length)]
-        ].map(t => [0, t])
-      };
+      const l = left ? D.CATCHUP.left : D.CATCHUP.ahead,
+        /* some of it's still not done, so nobody says that it is */
+        some = left && S.eveLeft(g) > 0,
+        one = (k, l) => {
+          for (let i = 0; ; i++) {
+            const n = deal(g, k, l.length);
+            if (!some || !D.CATCHUP.done.includes(l[n]) || i > l.length) return l[n];
+          }
+        };
+      return { n, left, t: [one(left ? 'catchl' : 'catcha', l), one('catche', D.CATCHUP.after)].map(t => [0, t]) };
     },
     early(g) {
       return { t: [[0, D.EARLY[deal(g, 'early', D.EARLY.length)]]] };
@@ -206,14 +215,14 @@
     if (!w) return null;
     const x = D.THING[w.k].gifts[w.i],
       who = S.metOn(g, x.who) ? x.who : 'brenda';
-    return { k: w.k, i: w.i, who, n: x.n, t: who === x.who ? x.t : D.THING[w.k].any, first: !w.i };
+    return { k: w.k, i: w.i, who, n: x.n, ty: x.ty, t: who === x.who ? x.t : D.THING[w.k].any, first: !w.i };
   };
   S.thingTake = g => {
     const x = S.thingDue(g);
     if (!x) return null;
     g.nights.give = null;
     g.nights.got[x.k] = x.i + 1;
-    S.owed(g, S.nm(x.who), x.n, 'home');
+    S.owed(g, S.nm(x.who), x.n, x.ty);
     return x;
   };
 
@@ -226,17 +235,28 @@
     g.nights.hard > 0 &&
     S.mugOf(g) === 'frazzled' &&
     (!g.nights.soup || g.day - g.nights.soup >= K.soup.every);
+  S.soupStep = g => !!g.nights && g.nights.step === g.day;
   S.soup = (g, yes) => {
     const N = g.nights;
     N.soup = g.day;
-    if (!yes) return null;
+    /* it's on the step, if you change your mind */
+    if (!yes) {
+      N.step = g.day;
+      return null;
+    }
+    N.step = 0;
     const n = jobs(g, K.soup.jobs);
     you(g, K.soup.rest);
     N.ease = g.day + 1;
     N.hard = 0;
     N.log = [...N.log, [g.day, 'soup']].slice(-14);
     const l = D.SOUP.done;
-    return { k: 'soup', who: 'brenda', n, t: [...l[deal(g, 'soup', l.length)], ...(n ? [[0, D.SOUP.jobs]] : [])] };
+    return {
+      k: 'soup',
+      who: 'brenda',
+      n,
+      t: [...l[deal(g, 'soup', l.length)], ...(n && !S.eveLeft(g) ? [[0, D.SOUP.jobs]] : [])]
+    };
   };
 
   /* ---------- day by day ---------- */

@@ -9,7 +9,7 @@
          want:  something you've said you'll make: { who, k, i, by, late }
          pin:   whose picture's up, and pinned: when somebody last asked about them
          sc:    the small things that have happened: { which: the day }
-   Whatever's for sale is g.made (js/make.js) and g.gs.odds together. Six fit on the table, and under: 1 keeps one back.
+   Whatever's for sale is g.made (js/make.js) and g.gs.odds together. Six fit on the table, and the rest wait underneath: under: 1 comes back up when there's a gap, and under: 2 is one you've put away.
    What people say is in words/gatestall.js, and gatestall.js draws it. Saturday's sales are somewhere else: S.goEvent in js/sim.js */
 (root => {
   const S = root.Sim || require('./sim.js'),
@@ -98,19 +98,21 @@
   S.isOdd = m => m.o !== undefined && m.k === undefined;
   S.wares = g => [...(g.made || []), ...g.gs.odds];
   /* the six on the table, and whatever's underneath */
-  S.onTable = g =>
-    S.wares(g)
-      .filter(m => (name(g, m), !m.under))
-      .slice(0, K.spaces);
+  S.onTable = g => {
+    const l = S.wares(g);
+    l.forEach(m => name(g, m));
+    return [...l.filter(m => !m.under), ...l.filter(m => m.under === 1)].slice(0, K.spaces);
+  };
   S.underTable = g => {
     const t = S.onTable(g);
     return S.wares(g).filter(m => !t.includes(m));
   };
-  S.swap = (g, down, up) => {
+  /* mark: 2 when you've put it away yourself */
+  S.swap = (g, down, up, mark = 1) => {
     const l = S.wares(g),
       a = l.find(m => m.u === down),
       b = l.find(m => m.u === up);
-    if (a) a.under = 1;
+    if (a) a.under = mark;
     if (!b) return;
     delete b.under;
     /* nearer the front of the list than everything that isn't on the table */
@@ -549,8 +551,10 @@
     makeCost = S.makeCost;
   S.makeCost = (g, k) => (g.gs && g.gs.eggs && D.MADE[k].bake ? 0 : makeCost(g, k));
   S.madeIt = (g, k, ...a) => {
-    const said = madeIt(g, k, ...a);
-    if (D.MADE[k].bake && g.gs) g.gs.eggs = 0;
+    /* not if it was free anyway */
+    const own = S.ownCake && S.ownCake(g, k),
+      said = madeIt(g, k, ...a);
+    if (D.MADE[k].bake && g.gs && !own) g.gs.eggs = 0;
     return said;
   };
 
@@ -636,7 +640,7 @@
       note = kind === 'got' ? -1 : kind ? deal(g, 'bn' + (who || kind), l.length) : null;
     b.p = p5(b.p + p);
     b.l.push([g.day, who || 0, kind === 'got' ? 'got' : kind, what, n, p, note]);
-    if (b.l.length > 24) b.l.shift();
+    if (b.l.length > 60) b.l.shift();
     takeOne(g, m, n);
     const e = { who, what, n, p, kind };
     out(g, 'boxsold', e);

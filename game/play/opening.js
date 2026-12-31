@@ -161,6 +161,8 @@
       W.ivyAway = 1;
       P.carry = carrier(0);
       bed();
+      /* it's dark if the rescue's just been opened here */
+      M.fade(0);
       await task(O.carry, 'office', 366, 214, WORDS.opening.putThemDown, {
         icon: 'carrier',
         snd: 'drop',
@@ -637,11 +639,13 @@
         await LL.Panels.phone(g.call);
       }
       if (!live()) return;
-      g.beats.nutcall = 2;
+      /* on the way, or already in */
+      const nut = g.beats.nutcall || g.q.some(e => e.k === 'bring') || g.held || g.rab.length;
+      if (nut) g.beats.nutcall = 2;
       g.opening = 9;
       M.frozen = 0;
       M.save();
-      UI.toast(WORDS.opening.sheIsOnHer, { pic: 'house' });
+      if (nut) UI.toast(WORDS.opening.sheIsOnHer, { pic: 'house' });
     }
     M.frozen = 0;
   };

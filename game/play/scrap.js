@@ -246,6 +246,7 @@
       };
 
     const h = UI.open({
+      one: 'scrap',
       cls: 'album',
       help: 'scrap',
       veil: 'dark',

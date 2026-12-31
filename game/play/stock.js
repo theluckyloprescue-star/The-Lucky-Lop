@@ -183,7 +183,9 @@
   };
   P.supplies = (h, set) => {
     const g = G(),
-      l = {};
+      l = {},
+      /* is there room on the shelf for n of them, with what's there and what's on its way? */
+      fits = (k, n) => g.sup[k] + S.coming(g, k) + n * D.SUP[k].lasts <= S.room(g, k) * 1.15;
     const leave = t => {
       h.close();
       W.refresh();
@@ -203,7 +205,7 @@
               d = S.daysLeft(g, k),
               cm = S.coming(g, k),
               lo = S.supLow(g, k),
-              full = g.sup[k] + cm + ((l[k] || 0) + 1) * u.lasts > S.room(g, k) * 1.15;
+              full = !fits(k, (l[k] || 0) + 1);
             return `<div class="card line2 sup">${`<button class="see" data-a="see" data-v="${k}" aria-label="More about ${u.n.toLowerCase()}">${pic(u.pic, 1)}<span class="grow"><b>${u.n}</b> <span class="soft-t">${gbp(S.supPrice(g, k))} a ${u.one}</span>${(S.deal(g) || {}).k === k ? ` <span class="deal1">${WORDS.level.bargainHalf}</span>` : ''}<br>${S.amount(g, k)}. <span class="${lo && !cm ? 'bad-t' : 'soft-t'}">${d < 1 ? WORDS.stock.lessThanADay : cap(S.days(min(99, floor(d)))) + ' left'}${cm ? WORDS.stock.moreComing : ''}</span></span></button>`}<span class="step">${btn('less', '-', '', 'soft', `data-v="${k}" ${l[k] ? '' : 'disabled'} aria-label="Fewer"`)}<span>${l[k] || 0}</span>${btn('more', '+', '', 'soft', `data-v="${k}" ${full ? 'disabled' : ''} aria-label="More"`)}</span></div>`;
           })
           .join('')}</div>`,
@@ -219,8 +221,10 @@
           },
           last() {
             for (const k in l) delete l[k];
-            for (const k in g.last) if (g.last[k]) l[k] = g.last[k];
+            /* as much of it as there's room for now */
+            for (const k in g.last) for (let i = 1; i <= g.last[k] && fits(k, i); i++) l[k] = i;
             list(1);
+            if (!Object.keys(l).length) UI.toast(WORDS.stock.noRoomForIt, { pic: 'bale', now: 1 });
           },
           see: one,
           order() {

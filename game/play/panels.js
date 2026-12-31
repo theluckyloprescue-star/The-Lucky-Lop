@@ -440,6 +440,7 @@
       on: {
         say(v) {
           const o = S.advise(g, c, v);
+          M.online = null;
           h.close();
           A.play(o.ok ? 'good' : 'no');
           UI.open({
@@ -634,7 +635,7 @@
                       ? (a.held ? WORDS.panels.happyToWaitUntil : WORDS.panels.waitingForAnAnswer) + S.dayName(a.until)
                       : a.st === 'fixing'
                         ? WORDS.panels.puttingSomethingRightBack + when(a.back)
-                        : 'Coming ' + when(a.when) + ', 14:00',
+                        : 'Coming ' + when(a.when) + ', ' + S.clock(S.homeAt(g, a)),
                     '',
                     {
                       end:
@@ -664,7 +665,7 @@
               const a = g.apps.find(x => x.id === v);
               if (a.st === 'new') P.form(a, h, apps.fam);
               else
-                UI.toast(a.st === 'booked' ? WORDS.panels.allAgreedBeIn : WORDS.panels.theyArePuttingIt, {
+                UI.toast(a.st === 'booked' ? WORDS.panels.allAgreedBeIn(S.clock(S.homeAt(g, a))) : WORDS.panels.theyArePuttingIt, {
                   pic: 'house',
                   now: 1
                 });
@@ -1228,7 +1229,7 @@
         title: g.won ? WORDS.panels.stillOpen : WORDS.panels.chapterChN(g.ch, c.n),
         icon: 'house',
         help: g.won ? '' : 'plan',
-        html: `${strip(g)}<div class="cols"><div class="gap" style="flex:1.3">${l.map(goalRow).join('')}</div><div class="gap">${P.pieces(g)}${g.won ? `<p>${WORDS.panels.theStoryIsFinished}</p><p class="soft-t">${g.lapOn ? WORDS.panels.makeSixNewPlaces : WORDS.panels.whenYouAreReady}</p>` : `<p class="soft-t">${WORDS.panels.theProblem}</p><p class="big">${c.why}.</p>`}${next ? `<p class="good-t">${WORDS.panels.youHaveDoneIt(D.CHAPTERS[g.ch + 1].n)}</p>` : g.visit ? `<p class="good-t">${WORDS.panels.theVetComesAt(when(g.visit), S.VISITAT)}</p>` : S.canVisit(g) ? `<p class="good-t">${WORDS.panels.everythingIsDoneLook}</p>` : g.visitOff > g.day ? `<p>${WORDS.panels.youDidNotPass(when(g.visitOff))}</p>` : g.ch < 5 && !g.won ? `<p class="soft-t">${WORDS.panels.whenTheListIs}</p>` : ''}${P.pieceNext(g)}${g.map ? btn('map', WORDS.panels.openTheMap, '', 'soft') : ''}</div></div>`,
+        html: `${strip(g)}<div class="cols"><div class="gap" style="flex:1.3">${l.map(goalRow).join('')}</div><div class="gap">${P.pieces(g)}${g.won ? `<p>${WORDS.panels.theStoryIsFinished}</p><p class="soft-t">${g.lapOn ? WORDS.panels.makeSixNewPlaces : WORDS.panels.whenYouAreReady}</p>` : `<p class="soft-t">${WORDS.panels.theProblem}</p><p class="big">${c.why}.</p>`}${next ? `<p class="good-t">${WORDS.panels.youHaveDoneIt(D.CHAPTERS[g.ch + 1].n)}</p>` : g.visit ? `<p class="good-t">${WORDS.panels.theVetComesAt(when(g.visit), S.VISITAT)}</p>` : S.canVisit(g) ? `<p class="good-t">${WORDS.panels.everythingIsDoneLook}</p>` : g.visitOff > g.day ? `<p>${g.visitMiss ? WORDS.panels.youMissedHer(when(g.visitOff)) : WORDS.panels.youDidNotPass(when(g.visitOff))}</p>` : g.ch < 5 && !g.won ? `<p class="soft-t">${WORDS.panels.whenTheListIs}</p>` : ''}${P.pieceNext(g)}${g.map ? btn('map', WORDS.panels.openTheMap, '', 'soft') : ''}</div></div>`,
         foot:
           (g.ch < 5 && !next && !g.won
             ? btn('list', WORDS.panels.whatTheVetLooks, '', 'soft')
@@ -1296,7 +1297,7 @@
           .map(([k, n]) => `<button data-a="tab" data-v="${k}" class="grow ${cur === k ? 'on' : ''}">${n}</button>`)
           .join('')}</div>`;
     let cur = null;
-    const h = on || UI.open({ title: '', icon: 'star', w: 48, on: {} }),
+    const h = on || UI.open({ title: '', one: 'cups', icon: 'star', w: 48, on: {} }),
       show = () =>
         h.set({
           keep: 1,
@@ -1397,6 +1398,19 @@
     }
   };
   P.beat = async b => {
+    b = S.asMet(G(), b);
+    /* whoever they came about might have been promised to somebody since this morning. Then it's one of the others */
+    if (b.r && (b.here || b.opts.some(o => (o[2] || {}).adopts))) {
+      const was = S.rabbit(G(), G().twr),
+        now = !was || was.away || S.away(was) ? b.r(G(), S) : was;
+      if (now) G().twr = now.id;
+      /* nobody it could be about any more, so they're only passing */
+      else if (b.here) {
+        G().wait = null;
+        M.off('visitor');
+        return M.save();
+      }
+    }
     const g = G(),
       run = M.run,
       tw = S.isTwist(b.id),
@@ -1405,7 +1419,7 @@
       say = t => S.say(String(t).replace(/\{ring\}/g, reg ? reg.ring : ''), r),
       /* a line, or [who, line]. 0 is the storyteller */
       lines = l => l.map(x => (Array.isArray(x) ? [x[0], say(x[1])] : say(x))),
-      about = { why: say(b.why || ''), pic: b.pic ? pic(b.pic, 1.6) : r ? bunny(r, 'front', 1.1) : '' },
+      about = { why: say((typeof b.why === 'function' ? b.why(g) : b.why) || ''), pic: b.pic ? pic(b.pic, 1.6) : r ? bunny(r, 'front', 1.1) : '' },
       o = await P.answer(b, b.who, lines(S.openers(g, b, r)), about, r, say);
     if (!o) return;
     const back = [...(S.them(g, o, r) || []), ...S.lastWords(g, b, r)],
@@ -1602,7 +1616,7 @@
           M.save();
         }
       }
-    });
+    }).wait;
   };
   /* what you found out about them goes with them */
   P.goodbye = async a => {
@@ -2014,9 +2028,23 @@
     if (s.over) {
       if (LL.Lift && (await LL.Lift.comes())) return;
       if (run !== M.run) return;
+      /* she comes in the morning, and you're there for all of it */
+      if (!(await LL.Closed.play(g.over))) return;
+      LL.Away.shut();
+      LL.Away.sleep(1);
+      M.fade(0);
       return P.over(s.over);
     }
-    if (s.hallam && s.hallam.k === 'takes') await P.taken(s.hallam);
+    if (s.hallam && s.hallam.k === 'takes') {
+      if (!(await LL.Closed.play(s.hallam))) return;
+      LL.Away.shut();
+      LL.Away.sleep();
+      M.fade(0);
+      await P.taken(s.hallam);
+    }
+    /* she came while you were in, and it was all right. You still get told */
+    if (s.hallam && P.hallamSays[s.hallam.k]) await P.hallamSays[s.hallam.k](s.hallam);
+    if (run !== M.run) return;
     if (s.lorna && run === M.run) await P.lornaPhoto(s.lorna);
     if (run !== M.run) return;
     if (s.level) await P.levelUp(s.level);
@@ -2036,6 +2064,7 @@
       W.scene.id = 'office';
       W.player.x = 250;
       W.player.y = 228;
+      M.keep();
       M.save();
       return LL.Demo.over(g) ? LL.Demo.done() : M.title();
     }
@@ -2139,6 +2168,9 @@
     }).wait;
   };
   P.over = k => {
+    /* from here on it's a closed rescue, and opening it comes straight to this page */
+    G().over.seen = 1;
+    M.save(1);
     if (k === 'ill') return P.closed(G().over);
     const g = G(),
       wk = M.sundays().filter(w => w.g.day < g.day);
@@ -2150,7 +2182,7 @@
       veil: asleep(),
       w: 42,
       close: false,
-      html: `<div class="row" style="align-items:flex-start"><div>${bunny({ id: 'ivy' }, 'loaf', 1.7)}</div><div class="grow gap"><p class="big">${D.LOST[k]}</p><p>${WORDS.panels.everyRabbitHasGone}</p><p class="soft-t">${WORDS.panels.youLastedDaysAnd(g.day - 1, g.homes, g.homes === 1 ? 'home' : 'homes', k === 'money' ? WORDS.panels.nextTimeOrderLess : WORDS.panels.nextTimeTwoFull)}</p></div></div>`,
+      html: `<div class="cols"><div class="stage tight"></div><div class="grow gap"><p class="big">${D.LOST[k]}</p><p>${WORDS.panels.everyRabbitHasGone}</p><p class="soft-t">${WORDS.panels.youLastedDaysAnd(g.day - 1, g.homes, g.homes === 1 ? 'home' : 'homes', k === 'money' ? WORDS.panels.nextTimeOrderLess : WORDS.panels.nextTimeTwoFull)}</p></div></div>`,
       foot:
         btn('title', WORDS.panels.titleScreen, '', 'soft') +
         btn('again', WORDS.panels.startAgain, '', 'soft') +
@@ -2172,14 +2204,15 @@
           h.close();
           M.newGame(s, S.meAgain(g.me), g.mode);
         },
+        /* it stays in its slot, with every Sunday it's kept, and opens at this page */
         title() {
-          M.drop(M.slot);
           h.close();
-          M.g = null;
           M.title();
         }
       }
     });
+    /* an empty run */
+    stage(h.pan.querySelector('.stage'), [], 'run');
   };
 
   /* which Sunday? The trouble's often started well before the last one, so you can see how things stood on each of them */
@@ -2442,7 +2475,12 @@
     };
   };
   P.slots = pickFor => {
-    const sl = M.slots();
+    const sl = M.slots(),
+      sure = () =>
+        UI.ask(WORDS.panels.deleteThisRescue, WORDS.panels.itCannotBeBrought, [
+          [WORDS.panels.deleteIt, '', 'red'],
+          [WORDS.panels.keepIt]
+        ]);
     const h = UI.open({
       title: pickFor ? WORDS.panels.whichOneCanGo : WORDS.panels.myRescues,
       icon: 'house',
@@ -2453,16 +2491,13 @@
           h.close();
           M.begin(+v, sl[+v]);
         },
-        use(v) {
+        async use(v) {
+          if ((await sure()) !== 0) return;
           h.close();
           pickFor(+v);
         },
         async del(v) {
-          const k = await UI.ask(WORDS.panels.deleteThisRescue, WORDS.panels.itCannotBeBrought, [
-            [WORDS.panels.deleteIt, '', 'red'],
-            [WORDS.panels.keepIt]
-          ]);
-          if (k === 0) {
+          if ((await sure()) === 0) {
             M.drop(+v);
             h.close();
             P.title();
@@ -2486,7 +2521,7 @@
       title: WORDS.panels.havingASitDown,
       icon: 'mug',
       w: 48,
-      html: `<div class="grid3">${btn('ivy', WORDS.panels.stuckAskIvy, '', '')}${btn('brief', WORDS.panels.whatsBeenSaid, '', 'soft')}${btn('book', 'Handbook', '', 'soft')}${btn('trophies', 'Trophies', '', 'soft')}${btn('share', WORDS.panels.shareHowYouDid, '', 'soft')}${btn('settings', 'Settings', '', 'soft')}${btn('save', WORDS.panels.saveTheGame, '', 'soft')}${btn('code', WORDS.panels.moveToAnotherDevice, '', 'soft')}${btn('about', WORDS.panels.aboutTheRescue, '', 'soft')}${btn('fault', WORDS.panels.somethingWrong, '', 'soft')}</div><p class="soft-t mid" style="margin-top:.5em">${WORDS.panels.theClockIsStopped}</p>`,
+      html: `<div class="grid3">${M.only ? '' : btn('ivy', WORDS.panels.stuckAskIvy, '', '')}${btn('brief', WORDS.panels.whatsBeenSaid, '', 'soft')}${btn('book', 'Handbook', '', 'soft')}${btn('trophies', 'Trophies', '', 'soft')}${btn('share', WORDS.panels.shareHowYouDid, '', 'soft')}${btn('settings', 'Settings', '', 'soft')}${M.only ? '' : btn('save', WORDS.panels.saveTheGame, '', 'soft')}${btn('code', WORDS.panels.moveToAnotherDevice, '', 'soft')}${btn('about', WORDS.panels.aboutTheRescue, '', 'soft')}${btn('fault', WORDS.panels.somethingWrong, '', 'soft')}</div><p class="soft-t mid" style="margin-top:.5em">${WORDS.panels.theClockIsStopped}</p>`,
       foot:
         (M.frozen && g.opening < 8 ? btn('skip', WORDS.panels.skipTheOpening, '', 'soft') : '') +
         btn('quit', WORDS.panels.stopForNow, '', 'soft') +

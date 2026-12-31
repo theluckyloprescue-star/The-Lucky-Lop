@@ -219,7 +219,7 @@
       after(g, t, 'vet');
     }
     /* only the poorly one stays, and the other one's back in the pen */
-    if (z.nights && o.alone) {
+    if (z.nights && o.alone && was !== 'V') {
       const l = two(g, t).filter(x => !z.ill.includes(x.id));
       if (l.length === 1) {
         l[0].pen = was;
@@ -273,6 +273,12 @@
     w.b.m = t.m === 'hard' ? 'maybe' : t.m;
     return w.b;
   };
+  /* nowhere to part them to. It's looked at again every morning till there is (breaks, below) */
+  const later = (g, t) => {
+    if (!t) return 0;
+    t.wob = { ...(t.wob || { met: 0 }), w: 4, next: g.day + 1, know: 1 };
+    return 1;
+  };
   const end = S.meetEnd;
   S.meetEnd = (g, b, m, fought) => {
     if (!b.mend) return end(g, b, m, fought);
@@ -282,7 +288,7 @@
       z = end(g, { ...b, bad: -99, did: {} }, m, fought);
     b.day = g.day;
     if (z.k === 'fight') {
-      S.part(g, t);
+      if (!S.part(g, t)) z.stuck = later(g, t);
       return z;
     }
     if (!m.warn) w.met++;
@@ -294,8 +300,7 @@
   S.partTo = (g, r) => {
     const p = S.freePens(g).find(p => p.id !== r.pen);
     if (p) return p;
-    const x = S.pen(g, 'X');
-    return !x || !S.inPen(g, x).length ? S.spare(g) : null;
+    return S.canCrate(g) ? S.spare(g) : null;
   };
   /* one of them moves out: whoever's bolder stays put */
   S.part = (g, t) => {
@@ -489,6 +494,8 @@
       s: deal(g, 'lornas', D.LORNA.photos.length)
     };
     S.count(g, 'lorna');
+    /* the day they come home is a busy one, so a family might have to come the day after */
+    S.spreadSay(g);
     S.tick(g, 25);
     return g.lorna;
   };
@@ -540,6 +547,7 @@
     if (L.k === 'mend') {
       const t = S.tie(g, x);
       if (t) o.pen = S.part(g, t);
+      if (t && !o.pen) o.stuck = later(g, t);
     }
     return o;
   };
@@ -578,6 +586,7 @@
     const l = ready(g, r),
       w = S.wobOf(g, r);
     if (w && w.w > 1) l.push(WORDS.ties.notGettingOn);
+    if (r.pen === 'L') l.push(WORDS.ties.atLornas);
     if (waits(g, r)) l.push(waits(g, r));
     return l;
   };

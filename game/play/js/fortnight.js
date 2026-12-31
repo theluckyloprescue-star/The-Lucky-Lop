@@ -194,6 +194,8 @@
     g.q.push({ t: max(745, g.min + 60), k: 'appback', id: a.id });
     return { ...o, back: a.back };
   };
+  /* what time a family comes. It's two o'clock, unless they're coming the same day as you said yes */
+  S.homeAt = (g, a) => (g.q.find(e => e.k === 'goodbye' && e.id === a.id && a.when === g.day) || { t: 840 }).t;
   const sameDay = (g, a) =>
     a.quick && g.min <= 980 && !((g.pause || 0) > g.day) && S.timed(g, g.day, a).length < S.TIMED;
   S.homeDay = (g, a) => (sameDay(g, a) ? g.day : homeDay(g, a));

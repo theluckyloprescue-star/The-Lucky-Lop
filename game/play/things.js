@@ -615,15 +615,19 @@
     });
   /* job and mood icons, 13 x 13, drawn on a small white bubble */
   const I = (LL.I = {});
-  const ic = f => () => {
-    const p = new Px(15, 17);
-    p.oval(7.5, 7.5, 7.4, 7.4, INK);
-    p.oval(7.5, 7.5, 6.4, 6.4, '#fff6df');
-    p.rect(6, 14, 3, 1, INK);
-    p.rect(7, 15, 1, 1, INK);
-    f(p);
-    return p;
-  };
+  const ic = f =>
+    Object.assign(
+      () => {
+        const p = new Px(15, 17);
+        p.oval(7.5, 7.5, 7.4, 7.4, INK);
+        p.oval(7.5, 7.5, 6.4, 6.4, '#fff6df');
+        p.rect(6, 14, 3, 1, INK);
+        p.rect(7, 15, 1, 1, INK);
+        f(p);
+        return p;
+      },
+      { on: f }
+    );
   I.water = ic(p => {
     p.oval(7.5, 9, 3, 3, '#4aa3d8');
     p.rect(7, 4, 1, 3, '#4aa3d8');
@@ -709,6 +713,13 @@
     p.oval(5.7, 6.4, 2.2, 2.2, '#ee4630');
     p.oval(9.3, 6.4, 2.2, 2.2, '#ee4630');
     for (let j = 0; j < 4; j++) p.rect(4 + j, 7 + j, 8 - j * 2, 1, '#ee4630');
+  });
+  /* an empty one: two friends who aren't getting on */
+  I.heart0 = ic(p => {
+    I.heart.on(p);
+    p.oval(5.7, 6.4, 1, 1, '#fff6df');
+    p.oval(9.3, 6.4, 1, 1, '#fff6df');
+    for (let j = 0; j < 3; j++) p.rect(5 + j, 7 + j, 6 - j * 2, 1, '#fff6df');
   });
   I.sleep = ic(p => {
     LL.text(p, 'z', 6, 4, '#4a90bd');

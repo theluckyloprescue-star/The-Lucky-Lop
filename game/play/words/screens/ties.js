@@ -90,5 +90,7 @@
   aPhoto: 'A photo from Lorna',
   evening: n => `Evening ${n}`,
   sheIsHere: "Lorna's at the gate",
+  nowhereToPart: n =>
+    `There's no empty pen to part them with, so ${n} are still in together. Clear one as soon as you can.`,
   gotBack: n => `You've got £${n} back.`
 };

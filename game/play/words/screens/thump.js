@@ -3,6 +3,7 @@
 (globalThis.WORDS = globalThis.WORDS || {}).thump = {
   theLuckyLop: 'The Lucky Lop',
   home: 'Home',
+  theRescue: 'the rescue',
   whatsHappening: "What's happening at the rescue?",
   thump: 'Thump',
   thumped: 'Thumped',

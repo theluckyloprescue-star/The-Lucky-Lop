@@ -6,15 +6,19 @@
 (D => {
   /* there's something on the calendar for today already */
   const booked = g => !!g.plan && g.plan.day === g.day && g.plan.k === 'boot';
+  /* she's meant to come on day 6, but if you miss somebody, everybody after them comes a day later */
+  const friday = g => (g.day - 1) % 7 === 5;
   const first = [
     {
       id: 'bakes',
       fort: 1,
       who: 'brenda',
       title: 'Brenda has told people',
-      why: "It's Friday, and she's got a look on her face",
-      say: [
-        "It's Saturday tomorrow, love. Everybody comes past your gate on a Saturday, with money in their pocket and nothing to do.",
+      why: g => (friday(g) ? "It's Friday, and she's got a look on her face" : "She's got a look on her face"),
+      say: g => [
+        friday(g)
+          ? "It's Saturday tomorrow, love. Everybody comes past your gate on a Saturday, with money in their pocket and nothing to do."
+          : "I've been counting who goes past your gate, love. Forty-one since breakfast, and not one of them's bought anything off you.",
         "So you're having a stall. I've told people. I've told quite a lot of people.",
         "You'll want something on it. Come round to mine, and we'll bake."
       ],
@@ -125,7 +129,7 @@
         {
           you: "Let's do the car boot sale.",
           small: '£18 for a pitch. Leave by 11:00',
-          when: g => !booked(g) && !g.plan && g.cash >= 18,
+          when: g => !booked(g) && !g.plan && g.cash >= 18 && g.min <= 630,
           them: ["I'll get us a place by the way out. People always pay more on their way out. It's the relief."],
           fx: { sat: 'fair' }
         },

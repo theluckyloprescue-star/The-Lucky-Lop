@@ -63,8 +63,11 @@
   S.saleDay = (g, at) => {
     const s = g.sale;
     if (!s) return;
-    if (s.st === 'here' || (s.st === 'coming' && s.day < g.day)) left(g);
-    else if (s.st === 'coming' && s.day === g.day) at(s.at, 'sale');
+    if (s.st === 'here' || (s.st === 'coming' && s.day < g.day)) {
+      /* it's by the gate, and somebody says so */
+      const i = left(g);
+      if (i >= 0) g.out.push({ k: 'saleoff', i });
+    } else if (s.st === 'coming' && s.day === g.day) at(s.at, 'sale');
   };
   /* it's yours now, and it's on the shelf until you put it up. Comes back with which thing it is */
   const got = g => {

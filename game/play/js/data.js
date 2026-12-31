@@ -2,7 +2,7 @@
 (root => {
   const D = (root.LD = {});
   /* raise this for every version that goes out, with package.json and android/app/build.gradle */
-  D.VERSION = '0.32.1';
+  D.VERSION = '0.33.0';
   D.SEASONS = ['spring', 'summer', 'autumn', 'winter'];
   D.WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -142,6 +142,7 @@ if (typeof module !== 'undefined') {
     'post',
     'half',
     'poorly',
+    'closed',
     'lift',
     'bond',
     'ties',
@@ -162,6 +163,7 @@ if (typeof module !== 'undefined') {
     'screens/post',
     'screens/half',
     'screens/poorly',
+    'screens/closed',
     'screens/lift',
     'screens/bond',
     'screens/ties',
@@ -223,7 +225,8 @@ if (typeof module !== 'undefined') {
     'screens/radio',
     'screens/wild',
     'screens/yard',
-    'screens/you'
+    'screens/you',
+    'screens/update'
   ])
     require('../words/' + f + '.js');
   module.exports = globalThis.LD;

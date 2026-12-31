@@ -1889,6 +1889,7 @@
         first: (x.who && !x.eye) || (r && !busy) ? 1 : 0,
         label: u.see || 'Look',
         icon: x.who && !x.eye ? 'talk' : 'eye',
+        idle: 1,
         do: () => P.momLook(k)
       });
     }

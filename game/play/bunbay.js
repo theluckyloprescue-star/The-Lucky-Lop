@@ -596,7 +596,7 @@
             p: 'sell_' + y.k,
             n: UI.short ? 1.6 : 2,
             t: WORDS.bunbay.onItsWay,
-            m: `<small>${s.st === 'here' ? WORDS.asking.isAtTheGateWith(S.giver(g), y.n) + '.' : WORDS.asking.isBringing(S.giver(g), y.n, s.day > g.day ? WORDS.asking.tomorrow : s.at < 720 ? WORDS.asking.today : WORDS.asking.thisAfternoon)}</small>`
+            m: `<small>${s.st === 'here' ? WORDS.asking.isAtTheGateWith(S.giver(g), y.n) + '.' : WORDS.asking.isBringing(S.giver(g), y.n, LL.Panels.saleWhen(g))}</small>`
           });
         else if (!x || !no)
           and({
@@ -695,7 +695,9 @@
       };
       const draw = () => {
         shots = [];
-        const d = S.bunDays(g, x),
+        const days = S.bunDays(g, x),
+          /* nothing goes today if it's put up this late */
+          d = !days && S.bunLate(g, x, g.min + (old ? 0 : S.BUN.up)) ? 1 : days,
           m = S.bunMood(g, x),
           no = !old && S.bunNo(g),
           opt = (k, i, on, inner, does) =>

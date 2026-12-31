@@ -30,6 +30,18 @@
       p.oval(x, y, a, b, c);
       if (l) p.oval(x - a * 0.35, y - b * 0.4, a * 0.35, b * 0.25, l);
     };
+  /* when whoever's bringing something is coming, for a line about it */
+  P.saleWhen = g => {
+    const s = g.sale,
+      n = s.day - g.day;
+    return n > 1
+      ? 'on ' + S.dayName(s.day)
+      : n > 0
+        ? WORDS.asking.tomorrow
+        : s.at < 720
+          ? WORDS.asking.today
+          : WORDS.asking.thisAfternoon;
+  };
   const ART = {
     teapot(p) {
       fat(p, 1, 9, 6, 15, INK, 4);
@@ -338,7 +350,17 @@
         again();
       },
       pick1(v) {
-        S.pickThing(g, +v);
+        const s = S.pickThing(g, +v);
+        /* what they told you, so it's still what they said tomorrow */
+        if (s)
+          s.said =
+            s.day === g.day
+              ? s.at - g.min < 90
+                ? 'now'
+                : 'today'
+              : s.day === g.day + 1
+                ? 'tomorrow'
+                : 'on ' + S.dayName(s.day);
         fresh = 1;
         A.play('good');
         M.save();
@@ -365,16 +387,17 @@
         ) + (UI.short ? '' : `<p class="soft-t">${WORDS.asking.pickOne}</p>`),
         on
       ];
-    const day = s.day === g.day ? WORDS.asking.thisAfternoon : WORDS.asking.tomorrow,
-      who = S.giver(g);
+    const who = S.giver(g),
+      G1 = D.GIVERS[x.who],
+      said = s.said || (s.day > g.day ? 'tomorrow' : 'today');
     return [
       mine(
         [
           T.say(x.who, x.say),
           T.say('page', WORDS.asking.yesPlease),
-          T.say(x.who, D.GIVERS[x.who][s.day > g.day ? 'tomorrow' : 'today'])
+          T.say(x.who, G1[said] || G1.on.replace('{day}', said.slice(3)))
         ],
-        `<p class="end">${pic('gate')} ${s.st === 'here' ? WORDS.asking.isAtTheGateWith(who, x.n) + '.' : WORDS.asking.isBringing(who, x.n, s.day === g.day && s.at < 720 ? WORDS.asking.today : day)}</p>`
+        `<p class="end">${pic('gate')} ${s.st === 'here' ? WORDS.asking.isAtTheGateWith(who, x.n) + '.' : WORDS.asking.isBringing(who, x.n, P.saleWhen(g))}</p>`
       ),
       on
     ];

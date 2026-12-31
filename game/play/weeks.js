@@ -576,7 +576,8 @@
         st = 'down';
         stuck = C.t;
         rung = 0;
-        if (pick) S.bookPick(g, due, picks[pick].id);
+        /* what you stuck up stays up, even if it was the one it offered you */
+        if (picks[pick]) S.bookPick(g, due, picks[pick].id);
         fronts[due] = picks[pick];
         S.calPut(g);
         M.save();

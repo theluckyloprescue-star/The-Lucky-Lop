@@ -44,6 +44,8 @@
   /* the line in your accounts */
   ledger: 'Buried treasure',
   willieWrote: "Somebody's left a comment on your last picture on Thump.",
+  /* the same, when you haven't posted a picture yet */
+  willieOnPage: "Somebody's written something on your page on Thump.",
   readsBeware: ['BEWARE', 'OF THE', 'RABBIT'],
   keepOut: ['KEEP', 'OUT'],
   /* Willie's signs, all the way down the path. The last two have a goose and an arrow drawn on them as well */

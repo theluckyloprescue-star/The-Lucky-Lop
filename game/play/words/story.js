@@ -7,6 +7,8 @@
 (D => {
   /* she's already helping, in a new rescue */
   const rota = tone => g => (g.beats.hand ? D.TONE[tone] : 'Opens Helpers on the computer');
+  /* the floor, the shelves, the light and the quiet corner: they're there, or they're on their way */
+  const shedDone = g => !!((g.own || {}).fitout || (g.build || []).some(b => b.k === 'fitout'));
   D.BEATS = [
     /* ---------- chapter 1 ---------- */
     {
@@ -53,10 +55,21 @@
       need: ['brenda'],
       who: 'brenda',
       title: 'The shed appeal',
-      why: 'The shed is bare inside, and rabbits keep needing you',
-      say: [
-        "I've had a good look round that shed, love, and I've made you a list. It's mostly the word 'draught'.",
-        'It wants a floor, some shelves and a light. And somewhere quiet for the new ones, away from everybody.',
+      /* or you've already bought all that by the time she comes round */
+      why: g =>
+        shedDone(g)
+          ? 'The shed looks lovely, and rabbits keep needing you'
+          : 'The shed is bare inside, and rabbits keep needing you',
+      say: g => [
+        ...(shedDone(g)
+          ? [
+              "I had a list for that shed, love. It was mostly the word 'draught'. Then I walked in, and you'd done the lot.",
+              "So I've started another list. There's always the next thing. Usually it's hay."
+            ]
+          : [
+              "I've had a good look round that shed, love, and I've made you a list. It's mostly the word 'draught'.",
+              'It wants a floor, some shelves and a light. And somewhere quiet for the new ones, away from everybody.'
+            ]),
         'People round here would chip in, you know. You only have to ask.'
       ],
       opts: [
@@ -71,7 +84,11 @@
           tone: 'blunt',
           you: "I don't like asking people for money.",
           small: "It'll be there when you're ready",
-          them: ["Nobody does. That's why you ask them for a floor."]
+          them: g => [
+            shedDone(g)
+              ? "Nobody does. That's why you ask them for hay."
+              : "Nobody does. That's why you ask them for a floor."
+          ]
         },
         { ask: 1, tone: 'nosy', you: 'What else is on the list?', them: ["A bigger kettle. That one's more for me."] }
       ],
@@ -278,6 +295,19 @@
       who: 'walker',
       title: 'Asleep in a wheelbarrow',
       why: 'The dog walker who found Nutmeg looks out for rabbits now',
+      /* you've been told Femi's name by now, and Femi might be helping */
+      met: [
+        'femi',
+        {
+          who: 'femi',
+          why: 'Femi looks out for rabbits now',
+          say: [
+            "It's only me. I've not come on my own, though.",
+            'I found this one asleep in a wheelbarrow, round the back of the post office. Nobody knows whose he is.',
+            "I didn't like to wake him up, so I've brought the wheelbarrow."
+          ]
+        }
+      ],
       say: [
         "It's only me again. From the car park.",
         'I found this one asleep in a wheelbarrow, round the back of the post office. Nobody knows whose he is.',
@@ -336,14 +366,26 @@
     },
     {
       id: 'heatwarn',
+      /* ahead of anybody else's, or it'd come too late to be any use */
+      now: 1,
       from: 19,
       to: 26,
       season: 1,
       who: 'brenda',
       title: 'Hot weather is coming',
       why: 'It is summer, and the forecast says so',
-      say: [
-        "It's going to be ever so hot in three days, love. It was on the radio, and my ankles think so too.",
+      say: (g, S) => [
+        [
+          "It's ever so hot, love, and there's more of it coming. My ankles knew before the radio did.",
+          "It's going to be ever so hot tomorrow, love. It was on the radio, and my ankles think so too.",
+          "It's going to be ever so hot in two days, love. It was on the radio, and my ankles think so too.",
+          "It's going to be ever so hot in three days, love. It was on the radio, and my ankles think so too."
+        ][
+          Math.max(
+            0,
+            [0, 1, 2, 3].findIndex(n => S.weather(g, g.day + n).k === 'hot')
+          )
+        ],
         "They can manage the cold, can't they? It's the heat they can't be doing with, in all that fur."
       ],
       opts: [

@@ -87,16 +87,19 @@
   };
 
   /* at a stall: four things fit on the table, the nicest first. What nobody buys comes home, except cake, which is eaten */
-  S.madeTake = (g, kind) =>
-    kind === 'night'
+  S.madeTake = (g, kind) => {
+    /* not what you've put away, or what somebody's asked you for */
+    const kept = S.wanted && g.gs ? S.wanted(g) : null;
+    return kind === 'night'
       ? []
       : (g.made || [])
-          .filter(m => kind === 'cake' || !D.MADE[m.k].bake)
+          .filter(m => m.under !== 2 && m !== kept && (kind === 'cake' || !D.MADE[m.k].bake))
           .sort(
             (a, b) =>
               (kind === 'cake' ? D.MADE[b.k].bake || 0 : 0) - (kind === 'cake' ? D.MADE[a.k].bake || 0 : 0) || b.q - a.q
           )
           .slice(0, 4);
+  };
   S.madeSell = (g, kind) => {
     const l = S.madeTake(g, kind),
       o = [];

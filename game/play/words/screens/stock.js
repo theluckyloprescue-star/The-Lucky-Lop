@@ -48,6 +48,7 @@
   orderedItComes: 'Ordered. It comes ',
   fetchedYourBackWill: 'Fetched. Your back will feel it tomorrow.',
   sameAsLastTime: 'Same as last time',
+  noRoomForIt: "There's no room for any more yet.",
   fetchItNow: 'Fetch it now',
   anHour: ', an hour',
   halfATrayNow: 'Half a tray now makes it last, but it gets dirty sooner. Do that for a day or two at most.',

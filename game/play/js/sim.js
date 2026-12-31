@@ -246,7 +246,8 @@
       )
       .sort((a, b) => (a.id === 'Q') - (b.id === 'Q'));
   S.freePen = g => S.freePens(g)[0];
-  S.canCrate = g => !g.pens.some(p => p.spare && S.inPen(g, p).length) && !g.booked.some(b => b.pen === 'X');
+  S.canCrate = g =>
+    !g.pens.some(p => p.spare && S.inPen(g, p).length) && !g.booked.some(b => b.pen === 'X') && !S.keptFor(g, 'X');
   S.spare = g => {
     let p = S.pen(g, 'X');
     if (!p) {
@@ -504,10 +505,15 @@
   };
   /* some names only suit a girl, some only a boy, and most suit anybody */
   const suits = (n, sex) => (sex === 'boy' ? !D.GIRLS.includes(n) : !D.BOYS.includes(n));
+  /* whoever was made last. The first of a pair isn't in g.rab yet when the second one's named */
+  const newest = new WeakMap();
   S.make = (g, o = {}) => {
     const sex = o.sex || pick(g, ['girl', 'boy']),
-      free = D.NAMES.filter(n => suits(n, sex)),
-      names = free.filter(n => !g.rab.some(r => r.name === n) && !g.gone.some(r => r.name === n));
+      suit = D.NAMES.filter(n => suits(n, sex)),
+      /* nobody who's here shares a name with somebody else who is */
+      here = suit.filter(n => n !== newest.get(g) && !g.rab.some(r => r.name === n)),
+      free = here.length ? here : suit,
+      names = free.filter(n => !g.gone.some(r => r.name === n));
     const past = o.star || o.from ? null : deal(g, 'past', D.PASTS.length),
       P = past === null ? null : D.PASTS[past],
       trait = o.trait || pick(g, Object.keys(D.TRAITS));
@@ -745,10 +751,14 @@
 
   /* ---------- the phone. Advice here, rabbits who need a home in life.js ---------- */
   /* not many people ask by phone, so each of them matters */
+  /* only whoever's just been answered is off the line. Somebody at the gate can be talking to you while the phone's ringing */
+  S.answered = (g, c) => {
+    if (g.call && (g.call === c || (c.id !== undefined && g.call.id === c.id))) g.call = null;
+  };
   S.advise = (g, c, ans) => {
     const d = c.k === 'eat' ? D.EAT[c.i] : D.NORMAL[c.i],
       ok = d[1] === ans;
-    g.call = null;
+    S.answered(g, c);
     g.voice = g.voice.filter(v => v !== c && v.id !== c.id);
     g.stats.calls++;
     S.tick(g, 6);
@@ -1131,7 +1141,11 @@
   S.canUndo = (g, k) => g.build.some(b => b.k === k && b.at === g.day);
   S.undo = (g, k) => {
     if (!S.canUndo(g, k)) return 0;
-    g.build = g.build.filter(b => b.k !== k);
+    /* only the one you bought today. Another might be on its way already */
+    g.build.splice(
+      g.build.findIndex(b => b.k === k && b.at === g.day),
+      1
+    );
     S.pay(g, D.SHOP[k].n + WORDS.sim.changedYourMind, S.shopPrice(g, k));
     return 1;
   };
@@ -1176,9 +1190,16 @@
     you(g, -4);
     return f;
   };
+  /* an order's been paid for, by you or by the office, and it's on its way */
+  S.placed = (g, l, fast) => {
+    const d = S.deal(g);
+    if (d && d.sup && l[d.k]) d.used = g.day;
+    if (l.greens) g.lastGreens = g.day;
+    if (!fast) g.orders.push({ l: { ...l }, day: g.day + S.orderDays(g) });
+  };
   S.order = (g, l, fast) => {
     const c = S.orderCost(g, l, fast);
-    if (l.greens) g.lastGreens = g.day;
+    S.placed(g, l, fast);
     S.pay(g, WORDS.sim.foodHayAndLitter, -c);
     g.last = { ...l };
     g.stats.orders = (g.stats.orders || 0) + 1;
@@ -1187,7 +1208,6 @@
       S.tick(g, 60);
       you(g, -4);
     } else {
-      g.orders.push({ l: { ...l }, day: g.day + 2 });
       S.tick(g, 8);
     }
     return c;
@@ -1839,6 +1859,7 @@
       n = list.filter(x => x.ok).length + right,
       ok = n >= of - 1;
     g.visit = null;
+    g.visitMiss = 0;
     S.tick(g, 40);
     if (ok) {
       g.passed = g.ch;
@@ -1924,6 +1945,13 @@
       else S.appFree(g, a);
     } else if (k === 'return') S.comeBack(g, e.id);
     else if (k === 'beat') {
+      /* somebody who's coming to stay needs a pen, and it's kept for them till you've answered. No pen now, and they come another day */
+      const b = S.beatOf(e.id);
+      if (b && b.room) {
+        const p = S.newPen(g);
+        if (!p) return;
+        g.booked.push({ pen: p.id, beat: b.id });
+      }
       g.wait = e.id;
       out(g, 'beat', { id: e.id });
     } else if (k === 'visit') out(g, 'visit', {});
@@ -1966,17 +1994,24 @@
   };
   /* somebody who has to come, because of something that's already happened. undefined if there's nobody like that today */
   S.forced = g => {
-    const f = (g.force || []).find(x => x.day <= g.day);
+    const wd = S.wd(g.day);
+    /* the ones who said Thursday only come on a Thursday, and they go first */
+    for (const x of g.force || [])
+      if (x.on !== undefined && x.day <= g.day && x.on !== wd) x.day = g.day + ((x.on - wd + 7) % 7);
+    const l = (g.force || []).filter(x => x.day <= g.day),
+      f = l.find(x => x.on !== undefined) || l[0];
     if (!f) return undefined;
+    g.twon = f.on;
     g.force = g.force.filter(x => x !== f);
     let b = S.beatOf(f.id),
-      r = f.r;
+      /* gone to another rescue since, so nobody can say anything about them. It's somebody else, or it's called off */
+      r = f.r && !S.anybody(g, f.r) ? null : f.r;
     /* it needs one of your rabbits, and nobody is ready. They try again in three days, and in the end they manage without you */
     if (b && b.r && !r) {
       const x = b.r(g, S);
       if (x) r = x.id;
       else if ((f.n || 0) < 4) {
-        g.force.push({ ...f, day: g.day + 3, n: (f.n || 0) + 1 });
+        g.force.push({ ...f, day: g.day + (f.on === undefined ? 3 : 7), n: (f.n || 0) + 1 });
         return S.forced(g);
       } else b = b.or ? S.beatOf(b.or) : null;
     }
@@ -1988,7 +2023,9 @@
   S.beatFor = g => {
     if (S.samAt(g)) return null;
     const f = S.forced(g);
-    return f !== undefined ? f : D.BEATS.find(b => beatOk(g, b)) || S.present(g) || S.twistFor(g);
+    return f !== undefined
+      ? f
+      : D.BEATS.find(b => b.now && beatOk(g, b)) || D.BEATS.find(b => beatOk(g, b)) || S.present(g) || S.twistFor(g);
   };
   /* what time they turn up */
   S.beatAt = (g, b) => (b.id === 'letter1' ? 600 : 570 + ((g.day * 37) % 5) * 20);
@@ -1996,6 +2033,7 @@
   S.stallKnown = g =>
     !!(g.plan || g.lastEvent || g.sale || g.askedFor || g.stats.made || (g.pages && g.pages.app_fund));
   S.beatDone = (g, id, fx) => {
+    g.booked = g.booked.filter(b => b.beat !== id);
     const r = S.isTwist(id) && g.twr && S.anybody(g, g.twr);
     g.wait = null;
     if (S.isTwist(id)) g.tw[id] = g.day;
@@ -2204,7 +2242,7 @@
             c = S.orderCost(g, l);
           if (g.cash - c > 20) {
             S.pay(g, WORDS.sim.foodHayAndLitter, -c);
-            g.orders.push({ l, day: d + 2 });
+            S.placed(g, l);
           }
         }
     if (g.bedDay && d - (g.lastGreens || g.bedDay) >= 14 && d - g.bedDay >= 14) S.trophy(g, 'grown');
@@ -2262,11 +2300,6 @@
     g.later = g.later.filter(l => !l.c || (l.c.again || 0) < 3 || l.c.star);
     for (const e of g.q) {
       if (['bring', 'deliver', 'built', 'post', 'return', 'help', 'win', 'nurse'].includes(e.k)) S.happen(g, e);
-      if (e.k === 'visit') {
-        g.visit = null;
-        g.visitOff = g.day + 2;
-        trust(g, -0.2, WORDS.sim.youMissedTheVet);
-      }
       if (e.k === 'goodbye') {
         const a = g.apps.find(x => x.id === e.id);
         if (a) a.when = g.day + 1;
@@ -2274,9 +2307,22 @@
       if (e.k === 'beat') g.wait = e.id;
     }
     g.q = [];
+    /* the vet's visit, whether or not she'd got here yet. If it's left, nobody can ever ask her again */
+    if (g.visit && g.visit <= g.day) {
+      g.visit = null;
+      g.visitOff = g.day + 2;
+      g.visitMiss = 1;
+      trust(g, -0.2, WORDS.sim.youMissedTheVet);
+    }
     if (g.wait && S.isTwist(g.wait)) {
       const b = S.beatOf(g.wait);
-      if (b.forced) g.force.push({ id: b.id, day: g.day + 1, r: g.twr });
+      if (b.forced)
+        g.force.push({
+          id: b.id,
+          day: g.day + (g.twon === undefined ? 1 : 7),
+          r: g.twr,
+          ...(g.twon === undefined ? null : { on: g.twon })
+        });
       else {
         g.tw[b.id] = g.day;
         trust(g, -0.05, WORDS.sim.somebodyWaitedAtThe);
@@ -2292,6 +2338,10 @@
       trust(g, -0.15, WORDS.sim.youDidNotTurn);
       note(g, WORDS.sim.youMissedThe + D.EVENTS[g.plan.k].n.toLowerCase() + '.');
       g.plan = null;
+    }
+    if (g.morn && g.morn.day <= g.day) {
+      note(g, WORDS.sim.missedMorning, { bad: 1 });
+      g.morn = null;
     }
     let hit = 0,
       perfect = 1;
@@ -2557,7 +2607,10 @@
       const r = S.rabbit(g, a.r[0]);
       if (r) add(WORDS.sim.sayGoodbyeTo + r.name, 'visitor', 2);
     }
-    if (g.wait) add(WORDS.sim.somebodyIsAtThe, 'visitor', 1);
+    if (g.wait)
+      (S.beatOf(g.wait) || {}).who === 'letter'
+        ? add(WORDS.sim.aLetterHasCome, 'post', 1)
+        : add(WORDS.sim.somebodyIsAtThe, 'visitor', 1);
     if (g.mail && g.mail.st === 'here') add(WORDS.post.seeThePostman, 'visitor', 0);
     if (g.plan && g.plan.day === g.day && g.min <= S.goAt(g.plan.k)[1])
       add(
@@ -2697,10 +2750,46 @@
     if (!g.beats.vet1 && (g.homes || g.day > 9 || g.rab.some(r => r.vet))) g.beats.vet1 = 1;
     if (old && g.beats.vet1) g.beats.vethi = g.beats.vet1;
     g.q = (g.q || []).filter(e => e.k !== 'brenda');
-    g.out = [];
+    /* Nutmeg's call used to be lost if the game was shut during it. If there's no sign of her anywhere, she rings again tomorrow */
+    if (g.beats.phone && g.opening >= 9 && g.day < 9 && !g.gone.length && !g.over) {
+      const from = D.STARS.nutmeg.from,
+        been = [...g.rab, ...g.gone, ...Object.values((g.book || {}).r || {}).map(q => q.w || {})].some(
+          r => r.from === from
+        ),
+        first = c => !!c && (c.star === 'first' || c.call === 'first');
+      if (
+        !been &&
+        ![
+          g.call,
+          g.door,
+          ...(g.voice || []),
+          ...(g.q || []),
+          ...(g.q || []).map(e => e.c),
+          ...(g.later || []).map(l => l.c),
+          ...(g.list || []).map(l => l.c)
+        ].some(first)
+      )
+        g.later.push({ day: g.day + 1, c: { k: 'call', star: 'first' } });
+    }
+    /* there was a way to get a fifth run, and there's only ever been room for four */
+    if (g.own && g.own.run > 4) g.own.run = 4;
+    /* a visit day that went by before 0.33.0 */
+    if (g.visit && g.visit < g.day) g.visit = null;
+    /* news nobody's told you yet is kept. People who walk in are left out: M.settle puts them back by itself */
+    const news = l =>
+      (l || []).filter(
+        e =>
+          e &&
+          !['morning', 'knock', 'goodbye', 'sale', 'postie', 'visit', 'hallam'].includes(e.k) &&
+          !(e.k === 'beat' && (S.beatOf(g.wait) || {}).who !== 'letter') &&
+          !(e.k === 'ring' && !g.call)
+      );
+    g.out = g.opening < 9 ? [] : news(g.out);
+    /* the end of the story's owed to you until you've seen it */
+    if (g.endDue && !g.out.some(e => e.k === 'win')) g.out.push({ k: 'win' });
     if (g.ended && !g.over && !g.eve) {
       S.startDay(g);
-      g.out = [];
+      g.out = news(g.out);
     }
     return g;
   };

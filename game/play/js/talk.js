@@ -270,6 +270,8 @@
   };
   /* somebody you have met takes one home. The rest happens the usual way, at the gate, in two days */
   S.takes = (g, r, who) => {
+    /* somebody else has been promised them already */
+    if (r.away) return;
     const fam = D.FAMILIES.findIndex(f => f[5] === who),
       home = D.HOMES.findIndex(h => h[1].includes(D.TRAITS[r.trait].fit)),
       a = {

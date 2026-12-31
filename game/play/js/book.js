@@ -456,7 +456,8 @@
     for (let n = 1; n <= now; n++) {
       const l = S.bookWeek(g, n, all),
         c = (book(g).w[n] || {}).c,
-        mine = c && l.find(x => x.id === c),
+        /* any picture from that week, not only the ones there's room for on the page */
+        mine = c && all.find(x => x.id === c && S.weekOf(x.d) === n),
         /* the same rabbit doing the same thing, not long ago */
         again = x =>
           [1, 2, 3, 4].some(j => out[n - j] && x.r && out[n - j].k === x.k && (out[n - j].r || [])[0] === x.r[0]),

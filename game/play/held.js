@@ -96,14 +96,15 @@
       const q = new Px(28, 16);
       l.forEach((r, i) => {
         const b = LL.rabbit(r.coat, 'front', two ? 0.7 : 0.8, e[i] || {});
-        q.blit(b, round(14 - b.w / 2 + (two ? (i ? 6 : -6) : 0)), two ? -8 : -10);
+        /* Ivy's a bigger rabbit, and it was only the top of her head you could see */
+        q.blit(b, round(14 - b.w / 2 + (two ? (i ? 6 : -6) : 0)), r.coat === 'ivy' ? -18 : two ? -8 : -10);
       });
       p.blit(q, 5, 11);
       p.rect(5, 25, 28, 2, '#d5a946');
       p.rect(5, 25, 28, 1, '#f0cf6a');
     });
   };
-  const faces = (l, k) => W.spr('peep' + JSON.stringify([l.map(r => r.coat), k]), () => peep(l, k));
+  const faces = (H.peep = (l, k) => W.spr('peep' + JSON.stringify([l.map(r => r.coat), k]), () => peep(l, k)));
 
   /* you walk them to the gate. They turn round, whoever's in the carrier has a last look at you, and then they go. Once the gate's shut behind them,
      there's a new painted pebble by the path.

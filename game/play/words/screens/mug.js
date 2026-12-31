@@ -32,6 +32,7 @@
     pair: n => `${n} aren't getting on.`,
     jobs: n => `There are still ${n} jobs to do, and it's getting late.`,
     food: n => `You've run out of ${n}.`,
+    foodlow: n => `You've nearly run out of ${n}.`,
     missed: n => (n > 1 ? `${n} people rang, and nobody answered.` : 'Somebody rang, and nobody answered.'),
     back: n => `${n} came back.`,
     took: 'Somebody took the honesty box.',

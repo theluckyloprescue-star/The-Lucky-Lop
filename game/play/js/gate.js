@@ -76,10 +76,14 @@
   const end = S.endDay;
   S.endDay = g => {
     const late = g.q.filter(e => (e.k === 'knock' || e.k === 'ring') && e.t0 && !S.chatty(e.c));
-    g.q = g.q.filter(e => !late.includes(e));
+    /* the same for somebody with a story, if it's one that wouldn't come round again */
+    const story = g.q.filter(e => e.k === 'beat' && e.t0 && S.isTwist(e.id));
+    g.q = g.q.filter(e => !late.includes(e) && !story.includes(e));
     for (const e of g.q) e.now = 1;
-    const o = end(g);
+    const who = g.twr,
+      o = end(g);
     for (const e of late) g.later.push({ day: g.day, c: e.c });
+    for (const e of story) g.force.push({ id: e.id, day: g.day, r: who });
     g.lastAt = 0;
     return o;
   };

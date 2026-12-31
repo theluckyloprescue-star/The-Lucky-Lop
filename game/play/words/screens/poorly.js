@@ -96,7 +96,7 @@
   /* the end of it */
   hasClosed: 'The rescue has closed',
   wasIll: (n, long, told, s) => `${n} was ill ${long}. You were told ${told}, and ${s} never saw a vet.`,
-  allHomes: /* waits */ 'Ms Hallam has found somewhere for everybody else, Ivy included.' /* until then: 'Ms Hallam has found somewhere for everybody else.' */,
+  allHomes: 'Ms Hallam has found somewhere for everybody else.',
   hasGone: who => `${who} won't be coming back`,
   othersNeedYou: 'Everybody else is still here, and they still need you.',
   itsTrue: 'This part is true',

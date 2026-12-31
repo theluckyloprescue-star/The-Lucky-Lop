@@ -397,14 +397,6 @@
     const d = S.deal(g);
     return supPrice(g, k) * (d && d.sup && d.k === k ? 0.5 : 1);
   };
-  const order = S.order;
-  S.order = (g, l, fast) => {
-    const d = S.deal(g),
-      o = order(g, l, fast);
-    if (d && d.sup && l[d.k]) d.used = g.day;
-    return o;
-  };
-
   /* Waste not. Everything goes a bit further */
   const eats = S.eats,
     mess = S.mess;
@@ -430,7 +422,8 @@
   const bye = S.goodbye;
   S.goodbye = (g, a) => {
     const o = bye(g, a);
-    if (o && !a.ret && a.via === undefined && S.skill(g, 'word')) (g.lv.word = g.lv.word || []).push([g.day + 3, a.fam]);
+    if (o && !a.ret && a.via === undefined && S.skill(g, 'word'))
+      (g.lv.word = g.lv.word || []).push([g.day + 3, a.fam]);
     return o;
   };
   const sent = g => {
@@ -454,7 +447,7 @@
       add = (n, c) => c >= 0.5 && l.push([n, round(c)]),
       food = ['hay', 'greens', 'litter', 'pellets'].reduce((n, k) => {
         const short = S.usesDay(g, k) * (left + 1) - g.sup[k] - S.coming(g, k);
-        return n + (short > 0 ? Math.ceil(short / D.SUP[k].lasts) * supPrice(g, k) : 0);
+        return n + (short > 0 ? Math.ceil(short / D.SUP[k].lasts) * S.supPrice(g, k) : 0);
       }, 0),
       vet = g.rab
         .filter(r => !S.away(r))

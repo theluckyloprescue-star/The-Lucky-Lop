@@ -1143,7 +1143,7 @@
     await M.fade(1);
     LL.Audio.play('door');
     await A.drive(own, 0, o.ms);
-    if (o.stop) await o.stop();
+    if (o.stop) await M.safe(o.stop);
     const r = act();
     W.min = W.g.min;
     if (o.back) await A.drive(own, 1, o.ms);

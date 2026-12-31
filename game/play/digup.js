@@ -249,7 +249,16 @@
         turn = i => {
           const [x, y] = v.L.at(i),
             q = S.halfDig(g, i);
-          if (!q) return (v.it = null);
+          if (!q) {
+            /* it's got too late, or it's started to rain */
+            const why = S.halfWhy(g);
+            v.it = null;
+            if (['late', 'wet'].includes(why) && !v.told) {
+              v.told = 1;
+              C.close(() => UI.tell(why === 'late' ? D.HALF.late : D.HALF.wet));
+            }
+            return;
+          }
           if (q.k === 'willie') {
             /* you were so close */
             v.oi = 0.001;
@@ -759,7 +768,13 @@
             await wait(2500);
             await M.quiet();
             await wait(3800);
-            if (live() && !UI.busy()) UI.toast(WORDS.half.willieWrote, { pic: 'phone', sound: 'ping' });
+            /* only if there's something there to read, and wherever you've got to by then */
+            const at = run === M.run && M.g === g && S.halfWrote(g);
+            if (at)
+              UI.toast(at === 'page' ? WORDS.half.willieOnPage : WORDS.half.willieWrote, {
+                pic: 'phone',
+                sound: 'ping'
+              });
           })();
         }
         M.save();

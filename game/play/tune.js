@@ -210,12 +210,14 @@
       bell: h >= 5 ? 1 : 0
     }),
     band: () => ({ lead: 1, bass: 1, harp: 1, drum: 1 }),
+    /* the last of the rabbits going out to the van: one thing playing, and a long way between the notes */
+    last: () => ({ lead: 0.62, pad: 0.42 }),
     name: () => ({ pad: 1.1, bass: 1.2, harp: 1.1, lead: 1.15, under: 1, shake: 1.2, drum: 1.2, bell: 1.1 }),
     none: () => ({})
   };
-  const PIECE = { dusk: () => DUSK, title: () => DUSK, night: () => DUSK, busy: () => BUSY, band: () => BAND },
+  const PIECE = { dusk: () => DUSK, last: () => DUSK, title: () => DUSK, night: () => DUSK, busy: () => BUSY, band: () => BAND },
     /* slower than it's written, for these */
-    SLOW = { soft: 1.3, still: 1.35, night: 1.2 },
+    SLOW = { soft: 1.3, still: 1.35, night: 1.2, last: 1.75 },
     PARTS = { ...PART, title: PART.dusk };
   A.SONGS = { SPRING, SUMMER, AUTUMN, WINTER, DUSK, BUSY, BAND };
   A.PARTS = PARTS;
@@ -458,10 +460,10 @@
       if (!skip) {
         const m = n + key + (mood === 'night' ? 12 : 0),
           v = (i === 0 ? 0.066 : 0.058) * (0.92 + random() * 0.14);
-        VOICE[mood === 'night' ? 'bell' : mood === 'soft' ? 'pluck' : p.voice](
+        VOICE[mood === 'night' ? 'bell' : mood === 'soft' || mood === 'last' ? 'pluck' : p.voice](
           m,
           at + random() * 0.008,
-          E * len * (mood === 'soft' ? 1.4 : 1.15),
+          E * len * (mood === 'soft' || mood === 'last' ? 1.4 : 1.15),
           v,
           lay.lead
         );

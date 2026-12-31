@@ -154,8 +154,9 @@
         last = null;
         again(v);
       };
-    if (was !== g.seed + ' ' + g.day) {
-      was = g.seed + ' ' + g.day;
+    /* the same day in the same rescue, since it was last opened. Going back to a Sunday starts it again */
+    if (was !== [LL.Main.run, g.seed, g.day].join(' ')) {
+      was = [LL.Main.run, g.seed, g.day].join(' ');
       on = new Set();
       last = null;
     }
@@ -187,6 +188,8 @@
         cls: last && last.post && !i ? 'fresh' : ''
       });
     };
+    /* Willie's written on your page, because there wasn't a picture to write it under. It was there before any of your own, so it's always at the bottom */
+    const wall = S.halfWall(g) ? T.post({ who: 'willie', when: when(S.halfWall(g)), t: D.HALF.thump }) : '';
     /* what came of what you've just said */
     const back = o => `<p class="end">${pic(o.ok ? 'tick' : 'cross')} ${o.t}</p>`,
       /* whoever's waiting for an answer. a: what you said, once you've said it */
@@ -280,13 +283,13 @@
         g.ch > 1
           ? `<div class="line2">${pic('heart4')}<span class="grow">${WORDS.panels.monthlySponsors2}</span><b>${S.spon(g)}</b></div><div class="line2">${pic('coin')}<span class="grow">${WORDS.panels.theyGiveEachSunday}</span><b>${gbp(round(S.spon(g) * S.SPON))}</b></div>`
           : ''
-      }</div>${feed.length ? feed.map(own).join('') : `<div class="card"><p class="soft-t">${WORDS.panels.yourPostsWillBe}</p></div>`}`;
+      }</div>${feed.length || wall ? feed.map(own).join('') + wall : `<div class="card"><p class="soft-t">${WORDS.panels.yourPostsWillBe}</p></div>`}`;
     else
       body = `<div class="card tp comp">${T.av('page')}${
         g.posted === g.day
           ? `<span class="grow soft-t">${WORDS.panels.thatIsEnoughInternet}</span>`
           : `<button class="grow soft" data-a="tab" data-v="post" ${side}>${WORDS.thump.whatsHappening}</button>`
-      }${pic('camera')}</div>${last && last.post ? `<div class="card on">${back(last)}</div>${own(feed[0], 0)}` : ''}${last && !last.post ? T.post({ key: 'last', ...last }) : ''}${
+      }${pic('camera')}</div>${last && last.post ? `<div class="card on">${back(last)}</div>${feed[0] ? own(feed[0], 0) : ''}` : ''}${last && !last.post ? T.post({ key: 'last', ...last }) : ''}${
         q
           ? T.post({
               key: 'q' + g.day,
@@ -327,7 +330,7 @@
         .map((f, i) => own(f, i + 1))
         .join(
           ''
-        )}${!q && !last && !feed.length ? `<div class="card"><p>${WORDS.panels.nobodyNeedsPuttingRight}</p></div>` : ''}`;
+        )}${wall}${!q && !last && !feed.length && !wall ? `<div class="card"><p>${WORDS.panels.nobodyNeedsPuttingRight}</p></div>` : ''}`;
 
     const NAV = [
       mine && ['talk', WORDS.thump.home, 'house', ask],
@@ -403,7 +406,11 @@
                       (r.sp
                         ? WORDS.panels.willSponsorEveryMonth(
                             r.sp > 1 ? r.sp + ' people' : 'Somebody',
-                            r.r ? r.r.name : 'Ivy'
+                            r.r
+                              ? r.r.name
+                              : (ph && ph.k === 'ivy') || (ph && ph.n === 'Ivy')
+                                ? 'Ivy'
+                                : WORDS.thump.theRescue
                           )
                         : WORDS.panels.somebodyMadeItTheir)
                     : WORDS.panels.thumpsAndALot(many(r.likes), S.follow(g) > 150) +

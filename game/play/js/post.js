@@ -115,7 +115,7 @@
   };
 
   /* ---------- what he brings ---------- */
-  const right = (g, x) => (!x.pal || Object.keys(g.pals || {}).length > 0) && !x.half;
+  const right = (g, x) => (!x.pal || Object.keys(g.pals || {}).some(n => n !== D.PEOPLE.postie.n)) && !x.half;
   const pack = g => {
     const m = S.mail(g),
       l = [];
@@ -266,7 +266,7 @@
     if (q === 'home' || q === 'wear') return { k: q };
     const x = D.POST[q];
     if (!x) return S.openPost(g);
-    const pals = Object.keys(g.pals || {}),
+    const pals = Object.keys(g.pals || {}).filter(n => n !== D.PEOPLE.postie.n),
       who = x.pal ? pals[floor(dice(g, 50 + q) * pals.length)] || D.NEAR[0] : x.from,
       o = { ...x, from: who, over: 0 };
     if (x.s) {

@@ -15,51 +15,71 @@
   });
   D.GIVERS = {
     maureen: {
+      now: "I'll pop round now, love. Get the kettle on.",
+      on: "I'll pop round on {day}, love.",
       today: "I'll pop round this afternoon, love.",
       tomorrow: "I'll pop round tomorrow, love.",
       bye: "I'll not stop. I've left the kettle on."
     },
     gary: {
+      now: 'nice one. ill come round now',
+      on: 'nice one. ill be round on {day}',
       today: 'nice one. ill be round this afternoon',
       tomorrow: 'nice one. ill be round tomorrow',
       bye: 'Right. See you.'
     },
     ode: {
+      now: "I'll come over now. I won't stay long.",
+      on: "I'll call on {day}. I won't stay long.",
       today: "I'll call this afternoon. I won't stay long.",
       tomorrow: "I'll call tomorrow. I won't stay long.",
       bye: 'Good luck with it. Stand up straight when you take the photo.'
     },
     lund: {
+      now: "I'm not doing anything. I'll walk over now.",
+      on: "I'm free on {day}. I'll walk over.",
       today: "I'm free this afternoon. I'll walk over.",
       tomorrow: "I'm free tomorrow. I'll walk over.",
       bye: "I'll go the long way home. It's a nice day for it, or it might be."
     },
     fern: {
+      now: 'yay ok!! on my way',
+      on: 'yay ok!! see you on {day}',
       today: 'yay ok!! see you this afternoon',
       tomorrow: 'yay ok!! see you tomorrow',
       bye: 'Say hi to everybody! The rabbits, I mean. And you.'
     },
     chen: {
+      now: "Good. I'll bring it now.",
+      on: "Good. I'll be there on {day}.",
       today: "Good. I'll be there this afternoon.",
       tomorrow: "Good. I'll be there tomorrow.",
       bye: "That's one shelf clear. Eleven to go."
     },
     bell: {
+      now: "Lovely. I'll come round now.",
+      on: "Lovely. I'll be round on {day}.",
       today: "Lovely. I'll be round this afternoon.",
       tomorrow: "Lovely. I'll be round tomorrow.",
       bye: "I'd stop for a chat, but this is a chat, isn't it? So I've had one."
     },
     twelve: {
+      now: 'Number 12 will be round in a bit.',
+      on: 'Number 12 will be round on {day}.',
       today: 'Number 12 will be round this afternoon.',
       tomorrow: 'Number 12 will be round tomorrow.',
       bye: "You know where I am. It's on the door."
     },
     busman: {
+      now: "I'm on my break. I'll come straight over.",
+      on: "I'm off on {day}. I'll come over.",
       today: "I finish at two. I'll come straight over.",
       tomorrow: "I'm off tomorrow. I'll come over.",
       bye: "I'd better get back. There'll be a queue."
     },
     smith: {
+      now: "Oh, good. I'll come now.",
+      on: "Oh, good. I'll come on {day}.",
       today: "Oh, good. I'll come this afternoon.",
       tomorrow: "Oh, good. I'll come tomorrow.",
       bye: "I'll have a look at the rabbits on my way out, if that's all right."

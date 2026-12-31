@@ -178,6 +178,11 @@
   S.stay = (g, r, nights) => {
     const p = S.pen(g, r.pen);
     for (const x of both(g, r)) {
+      /* already there with a friend, so it's however long the longer one takes */
+      if (x.pen === 'V') {
+        x.till = Math.max(x.till || 0, g.day + nights);
+        continue;
+      }
       x.was = x.pen;
       x.till = g.day + nights;
       x.pen = 'V';
@@ -285,6 +290,8 @@
   /* the one at bedtime. It does no harm to ask twice. Comes back with whoever it's about */
   S.bedtime = g => {
     const l = [];
+    /* how things stood when she'd have looked round, before tonight makes anybody's warning worse */
+    if (S.hallamDue(g) && !g.insp.bad) g.insp.bad = left(g, g.insp.second ? 3 : 4).map(r => r.id);
     for (const r of g.rab) {
       if (S.away(r)) continue;
       for (const x of S.ails(r)) {
@@ -320,7 +327,7 @@
   S.hallam = g => {
     const I = g.insp;
     if (!I) return null;
-    const bad = left(g, I.second ? 3 : 4);
+    const bad = left(g, I.second ? 3 : 4).filter(r => !I.bad || I.bad.includes(r.id));
     g.insp = null;
     if (!bad.length) {
       if (I.second) {
@@ -340,7 +347,8 @@
         kind: x.k,
         on: x.o.on,
         days: g.day - x.o.on,
-        told: S.cantWait(x) ? 3 : 4,
+        /* how many times you'd been told, which is one fewer for something that can't wait */
+        told: S.cantWait(x) ? Math.max(1, x.o.w - 1) : x.o.w,
         second: I.second ? 1 : 0,
         true: deal(g, 'true', D.TRUE.length)
       };
@@ -349,7 +357,9 @@
       return { ...o, k: 'shut' };
     }
     const go = [...new Set(bad.flatMap(z => both(g, z)))],
-      m = S.partner(g, r);
+      m = S.partner(g, r),
+      /* where they were, and for how long, for closed.js */
+      was = Object.fromEntries(go.map(z => [z.id, { pen: z.pen, here: g.day - (z.in || z.day || g.day) }]));
     for (const z of go) {
       for (const a of g.apps.filter(a => a.st !== 'home' && (a.r || []).includes(z.id))) S.appFree(g, a);
       const b = S.bondOf(g, z.id);
@@ -360,7 +370,12 @@
     g.warns = [];
     trust(g, -0.5, WORDS.poorly.msHallamTook(go.map(z => z.name).join(' and ')));
     note(g, WORDS.poorly.msHallamTook(go.map(z => z.name).join(' and ')), { bad: 1 });
-    return { ...o, k: 'takes', gone: go.map(z => ({ id: z.id, n: z.name, coat: z.coat })), mate: m ? m.name : '' };
+    return {
+      ...o,
+      k: 'takes',
+      gone: go.map(z => ({ id: z.id, n: z.name, coat: z.coat, sex: z.sex, ...was[z.id] })),
+      mate: m ? m.name : ''
+    };
   };
 
   /* ---------- a payday loan ----------
@@ -436,7 +451,10 @@
       if (
         a.st === 'booked' &&
         a.when <= g.day &&
-        (a.r || []).some(id => S.rabbit(g, id) && (S.away(S.rabbit(g, id)) || S.ails(S.rabbit(g, id)).length))
+        (a.r || []).some(id => {
+          const r = S.rabbit(g, id);
+          return r && (S.staying(r) || (!S.foster(r) && S.ails(r).length));
+        })
       )
         a.when = g.day + 1;
     const o = start(g);
@@ -450,10 +468,15 @@
     S.bedtime(g);
     /* if she was coming today and nobody was there to see it */
     const h = S.hallamDue(g) ? S.hallam(g) : null,
+      was = g.over,
       sum = end(g);
     if (h) {
       sum.hallam = h;
-      if (h.k === 'shut') sum.over = 'ill';
+      /* a letter can run out the same night, but this is why it closed */
+      if (h.k === 'shut') {
+        g.over = was;
+        sum.over = 'ill';
+      }
     }
     return sum;
   };

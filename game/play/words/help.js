@@ -531,8 +531,8 @@
       now: {
         n: x => (x.off ? `${x.off.name}'s going home` : 'Goodbye day'),
         why: x =>
-          `${x.off ? (x.off.sex === 'boy' ? 'His' : 'Her') : 'Their'} new family's coming at two o'clock. It's the best part of the job.`,
-        tap: 'Be in the yard at two to say goodbye.'
+          `${x.off ? (x.off.sex === 'boy' ? 'His' : 'Her') : 'Their'} new family's coming ${x.at === '14:00' ? "at two o'clock" : 'at ' + x.at}. It's the best part of the job.`,
+        tap: x => `Be in the yard ${x.at === '14:00' ? 'at two' : 'at ' + x.at} to say goodbye.`
       },
       more: ['Some of them write to you afterwards. Keep an eye on the postbox.']
     },

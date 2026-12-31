@@ -140,7 +140,7 @@
   makeRoomOrAsk: 'Make room, or ask a favour',
   theVetNeedsPounds: 'The vet needs £',
   theNeuteringMorning: 'The neutering morning',
-  startBy1100: 'Start by 11:00',
+  startBy1130: 'Start by 11:30',
   veryHotWeatherThe: 'Very hot weather the day after',
   shadeTheRuns: 'Shade the runs',
   theHouseIsSoldOn: 'The house is sold on ',

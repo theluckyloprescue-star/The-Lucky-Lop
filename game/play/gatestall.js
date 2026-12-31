@@ -549,7 +549,7 @@
       ]
         .map(([k, n]) => `<button data-a="tab" data-v="${k}" class="grow ${tab === k ? 'on' : ''}">${n}</button>`)
         .join('')}</div>`;
-    if (![...t, ...under].some(m => m.u === sel)) sel = t[0] ? t[0].u : 0;
+    if (![...t, ...under].some(m => m.u === sel)) sel = (t[0] || under[0] || { u: 0 }).u;
     const m = [...t, ...under].find(q => q.u === sel);
 
     /* what it's called, what it costs, and whether it's out. A price on something you've made was settled when you made it */
@@ -561,8 +561,9 @@
               : ''
             : btn('up', WORDS.gatestall.putOut);
         if (!S.isOdd(m)) {
-          const n = S.leftOf(m);
-          return `<div class="row"><span class="grow"><b>${nm(m)}</b><br>${gbp(S.label(g, m))}${n > 1 ? ' ' + WORDS.gatestall.aPiece : ''}. ${n > 1 ? WORDS.gatestall.made(n) : WORDS.gatestall.oneLeft}.</span>${move}</div><p class="soft-t">${WORDS.gatestall.setOnce}</p>`;
+          const n = S.leftOf(m),
+            mine = !m.by && !D.MADE[m.k].grown;
+          return `<div class="row"><span class="grow"><b>${nm(m)}</b><br>${gbp(S.label(g, m))}${n > 1 ? ' ' + WORDS.gatestall.aPiece : ''}. ${n > 1 ? (mine ? WORDS.gatestall.made(n) : WORDS.gatestall.nLeft(n)) : mine ? WORDS.gatestall.oneLeft : WORDS.gatestall.lastOne}.</span>${move}</div>${S.unset(g, [m.k]).length ? '' : `<p class="soft-t">${WORDS.gatestall.setOnce}</p>`}`;
         }
         const f = S.oddFair(g, m),
           top = max(0.5, floor(f * S.GS.cap * 2) / 2),
@@ -571,7 +572,7 @@
         return `<div class="row"><span class="grow"><b>${nm(m)}</b><br><span class="${say === 'fair' ? 'good-t' : ''}">${WORDS.gatestall.cost[say]}</span></span><span class="step2">${btn('less', '-', '', 'soft', m.p <= 0.5 ? 'disabled' : '')}<b class="num">${gbp(m.p)}</b>${btn('more', '+', '', 'soft', m.p >= top ? 'disabled' : '')}</span>${move}</div><p class="soft-t">${WORDS.gatestall.left}. ${WORDS.gatestall.about(gbp(round(f)))}.</p>`;
       },
       table = () =>
-        t.length
+        t.length || under.length
           ? `<div class="gsix">${t.map(q => `<button class="gslot ${q.u === sel ? 'on' : ''}" data-a="sel" data-v="${q.u}">${thing(q, UI.short ? 0.56 : 0.8)}<b>${gbp(S.label(g, q))}</b></button>`).join('')}${Array(
               6 - t.length
             )
@@ -637,7 +638,7 @@
           again();
         },
         down() {
-          S.swap(g, m.u, under[0] && under[0].u);
+          S.swap(g, m.u, under[0] && under[0].u, 2);
           sel = under[0] ? under[0].u : 0;
           M.save();
           again();
@@ -684,7 +685,7 @@
     W.refresh();
     UI.hud(1);
     const note = e => S.boxNote(g, e),
-      l = o.l.slice(0, 14);
+      l = o.l;
     const h = UI.open({
       title: WORDS.gatestall.inTheBox,
       icon: 'honesty',
