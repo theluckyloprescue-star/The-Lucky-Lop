@@ -2,21 +2,21 @@
    Change anything between the quote marks. {n} is the rabbit's name, {s} she or he, {S} the same with a capital, {h} her or him, {p} her or his, {P} the same with a capital */
 (D => {
   /* ---------- the opening. The owner approves these words before anyone else sees them. It never says what happened ---------- */
-  /* before the story starts: a look at how it could be one day, and how you get there. at is where to look, who is about */
+  /* before the story starts: a look at how it could be one day, and how you get there. Three things glow, and you tap them in any order.
+     at is where you look while you read about it, who is about */
   D.SOMEDAY = {
-    say: [
-      { at: [420, 200], t: ['One day, The Lucky Lop could look like this.'] },
+    first: 'One day, The Lucky Lop could look like this.',
+    tap: "Have a look round. Tap anything that's glowing.",
+    look: [
+      { k: 'rabbit', at: [690, 190], t: 'Each chapter brings more rabbits, and more room for them.' },
       {
+        k: 'shed',
         at: [300, 440],
-        t: ["It goes in chapters. Do what each one asks, pass the vet's visit, and you're on to the next."]
+        t: "You'll raise the money as you go. Whatever you buy goes up in the yard, and it stays there."
       },
-      { at: [1010, 420], t: ['Each chapter brings more rabbits, more room for them, and people who want to help.'] },
-      {
-        at: [300, 700],
-        t: ["You'll raise the money as you go. Whatever you buy goes up in the yard, and it stays there."]
-      },
-      { at: [420, 200], t: ['But every rescue starts somewhere. This one starts with an empty shed.'] }
+      { k: 'brenda', at: [620, 420], t: "And people turn up who want to help. That's Brenda. There's usually cake." }
     ],
+    last: 'But every rescue starts somewhere. This one starts with an empty shed.',
     who: [
       ['brenda', 505, 236, 'l'],
       ['keith', 382, 232, 'u'],

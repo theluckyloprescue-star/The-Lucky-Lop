@@ -627,6 +627,8 @@
       p.rect(5, 18, 2, 6, '#8c93a5');
       p.rect(23, 18, 2, 6, '#8c93a5');
     });
+  /* what the bandstand borrows (band.js) */
+  A.bits = { bale, hamper, mic, guitar, tamb };
   A.night = () =>
     make('night', 1, back, (sc, put) => {
       sc.items.push(

@@ -296,7 +296,7 @@
   /* the two people who heard about the card tricks. They come to whatever you are doing on Saturday, or to the gate */
   S.fansDay = g => {
     if (!g.fans || S.wd(g.day) !== 6 || g.day - g.fans < 2) return;
-    if (g.plan && g.plan.day === g.day) return;
+    if ((g.plan && g.plan.day === g.day) || S.bigDay(g)) return;
     g.fans = 0;
     g.force.push({ id: 'carrier_fans', day: g.day, r: null });
   };

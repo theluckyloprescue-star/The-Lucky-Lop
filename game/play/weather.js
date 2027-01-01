@@ -25,7 +25,7 @@
     /* some places away from home keep their own time */
     const a = W.ambient((W.scene && W.scene.min) || W.min);
     return {
-      k: (on && on.weather) || S.weather(g).k,
+      k: (on && on.weather) || W.sky(),
       se: D.SEASONS[S.season(g.day)],
       a,
       dark: 1 - (a[0] + a[1] + a[2]) / 3

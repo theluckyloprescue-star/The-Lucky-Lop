@@ -137,6 +137,7 @@
     if (
       wet(g) ||
       (g.plan && g.plan.day === g.day) ||
+      S.bigDay(g) ||
       ['walk', 'photo'].includes(sp) ||
       g.visit === g.day ||
       (g.wait && theirs(g, g.wait)) ||

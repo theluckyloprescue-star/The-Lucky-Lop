@@ -289,6 +289,7 @@
       ready = here.find(r => S.isReady(g, r)),
       quar = here.find(r => S.isQuar(r.pen)),
       sat = g.plan && g.plan.day >= g.day ? g.plan : null,
+      big = S.bandNext(g),
       fam = g.apps.filter(a => a.st === 'booked' && !S.famWaits(g, a)).sort((a, b) => a.when - b.when)[0],
       who = fam && D.FAMILIES[fam.fam][0],
       on = d =>
@@ -314,13 +315,15 @@
             : here.length
               ? WORDS.evening.farHere(here.length)
               : WORDS.evening.farEmpty,
-      sat
-        ? WORDS.evening.farPlan(D.EVENTS[sat.k].n.toLowerCase(), on(sat.day))
-        : fam
-          ? WORDS.evening.farFamily(who, on(fam.when), / and |^The /.test(who))
-          : S.onDesk(g)
-            ? WORDS.evening.farPost(her)
-            : WORDS.evening.farQuiet
+      big && !(sat && sat.day < big[1])
+        ? WORDS.evening.farShow(big[0], on(big[1]))
+        : sat
+          ? WORDS.evening.farPlan(D.EVENTS[sat.k].n.toLowerCase(), on(sat.day))
+          : fam
+            ? WORDS.evening.farFamily(who, on(fam.when), / and |^The /.test(who))
+            : S.onDesk(g)
+              ? WORDS.evening.farPost(her)
+              : WORDS.evening.farQuiet
     ];
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

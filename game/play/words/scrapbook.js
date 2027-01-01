@@ -11,6 +11,8 @@
       won: 96,
       all: 80,
       home: 72,
+      wed: 68,
+      meet: 71,
       kits: 70,
       pair: 64,
       shot: 58,
@@ -23,6 +25,7 @@
       first: 45,
       back: 44,
       sat: 44,
+      show: 46,
       ok: 42,
       hers: 41,
       built: 40,
@@ -182,6 +185,10 @@
       carrier: ['A man with a cat carrier', "It wasn't a cat."],
       fourteen: ['Fourteen', 'He was told the first two were both boys. Sixteen days to get everybody out.'],
       bigdone: ['The Fourteen are out', 'All of them. The house is empty, and nobody got left behind.'],
+      cuppa: [
+        'Ten minutes off',
+        "Brenda read out what was left to do. Then she put the list under her mug, so that it couldn't get at us."
+      ],
       pem3: ["Mr Pemberton's chair", "He brought his own. He says he won't be in the way, and he isn't."],
       pet3: ['The empty window', "The pet shop's stopped selling rabbits. It's all tunnels now."],
       sanct: ['The map', 'A pin for everybody who ever rang. We ran out of pins.'],
@@ -224,6 +231,48 @@
       ],
       by: ['{who} ran it, and came back with {m}.', '{who} did the lot. {m}, all in coins.']
     },
+    /* at the bandstand. {x} is how many came */
+    show: {
+      picnic: [
+        '{x} people and one tuba. {m} in the tin.',
+        "{m}. We're still finding sandwiches in the long grass.",
+        '{m}. The band stayed for the washing up, and played through that as well.'
+      ],
+      poetry: [
+        '{x} people came. Some of it even rhymed. {m}.',
+        '{m}. The one about the gate had to be read out twice.',
+        '{m}, and the crumble went before the second verse.'
+      ],
+      music: [
+        '{m}, and nobody asked for their money back.',
+        '{x} people, and they all knew the last one. {m}.',
+        "{m}. It's a lot louder with no roof on it."
+      ],
+      fair: [
+        '{x} people, and a coconut nobody could shift. {m}.',
+        "{m}. The biggest marrow won. The second biggest isn't speaking to it.",
+        '{m}. Every duck got hooked, and two of them got taken home.'
+      ],
+      dance: [
+        '{x} people, and about six of them could dance. {m}.',
+        '{m}. The lights stayed up, and so did everybody else.',
+        "{m}. Nobody's knees were any good the next morning."
+      ],
+      lost: [
+        '{x} people came, and it cost us {m}. They all said thank you.',
+        "We lost {m}. We've decided it was a practice.",
+        'It cost us {m}. {x} people had a lovely time finding out.'
+      ]
+    },
+    wed: [
+      ['Josie and Amir', 'Married on our bandstand. One sheep minded.'],
+      ['Josie and Amir', "They said yes, and the tuba said something else. We're still eating Nan's fruit cake."]
+    ],
+    meet: [
+      ['The reunion picnic', '{x} photos on one washing line. Everybody had the best rabbit.'],
+      ['The reunion picnic', "{x} photos, and in every one of them somebody's looking the wrong way."],
+      ['The reunion picnic', "Everybody we've ever found, or their photo. Brenda needed more pegs."]
+    ],
     sp: {
       walk: [
         ['Dandelion walk', 'Two baskets, wet knees, and every dandelion on the lane.'],

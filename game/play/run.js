@@ -987,9 +987,12 @@
     await UI.tell(WORDS.run.sheMovesOverThere);
     A.play('trophy');
     W.confetti(470, 300, 90);
-    M.mood = null;
     if (run !== M.run) return;
     await UI.wait(1500 / (UI.quick || 1));
+    /* and then the gate goes: lastday.js */
+    await P.lastDay();
+    if (run !== M.run) return;
+    M.mood = null;
     await LL.Away.ending(() => {
       M.ending = 0;
       /* they've seen it now. Until then it plays again if the game's shut (S.check) */

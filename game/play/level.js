@@ -143,20 +143,23 @@
       tight = l.length > 2;
     return l.map(k => {
       const u = D.SHOP[k],
-        e = D.EVENTS[k];
+        e = D.EVENTS[k],
+        x = D.SHOWS[k];
       return k === 'run'
         ? line('run', WORDS.level.twoRuns, u.gain, price(k), tight)
         : u
           ? line(u.pic, u.n, S.waits(G(), k) || u.gain, price(k), tight)
           : e
             ? line('tune', e.n, e.d, '', tight)
-            : line(
-                wear(k),
-                S.wearName(k),
-                S.level(G()) < n ? WORDS.level.forWardrobe : WORDS.level.inWardrobe,
-                '',
-                tight
-              );
+            : x
+              ? line(x.pic, x.n, WORDS.level.atTheBandstand, '', tight)
+              : line(
+                  wear(k),
+                  S.wearName(k),
+                  S.level(G()) < n ? WORDS.level.forWardrobe : WORDS.level.inWardrobe,
+                  '',
+                  tight
+                );
     });
   };
 

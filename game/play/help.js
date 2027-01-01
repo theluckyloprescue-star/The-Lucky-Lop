@@ -41,6 +41,7 @@
   H.LIST = {
     walk: { when: g => g.opening === 1 && M.task, know: g => g.day > 1, now: 1 },
     pen: { when: g => g.opening >= 5 && by('pen') && UI.spot.n > 1, know: g => g.day > 3, early: 1 },
+    rounds: { when: g => M.lots() && by('pen') && UI.spot.n > 1 && left(g) > UI.spot.n, know: () => 0 },
     ill: { when: sick, know: g => g.tally.healed > 0, busy: 1 },
     phone: { when: g => (g.call && !S.chatty(g.call)) || (g.door && out()), know: g => g.stats.calls > 2, busy: 1 },
     bye: { when: off, know: g => g.homes > 0 },
@@ -74,6 +75,7 @@
 
     plan: { page: 1, know: g => g.ch > 1 || g.day > 14 },
     know: { page: 1, know: g => g.stats.sat > 2 },
+    joy: { page: 1, know: g => g.tally.joys > 1 },
     ready: { page: 1, when2: g => g.day > 2, know: g => g.homes > 0 },
     notes: { page: 1, know: g => g.tally.written > 3 },
     first: { page: 1, know: () => 0 },
@@ -103,6 +105,8 @@
     bunbay: { page: 1, know: g => g.bun.n > 2 },
     price: { page: 1, know: g => any(g.price) > 1 },
     stall: { page: 1, know: g => !!g.lastEvent },
+    band: { page: 1, know: () => 0 },
+    meet: { page: 1, know: () => 0 },
     gate: { page: 1, know: g => g.gs.n > 2 },
     haggle: { page: 1, know: g => g.gs.n > 2 },
     honesty: { page: 1, know: () => 0 },
@@ -140,8 +144,9 @@
     grant: g => g.fundOpen,
     next: g => g.beats.farmer
   };
-  /* and in Gentle people never get used to you, so that one isn't there at all */
-  const here = (g, k) => !g || (k === 'used' ? S.usedTo(g) > 0 : !S.newOrder(g) || !LATER[k] || !!LATER[k](g));
+  /* and some aren't there at all till there's a reason for them. In Gentle people never get used to you, and nothing says a word about the reunion till the story's finished */
+  const ONLY = { used: g => S.usedTo(g) > 0, band: g => S.has(g, 'band') > 0, meet: g => S.meetOpen(g) };
+  const here = (g, k) => (!g ? k !== 'meet' : ONLY[k] ? ONLY[k](g) : !S.newOrder(g) || !LATER[k] || !!LATER[k](g));
 
   /* ---------- what's been seen ---------- */
   const key = k => 'b_' + k,

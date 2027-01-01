@@ -200,6 +200,14 @@
       hiss(t + 0.22, 0.16, 0.1, 700, 0.8, 'bandpass', 1500);
     },
     ice: t => [88, 91, 95].forEach((n, i) => tone(N(n), t + i * 0.05, 0.3, 0.05)),
+    /* people clapping. n: how many of them */
+    clap: (t, v, n = 20) => {
+      const l = Math.min(60, 8 + n * 0.8);
+      for (let i = 0; i < l; i++) {
+        const a = rnd(0, 0.5 + Math.min(1, n / 30));
+        hiss(t + a, 0.03, rnd(0.02, 0.045) * (1 - a * 0.4), rnd(1100, 2400), 1.6);
+      }
+    },
     care: t => {
       pluck(79, t, 0.1, 0.3);
       pluck(84, t + 0.1, 0.1, 0.3);

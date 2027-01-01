@@ -194,7 +194,7 @@
       D.HANDASK,
       l.map(d => [D.DUTY[d].n, D.DUTY[d].s.replace('{x}', D.DUTY[d].lv[S.helpLv(h)])])
     );
-    if (run !== M.run) return;
+    if (i < 0 || run !== M.run) return;
     S.setDuty(g, 'brenda', l[i]);
     await UI.talk('brenda', D.HANDSAY[l[i]]);
     if (run === M.run) M.happen({ k: 'join', h: 'brenda' });

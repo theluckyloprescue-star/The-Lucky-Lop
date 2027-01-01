@@ -708,7 +708,7 @@
               e = {};
             if (a.eyes && !move) e.eyes = a.eyes;
             if (!move && a.nod) e.nod = floor(t * (a.nod > 1 ? 5 : 7) + a.i) % 2 ? 6 : a.nod > 1 ? 3 : 4;
-            else if (!move && pose === 'wash') e.nod = floor(t * 6) % 2 ? 2 : 0;
+            else if (!move && pose === 'wash') e.nod = [0, 2, 0, -2][floor(t * 6) % 4];
             else if (!move && pose !== 'back' && fine) e.breath = pose === 'flop' ? 2 : 1.6;
             if (a.flat && pose !== 'hop1') e.flat = 1;
             if (lean) Object.assign(e, { tilt: lean });

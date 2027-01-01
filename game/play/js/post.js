@@ -82,11 +82,7 @@
   };
   /* days he stays away: when there's an event, somebody's looking round, or Denise's van is here */
   const notToday = g =>
-    g.opening < 9 ||
-    (g.plan && g.plan.day === g.day && g.plan.k !== 'night') ||
-    (S.spOn(g) || {}).k === 'walk' ||
-    g.visit === g.day ||
-    (g.me && S.vanDay(g));
+    g.opening < 9 || S.eventDay(g) || (S.spOn(g) || {}).k === 'walk' || g.visit === g.day || (g.me && S.vanDay(g));
   S.postDay = g => {
     const m = S.mail(g);
     m.st = '';

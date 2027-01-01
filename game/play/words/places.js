@@ -52,7 +52,7 @@
       aisle: 'Fundraising',
       pic: 'stall',
       d: "A counter and a striped awning, by the gate for good. The folding table goes back under Brenda's stairs.",
-      gain: "More people stop, whatever the weather. They spend 80p more at Saturday sales too"
+      gain: 'More people stop, whatever the weather. They spend 80p more at Saturday sales too'
     },
     honesty: {
       n: 'An honesty box',
@@ -465,7 +465,7 @@
   D.LAND = {
     meadow: { n: 'The meadow', by: 'Chapter 2' },
     field: { n: 'The long field', by: 'After the long field' },
-    orchard: { n: 'The orchard', by: 'When the story ends' }
+    orchard: { n: 'The orchard', by: 'Level 9' }
   };
   Object.assign(U, {
     play: {
@@ -570,16 +570,15 @@
     },
     band: {
       n: 'Bandstand',
-      price: 1200,
-      lv: 15,
+      price: 250,
+      lv: 9,
       max: 1,
-      aisle: 'Luxuries',
+      aisle: 'Places',
       pic: 'tune',
-      lux: 1,
       land: 'orchard',
       days: 3,
       d: 'Under the apple trees, with lights.',
-      gain: 'Only lovely. The village band will never leave'
+      gain: 'Put on a picnic, a fair or a night of music. It can make money, and it can lose it'
     },
     winter: {
       n: 'Winter garden',
@@ -742,7 +741,7 @@
     field: ['The long field is yours.', 'Mr Oddy shook your hand. He looked sad about the nettles.'],
     orchard: [
       "The orchard gate has been painted shut for years. It's open now.",
-      "There's room in there for an apple tree for every ten good homes."
+      "There's room in there for a bandstand, and an apple tree for every ten good homes."
     ]
   };
   D.READY = {

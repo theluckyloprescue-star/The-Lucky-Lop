@@ -297,6 +297,8 @@
   D.BEATS.splice(D.BEATS.findIndex(b => b.id === 'celeb') + 1, 0, {
     id: 'hallam',
     from: 9,
+    lv: 4,
+    late: [2, 0],
     need: ['brenda'],
     who: 'hallam',
     title: 'Somebody with a folder',

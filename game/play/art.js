@@ -298,7 +298,8 @@ const LL = (() => {
       r = n => R[c[n]] || R.white,
       S = s * (c.big ? 1.18 : 1),
       W = Math.ceil(48 * S),
-      Hh = Math.ceil(46 * S),
+      /* stood up, tall ears need more room over them, or the tips get cut off */
+      Hh = Math.ceil((pose === 'stand' && c.ear !== 'lop' ? 50 : 46) * S),
       ox = W / 2,
       oy = Hh - 3;
     let p = new Px(W, Hh);
@@ -351,11 +352,19 @@ const LL = (() => {
           p.line(X - 2, Y - 1, X + 1, Y - 1, INK);
         }
       } else {
-        const a = big ? 1.6 * S : 1.6;
-        for (let i = -a; i <= a; i += 0.5) {
-          const yy = Y + (st === 'happy' ? -1 : 1) * Math.sqrt(Math.max(0, 1 - (i / a) ** 2)) * a * 0.55;
-          p.set(X + i, yy, INK);
-          if (S > 2.6) p.set(X + i, yy + 1, INK);
+        /* shut: a small curve, the same at both ends, with no gaps in it. The eye on the right is the other one's mirror image */
+        const a = big ? 1.6 * S : 1.6,
+          n = Math.max(4, Math.round(a * 2)),
+          deep = Math.round(a * 0.55),
+          at = X > ox ? W - n - Math.round(W - X - n / 2) : Math.round(X - n / 2);
+        for (let i = 0; i < n; i++) {
+          const far = Math.min(
+              Math.round(deep * Math.sqrt(1 - ((2 * i) / (n - 1) - 1) ** 2)),
+              S > 2.6 ? deep : Math.min(i, n - 1 - i)
+            ),
+            yy = Math.floor(Y) + (st === 'happy' ? -far : far);
+          p.set(at + i, yy, INK);
+          if (S > 2.6) p.set(at + i, yy + 1, INK);
         }
       }
     };
@@ -591,7 +600,7 @@ const LL = (() => {
     } else if (pose === 'stand') {
       /* up on the back legs, having a look */
       const hy = -br;
-      p.soft([E(-6, -2.6, 3, 3)], R.cream, fo({ fur: 2.2, depth: 3 * S }));
+      p.soft([E(-6, -3.4, 3, 3)], R.cream, fo({ fur: 2.2, depth: 3 * S }));
       p.soft([E(0, -9, 7.4 * bw, 8.6), E(0, -15.5 + hy * 0.5, 6 * bw, 7), E(0, -3.4, 9 * bw, 3.8)], r('body'), fo());
       p.part(
         t => t.soft([E(0, -13 + hy * 0.4, 4.6 * bw, 8), E(0, -7, 5 * bw, 5)], r('chest'), fo({ fur: F + 0.6 })),
@@ -639,40 +648,69 @@ const LL = (() => {
       whisk(-3.1 * hw, -20.9 + hy, -1);
       whisk(3.1 * hw, -20.9 + hy, 1);
     } else if (pose === 'wash') {
-      /* both paws up, washing */
-      const n = o.nod || 0;
+      /* sat up, washing their face: both paws at the mouth, then one of them rubs a cheek. nod says how far up it goes (1.8 is all the way), and under nought
+         it's the other paw. You can always see the eyes and the nose. With paws over those there's no face left, and two paws look like two big eyes */
+      const n = o.nod || 0,
+        u = Math.min(1, Math.abs(n) / 1.8),
+        rub = n < 0 ? 1 : -1,
+        h = u * 1.3 - br;
       p.soft([E(0, -7.5, 9.4 * bw, 8), E(0, -3.5, 9.8 * bw, 4)], r('body'), fo());
       p.part(t => t.soft([E(0, -8.5, 5.4 * bw, 6.2)], r('chest'), fo({ fur: F + 0.8 })), null);
       for (const q of [-1, 1])
         p.part(t => t.soft([E(q * 4.6, -1.6, 3.4, 2.1)], r('feet'), fo({ depth: 3 * S, fur: 0 })), line, 0.7);
       if (c.ear !== 'lop') {
-        up(-3.8, -25 + n, -0.3, 7);
-        up(3.8, -25 + n, 0.3, 7);
+        up(-3.8, -26 + h, -0.3, 7);
+        up(3.8, -26 + h, 0.3, 7);
       } else
         for (const q of [-1, 1])
           p.part(
             t =>
               t.soft(
-                [E(q * 6.6 * hw, -19.4 + n, 3.1, 2.4), E(q * 9 * hw, -14.6 + n + hang, 3, 5 + hang * 1.2, -q * 0.2)],
+                [
+                  E(q * 6.6 * hw, -20.6 + h, 3.1, 2.4),
+                  E(q * (9.2 + u * 0.8) * hw, -16.4 + h + hang * 0.6, 3, 4.4 + hang, -q * 0.3),
+                  E(q * (9.8 + u * 1.2) * hw, -11.6 + h + hang * 1.6, 3.1, 4 + hang)
+                ],
                 r('ears'),
-                fo({ depth: 3.4 * S, fur: F * 0.3 })
+                fo({ k: 3 * S, depth: 3.5 * S, fur: F * 0.3 })
               ),
             INK,
             0.6
           );
       p.part(
-        t => t.soft([E(0, -17 + n, 7 * hw, 5.8), E(0, -13.6 + n, 6.6 * hw, 4.4)], r('head'), fo({ fur: F * 0.4 })),
+        t => t.soft([E(0, -18.2 + h, 7.1 * hw, 5.9), E(0, -14.6 + h, 6.9 * hw, 4.6)], r('head'), fo({ fur: F * 0.4 })),
         INK,
         0.4
       );
-      if (c.blaze) p.soft([E(0, -18 + n, 1.1 * c.blaze, 4)], R.white, { k: 3 * S, depth: 6 * S, bias: 0.1 });
+      if (c.blaze)
+        p.soft([E(0, -19 + h, 1.1 * c.blaze, 4.2), E(0, -14.3 + h, 2.3 * c.blaze, 2.4)], R.white, {
+          k: 3 * S,
+          depth: 6 * S,
+          bias: 0.1
+        });
+      else muzzle(-13.1 + h, 0.95);
       const e = o.eyes;
       o.eyes = 'happy';
-      eyeAt(-4.3 * hw, -17 + n);
-      eyeAt(4.3 * hw, -17 + n);
+      eyeAt(-4.5 * hw, -18 + h);
+      eyeAt(4.5 * hw, -18 + h);
       o.eyes = e;
-      for (const q of [-1, 1])
-        p.part(t => t.soft([E(q * 2.7, -12.4 - n, 2.2, 3)], r('feet'), fo({ depth: 2.6 * S, fur: 0 })), line, 0.8);
+      nose(0, -14.7 + h);
+      for (const q of [-1, 1]) {
+        const v = q === rub ? u : 0;
+        p.part(
+          t =>
+            t.soft(
+              [
+                E(q * (4.4 + v * 1.6), -7.6 - v * 0.6, 2, 3.4, q * 0.5),
+                E(q * (2.1 + v * 2.1), -10.4 - v * 2.8, 2.1, 2.3, q * (0.3 + v * 0.2))
+              ],
+              r('feet'),
+              fo({ k: 2 * S, depth: 2.6 * S, fur: 0, bias: 0.06 })
+            ),
+          line,
+          0.95
+        );
+      }
     } else {
       const h1 = pose === 'hop1',
         h2 = pose === 'hop2',

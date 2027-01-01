@@ -46,6 +46,7 @@
         p.oval(12, 5, 9, 3, '#fffaf0');
         for (let i = 0; i < 5; i++) p.line(4 + i * 4, 7, 6 + i * 4, 16, '#ffd400');
       });
+  Object.assign(T, { tuba, fiddle, drum });
   const BAND = [
     ['bm0', { skin: 'b', hair: 'grey', top: 'red', style: 'short', hat: 'flat' }, 1160, tuba],
     ['bm1', { skin: 'd', hair: 'black', top: 'red', style: 'curly' }, 1185, fiddle],
@@ -75,7 +76,6 @@
   };
   M.band = () => {
     if (M.tune > 0) return UI.tell([WORDS.spots.theyWillStopWhen, WORDS.spots.theyAreNotTired]);
-    if (G().ribbon && G().ribbon.band) return P.ribbon('band');
     play1();
     const b = W.ivy;
     if (W.ivyOut && !W.ivyBusy && hypot(b.x - 1184, b.y - 760) < 420)
@@ -92,6 +92,8 @@
     if (
       !(M.tune > 0) &&
       S.wd(g.day) === 0 &&
+      /* they're busy enough if there's something on */
+      !S.bigDay(g) &&
       g.min > 840 &&
       g.min < 960 &&
       g.bandSun !== g.day &&

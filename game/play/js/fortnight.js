@@ -165,6 +165,16 @@
     return l;
   };
 
+  /* the first six evenings, bedtime says the one thing that's really on its way. Nothing that might not happen, and nothing on a night that's gone wrong */
+  S.tease = g => {
+    const T = WORDS.fortnight.tease;
+    if (!S.newOrder(g) || g.day < 3 || g.day > 8) return '';
+    if (g.fort.bring && g.fort.bring.day === g.day) return WORDS.fortnight.samsComing;
+    const x = S.fortNext(g);
+    if (x) return T[x.id] || '';
+    return g.day === 8 ? T.paper : S.samAt(g) ? T.sam : '';
+  };
+
   /* ---------- the first family, all in one day ----------
      They write in the morning, there's one thing that isn't right, they ring back at dinner time, and they come for her in the afternoon */
   const newApp = S.newApp,
@@ -269,6 +279,11 @@
   S.endDay = g => {
     const o = endDay(g);
     if (g.wait === 'own') g.wait = null;
+    /* it's already tomorrow, as far as the rescue knows */
+    if (!o.over) {
+      o.tease = S.tease(g);
+      o.next = o.next.filter(x => x[0] !== o.tease);
+    }
     return o;
   };
   /* what you chose to do with your Saturday, if that's today */

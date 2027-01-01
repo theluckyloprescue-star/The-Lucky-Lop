@@ -60,8 +60,10 @@
   /* ---------- what it's worth, and what you're asking ---------- */
   const step = v => (v < 5 ? 0.5 : 1),
     near = (v, s) => max(0.5, round(v / s) * s);
-  /* what one like it goes for round here. With something you made, that's all of them together */
-  S.bunFair = (g, x) => (x.m ? S.fair(g, x.m.k) * x.m.n * S.madeWorth(x.m) : D.SELL[x.i].p[D.SELL[x.i].ok]);
+  /* what one like it goes for round here. With something you made, that's all of them together. Until people know you, they pay about half, but
+     nothing gets knocked down to less than £3, or there wouldn't be a fair price for it to start at */
+  const known = (g, v) => max(min(v, 3), v * S.heardOf(g, 0.5));
+  S.bunFair = (g, x) => known(g, x.m ? S.fair(g, x.m.k) * x.m.n * S.madeWorth(x.m) : D.SELL[x.i].p[D.SELL[x.i].ok]);
   /* how many of the two choices do this one */
   const does = (x, k) => (K.photo[x.ph] === k) + (K.words[x.w] === k);
   S.bunDoes = does;

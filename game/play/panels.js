@@ -154,7 +154,7 @@
       front: [{}, { breath: 1.8 }, { twitch: 1 }],
       loaf: [{}, { breath: 1.6 }],
       flop: [{}, { breath: 2 }],
-      wash: [{}, { nod: 2 }],
+      wash: [{}, { nod: 2 }, {}, { nod: -2 }],
       eat: [{}, { dip: 1.8 }],
       stand: [{}, { breath: 1.6 }],
       back: [{}],
@@ -232,7 +232,10 @@
           const q = (pr && pr.pose) || st.pose[i],
             L = POSES[q] || POSES.side,
             fast = ['munch', 'eat', 'wash'].includes(q),
-            f = L[L.length > 2 && st.t % 31 > 27 ? 2 : ((st.t / (fast ? 2 : 8)) | 0) % Math.min(2, L.length)],
+            f =
+              L[
+                fast ? (st.t >> 1) % L.length : L.length > 2 && st.t % 31 > 27 ? 2 : (st.t >> 3) % Math.min(2, L.length)
+              ],
             /* somebody whose head's over on one side faces you, so you can see it */
             lean = q === 'rack' || q === 'back' || q === 'hop1' ? 0 : LL.tilt(r),
             im = UI.rabbitPic(
@@ -665,10 +668,12 @@
               const a = g.apps.find(x => x.id === v);
               if (a.st === 'new') P.form(a, h, apps.fam);
               else
-                UI.toast(a.st === 'booked' ? WORDS.panels.allAgreedBeIn(S.clock(S.homeAt(g, a))) : WORDS.panels.theyArePuttingIt, {
-                  pic: 'house',
-                  now: 1
-                });
+                UI.toast(
+                  a.st === 'booked'
+                    ? WORDS.panels.allAgreedBeIn(S.clock(S.homeAt(g, a)))
+                    : WORDS.panels.theyArePuttingIt,
+                  { pic: 'house', now: 1 }
+                );
             }
           },
           (none.length > 1 ? btn('nobody', WORDS.panels.tellThemAllTheres, '', 'soft') : '') +
@@ -686,11 +691,22 @@
           pl = g.plan,
           at = pl && S.goAt(pl.k),
           by = pl && pl.k !== 'night' && g.help.find(x => x.duty === 'stall'),
-          what = pr && S.whyName(pr);
+          what = pr && S.whyName(pr),
+          /* whatever's on at the bandstand. If it's this Saturday, there isn't a stall as well */
+          bp = g.bs && g.bs.plan,
+          show = S.showOn(g, sat) || S.showOn(g),
+          there = btn('band', WORDS.band.goThere, '', 'soft'),
+          stand = !S.has(g, 'band')
+            ? ''
+            : bp
+              ? WORDS.band.comingUp(cap(D.SHOWS[bp.k].the), bp.day - g.day)
+              : S.showNo(g)
+                ? ''
+                : WORDS.band.orTheBandstand;
         page(
           'Fundraising',
           'tin',
-          `<div class="cols"><div class="card gap"><p class="big">Saturday</p>${pl ? `<p>${WORDS.panels.setOffFromThe(D.EVENTS[pl.k].n, when(pl.day), at[3], at[4])}</p>${by ? `<p class="good-t">${WORDS.panels.willRunItIf(S.nm(by.k))}</p>` : ''}<p class="soft-t">${WORDS.panels.inTheBoxTo((g.made || []).length, S.canMake(g) ? S.canMake(g) + '.' : WORDS.panels.thereIsTimeTo)}</p>${S.canMake(g) ? '' : btn('make', WORDS.panels.goToTheWork, '', 'soft')}` : `<p class="soft-t">${WORDS.panels.sellThingsToPeople(g.ch > 1 ? WORDS.panels.orPutOnA : '')}</p><p>${WORDS.panels.forecastForSaturdayA(S.WEATHER[S.weather(g, sat).k].toLowerCase())}</p>${btn('plan', WORDS.panels.planSomething)}`}</div><div class="card gap"><p class="big">${WORDS.panels.anAppeal}</p>${pr ? `<p>${WORDS.panels.youPromisedWhat(what)}</p>${pr.met ? `<p class="good-t">${WORDS.panels.youDidItTell}</p>${btn('kept', WORDS.panels.showThem)}` : `<p class="${pr.by - g.day < 4 ? 'bad-t' : 'soft-t'}">${WORDS.panels.byPrBy(S.whyDo(pr), day(pr.by))}</p>`}` : no ? `<p class="soft-t">${no}.</p>` : `<p class="soft-t">${WORDS.panels.askPeopleToPay}</p>${btn('ask', WORDS.panels.writeAnAppeal)}`}</div></div>${S.stallUp(g) ? `<p style="margin-top:.4em">${WORDS.gatestall.onFunds(S.onTable(g).length, S.boxOut(g) && g.gs.box.p ? gbp(g.gs.box.p) : '')}</p>` : ''}<div class="row" style="margin-top:.4em"><span>Supporters: <b>${S.supporters(g)}</b></span>${g.ch > 1 ? `<span>${WORDS.panels.monthlySponsors} <b>${S.spon(g)}</b></span>` : ''}${S.has(g, 'tin') ? `<span>${WORDS.stock.tinsBackOn(S.has(g, 'tin'))}</span>` : ''}<span class="grow right">Goodwill</span>${bar((g.good / 6) * 100)}</div>`,
+          `<div class="cols"><div class="card gap"><p class="big">Saturday</p>${show ? `<p>${WORDS.band.nextSaturday(D.SHOWS[show.k].the, S.showAt(show.k)[3], S.showAt(show.k)[4])}</p>${there}` : pl ? `<p>${WORDS.panels.setOffFromThe(D.EVENTS[pl.k].n, when(pl.day), at[3], at[4])}</p>${by ? `<p class="good-t">${WORDS.panels.willRunItIf(S.nm(by.k))}</p>` : ''}<p class="soft-t">${WORDS.panels.inTheBoxTo((g.made || []).length, S.canMake(g) ? S.canMake(g) + '.' : WORDS.panels.thereIsTimeTo)}</p>${S.canMake(g) ? '' : btn('make', WORDS.panels.goToTheWork, '', 'soft')}` : `<p class="soft-t">${WORDS.panels.sellThingsToPeople(g.ch > 1 ? WORDS.panels.orPutOnA : '')}</p><p>${WORDS.panels.forecastForSaturdayA(S.WEATHER[S.weather(g, sat).k].toLowerCase())}</p>${btn('plan', WORDS.panels.planSomething)}`}${show || !stand ? '' : `<p class="soft-t">${stand}</p>${pl ? '' : there}`}</div><div class="card gap"><p class="big">${WORDS.panels.anAppeal}</p>${pr ? `<p>${WORDS.panels.youPromisedWhat(what)}</p>${pr.met ? `<p class="good-t">${WORDS.panels.youDidItTell}</p>${btn('kept', WORDS.panels.showThem)}` : `<p class="${pr.by - g.day < 4 ? 'bad-t' : 'soft-t'}">${WORDS.panels.byPrBy(S.whyDo(pr), day(pr.by))}</p>`}` : no ? `<p class="soft-t">${no}.</p>` : `<p class="soft-t">${WORDS.panels.askPeopleToPay}</p>${btn('ask', WORDS.panels.writeAnAppeal)}`}</div></div>${S.stallUp(g) ? `<p style="margin-top:.4em">${WORDS.gatestall.onFunds(S.onTable(g).length, S.boxOut(g) && g.gs.box.p ? gbp(g.gs.box.p) : '')}</p>` : ''}<div class="row" style="margin-top:.4em"><span>Supporters: <b>${S.supporters(g)}</b></span>${g.ch > 1 ? `<span>${WORDS.panels.monthlySponsors} <b>${S.spon(g)}</b></span>` : ''}${S.has(g, 'tin') ? `<span>${WORDS.stock.tinsBackOn(S.has(g, 'tin'))}</span>` : ''}<span class="grow right">Goodwill</span>${bar((g.good / 6) * 100)}</div>`,
           {
             make() {
               h.close();
@@ -698,6 +714,10 @@
             },
             plan() {
               P.plan(h, apps.fund);
+            },
+            band() {
+              h.close();
+              M.goTo({ w: 'band' });
             },
             ask() {
               P.appeal(h, apps.fund);
@@ -1349,7 +1369,9 @@
       w: 44,
       head: `<span class="big">${gbp(g.cash)}</span>`,
       html: `<div class="cols"><div><p class="big">${WORDS.panels.moneyIn}</p>${col(g.week.in, 1)}</div><div><p class="big">${WORDS.panels.moneyOut}</p>${col(g.week.out, 0)}</div></div><hr><div class="line2"><span class="grow">${WORDS.panels.thisWeekSoFar}</span><span class="${sum(g.week.in) + sum(g.week.out) < 0 ? 'bad-t' : 'good-t'}">${gbp(sum(g.week.in) + sum(g.week.out), 1)}</span></div>${lw ? `<div class="line2 soft-t"><span class="grow">${WORDS.panels.lastWeek}</span>${gbp(sum(lw.in) + sum(lw.out), 1)}</div>` : ''}<p class="${g.cash < 0 ? 'bad-t' : 'soft-t'}">${g.cash < 0 ? WORDS.panels.youOweMoneyAfter(g.debt) : WORDS.panels.moneyComesFromStalls}</p>${P.pennies() || `<hr><div class="line2"><b>${WORDS.sunday.soFar}</b><span class="grow">${WORDS.sunday.soFarT(gbp(S.due(g).a))}</span></div>`}`,
-      foot: g.sun.p ? btn('paper', WORDS.sunday.lastPaper, '', 'soft') + '<span class="grow"></span>' + btn('close', 'Done') : '',
+      foot: g.sun.p
+        ? btn('paper', WORDS.sunday.lastPaper, '', 'soft') + '<span class="grow"></span>' + btn('close', 'Done')
+        : '',
       on: { paper: () => P.paper() }
     });
   };
@@ -1393,6 +1415,7 @@
       if (k < 0 || run !== M.run) return null;
       const o = b.opts[left[k]];
       if (!o.ask) return o;
+      S.say1(g, b.id, left[k]);
       left.splice(k, 1);
       now = S.them(g, o, r).map(x => (Array.isArray(x) ? [x[0], say(x[1])] : say(x)));
     }
@@ -1419,7 +1442,10 @@
       say = t => S.say(String(t).replace(/\{ring\}/g, reg ? reg.ring : ''), r),
       /* a line, or [who, line]. 0 is the storyteller */
       lines = l => l.map(x => (Array.isArray(x) ? [x[0], say(x[1])] : say(x))),
-      about = { why: say((typeof b.why === 'function' ? b.why(g) : b.why) || ''), pic: b.pic ? pic(b.pic, 1.6) : r ? bunny(r, 'front', 1.1) : '' },
+      about = {
+        why: say((typeof b.why === 'function' ? b.why(g) : b.why) || ''),
+        pic: b.pic ? pic(b.pic, 1.6) : r ? bunny(r, 'front', 1.1) : ''
+      },
       o = await P.answer(b, b.who, lines(S.openers(g, b, r)), about, r, say);
     if (!o) return;
     const back = [...(S.them(g, o, r) || []), ...S.lastWords(g, b, r)],
@@ -1430,7 +1456,11 @@
     A.play(b.id === 'celeb' ? 'trophy' : 'yes');
     if (b.id === 'celeb') W.confetti(480, 130, 60);
     W.refresh();
-    if (back.length) await UI.talk(b.who, lines(back), null, { pic: about.pic });
+    /* the rest of it might be said somewhere else */
+    const there = P.beatGo[b.id] ? await P.beatGo[b.id]() : null;
+    if (run !== M.run) return;
+    if (back.length) await UI.talk(b.who, lines(back), null, { pic: about.pic, on: there && there.on });
+    if (there) await there.end();
     if (o[2] && o[2].does === 'heat') await LL.Help.tell('hot');
     if (run === M.run && P.beatThen[b.id]) await P.beatThen[b.id](o[2] || {}, 0);
     if (txt) await UI.tell(txt);
@@ -1445,6 +1475,8 @@
   };
   /* anything that happens as part of a visit: (what you chose, 0 while they're still here, or 1 once they've gone) */
   P.beatThen = {};
+  /* somewhere the two of you go once you've answered, and what they say next is said there. It gives back on(line, who), and end() for when they've finished */
+  P.beatGo = {};
   /* news of a rabbit from its new home */
   P.postcard = async () => {
     const g = G(),
@@ -1643,11 +1675,17 @@
     const own = l.filter(x => x.plot && x.plot.end),
       bye = (own.length ? own : [r]).map(x => x.name + ' ' + S.plotBye(g, x)),
       days = g.day - r.day,
-      tell = l
-        .flatMap(x => [
-          x.know.love && `${l.length > 1 ? x.name : cap(x.sex === 'boy' ? 'he' : 'she')} loves ${D.LOVES[x.love]}`,
-          x.know.fear && `${l.length > 1 ? x.name : cap(x.sex === 'boy' ? 'he' : 'she')} dreads ${D.FEARS[x.fear]}`
-        ])
+      /* and the last of their story, if there wasn't time for it */
+      last = S.lastWord(g, l),
+      it = x => (l.length > 1 ? x.name : cap(x.sex === 'boy' ? 'he' : 'she')),
+      tell = ['joy', 'love', 'fear']
+        .flatMap(k =>
+          l.map(
+            x =>
+              x.know[k] &&
+              `${it(x)} ${k === 'fear' ? 'dreads ' + D.FEARS[x.fear] : 'loves ' + (k === 'love' ? D.LOVES[x.love] : S.joyIs(x))}`
+          )
+        )
         .filter(Boolean)
         .slice(0, 3);
     const h = UI.open({
@@ -1655,7 +1693,7 @@
       icon: 'heart4',
       w: 46,
       close: false,
-      html: `<div class="row" style="align-items:flex-start"><div class="mid gap"><div class="polaroid">${l.map(x => bunny(x, 'front', l.length > 1 ? 1.1 : 1.6)).join('')}<br>${M.who(l)}</div><p><span class="stamp">Home</span></p></div><div class="grow gap">${bye.map(t => `<p class="big">${t}.</p>`).join('')}<div class="line2">${pic('carrier', 0.45)}<span class="grow">${WORDS.panels.cameToYouFrom(low(r.from))}</span></div><div class="line2">${pic('sun')}<span class="grow">${WORDS.panels.withYouForA(days < 2 ? WORDS.panels.aDay : days + ' days')}</span>${hearts(r.hearts)}</div>${tell.length ? `<div class="line2">${pic('talk')}<span class="grow">${WORDS.panels.youToldThemA(l.length > 1 ? tell.join('. ') : low(tell.join('. ')))}</span></div>` : ''}<p class="soft-t">${WORDS.panels.adoptionGoodHomesFound(l.length > 1 ? 'fees' : 'fee', gbp((a.fee ?? 60) * l.length), g.homes + 1, look.n)}</p></div></div>`,
+      html: `<div class="row" style="align-items:flex-start"><div class="mid gap"><div class="polaroid">${l.map(x => bunny(x, 'front', l.length > 1 ? 1.1 : 1.6)).join('')}<br>${M.who(l)}</div><p><span class="stamp">Home</span></p></div><div class="grow gap">${bye.map(t => `<p class="big">${t}.</p>`).join('')}${last.map(t => `<blockquote class="new">${t}</blockquote>`).join('')}<div class="line2">${pic('carrier', 0.45)}<span class="grow">${WORDS.panels.cameToYouFrom(low(r.from))}</span></div><div class="line2">${pic('sun')}<span class="grow">${WORDS.panels.withYouForA(days < 2 ? WORDS.panels.aDay : days + ' days')}</span>${hearts(r.hearts)}</div>${tell.length ? `<div class="line2">${pic('talk')}<span class="grow">${WORDS.panels.youToldThemA(l.length > 1 ? tell.join('. ') : low(tell.join('. ')))}</span></div>` : ''}<p class="soft-t">${WORDS.panels.adoptionGoodHomesFound(l.length > 1 ? 'fees' : 'fee', gbp((a.fee ?? 60) * l.length), g.homes + 1, look.n)}</p></div></div>`,
       foot: btn('close2', WORDS.panels.waveThemOff),
       on: {
         close2(v, b, q) {
@@ -1986,8 +2024,7 @@
       dm = Math.round(s.cash[1] - s.cash[0]),
       near = (s.close || []).slice(0, s.over ? 0 : 3),
       aim = s.aim && !near.some(x => x.t === S.aimText(s.aim)) ? s.aim : null;
-    const adv = LL.Store ? LL.Store.due(s) : 0,
-      next = s.next.slice(0, near.length > 2 ? 3 : 4),
+    const next = s.next.slice(0, (near.length > 2 ? 3 : 4) - (s.tease ? 1 : 0)),
       says = `<div class="card row says" style="align-items:flex-start">${bunny({ id: 'ivy' }, 'front', 0.9)}<div class="grow"><p>"${s.review.t}"</p><p>${[1, 2, 3, 4, 5].map(i => pic(i <= s.review.th ? 'ivyOn' : 'ivyOff')).join(' ')} <span class="soft-t">${WORDS.panels.ivysReview}</span></p></div></div>`;
     const h = UI.open({
       title: `${S.dayName(d)}, ${D.SEASONS[S.season(d)]} ${S.sd(d)}`,
@@ -1998,17 +2035,11 @@
       w: 52,
       close: false,
       head: `<span class="plaque">${hearts(s.trust[1])}${Math.abs(dt) > 0.02 ? `<span class="${dt < 0 ? 'bad-t' : 'good-t'}">${dt < 0 ? 'down' : 'up'}</span>` : ''}</span><span class="plaque">${pic('coin')}<b>${gbp(Math.round(s.cash[1]))}</b>${dm ? `<span class="${dm < 0 ? 'bad-t' : 'good-t'}">${gbp(dm, 1)}</span>` : ''}</span>`,
-      html: `<div class="cols"><div class="gap">${s.at ? `<p class="soft-t">${P.lockedAt(s)}${s.did ? ' ' + s.did : ''}</p>` : ''}${P.weekLine(d)}<p class="big">${s.perfect ? (ws.some(t => why[t][0] < 0) ? WORDS.panels.aMixedDay : WORDS.panels.aGoodDay) : lines.length ? WORDS.panels.missedToday : WORDS.panels.notQuiteEverything}</p>${lines.length ? `<div>${lines.slice(0, 3).join('')}${lines.length > 3 ? `<p class="soft-t">${WORDS.panels.andMoreLength(lines.length - 3)}</p>` : ''}</div>` : ''}${s.bad && !why[WORDS.panels.nobodyAnsweredThePhone] && !why[WORDS.panels.somebodyWaitedAtThe] ? tickRow(0, s.bad > 1 ? s.bad + WORDS.panels.callsNotAnswered : WORDS.panels.aCallNotAnswered) : ''}${ws.length ? `<div>${ws.map(t => `<div class="line2 tight">${pic(why[t][0] > 0 ? 'tick' : 'cross')}<span class="grow ${why[t][0] > 0 ? 'good-t' : ''}">${t}${why[t][1] > 1 ? ' (' + why[t][1] + ')' : ''}</span></div>`).join('')}</div>` : s.perfect ? `<p class="soft-t">${WORDS.panels.everybodyFedWateredAnd}</p>` : ''}</div><div class="gap">${near.length ? `<p class="big">${WORDS.panels.soClose}</p>${near.map(x => `<div><div class="line2 tight">${pic(x.pic)}<span class="grow">${x.t}</span>${x.n > 1 && x.a !== undefined ? `<b class="soft-t">${x.pic === 'coin' ? '' : Math.floor(x.a) + '/' + x.n}</b>` : ''}</div>${x.n ? UI.prog(x.a, x.n, 'gold') : ''}</div>`).join('')}` : ''}${aim ? `<div class="line2 tight">${pic(aim.done ? 'tick' : 'star')}<span class="grow">${WORDS.panels.thisWeekAim(S.aimText(aim))}</span><b class="soft-t">${Math.floor(aim.have)}/${aim.x}</b></div>` : ''}<p class="soft-t">Tomorrow</p><div>${next.map(x => `<div class="line2 tight">${pic('paw', 0.8)}<span class="grow">${x[0]}${x[1] ? `. <span class="soft-t">${x[1]}</span>` : ''}</span></div>`).join('')}</div>${s.warn ? `<p class="bad-t">${s.warn}</p>` : ''}${says}</div></div>`,
+      html: `<div class="cols"><div class="gap">${s.at ? `<p class="soft-t">${P.lockedAt(s)}${s.did ? ' ' + s.did : ''}</p>` : ''}${P.weekLine(d)}<p class="big">${s.perfect ? (ws.some(t => why[t][0] < 0) ? WORDS.panels.aMixedDay : WORDS.panels.aGoodDay) : lines.length ? WORDS.panels.missedToday : WORDS.panels.notQuiteEverything}</p>${lines.length ? `<div>${lines.slice(0, 3).join('')}${lines.length > 3 ? `<p class="soft-t">${WORDS.panels.andMoreLength(lines.length - 3)}</p>` : ''}</div>` : ''}${s.bad && !why[WORDS.panels.nobodyAnsweredThePhone] && !why[WORDS.panels.somebodyWaitedAtThe] ? tickRow(0, s.bad > 1 ? s.bad + WORDS.panels.callsNotAnswered : WORDS.panels.aCallNotAnswered) : ''}${ws.length ? `<div>${ws.map(t => `<div class="line2 tight">${pic(why[t][0] > 0 ? 'tick' : 'cross')}<span class="grow ${why[t][0] > 0 ? 'good-t' : ''}">${t}${why[t][1] > 1 ? ' (' + why[t][1] + ')' : ''}</span></div>`).join('')}</div>` : s.perfect ? `<p class="soft-t">${WORDS.panels.everybodyFedWateredAnd}</p>` : ''}</div><div class="gap">${near.length ? `<p class="big">${WORDS.panels.soClose}</p>${near.map(x => `<div><div class="line2 tight">${pic(x.pic)}<span class="grow">${x.t}</span>${x.n > 1 && x.a !== undefined ? `<b class="soft-t">${x.pic === 'coin' ? '' : Math.floor(x.a) + '/' + x.n}</b>` : ''}</div>${x.n ? UI.prog(x.a, x.n, 'gold') : ''}</div>`).join('')}` : ''}${aim ? `<div class="line2 tight">${pic(aim.done ? 'tick' : 'star')}<span class="grow">${WORDS.panels.thisWeekAim(S.aimText(aim))}</span><b class="soft-t">${Math.floor(aim.have)}/${aim.x}</b></div>` : ''}<p class="soft-t">Tomorrow</p><div>${s.tease ? `<div class="line2 tight">${pic('star')}<span class="grow">${s.tease}</span></div>` : ''}${next.map(x => `<div class="line2 tight">${pic('paw', 0.8)}<span class="grow">${x[0]}${x[1] ? `. <span class="soft-t">${x[1]}</span>` : ''}</span></div>`).join('')}</div>${s.warn ? `<p class="bad-t">${s.warn}</p>` : ''}${says}</div></div>`,
       foot:
-        (adv
-          ? `<span class="soft-t grow" data-adv>${WORDS.panels.aShortAdvertIs}</span>${btn('noads', WORDS.panels.noAdverts, '', 'soft')}`
-          : '') +
         btn('stop', WORDS.panels.stopForNow, '', 'soft') +
         btn('go', s.over ? WORDS.panels.whatHappensNow : WORDS.panels.startTomorrow),
       on: {
-        noads() {
-          P.noAds();
-        },
         go() {
           h.close(1);
         },
@@ -2068,14 +2099,26 @@
       M.save();
       return LL.Demo.over(g) ? LL.Demo.done() : M.title();
     }
-    if (LL.Store && !s.win) {
-      await LL.Store.afterDay(adv);
-      if (run !== M.run) return;
-    }
     /* the last thing every night: a look out of the window (window.js) */
     await P.lastLook();
     if (run !== M.run) return;
     M.morning();
+  };
+  /* what the morning says when there's something on at the bandstand: [the words, the picture] */
+  P.bandToday = () => {
+    const g = G(),
+      p = S.showOn(g),
+      w = (g.bs && g.bs.wed) || {},
+      big = S.bigDay(g);
+    return p
+      ? [WORDS.band.todayShow(D.SHOWS[p.k].n, S.showAt(p.k)[3], S.showAt(p.k)[4]), { pic: D.SHOWS[p.k].pic, ms: 5200 }]
+      : big === 'wed'
+        ? [WORDS.band.todayWed, { pic: 'rings' }]
+        : big === 'meet'
+          ? [WORDS.band.todayMeet, { pic: 'photo' }]
+          : w.st === 'yes' && w.box === g.day
+            ? [WORDS.band.todayBoxes, { pic: 'box' }]
+            : null;
   };
   P.morning = async () => {
     const g = G(),
@@ -2109,11 +2152,13 @@
     await P.warnings();
     if (run !== M.run) return;
     LL.Demo.left(g);
-    if (S.paperHere(g)) UI.toast(S.onDesk(g) ? WORDS.sunday.itsSunday : WORDS.sunday.readThePaper + '.', { pic: 'post' });
+    if (S.paperHere(g))
+      UI.toast(S.onDesk(g) ? WORDS.sunday.itsSunday : WORDS.sunday.readThePaper + '.', { pic: 'post' });
     if (g.tarp && g.tarp === g.day - 1) UI.toast(WORDS.stock.tarpInATree, { pic: 'tarp' });
     if (g.day === 3) UI.toast(WORDS.panels.twoRoundsADay, { pic: 'sun' });
     else if (g.morn && g.morn.day === g.day) UI.toast(WORDS.panels.theNeuteringMorningIs, { pic: 'carrier' });
     else if (plan) UI.toast(WORDS.panels.todaySetOffFrom(D.EVENTS[plan.k].n, S.goAt(plan.k)[4]), { pic: 'tin' });
+    else if (P.bandToday()) UI.toast(...P.bandToday());
     else if (w.k === 'hot') UI.toast(WORDS.panels.veryHotTodayCool, { pic: 'hot' });
     else if (g.letter)
       UI.toast(
@@ -2197,7 +2242,7 @@
         week() {
           if (wk.length > 1) return P.sundays(wk);
           h.close();
-          M.begin(M.slot, wk[0]);
+          M.toSunday(wk[0]);
         },
         again() {
           const s = M.slot;
@@ -2213,6 +2258,41 @@
     });
     /* an empty run */
     stage(h.pan.querySelector('.stage'), [], 'run');
+  };
+
+  /* a rescue that can't be opened: main.js. It's left exactly as it was, and going back to a Sunday keeps a copy of it, in case an update can mend it */
+  P.wontOpen = slot => {
+    const wk = M.sundays(slot);
+    A.play('no');
+    return UI.open({
+      title: WORDS.panels.wontOpen,
+      icon: 'house',
+      w: 40,
+      html: `<div class="gap"><p>${WORDS.panels.itsStillSafe}</p><p>${WORDS.panels.tellUsAndWell}</p>${wk.length ? `<p class="soft-t">${WORDS.panels.orGoBack}</p>` : ''}</div>`,
+      foot:
+        btn('close', WORDS.panels.notNow, '', 'soft') +
+        (wk.length
+          ? btn(
+              'week',
+              wk.length > 1 ? WORDS.panels.goBackToASunday : WORDS.panels.goBackToSunday,
+              wk.length > 1 ? '' : day(wk[0].g.day),
+              'soft'
+            )
+          : '') +
+        btn('tell', WORDS.panels.tellUs),
+      on: {
+        tell() {
+          P.fault();
+        },
+        week() {
+          M.slot = slot;
+          M.store.set('ll.old.' + slot, M.store.get('ll.save.' + slot));
+          if (wk.length > 1) return P.sundays(wk);
+          UI.closeAll();
+          M.toSunday(wk[0]);
+        }
+      }
+    });
   };
 
   /* which Sunday? The trouble's often started well before the last one, so you can see how things stood on each of them */
@@ -2238,7 +2318,7 @@
       on: {
         pick(v) {
           UI.closeAll();
-          M.begin(M.slot, wk[+v]);
+          M.toSunday(wk[+v]);
         }
       }
     });
@@ -2376,11 +2456,10 @@
   };
   P.share = () => {
     const g = G();
-    P.shareIt(
-      LL.shareCard(g),
-      WORDS.panels.inTheLuckyLop(S.days(g.day), g.homes, g.homes === 1 ? 'home' : 'homes'),
-      { title: WORDS.panels.shareHowYouDid, alt: 'Your results' }
-    );
+    P.shareIt(LL.shareCard(g), WORDS.panels.inTheLuckyLop(S.days(g.day), g.homes, g.homes === 1 ? 'home' : 'homes'), {
+      title: WORDS.panels.shareHowYouDid,
+      alt: 'Your results'
+    });
   };
   /* anything you can send to somebody. c: the picture. words: what goes with it */
   P.shareIt = (c, words, { title, alt }) => {
@@ -2421,18 +2500,28 @@
         .sort((a, b) => b[0].at - a[0].at)[0];
     /* somebody who's never played hasn't heard what it's called yet, and this isn't where they find out: title.js */
     const known = LL.Name.known(),
-      b = (k, text, cls = '', v) => `<button class="${cls}" data-t="${k}"${v === undefined ? '' : ` data-v="${v}"`}>${text}</button>`,
-      main = last ? b('go', WORDS.panels.carryOn, 'main red', last[1]) : b('new', WORDS.panels.startARescue, 'main red'),
+      free = LL.Demo.badge(),
+      b = (k, text, cls = '', v) =>
+        `<button class="${cls}" data-t="${k}"${v === undefined ? '' : ` data-v="${v}"`}>${text}</button>`,
+      main = last
+        ? b('go', WORDS.panels.carryOn, 'main red', last[1])
+        : b('new', WORDS.panels.startARescue, 'main red'),
       set = b('set', 'Settings', 'soft') + b('about', 'About', 'soft'),
-      ver = WORDS.panels.versionAB(D.VERSION, !LL.Out.play() || LL.Out.done() ? '' : LL.Store && LL.Store.test() ? ' (advert test)' : ' (test version)');
+      ver = WORDS.panels.versionAB(D.VERSION, !LL.Out.play() || LL.Out.done() ? '' : ' (test version)');
     t.classList.add('on');
     t.classList.toggle('first', !known);
     t.innerHTML =
       (known
         ? `<div class="side"><div class="mid"><div class="logo"></div></div><div class="btns">${main}${last ? b('new', WORDS.panels.newRescue) + b('slots', WORDS.panels.myRescues, 'soft') : b('bring', WORDS.panels.bringInARescue, 'soft wide')}${set}</div></div><div class="foot">${WORDS.panels.aGameForA}<br>theluckylop.co.uk<br>${ver}</div>`
         : `<div class="way"><div>${last ? b('slots', WORDS.panels.myRescues, 'soft') : b('bring', WORDS.panels.bringInARescue, 'soft')}</div>${main}<div>${set}</div></div><div class="foot">${ver}</div>`) +
-      (LL.Out.done() ? '' : `<div class="dev"><b>${LL.Demo.days() ? WORDS.demo.badge : WORDS.panels.stillInDevelopment}</b>${!known ? '' : LL.Demo.days() ? WORDS.demo.badgeText : WORDS.panels.someThingsMayGo}</div>`) +
-      (LL.Count.note() ? `<div class="tell"><b>${WORDS.count.title}</b><p>${WORDS.count.what}</p><button data-t="fine">${WORDS.count.fine}</button><button class="soft" data-t="nocount">${WORDS.count.no}</button></div>` : '');
+      (free
+        ? `<div class="dev"><b>${free[0]}</b>${known || LL.Out.app() ? free[1] : ''}</div>`
+        : LL.Out.done()
+          ? ''
+          : `<div class="dev"><b>${WORDS.panels.stillInDevelopment}</b>${known ? WORDS.panels.someThingsMayGo : ''}</div>`) +
+      (LL.Count.note()
+        ? `<div class="tell"><b>${WORDS.count.title}</b><p>${WORDS.count.what}</p><button data-t="fine">${WORDS.count.fine}</button><button class="soft" data-t="nocount">${WORDS.count.no}</button></div>`
+        : '');
     LL.Out.newer().then(v => {
       const e = t.querySelector('.dev');
       if (v && e && UI.onTitle) {
@@ -2636,20 +2725,14 @@
       show = () => {
         h.set({
           keep: 1,
-          html: `${g ? `<p class="how1"><span class="soft-t">${WORDS.panels.howHardItIs}</span> <b>${P.modeName(g)}</b></p>` : ''}<div class="cols"><div class="gap"><label>Sounds<input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-r="sfx"></label><label>Music<input type="range" min="0" max="1" step="0.05" value="${s.music}" data-r="music"></label><div class="line2"><span class="grow">${WORDS.panels.sizeOfWriting}</span>${['Small', 'Medium', 'Big'].map((n, i) => btn('size', n, '', s.text === i ? '' : 'soft', `data-v="${i}" style="min-height:2em;padding:.1em .5em .2em"`)).join('')}</div>${UI.buzz ? on('buzz', WORDS.panels.aBuzz, WORDS.panels.whenAJobsDone) : ''}${LL.Count.can() ? on('count', WORDS.count.countMe, WORDS.count.never) : ''}</div><div class="gap">${on('plain', WORDS.panels.plainLetters, WORDS.panels.easierToRead)}${on('left', 'Left-handed', WORDS.panels.swapsTheButtonsOver)}${on('calm', WORDS.panels.lessMovement, WORDS.panels.noShakingLessWeather)}${on('hints', WORDS.panels.explainThings, WORDS.panels.aBoxTheFirst)}</div></div>${g ? `<div class="cols own2"><div class="line2"><span class="grow">${WORDS.panels.saveTheGame}<br><span class="soft-t">${WORDS.panels.itSavesItself}</span></span>${btn('save', WORDS.panels.saveNow, '', 'soft')}</div><div class="line2"><span class="grow">${WORDS.panels.whatsBeenSaid}<br><span class="soft-t">${WORDS.panels.messagesAndWhat}</span></span>${btn('brief', WORDS.panels.readIt, '', 'soft')}</div></div>` : ''}${LL.Remind.can() ? `<div style="margin-top:.5em">${on('remind', WORDS.remind.fromTheRabbits, LL.Remind.blocked() ? WORDS.remind.phoneSaysNo : WORDS.remind.whenYouHavent)}</div>` : ''}${LL.Store && LL.Store.on() ? `<div class="row wrap" style="margin-top:.5em">${btn('noads', LL.Store.free() ? WORDS.panels.noAdvertsPaid : WORDS.panels.playWithoutAdverts, '', 'soft')}${LL.Store.choices() ? btn('adset', WORDS.panels.advertChoices, '', 'soft') : ''}${LL.Store.test() ? btn('adtest', WORDS.panels.advertTest, '', 'soft') : ''}</div>` : ''}`,
+          html: `${g ? `<p class="how1"><span class="soft-t">${WORDS.panels.howHardItIs}</span> <b>${P.modeName(g)}</b></p>` : ''}<div class="cols"><div class="gap"><label>Sounds<input type="range" min="0" max="1" step="0.05" value="${s.sfx}" data-r="sfx"></label><label>Music<input type="range" min="0" max="1" step="0.05" value="${s.music}" data-r="music"></label><div class="line2"><span class="grow">${WORDS.panels.sizeOfWriting}</span>${['Small', 'Medium', 'Big'].map((n, i) => btn('size', n, '', s.text === i ? '' : 'soft', `data-v="${i}" style="min-height:2em;padding:.1em .5em .2em"`)).join('')}</div>${UI.buzz ? on('buzz', WORDS.panels.aBuzz, WORDS.panels.whenAJobsDone) : ''}${LL.Count.can() ? on('count', WORDS.count.countMe, WORDS.count.never) : ''}</div><div class="gap">${on('plain', WORDS.panels.plainLetters, WORDS.panels.easierToRead)}${on('left', 'Left-handed', WORDS.panels.swapsTheButtonsOver)}${on('calm', WORDS.panels.lessMovement, WORDS.panels.noShakingLessWeather)}${on('hints', WORDS.panels.explainThings, WORDS.panels.aBoxTheFirst)}</div></div>${g ? `<div class="cols own2"><div class="line2"><span class="grow">${WORDS.panels.saveTheGame}<br><span class="soft-t">${WORDS.panels.itSavesItself}</span></span>${btn('save', WORDS.panels.saveNow, '', 'soft')}</div><div class="line2"><span class="grow">${WORDS.panels.whatsBeenSaid}<br><span class="soft-t">${WORDS.panels.messagesAndWhat}</span></span>${btn('brief', WORDS.panels.readIt, '', 'soft')}</div></div>` : ''}${LL.Remind.can() ? `<div style="margin-top:.5em">${on('remind', WORDS.remind.fromTheRabbits, LL.Remind.blocked() ? WORDS.remind.phoneSaysNo : WORDS.remind.whenYouHavent)}</div>` : ''}${LL.Store.on() ? `<div class="row wrap" style="margin-top:.5em">${btn('whole', WORDS.store.theWholeGame, '', 'soft')}</div>` : ''}`,
           on: {
             brief() {
               P.brief();
             },
             save: P.saveNow,
-            noads() {
-              P.noAds();
-            },
-            adset() {
-              P.adChoices();
-            },
-            adtest() {
-              P.adTest();
+            whole() {
+              P.whole();
             },
             flip(v) {
               if (v === 'remind') return void LL.Remind.set(!is(v)).then(() => h.dead || show());
@@ -2679,13 +2762,13 @@
     show();
   };
   P.about = () => {
-    const shop = LL.Store && LL.Store.on(),
-      play = LL.Out.play();
-    return UI.open({
+    const play = LL.Out.play(),
+      free = LL.Demo.days();
+    const h = UI.open({
       title: 'About',
       icon: 'heart4',
       w: 46,
-      html: `<div class="cols"><div class="gap"><p class="big">${WORDS.panels.aGameForAReal}</p><p>${WORDS.panels.theLuckyLopIs}</p><p>${WORDS.panels.theCareFactsCome}</p><p class="soft-t">${WORDS.panels.allThePeopleAnd}</p><div class="row wrap">${btn('go', WORDS.panels.theRealRescue, '', 'soft', `data-v="https://theluckylop.co.uk/${play ? 'about' : ''}"`)}${btn('go', WORDS.panels.realCareGuides, '', 'soft', 'data-v="https://theluckylop.co.uk/rabbit-care/"')}${btn('go', 'Privacy', '', 'soft', 'data-v="https://theluckylop.co.uk/game-privacy"')}${play ? btn('go', 'Terms', '', 'soft', 'data-v="https://theluckylop.co.uk/game-terms"') : ''}${shop && !LL.Store.free() ? btn('noads', WORDS.panels.noAdverts, '', 'soft') : ''}</div></div><div class="gap">${LL.Out.done() ? `<p class="big">${WORDS.panels.goodToKnow}</p>` : `<p class="big">${WORDS.panels.stillInDevelopment}</p><p>${WORDS.panels.someThingsMayGoWrong} </p>`}<div>${btn('fault', WORDS.panels.somethingWrong, '', 'soft')}</div>${shop ? tickRow(1, LL.Store.free() ? WORDS.panels.noAdvertsThankYou : WORDS.panels.freeWithAShort) : tickRow(1, WORDS.panels.freeWithNoAdverts)}${tickRow(1, WORDS.panels.noAccountNeeded)}${LL.Count.can() ? tickRow(1, WORDS.count.players) : ''}${tickRow(1, WORDS.panels.yourRescueIsSaved)}</div></div>`,
+      html: `<div class="cols"><div class="gap"><p class="big">${WORDS.panels.aGameForAReal}</p><p>${WORDS.panels.theLuckyLopIs}</p><p>${WORDS.panels.theCareFactsCome}</p><p class="soft-t">${WORDS.panels.allThePeopleAnd}</p><div class="row wrap">${btn('go', WORDS.panels.theRealRescue, '', 'soft', `data-v="https://theluckylop.co.uk/${play ? 'about' : ''}"`)}${btn('go', WORDS.panels.realCareGuides, '', 'soft', 'data-v="https://theluckylop.co.uk/rabbit-care/"')}${btn('go', 'Privacy', '', 'soft', 'data-v="https://theluckylop.co.uk/game-privacy"')}${play ? btn('go', 'Terms', '', 'soft', 'data-v="https://theluckylop.co.uk/game-terms"') : ''}${LL.Store.on() ? btn('whole', WORDS.store.theWholeGame, '', 'soft') : ''}</div></div><div class="gap">${LL.Out.done() ? `<p class="big">${WORDS.panels.goodToKnow}</p>` : `<p class="big">${WORDS.panels.stillInDevelopment}</p><p>${WORDS.panels.someThingsMayGoWrong} </p>`}<div>${btn('fault', WORDS.panels.somethingWrong, '', 'soft')}</div>${LL.Out.app() ? tickRow(1, free ? WORDS.store.daysFreeThen(free) : WORDS.store.yoursThankYou) : ''}${tickRow(1, WORDS.store.noAdverts)}${tickRow(1, WORDS.panels.noAccountNeeded)}${LL.Count.can() ? tickRow(1, WORDS.count.players) : ''}${tickRow(1, WORDS.panels.yourRescueIsSaved)}</div></div>`,
       on: {
         go(v) {
           LL.Out.link(v);
@@ -2693,11 +2776,16 @@
         fault() {
           P.fault();
         },
-        noads() {
-          P.noAds();
+        async whole() {
+          /* they've just paid, so what it says here about the free days isn't true any more */
+          if ((await P.whole()) && free) {
+            h.close();
+            P.about();
+          }
         }
       }
     });
+    return h;
   };
   P.code = async into => {
     const g = G();
@@ -2710,21 +2798,30 @@
         foot: btn('ok', WORDS.panels.bringItIn),
         on: {
           async ok() {
-            const s = await LL.Out.unpack(h.pan.querySelector('textarea').value);
-            if (!s) {
-              h.pan.querySelector('.msg').textContent = WORDS.panels.thatCodeDoesNot;
+            const s = await LL.Out.unpack(h.pan.querySelector('textarea').value),
+              ahead = s && LL.Out.ahead(s.ver);
+            if (!s || ahead) {
+              h.pan.querySelector('.msg').textContent = ahead
+                ? WORDS.panels.thatIsFromANewer
+                : WORDS.panels.thatCodeDoesNot;
               A.play('no');
               return;
             }
             /* it's only just got here, so nobody needs telling where they'd got to */
             s.at = Date.now();
+            /* it's kept before it's opened. If it's gone past the free days, all that opens is the page with the price on, and that says it's safe here */
+            const put = n => {
+              M.store.set('ll.save.' + n, JSON.stringify(s));
+              if (LL.Demo.over(s.g)) P.title();
+              M.begin(n, s);
+            };
             const i = M.slots().findIndex(x => !x);
             h.close();
-            if (i >= 0) M.begin(i, s);
+            if (i >= 0) put(i);
             else
               P.slots(v => {
                 M.drop(v);
-                M.begin(v, s);
+                put(v);
               });
           }
         }

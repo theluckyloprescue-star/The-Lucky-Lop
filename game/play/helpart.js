@@ -243,6 +243,22 @@
       },
       [98, 72]
     ],
+    rounds: [
+      'out',
+      c => {
+        pen(c, [['a', 'loaf', 0.5, 0.9]], -6, -14, 52, 40);
+        pen(c, [['b', 'loaf', 0.5, 0.9]], 78, -14, 52, 40);
+        tick(c, 4, 45);
+        for (let i = 0; i < 4; i++) {
+          r(c, 70 + i * 7, 66, 4, 3, INK);
+          r(c, 71 + i * 7, 66, 2, 2, YEL);
+        }
+        arrow(c, 106, 36);
+        me(c, 56, 84, 'r');
+        big(c, 'hand', 76, 76, 3);
+      },
+      [98, 88]
+    ],
     jobs: [
       'out',
       c => {
@@ -476,6 +492,18 @@
         }
       },
       [104, 52]
+    ],
+    joy: [
+      'rug',
+      c => {
+        me(c, 34, 90, 'r', 'sit');
+        bun(c, 'c', 'loaf', 84, 92, { k: 1.25 });
+        pic(c, 'heart4', 84, 40, 1.4, { sh: 0 });
+        plate(c, 8, 10, 60, 20, YEL, '#d9a400');
+        at(c, 'hand', 13, 11, 1);
+        r(c, 33, 18, 28, 3, INK);
+      },
+      [38, 20]
     ],
     ready: [
       'table',
@@ -1262,6 +1290,55 @@
         who(c, 'mum', 98, 90, 'l');
         who(c, 'lad', 118, 94, 'l');
       }
+    ],
+    /* somebody with a tuba, and the backs of the people who've come to hear it */
+    band: [
+      'out',
+      c => {
+        put(
+          c,
+          made('bst', () => Ld.band('summer')),
+          66,
+          86
+        );
+        who(c, { skin: 'b', hair: 'grey', top: 'red', style: 'short', hat: 'flat' }, 66, 74, 'd', 'play', 0.9);
+        put(
+          c,
+          made('tuba', () => T.tuba(0)),
+          66,
+          70,
+          { s: 0.9, sh: 0 }
+        );
+        for (const [k, x] of [
+          ['mum', 20],
+          ['lad', 44],
+          ['ode', 88],
+          ['brenda', 112]
+        ])
+          who(c, k, x, 122, 'u');
+      }
+    ],
+    /* photos, on Brenda's washing line */
+    meet: [
+      'out',
+      c => {
+        const y = x => 22 + 10 * 4 * (x / W) * (1 - x / W);
+        for (let x = 0; x < W; x++) r(c, x, y(x), 1, 1, CREAM);
+        for (let i = 0; i < 4; i++) {
+          const x = 18 + i * 25;
+          at(
+            c,
+            made('bph' + i, () => LL.BandArt.photo(i)),
+            x - 9,
+            y(x) - 2,
+            1
+          );
+        }
+        who(c, 'brenda', 112, 94, 'l');
+        who(c, 'mum', 26, 96, 'r');
+        who(c, 'lad', 48, 98, 'r');
+      },
+      [43, 42]
     ],
     gate: [
       'gate',

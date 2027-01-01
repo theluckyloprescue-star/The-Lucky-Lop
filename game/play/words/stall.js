@@ -195,6 +195,34 @@
       '"Good music, good price. I\'d come."',
       '"Some of the regulars might stay in."',
       '"For that, I\'d want an orchestra."'
+    ],
+    picnic: [
+      '"I charge more than that for a teaspoon, duck."',
+      '"They\'ll not think twice about that."',
+      '"That\'s about what I\'d ask, duck."',
+      '"Some of them will be counting it out."',
+      '"For that, I\'d want a chair with arms on."'
+    ],
+    poetry: [
+      '"I should feel that I had stolen it."',
+      '"That is modest. I approve of modest."',
+      '"A fair price. I shall bring the exact money."',
+      '"I have known people sigh at less."',
+      '"For that, I would expect all of it to rhyme."'
+    ],
+    fair: [
+      '"You may as well leave the gate open, love."',
+      '"Nobody will grumble at that."',
+      '"That\'s right for a family. They\'ll want some left for the stalls."',
+      '"That\'s a lot of money with three children, love."',
+      '"They\'ll stand in the lane and listen for nothing."'
+    ],
+    dance: [
+      '"That won\'t keep the bulbs lit."',
+      '"I\'d get my good shoes out for that."',
+      "\"That's fair. I'd pay it, and I can't dance.\"",
+      '"My knee says that\'s a bit steep."',
+      '"For that, I\'d want somebody to do the dancing for me."'
     ]
   };
   D.FEEFACT = 'Jabs and neutering cost you £188 for each rabbit. No fee covers that. This is a share of their care.';

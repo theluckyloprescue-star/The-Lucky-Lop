@@ -147,6 +147,55 @@
       who: 'brenda',
       say: 'cake',
       pic: 'mug'
+    },
+    /* getting in at the bandstand. A new price goes at the end, or everybody's idea of what's fair would change */
+    picnic: {
+      n: WORDS.prices.thePicnic,
+      per: WORDS.prices.forEachPerson,
+      lo: 0.5,
+      hi: 6,
+      step: 0.25,
+      a: 2,
+      b: 3,
+      who: 'maureen',
+      say: 'picnic',
+      pic: 'ticket'
+    },
+    poetry: {
+      n: WORDS.prices.thePoetry,
+      per: WORDS.prices.forEachPerson,
+      lo: 0.5,
+      hi: 7,
+      step: 0.25,
+      a: 2.5,
+      b: 3.5,
+      who: 'pemberton',
+      say: 'poetry',
+      pic: 'ticket'
+    },
+    fair: {
+      n: WORDS.prices.theFair,
+      per: WORDS.prices.forEachPerson,
+      lo: 0.2,
+      hi: 4,
+      step: 0.1,
+      a: 1.2,
+      b: 1.8,
+      who: 'brenda',
+      say: 'fair',
+      pic: 'ticket'
+    },
+    dance: {
+      n: WORDS.prices.theDancing,
+      per: WORDS.prices.forEachPerson,
+      lo: 2,
+      hi: 14,
+      step: 0.5,
+      a: 5,
+      b: 7,
+      who: 'keith',
+      say: 'dance',
+      pic: 'ticket'
     }
   };
   /* what each stall needs a price for */

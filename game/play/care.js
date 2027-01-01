@@ -153,7 +153,7 @@
         line = (i, ok, t, q) =>
           `<div class="line2" style="min-height:1.35em">${pic(i)}<span class="grow ${ok ? '' : 'soft-t'}">${ok ? t : q}</span></div>`,
         next = S.TALEAT[r.tale];
-      return `<p>${k.t ? `<b>${T.n}.</b> ${T.d} <span class="soft-t">${S.say(T.fx, r)}.</span>` : S.say(WORDS.care.youDoNotKnow, r)}</p><div class="facts">${line(k.love ? 'heart4' : 'heart0', k.love, 'Loves ' + D.LOVES[r.love], 'Something ' + (r.sex === 'boy' ? 'he' : 'she') + ' loves')}${line('hot', k.fear, 'Dreads ' + D.FEARS[r.fear], 'Something ' + (r.sex === 'boy' ? 'he' : 'she') + ' dreads')}${
+      return `<p>${k.t ? `<b>${T.n}.</b> ${T.d} <span class="soft-t">${S.say(T.fx, r)}.</span>` : S.say(WORDS.care.youDoNotKnow, r)}</p><div class="facts">${line(k.love ? 'heart4' : 'heart0', k.love, 'Loves ' + D.LOVES[r.love], 'Something ' + (r.sex === 'boy' ? 'he' : 'she') + ' loves')}${line('hot', k.fear, 'Dreads ' + D.FEARS[r.fear], 'Something ' + (r.sex === 'boy' ? 'he' : 'she') + ' dreads')}${line('hand', k.joy, 'Loves ' + S.joyIs(r), S.say(WORDS.joys.somethingSheLikes, r))}${
         r.pair
           ? line('people', 1, 'Has ' + (S.partner(g, r) || {}).name)
           : line(
@@ -165,18 +165,18 @@
                 .join(', '),
               WORDS.bond.sitToFindOut(r.sex === 'boy' ? "he's" : "she's")
             )
-      }</div><hr><p class="soft-t">${cap(r.from)}${WORDS.care.hereForAB(g.day - r.day < 1 ? WORDS.care.oneDay : g.day - r.day + 1 + ' days', r.ever ? ' ' + D.ILL[r.ever].n + WORDS.care.forLife : '', r.spon ? WORDS.care.monthlySponsors + r.spon + '.' : '', P.h.plate(g, r.pen))}</p>${L.slice(
+      }</div>${S.joySigns(r).length ? `<p class="soft-t">${WORDS.joys.soFar} ${S.joySigns(r).join(' ')}</p>` : ''}<hr><p class="soft-t">${cap(r.from)}${WORDS.care.hereForAB(g.day - r.day < 1 ? WORDS.care.oneDay : g.day - r.day + 1 + ' days', r.ever ? ' ' + D.ILL[r.ever].n + WORDS.care.forLife : '', r.spon ? WORDS.care.monthlySponsors + r.spon + '.' : '', P.h.plate(g, r.pen))}</p>${L.slice(
         0,
         r.tale
       )
         .map((x, i) => `<blockquote>${S.taleLine(g, r, i)}</blockquote>`)
-        .join('')}${
+        .join('')}${k.five ? `<blockquote>${S.fiveIs(r)}</blockquote>` : ''}${
         (r.notes || []).length
           ? `<p class="soft-t">${WORDS.newcomers.whatYouWrote} ${[...new Set(r.notes.map(n => S.noteText(g, r, n)))]
               .slice(0, 3)
               .join(' ')}</p>`
           : ''
-      }${r.tale < 3 ? `<p class="soft-t">${WORDS.care.itTakesTrustAbout(r.tale ? WORDS.care.thereIsMoreTo : S.say(WORDS.care.sHasAStory, r), next > 4 ? 'four' : next > 2 ? 'three' : 'two')}</p>` : ''}`;
+      }${r.tale < 3 ? `<p class="soft-t">${WORDS.care.itTakesTrustAbout(r.tale ? WORDS.care.thereIsMoreTo : S.say(WORDS.care.sHasAStory, r), next > 3 ? 'four' : next > 2 ? 'three' : 'two')}</p>` : k.five || r.away ? '' : `<p class="soft-t">${S.say(WORDS.joys.oneMoreThing, r)}</p>`}`;
     };
     const plans = l => {
       const r = l[0],
@@ -449,7 +449,9 @@
     const g = G(),
       T = D.TRAITS[r.trait],
       b = [],
-      pal = S.partner(g, r);
+      pal = S.partner(g, r),
+      /* with a pair, it might be the other one who's telling you */
+      by = (o.tale && S.rabbit(g, o.tale.id)) || r;
     if (o.first)
       b.push(
         `<div class="line2">${pic('paw')}<p class="grow"><span class="word">${T.n}.</span> ${T.d} <span class="soft-t">${S.say(T.fx, r)}.</span></p></div>`
@@ -463,15 +465,25 @@
             ? ''
             : `<div class="line2">${pic('people')}<p class="grow">${o.learned.w}${o.learned.k === 'mate' ? ` ${WORDS.bond.wants(D.MATE[r.mate])}` : ''}</p></div>`)
       );
+    if (o.joy)
+      b.push(
+        `<div class="line2">${pic('hand')}<p class="grow">${S.say(WORDS.joys.youKnowNow, r).replace('{x}', S.joyIs(r))} <span class="soft-t">${WORDS.joys.anyDay}</span></p></div>`
+      );
+    if (o.five)
+      b.push(
+        `<blockquote class="new"><p class="big">${o.five}</p></blockquote><p class="soft-t">${WORDS.joys.thatsAll}</p>`
+      );
     if (o.tale) {
-      for (let i = 0; i < o.tale.n - 1; i++) b.push(`<blockquote class="soft-t">${S.taleLine(g, r, i)}</blockquote>`);
+      for (let i = 0; i < o.tale.n - 1; i++) b.push(`<blockquote class="soft-t">${S.taleLine(g, by, i)}</blockquote>`);
       b.push(`<blockquote class="new"><p class="big">${o.tale.t}</p></blockquote>`);
     }
     setTimeout(() => A.play(o.tale ? 'trophy' : 'good'), 120);
     const h = UI.open({
-        title: o.tale
-          ? S.own(r.name).replace(/^./, c => c.toUpperCase()) + ' story'
-          : WORDS.care.gettingToKnow + r.name,
+        title: o.five
+          ? WORDS.joys.allFive
+          : o.tale
+            ? S.own(by.name).replace(/^./, c => c.toUpperCase()) + ' story'
+            : WORDS.care.gettingToKnow + r.name,
         icon: o.tale ? 'talk' : 'heart4',
         w: 46,
         html: `<div class="cols"><div class="gap"><div class="stage"></div><div class="line2"><span class="grow">${WORDS.care.trustsPeople}</span>${hearts(r.hearts)}</div></div><div class="gap">${b.join('')}${pal ? `<p class="soft-t">${WORDS.care.wasListeningName(pal.name)}</p>` : ''}</div></div>`,

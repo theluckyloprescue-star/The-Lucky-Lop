@@ -1345,7 +1345,7 @@
     g.been[k] = g.day;
     at = k;
     if (ROOMS[k]) return ROOMS[k]();
-    if (k === 'band') return M.band(1);
+    if (k === 'band') return P.band();
     return P.ivy({ place: k });
   };
   void thing;

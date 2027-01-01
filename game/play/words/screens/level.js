@@ -40,6 +40,7 @@
   onlyRosette: "There's nothing to build with this one. It's a very good rosette, though.",
   oneOf: 'You pick one of these',
   twoRuns: 'Two more secure runs',
+  atTheBandstand: 'At the bandstand',
   inWardrobe: "It's in your wardrobe",
   forWardrobe: 'For your wardrobe',
   trophies: 'Trophies',

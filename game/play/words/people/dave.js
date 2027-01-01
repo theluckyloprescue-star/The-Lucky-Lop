@@ -154,7 +154,7 @@
       wait: 6,
       fx: { trust: 0.05 },
       t: [
-        "That's sixty-three I've got back. I reckon I sold about four hundred.",
+        "That's sixty-three I've got back, out of eleven hundred.",
         "My mum said, that's a lot of Saturdays. I said, that's how I sold them, Mum. One at a time."
       ]
     }

@@ -33,7 +33,7 @@
     },
     AWAY = 120,
     GONE = 600,
-    MINS = [5, 10, 20, 30, 60, 120, 180, 300, 600, 1200, 1800, 3000],
+    MINS = [1, 2, 5, 10, 20, 30, 60, 120, 180, 300, 600, 1200, 1800, 3000],
     STAYS = [1, 2, 3, 5, 7, 14, 21, 30, 60, 90, 180];
   let st = { ...BLANK },
     sit = null,
@@ -62,9 +62,9 @@
   }
   const keep = () => M.store.set(KEY, JSON.stringify(st));
 
-  /* where this copy is being played. Nothing, if it isn't one of ours */
+  /* where this copy is being played. Nothing, if it isn't one of ours, or it's the one for the owner to try */
   C.place = () => {
-    if (LL.Out.app()) return LL.IDS.now ? '' : LL.IDS.play ? 'play' : 'app';
+    if (LL.Out.app()) return !LL.IDS.play ? 'app' : LL.IDS.must ? 'play' : '';
     return /^(www\.)?theluckylop\.co\.uk$/.test(location.hostname) ? 'web' : '';
   };
   /* there has to be somewhere to send it, too. tools/numbers.js puts the address in ids.js */
@@ -495,6 +495,12 @@
   };
   requestAnimationFrame(frame);
   setInterval(tick, 1000);
+  /* somewhere in the game that wants to say how far they've got, where there's no page or day to tell it by */
+  C.mark = k => {
+    if (!sit || !box) return;
+    if (!st.got[k]) ev(k);
+    first(k);
+  };
   /* for the tests */
   C.peek = () => ({ st, sit, box });
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

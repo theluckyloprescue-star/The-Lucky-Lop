@@ -124,7 +124,7 @@
     if (w.why === 'early') t.early = 0;
     t.wob = null;
     for (const r of l) {
-      r.hearts = min(5, r.hearts + 0.15);
+      S.warm(g, r, 0.15);
       well(r, 6);
     }
     S.count(g, 'mended');
@@ -178,7 +178,7 @@
     t.satDay = g.day;
     if (t.wob) t.wob.sat = g.day;
     for (const r of two(g, t)) {
-      r.hearts = min(5, r.hearts + 0.08);
+      S.warm(g, r, 0.08);
       r.sat = g.day;
     }
     you(g, 3);

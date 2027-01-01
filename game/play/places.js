@@ -947,6 +947,23 @@
         0
       );
       for (const d of [-34, 0, 34]) sc.lamps.push([1184 + d, 722 - 70]);
+      /* the boxes for the wedding, and the flowers once you've put them up (wedding.js) */
+      const wed = (g.bs && g.bs.wed) || {};
+      if (wed.st === 'here')
+        for (const i of [0, 1, 2])
+          put(
+            spr('wbox' + (i % 2), () => LL.BandArt.box(i % 2)),
+            1096 + [0, 26, 12][i],
+            724 + [0, 3, 14][i],
+            724 + [0, 3, 14][i]
+          );
+      if (wed.st === 'set')
+        put(
+          spr('posy' + wed.pick.flowers, () => LL.BandArt.posy(wed.pick.flowers)),
+          1184,
+          722,
+          723
+        );
     }
     if (own.play) L.run(sc, put, se, look('play'), spr, g);
     (g.specs || []).forEach((k, i) => {

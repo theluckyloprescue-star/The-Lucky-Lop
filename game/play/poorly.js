@@ -485,7 +485,7 @@
           look: () => P.book('lookfor'),
           week() {
             h.close();
-            M.begin(M.slot, wk);
+            M.toSunday(wk);
           },
           again() {
             const s = M.slot;

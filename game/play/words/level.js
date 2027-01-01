@@ -27,7 +27,7 @@
       at: 6,
       n: 'Soft hands',
       pic: 'paw',
-      d: 'Shy rabbits, frightened ones, and anybody who hardly knows you come round a third sooner.'
+      d: 'Shy rabbits, frightened ones, and anybody who hardly knows you come round about a quarter sooner.'
     },
     face: {
       at: 6,

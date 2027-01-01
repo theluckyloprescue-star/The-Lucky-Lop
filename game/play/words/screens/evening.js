@@ -73,6 +73,7 @@
   farEmpty: "There's nobody in the pens. It's far too quiet.",
   /* third: what's coming up */
   farPlan: (n, on) => `And there's a ${n} ${on}.`,
+  farShow: (the, on) => `And it's ${the} ${on}, at the bandstand.`,
   farFamily: (n, on, many) => `And ${n} ${many ? 'are' : 'is'} coming for their rabbit ${on}.`,
   farPost: her =>
     `And there's post on your desk. ${her ? "I haven't looked. It's got one of those little windows in it." : "It's the kind with a little window in it."}`,

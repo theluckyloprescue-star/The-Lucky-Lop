@@ -855,7 +855,7 @@
     /* it's that morning, and nobody knows but you */
     S.liftBack(w.g);
     w.place = ['yard', ...YOU];
-    M.begin(M.slot, w);
+    M.toSunday(w);
     return 1;
   };
 })(typeof LL !== 'undefined' ? LL : globalThis.LL);

@@ -199,9 +199,9 @@
       room: "There'd be room for a workshop, a tea room, and a cottage for new arrivals."
     },
     orchard: {
-      say: "Ask me when you've finished. You'll know when.",
-      when: "It's the only gate he's ever painted, and he painted it shut.",
-      room: "There'd be room for a lot of apple trees."
+      say: "It's the only gate I've ever painted, and I painted it shut.",
+      when: "He'll have it open once you've got to level 9.",
+      room: "There'd be room for a bandstand, and a lot of apple trees."
     }
   };
 

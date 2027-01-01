@@ -1778,6 +1778,71 @@ input[type='range'] {
   line-height: 1.1;
 }
 
+/* ---- doing up the bandstand for the wedding: a picture, and what it is under it (wedding.js) ---- */
+.wedq .opt {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  gap: 0.35em;
+  padding: 0.6em 0.3em 0.5em;
+}
+.wedq .opt:active {
+  padding: 0.75em 0.3em 0.35em;
+}
+
+/* ---- why it went the way it did, at the bandstand (band.js) ---- */
+.showwhy {
+  display: grid;
+  gap: calc(2 * var(--p)) 0.8em;
+}
+.short .showwhy {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ---- the photos everybody's brought to the reunion picnic (wedding.js) ---- */
+.meetsay {
+  min-height: 2.3em;
+}
+.meetpics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(3 * var(--p));
+}
+.meetpics .polaroid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform: none;
+  min-height: 0;
+  padding: calc(3 * var(--p)) calc(2 * var(--p)) calc(2 * var(--p));
+}
+.meetpics .polaroid.on {
+  background: #fff2a0;
+}
+
+/* ---- the bandstand: a few choices in a row, and what they come to (bandpage.js) ---- */
+.segs {
+  display: grid;
+  grid-template-columns: auto 1fr 3em;
+  gap: calc(2 * var(--p)) 0.7em;
+  align-items: center;
+}
+.segs .s {
+  display: flex;
+  gap: calc(2 * var(--p));
+}
+.segs .s button {
+  flex: 1;
+  min-width: 0;
+  min-height: 2em;
+  padding: 0.1em 0.3em 0.25em;
+}
+.segs b {
+  text-align: right;
+}
+
 /* ---- somebody on the phone, or at the gate. Who they are and what you know on the left, what's being said on the right ---- */
 .meet {
   display: grid;
@@ -3986,8 +4051,8 @@ input[type='range'] {
   position: absolute;
   z-index: 3;
   bottom: calc(4 * var(--p));
-  width: calc(38 * var(--p));
-  height: calc(38 * var(--p));
+  width: calc(32 * var(--p));
+  height: calc(32 * var(--p));
   min-height: 0;
   padding: 0;
   border: 0;
@@ -4300,11 +4365,12 @@ input[type='range'] {
   gap: calc(6 * var(--p));
   justify-content: center;
 }
+/* clear of the corner you turn the page by */
 .short .album .two {
   align-self: flex-end;
   gap: calc(4 * var(--p));
+  margin-bottom: calc(5 * var(--p));
 }
-/* clear of the corner you turn the page by */
 .short .album .two button {
   padding-left: calc(5 * var(--p));
   padding-right: calc(5 * var(--p));

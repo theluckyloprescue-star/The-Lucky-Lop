@@ -33,6 +33,7 @@
   hereComesSomebodyBack: "Somebody's brought a rabbit back.",
   openTheCarrier: 'Open the carrier',
   sweepItOut: 'Sweep it out',
+  onToTheNextPen: 'On to the next pen',
   halfTheTime: 'Half the time!',
   seeWhatHappened: 'See what happened',
   somebodysStillOutside: "You can't go yet. Somebody's still outside with a carrier.",

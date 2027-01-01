@@ -697,7 +697,16 @@
                 : br;
         C.sit(x, C.big([r().coat, pose, 0, q], sc), cx, by - 2, sc);
         const hd = v.hand || (v.tap ? [cx + sin(t * 9) * 16, by - sc * 26] : null);
-        if (hd && !v.fin) x.drawImage(W.spr('close:brush', art.brush), round(hd[0] - 30), round(hd[1] - 32));
+        if (hd && !v.fin) {
+          const { look } = LL.Main,
+            { skin } = LL.me(look),
+            [px, py] = art.HAND.BRUSH;
+          x.drawImage(
+            W.spr('close:brushing' + skin.join() + look.on.top, () => art.brushing(skin, LL.cut(look.on.top))),
+            round(hd[0] - px),
+            round(hd[1] - py)
+          );
+        }
         for (const f of v.fluff) {
           f.t += dt;
           f.x += (f.vx + sin(f.t * 3 + f.n) * 14) * dt;

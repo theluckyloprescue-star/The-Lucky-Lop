@@ -51,6 +51,9 @@
     ['money', 'stall', 2, 3],
     ['nights', 'stall', 4, 1],
     ['grants', 'stall', 6, 1],
+    /* something at the bandstand, and the first time you've ever put on one of that kind */
+    ['shows', 'stall', 4, 1],
+    ['kinds', 'stall', 24, 1],
     ['made', 'made', 2, 2],
     /* something out of the vegetable patch */
     ['picked', 'made', 2, 1],
@@ -63,7 +66,7 @@
   ]);
   /* the everyday things. A busy Saturday can only be worth so much more than a quiet Tuesday: up to here it all counts, and past it, a third does */
   const DAY = 20,
-    BIG = ['homes', 'ownPairs', 'passed', 'paid', 'saved', 'fine'];
+    BIG = ['homes', 'ownPairs', 'passed', 'paid', 'saved', 'fine', 'kinds'];
 
   /* what you need altogether to be each level. The first ones come quickly, and the story ends at about 15 */
   const NEED = (S.LEVELS = [0, 0, 12, 165]);
@@ -97,6 +100,8 @@
           'lessons',
           'teas',
           'nights',
+          'shows',
+          'kinds',
           'projects',
           'picked',
           'paid',
@@ -140,6 +145,10 @@
   /* ---------- your level ---------- */
   S.level = g => (g.lv ? g.lv.n : 1);
   S.skill = (g, k) => !!g.lv && Object.values(g.lv.sk).includes(k);
+  /* Hardly anybody's heard of you to begin with, so a car boot, a cake sale and BunBay all start off bringing in less than they're going to.
+     After level 4 word gets about, a bit more with each level, and by level 10 there's nothing taken off.
+     least: how much of it you get to begin with. Something everybody turns up to anyway, like the fete, is the same for everybody */
+  S.heardOf = (g, least) => least + (1 - least) * max(0, min(1, (S.level(g) - 4) / 6));
   /* the three you can pick from at a level */
   S.skillsAt = n => Object.keys(D.SKILLS).filter(k => D.SKILLS[k].at === n);
   /* how far you are on the way to the next one, 0 to 1 */
@@ -168,6 +177,8 @@
     ...Object.keys(D.SHOP).filter(k => D.SHOP[k].lv === n),
     ...(n === S.RUNS ? ['run'] : []),
     ...Object.keys(D.EVENTS).filter(k => D.EVENTS[k].lv === n),
+    /* the first one comes with the bandstand */
+    ...Object.keys(D.SHOWS).filter(k => D.SHOWS[k].lv === n && k !== 'picnic'),
     ...Object.keys(D.WEAR)
       .filter(k => D.WEAR[k].of === 'level' && D.WEAR[k].need === n)
       .map(k => k + ':' + D.WEAR[k].rare)
@@ -243,6 +254,7 @@
       };
       if (g.day > 2) g.lv.was = 1;
     }
+    for (const a of g.apps) if (a.via === a.fam) delete a.via;
     return o;
   };
 
@@ -404,7 +416,7 @@
   S.mess = (g, p) => mess(g, p) * (S.skill(g, 'waste') ? 0.85 : 1);
 
   /* Old friend. One of yours who trusts you is lying down in plain sight, and the new ones can see that */
-  S.oldFriend = g => g.rab.find(r => !S.away(r) && !r.kits && !S.isQuar(r.pen) && r.hearts >= 4.5) || null;
+  S.oldFriend = g => g.rab.find(r => !S.away(r) && !r.kits && !S.isQuar(r.pen) && r.hearts >= S.TALEAT[2]) || null;
   const night = S.nightLife;
   S.nightLife = g => {
     const r = S.skill(g, 'friend') && S.oldFriend(g);
@@ -431,8 +443,14 @@
     if (!l.length) return;
     g.lv.word = g.lv.word.filter(w => w[0] > g.day);
     for (const [, fam] of l.slice(0, 1)) {
-      const a = S.newApp(g, { bad: rnd(g) < 0.75 ? 0 : 1 });
-      if (a) a.via = fam;
+      const a = S.newApp(g, { bad: rnd(g) < 0.75 ? 0 : 1 }),
+        pack = g.decks.fam;
+      /* nobody sends themselves. If it was their turn to write in, somebody else who hasn't had a turn goes first */
+      if (a && a.fam === fam && pack.length) {
+        const i = g.day % pack.length;
+        [a.fam, pack[i]] = [pack[i], a.fam];
+      }
+      if (a && a.fam !== fam) a.via = fam;
     }
   };
 

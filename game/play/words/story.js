@@ -9,6 +9,74 @@
   const rota = tone => g => (g.beats.hand ? D.TONE[tone] : 'Opens Helpers on the computer');
   /* the floor, the shelves, the light and the quiet corner: they're there, or they're on their way */
   const shedDone = g => !!((g.own || {}).fitout || (g.build || []).some(b => b.k === 'fitout'));
+  /* ---------- halfway through the Fourteen ----------
+     how many are out, and what's left to do. It's all read off the rescue on the day, so she never says anything that isn't true */
+  const N = [
+      'no',
+      'one',
+      'two',
+      'three',
+      'four',
+      'five',
+      'six',
+      'seven',
+      'eight',
+      'nine',
+      'ten',
+      'eleven',
+      'twelve',
+      'thirteen',
+      'fourteen',
+      'fifteen'
+    ],
+    cap = t => t[0].toUpperCase() + t.slice(1),
+    /* the day the house is sold, the way you'd say it */
+    sold = (g, S) => {
+      const n = g.big.by - g.day;
+      return n < 1
+        ? 'today'
+        : n < 2
+          ? 'tomorrow'
+          : n < 7
+            ? 'on ' + S.dayName(g.big.by)
+            : n === 7
+              ? 'a week today'
+              : `in ${N[n] || n} days`;
+    },
+    outSoFar = g => {
+      const { left, lost = 0 } = g.big,
+        n = N[(7 - left - lost) * 2];
+      if (left)
+        return `${cap(n)} of them out of that house now, love. I counted them up on my way over, and then I counted them up again, because I'd enjoyed it.`;
+      return lost
+        ? `That house is empty, love. We got ${n} of them out, and other rescues had the rest. They've all got somewhere warm tonight, and that's what matters.`
+        : "All fourteen, love. Every last one of them's out of that house. I went and told my husband, and then I went back and told him again.";
+    },
+    stillToDo = (g, S) => {
+      const need = Object.fromEntries(S.goals(g).map(x => [x.id, x.n - x.have])),
+        l = [];
+      if (need.big > 0)
+        l.push(
+          `${cap(N[need.big])} more ${need.big > 1 ? 'pairs' : 'pair'} to fetch, and that house is sold ${sold(g, S)}. So them first.`
+        );
+      if (need.foster > 0)
+        l.push(
+          `${cap(N[need.foster])} more foster ${need.foster > 1 ? 'homes' : 'home'}. I'd do it myself, but my husband's only just got used to me.`
+        );
+      if (need.homes > 0)
+        l.push(
+          need.homes > 1
+            ? `${cap(N[need.homes])} more good homes. That's ${N[need.homes]} more cars at that gate, and me crying at every one of them.`
+            : "One more good home. That's one more car at that gate, and me crying at it."
+        );
+      return l.length
+        ? [...l, "And then it's Rebecca, having a look round. That's it. That's the whole list."]
+        : [
+            "There's only one thing on it, love, and it's Rebecca, having a look round. You can ask her whenever you like."
+          ];
+    };
+  /* what each one waits for. There's meant to be a mix: some wait for a day to come round (from, after, cd, season), some for your level (lv), some for
+     something you've built, bought or made room for (own, free, room), and some for something you've done (homes, orders, help, dave, shop and so on) */
   D.BEATS = [
     /* ---------- chapter 1 ---------- */
     {
@@ -491,7 +559,9 @@
     {
       id: 'femi',
       ch: 2,
-      cd: 1,
+      lv: 6,
+      late: [2, 6],
+      need: ['rota'],
       who: 'femi',
       title: 'An early bird',
       why: 'He found Nutmeg, and never stopped asking after her',
@@ -567,7 +637,8 @@
     {
       id: 'vetpick',
       ch: 2,
-      cd: 3,
+      lv: 7,
+      late: [2, 10],
       who: 'vet',
       title: 'Round the corner, or in town?',
       why: 'You are a regular now, so it is worth choosing',
@@ -683,8 +754,10 @@
     {
       id: 'keith2',
       ch: 2,
-      cd: 7,
+      cd: 5,
       need: ['seeds'],
+      own: 'greensbed',
+      late: [2, 16],
       who: 'keith',
       title: 'Keith has run out of allotment',
       why: 'His courgettes are finished, and so is his fence',
@@ -724,12 +797,16 @@
     {
       id: 'pem2',
       ch: 2,
-      after: ['pem1', 5],
+      after: ['pem1', 3],
+      own: 'gate',
+      late: [2, 20],
       who: 'pemberton',
       title: 'There is a cat',
-      why: 'A cat keeps sitting on your wall',
-      say: [
-        'There is a cat on your wall. I should say at once that it is not mine.',
+      why: g => (g.own.gate ? 'A cat has found your new fence' : 'A cat keeps sitting on your wall'),
+      say: g => [
+        g.own.gate
+          ? 'There is a cat on your new fence. I should say at once that it is not mine.'
+          : 'There is a cat on your wall. I should say at once that it is not mine.',
         'I only mention it because it sits there from nine until four, looking at your rabbits.',
         'If it were mine, it would be called Geoffrey.'
       ],
@@ -760,7 +837,8 @@
     {
       id: 'night1',
       ch: 2,
-      cd: 8,
+      lv: 8,
+      late: [2, 16],
       help: 2,
       who: 'brenda',
       title: 'The village hall is free',
@@ -867,8 +945,9 @@
     /* ---------- chapter 3 ---------- */
     {
       id: 'tess',
-      ch: 3,
-      cd: 1,
+      lv: 10,
+      late: [3, 3],
+      need: ['vetpick'],
       who: 'tess',
       title: 'Somebody who knows ears',
       why: 'Rebecca told her about you',
@@ -1037,8 +1116,10 @@
     },
     {
       id: 'ash',
-      ch: 3,
-      cd: 8,
+      lv: 11,
+      own: 'hut',
+      late: [3, 10],
+      need: ['rota'],
       who: 'ash',
       title: 'Ash wants a job',
       why: 'You are busy enough to need somebody every day',
@@ -1071,6 +1152,60 @@
         }
       ],
       end: 'Ash only costs money on the days you give them a job.'
+    },
+    /* the middle of the chapter: about a fortnight in, with at least half of the Fourteen out, and something still left to do. What they say
+       after your answer is said on the bench, with a mug each (cuppa.js), so it waits for a day when you could sit on it */
+    {
+      id: 'cuppa',
+      ch: 3,
+      cd: 13,
+      c: (g, S) =>
+        g.ch === 3 &&
+        (g.passed || 0) < 3 &&
+        !!g.big &&
+        g.big.left < 4 &&
+        /* she says how many of them you got out, so it has to have been some */
+        7 - g.big.left - (g.big.lost || 0) > 0 &&
+        !['rain', 'snow'].includes(S.weather(g).k),
+      who: 'brenda',
+      title: 'Ten minutes on the bench',
+      why: "She's made you a cup of tea",
+      say: [
+        "I've been watching you go up and down this yard for a fortnight, love, and now my feet hurt.",
+        "So I've made two teas. Yours has got sugar in it, and you're having it sat down."
+      ],
+      opts: [
+        {
+          tone: 'kind',
+          you: 'Go on, then. Five minutes.',
+          small: "Ten minutes off, and a look at what's left to do",
+          them: ["Ten. It's a big mug."],
+          fx: { you: 8, mind: { brenda: ['list', 8] } }
+        },
+        {
+          tone: 'funny',
+          you: 'Have I got a choice?',
+          small: "Ten minutes off, and a look at what's left to do",
+          them: ['You have, love. You can have the left end of the bench or the right end.'],
+          fx: { you: 8, mind: { brenda: ['list', 8] } }
+        },
+        {
+          tone: 'blunt',
+          you: "I haven't got time to sit down.",
+          small: "Ten minutes off, and a look at what's left to do",
+          them: ["I know you haven't. Budge up."],
+          fx: { you: 8, mind: { brenda: ['list', 8] } }
+        }
+      ],
+      last: (g, S) => [
+        [0, "Neither of you says anything for a bit. Somebody's eating hay."],
+        outSoFar(g),
+        "I've done us a list of what's left. There's a lot of rubbing out on it. That's all you, that is.",
+        ...stillToDo(g, S),
+        [0, 'She folds it up small, and puts it under her mug.'],
+        "There. It can't get you under there. Drink your tea."
+      ],
+      end: "What's left to do is on the big plan as well, in the shed."
     },
 
     /* ---------- chapter 4 ---------- */
@@ -1144,8 +1279,8 @@
     },
     {
       id: 'rex2',
-      ch: 4,
-      cd: 5,
+      lv: 13,
+      late: [4, 7],
       need: ['celeb'],
       who: 'celeb',
       title: 'Ten seconds on the telly',

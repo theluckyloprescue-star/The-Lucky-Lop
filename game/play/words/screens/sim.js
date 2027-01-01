@@ -43,7 +43,6 @@
   oneUntilTheStory: 'One, until the story ends',
   beingBuilt: 'Being built',
   afterThe: 'After the ',
-  whenTheStoryEnds: 'When the story ends',
   nextChapter: 'Next chapter',
   whenIvySaysSo: 'When Ivy says so',
   costsPounds: 'Costs £',
@@ -122,7 +121,8 @@
   youMissedTheVet: 'You missed the vet',
   somebodyWaitedAtThe: 'Somebody waited at the gate, then went home',
   youDidNotTurn: "You didn't turn up to your own stall",
-  missedMorning: "You missed the neutering morning, and it'd been paid for. It'll have to be booked and paid for again.",
+  missedMorning:
+    "You missed the neutering morning, and it'd been paid for. It'll have to be booked and paid for again.",
   youMissedThe: 'You missed the ',
   sStitchesNeededThe: c => `'s stitches needed the vet again. £${c}.`,
   rabbitsWaitedTooLong: 'Rabbits waited too long for something',

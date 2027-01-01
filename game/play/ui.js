@@ -189,7 +189,10 @@
       else if (d.face) c = UI.facePic(d.face[0] === '{' ? JSON.parse(d.face) : d.face);
       else if (d.bun)
         c = d.tilt
-          ? UI.rabbitPic(JSON.parse(d.bun), 'front', +d.k, { tilt: +d.tilt, ...(+d.tilt > 0.4 ? { eyes: 'half' } : {}) })
+          ? UI.rabbitPic(JSON.parse(d.bun), 'front', +d.k, {
+              tilt: +d.tilt,
+              ...(+d.tilt > 0.4 ? { eyes: 'half' } : {})
+            })
           : UI.rabbitPic(JSON.parse(d.bun), d.pose, +d.k);
       else if (d.cup) c = UI.canvas('cup' + d.cup + d.on, () => LL.T.cup(d.on ? 'gold' : 'off', d.cup));
       if (c) i.append(UI.copy(c, s));
@@ -521,7 +524,10 @@
   const speak = (who, lines, opts, o) =>
     new Promise(done => {
       const box = $('talk'),
-        list = (Array.isArray(lines) ? lines : [lines]).map(l => (Array.isArray(l) ? l : [who, l]));
+        /* a line with nothing in it would be a box with no words and no way on */
+        list = (Array.isArray(lines) ? lines : [lines])
+          .map(l => (Array.isArray(l) ? l : [who, l]))
+          .filter((l, i, all) => l[1] || all.length === 1);
       let i = -1,
         full = '',
         shown = 0,
@@ -574,6 +580,7 @@
               ];
           box.querySelector('.who').append(UI.copy(faces[0]));
         }
+        if (!t) ends();
       };
       const put = () => {
         const l = box.querySelector('.line');
@@ -900,6 +907,9 @@
                   : '') +
                 `<button class="one ${s.cls || ''}" data-h="act">${UI.pic(s.icon || 'hand', UI.fit1(s.icon || 'hand', 24))}<span>${s.label}</span>${s.n > (s.dot ? 0 : 1) ? `<span class="n">${s.n}</span>` : ''}</button>`)
     );
+    /* it stays pressed in while you're holding it, however many times what it says changes */
+    const one = h.querySelector('.act .one');
+    if (one) one.classList.toggle('down', !!(LL.Main && LL.Main.held));
     aside();
   };
   UI.reset = () => {

@@ -89,16 +89,20 @@
         t = setTimeout(() => c.abort(), 6000),
         r = await fetch('https://theluckylop.co.uk/game/version.json', { cache: 'no-store', signal: c.signal });
       clearTimeout(t);
-      const v = r.ok && (await r.json()).version,
-        n = s => String(s).split('.').map(Number),
-        a = n(v),
-        b = n(globalThis.LD.VERSION);
-      if (!v || a.length !== 3 || a.some(isNaN)) return '';
-      for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i] ? v : '';
-      return '';
+      const v = r.ok && (await r.json()).version;
+      return O.ahead(v) ? v : '';
     } catch (e) {
       return '';
     }
+  };
+  /* is that a newer version than this one? */
+  O.ahead = v => {
+    const n = s => String(s).split('.').map(Number),
+      a = n(v),
+      b = n(globalThis.LD.VERSION);
+    if (!v || a.length !== 3 || a.some(isNaN)) return false;
+    for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+    return false;
   };
   /* the last few faults, kept only here, for the "Something wrong?" page */
   LL.errs = LL.errs || [];
@@ -107,6 +111,7 @@
     if (!LL.errs.includes(m)) LL.errs.push(m);
     if (LL.errs.length > 3) LL.errs.shift();
   };
+  O.fault = e => err(e && e.message);
   window.addEventListener('error', e => err(e.message + ' ' + (e.filename || '').split('/').pop() + ':' + e.lineno));
   window.addEventListener('unhandledrejection', e => err((e.reason && e.reason.message) || e.reason));
   O.link = u => {

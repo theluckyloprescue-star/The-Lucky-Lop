@@ -24,7 +24,7 @@
   Y.now = m => {
     const g = W.g,
       q = W.solar(m),
-      k = S.weather(g).k,
+      k = W.sky(),
       /* sun and rain at once. It's a low sun, or there'd be no rainbow */
       low = k === 'rain' ? W.shine : 0,
       c = CLEAR[k] || low * 0.9,
@@ -153,7 +153,10 @@
     const c = fixed(sc, u),
       l = room(layer, w, h);
     l.drawImage(c, cx, cy, w, h, 0, 0, w, h);
-    for (const [c, X, base] of cast) lay(l, c, X - cx, base - cy, u, 2);
+    /* and nobody's who's too far off for even a long one to reach */
+    for (const [c, X, base] of cast)
+      if (X < cx + w + 170 && X + c.width > cx - 170 && base > cy - 60 && base < cy + h + 60)
+        lay(l, c, X - cx, base - cy, u, 2);
     l.setTransform(1, 0, 0, 1, 0, 0);
     x.globalCompositeOperation = 'multiply';
     x.globalAlpha = u.dark * 0.66;

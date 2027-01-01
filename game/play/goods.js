@@ -296,24 +296,27 @@
       p.rect(76, 36, 17, 8, '#d5a946');
       for (let i = 0; i < 6; i++) p.rect(76 + i * 3, 36, 1, 8, '#a87a2a');
     });
-  G.night = () =>
+  /* three tickets in a fan, with two words on the one in front */
+  const tickets = (back, mid, front, ink, l) =>
     mk(98, 56, p => {
       for (const [x, y, c] of [
-        [32, 1, '#a7d8ee'],
-        [20, 8, '#ff8fb0'],
-        [8, 16, '#ffd400']
+        [32, 1, back],
+        [20, 8, mid],
+        [8, 16, front]
       ]) {
         p.rect(x, y, 56, 34, c);
         p.rect(x, y, 56, 2, '#ffffff', 0.5);
         p.rect(x + 42, y + 2, 1, 30, '#17131d', 0.35);
         for (let j = 3; j < 32; j += 4) p.rect(x + 42, y + j, 1, 2, c);
         p.rect(x, y + 33, 56, 1, '#17131d', 0.25);
-        if (x === 8) {
-          LL.text(p, 'MUSIC', x + 6, y + 5, '#7a2422');
-          LL.text(p, 'NIGHT', x + 6, y + 17, '#7a2422');
-        }
+        if (x === 8) l.forEach((w, i) => LL.text(p, w, x + 6, y + 5 + i * 12, ink));
       }
     });
+  G.night = () => tickets('#a7d8ee', '#ff8fb0', '#ffd400', '#7a2422', ['MUSIC', 'NIGHT']);
+  G.picnic = () => tickets('#ffe58a', '#ff8fb0', '#a5d684', '#1d3d33', ['THE', 'PICNIC']);
+  G.poetry = () => tickets('#a5d684', '#ffe58a', '#e6d5f0', '#5a3a6b', ['POEMS', 'TODAY']);
+  G.fair = () => tickets('#ffd400', '#a7d8ee', '#ff9f8a', '#6b1d1b', ['THE', 'FAIR']);
+  G.dance = () => tickets('#ff8fb0', '#cdb4dc', '#a7d8ee', '#1f2a4d', ['DANCE', 'NIGHT']);
   G.tea = () =>
     mk(104, 52, p => {
       p.oval(28, 32, 19, 15, '#80609a');

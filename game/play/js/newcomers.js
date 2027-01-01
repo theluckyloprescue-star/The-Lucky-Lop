@@ -317,7 +317,7 @@
       h = x.hearts;
     if (f.n >= 0) {
       /* somebody was paying attention, and they can tell */
-      x.hearts = min(5, h + 0.12);
+      S.warm(g, x, 0.12);
       g.stats.spotted++;
       S.count(g, 'spotted');
       g.tally.noticed = (g.tally.noticed || 0) + 1;
@@ -543,7 +543,7 @@
     if (!D.PHRASE[k] || g.lingo[k]) return false;
     const l = Object.values(g.lingo);
     if (l.length && g.day - max(...l.map(x => x[0])) < S.WORDGAP) return false;
-    return !(CLOSE.includes(k) || l.length >= S.PHRASES.length - LAST) || (!!r && r.hearts >= 4);
+    return !(CLOSE.includes(k) || l.length >= S.PHRASES.length - LAST) || (!!r && r.hearts >= S.TALEAT[2]);
   };
   /* 1 if it's new to you. It remembers the day, and who showed you */
   S.learnWord = (g, k, r) => {

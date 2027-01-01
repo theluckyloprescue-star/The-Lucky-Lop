@@ -19,44 +19,136 @@
 
   /* ---------- hands and things ---------- */
   const SLEEVE = ['#141a33', '#1f2a4d', '#2f3e6b', '#4a5c8d', '#6f82ad'];
-  /* your hand, in your own skin, on a sleeve long enough to reach the edge of the screen. on: what you're wearing on top.
-     The sleeve's made of the same thing, and your arm's bare if it's a short one */
-  art.hand = (skin, on) =>
-    soft(460, 256, p => {
-      const H = skin.slice(0, 5),
-        Y = 154,
-        arm = [],
-        n = 15;
-      for (const [x, y, a, r] of [
-        [62, 70, 17, -0.62],
-        [50, 63, 21, -0.46],
-        [44, 53, 23, -0.34],
-        [46, 43, 21, -0.24]
-      ])
-        p.part(t => t.soft([[x, y + Y, a, 6.2, r]], H, { k: 3, depth: 5 }), skin[0], 0.9);
-      p.part(
-        t =>
-          t.soft(
-            [
-              [76, 46 + Y, 21, 16, -0.42],
-              [92, 38 + Y, 14, 12, -0.5]
-            ],
-            H,
-            { k: 9, depth: 11 }
-          ),
-        skin[0],
-        0.35
-      );
-      for (let i = 0; i < n; i++) arm.push([118 + i * 24, 24 + Y - i * 11.6, 24, 15 + i * 0.7, -0.46]);
-      const bare = on && on.short,
-        cloth = on ? on.arms || on.a : SLEEVE,
-        c = bare ? H : cloth;
-      p.part(t => {
-        t.soft(arm, c, { k: 9, depth: 11 });
-        if (on && !bare && !on.arms) LL.weave(t, c, on.f, 100, 30 + Y, 6);
-      }, INK, 0.8);
-      if (!bare) p.part(t => t.soft([[102, 33 + Y, 6, 15, -0.5]], [INK, ...c.slice(0, 4)], { k: 2, depth: 4 }), INK, 0.7);
-    });
+  /* your hand, in your own skin, with the cuff of whatever you've got on. It stops there, so there's never an arm across the room. It points up and to the
+     left, because you're sat on this side of them. on: what you're wearing on top. z: how big, next to the one for Ivy.
+     It's flat, for stroking, unless it's holding something: [the picture, and the x and y of the bit you've got hold of]. FLAT is the middle of your hand,
+     and TIPS is the ends of your fingers, for putting it in the right place */
+  const TURN = 0.8,
+    [UX, UY] = [-Math.cos(TURN), -sin(TURN)],
+    MID = [56, 54];
+  art.HAND = { FLAT: [52, 50], TIPS: [33, 36] };
+  art.hand = (skin, on, z = 1, holds) => {
+    const H = skin.slice(0, 5),
+      size = [round(122 * z), round(116 * z)],
+      bare = on && on.short,
+      c = bare ? H : on ? on.arms || on.a : SLEEVE,
+      /* u: towards the ends of your fingers. v: towards your thumb */
+      at = (u, v) => [(MID[0] + UX * u + UY * v) * z, (MID[1] + UY * u - UX * v) * z],
+      e = (u, v, a, b, r = 0) => [...at(u, v), a * z, b * z, Math.atan2(UY, UX) - r],
+      put = (t, l, k, depth) => t.soft(l, H, { k: k * z, depth }),
+      shine = (t, u, v, a, b, col, n) => t.oval(...at(u, v), a * z, b * z, col, n),
+      crease = (t, a, ...l) => {
+        for (let i = 1; i < l.length; i++) t.line(...[...at(...l[i - 1]), ...at(...l[i])].map(round), H[0], a);
+      },
+      wrist = [e(-14, 0, 14, 12.2), e(-25, 0, 9, 10.3), ...(bare ? [e(-34, 0, 9, 10.8), e(-41, 0, 7, 11.2)] : [])],
+      sleeve = t => {
+        if (bare) return;
+        const l = [0, 1, 2, 3, 4, 5].map(i => e(-32 - i * 3, 0, 7, 13 + i * 0.6));
+        t.part(q => {
+          q.soft(l, c, { k: 6 * z, depth: 8 });
+          if (on && !on.arms) LL.weave(q, c, on.f, ...at(0, 0).map(round), max(1, round(2 * z)));
+        });
+      },
+      cuff = t => {
+        if (!bare)
+          t.part(q => q.soft([e(-30.5, 0, 4.2, 14.4)], [INK, ...c.slice(0, 4)], { k: 2 * z, depth: 4 }), INK, 0.7);
+      };
+    if (!holds)
+      return soft(...size, p => {
+        /* each finger: where the knuckle is, how long, how thick, and which way it leans. The one next to your thumb's first */
+        const F = [
+            [12, 11.6, 20, 5.1, 0.1],
+            [14.5, 4, 23, 5.3, 0.02],
+            [13.5, -4, 21, 5.1, -0.06],
+            [10.5, -11.4, 15.5, 4.5, -0.16]
+          ],
+          along = ([u, v, , , r], d) => [u + d * Math.cos(r), v + d * sin(r)];
+        sleeve(p);
+        p.part(
+          t =>
+            put(
+              t,
+              [
+                e(0, 0, 17, 16.6),
+                ...wrist,
+                /* your thumb grows out of the side of your hand, and bends back in at the end */
+                e(-12, 8, 11, 8.6, 0.5),
+                e(-5, 13.4, 10, 7.4, 0.6),
+                e(2.4, 18.6, 8.6, 6, 0.52),
+                e(9.4, 22, 7.2, 5.2, 0.28),
+                ...F.flatMap(f => [
+                  e(...along(f, f[2] * 0.42), f[2] * 0.62, f[3], f[4]),
+                  e(...along(f, f[2] * 0.92), f[3] * 1.15, f[3] * 0.93, f[4])
+                ])
+              ],
+              2.2,
+              5.4
+            ),
+          H[0]
+        );
+        crease(p, 0.6, [9, 7.9], [22, 8.4], [33, 9.2]);
+        crease(p, 0.6, [11, 0], [36, -0.2]);
+        crease(p, 0.6, [9, -7.8], [20, -8.4], [29, -9.4]);
+        for (const f of F) {
+          shine(p, f[0] - 2.2, f[1] - 0.2, 2.2, 1.7, H[3], 0.75);
+          shine(p, ...along(f, f[2] + 1.8), 2.6, 2.2, H[4], 0.8);
+        }
+        shine(p, 14, 22.8, 2, 2, H[4], 0.6);
+        cuff(p);
+      });
+    /* the ends of your fingers go round the back of it, and your thumb's on this side */
+    const K = [
+        [13, 9.5],
+        [15, 2.6],
+        [14.2, -4.6],
+        [11.4, -11.2]
+      ],
+      p = new Px(...size),
+      [im, x, y] = holds,
+      [X, Y] = at(17, 15);
+    p.blit(
+      soft(...size, t => put(t, [e(16, 15, 6.4, 4.4, 0.9), e(18, 12, 5, 4.4, 0.4)], 2, 4)),
+      0,
+      0
+    );
+    if (im) p.blit(im, round(X - x), round(Y - y));
+    p.blit(
+      soft(...size, t => {
+        sleeve(t);
+        t.part(
+          q =>
+            put(
+              q,
+              [
+                e(1, 0, 15.5, 15.8),
+                ...wrist,
+                ...K.map(([u, v]) => e(u, v, 6.6, 4.5)),
+                e(-10, 8, 11, 8.6, 0.5),
+                e(-2, 13.4, 10, 7.2, 0.46),
+                e(6, 17, 8.6, 5.8, 0.2),
+                e(11.6, 17.8, 6.4, 5, -0.05)
+              ],
+              2.4,
+              5.6
+            ),
+          H[0]
+        );
+        crease(t, 0.6, [10, 6.2], [18, 6.4]);
+        crease(t, 0.6, [11, -1], [20, -1]);
+        crease(t, 0.6, [9, -8], [17, -8.2]);
+        for (const [u, v] of K) shine(t, u - 1.5, v, 2.4, 1.8, H[3], 0.7);
+        /* the line along the top of your thumb goes before it gets to your wrist */
+        crease(t, 0.55, [18, 13.2], [11, 12.4]);
+        crease(t, 0.34, [11, 12.4], [5, 10.8]);
+        crease(t, 0.16, [5, 10.8], [0, 8.4]);
+        shine(t, 13, 18, 2.2, 2, H[4], 0.7);
+        cuff(t);
+      }),
+      0,
+      0
+    );
+    return p;
+  };
   const WOODY = ['#6b3f28', '#8f5a38', '#b57a45', '#d9a463', '#f0c98a'];
   art.brush = () =>
     soft(96, 60, p => {
@@ -64,6 +156,14 @@
       p.part(t => t.soft([[32, 30, 24, 9, -0.35]], WOODY, { k: 3, depth: 6 }), INK, 0.5);
       for (let i = 0; i < 20; i++) p.rect(12 + i * 2.2, 41 - i * 0.82, 1, 9, i % 2 ? '#fff6df' : '#d8cdb8');
     });
+  /* and in use, with your hand round the handle. BRUSH is the middle of the bristles */
+  art.HAND.BRUSH = [32, 69];
+  art.brushing = (skin, on) => {
+    const p = new Px(140, 118);
+    p.blit(art.brush(), 0, 37);
+    p.blit(art.hand(skin, on, 1, []), 18, 2);
+    return p;
+  };
   art.fluff = n =>
     soft(
       26,
@@ -670,20 +770,33 @@
           v.pr = floor(t / 0.9);
           A.play('purr');
         }
-        const H = pic('hand' + skin.join() + M.look.on.top, () => art.hand(skin, LL.cut(M.look.on.top)));
+        const mine = (k, f) => pic(k + skin.join() + M.look.on.top, () => f(LL.cut(M.look.on.top))),
+          hand = (im, [px, py], X, Y) => x.drawImage(im, round(X - px), round(Y - py));
         if (v.offer) {
+          /* up from your side, as far as her chin */
           const u = min(1, v.offer.t / 0.7),
-            X = cx + 40 + (1 - u) * 90,
-            Y = by - sc * 30 - (1 - u) * 40;
-          x.drawImage(H, round(X), round(Y - 168));
-          const tr = pic('treat' + v.offer.k, TREAT[v.offer.k]);
-          x.drawImage(tr, round(X + 4), round(Y + 30));
+            k = v.offer.k;
+          hand(
+            mine('offer' + k, on => art.hand(skin, on, 1, [TREAT[k](), 15, 28])),
+            [34, 26],
+            cx + 20 + (1 - u) * 90,
+            by - sc * 24 + (1 - u) * 60
+          );
         }
         const hd = v.hand || (v.tapT > 0 ? [cx + sin(t * 9) * 16, by - sc * 32] : null);
         if (hd && v.mode && !v.offer && !v.end) {
-          if (v.mode === 'brush') {
-            x.drawImage(pic('brush', art.brush), round(hd[0] - 30), round(hd[1] - 32));
-          } else x.drawImage(H, round(hd[0] - 52), round(hd[1] - 210));
+          if (v.mode === 'brush')
+            hand(
+              mine('brushing', on => art.brushing(skin, on)),
+              art.HAND.BRUSH,
+              ...hd
+            );
+          else
+            hand(
+              mine('hand', on => art.hand(skin, on)),
+              art.HAND.FLAT,
+              ...hd
+            );
         }
         for (const f of v.fluff) {
           f.t += dt;

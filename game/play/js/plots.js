@@ -118,7 +118,7 @@
       x.a.map(y => y[0])
     );
     /* it is a nice thing to have done, and that is about all. Trust comes from sitting with them */
-    r.hearts = Math.min(5, (r.hearts || 0) + 0.12);
+    S.warm(g, r, 0.12);
     well(r, 2);
     you(g, 2);
     const t = S.say(a[2], r);

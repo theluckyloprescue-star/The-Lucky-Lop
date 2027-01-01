@@ -141,7 +141,8 @@
     clock:
       "Did you try ringing that hose? I did. I stood there and shouted its name. Keith thinks I've lost my marbles.",
     pies: 'They keep asking me for that mince pie recipe. It was a packet.',
-    manage: 'You told me you could manage, that first day. You had hay in your ear, love.'
+    manage: 'You told me you could manage, that first day. You had hay in your ear, love.',
+    list: "That list's still in my coat. It's got a ring on it, off the mug. I'm not throwing it away."
   };
   D.TIRED.brenda = "I'm not tired, love. I'm just going to sit on this bucket for a bit.";
 

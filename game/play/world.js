@@ -290,7 +290,15 @@
       [w, h] = Ld.size(g),
       st = k => Ld.stage(g, k),
       k2 = Ld.key(g),
-      ka = 'a' + se + Gr.key(g.own, g.specs) + k2.slice(0, 2) + (S.halfOpen(g) ? 'gate' : '') + 'l' + LL.Yard.is(g) + (lack ? 'bare' : ''),
+      ka =
+        'a' +
+        se +
+        Gr.key(g.own, g.specs) +
+        k2.slice(0, 2) +
+        (S.halfOpen(g) ? 'gate' : '') +
+        'l' +
+        LL.Yard.is(g) +
+        (lack ? 'bare' : ''),
       kb = 'b' + se + k2 + st('meadow') + w,
       kc = 'c' + se + k2 + st('field') + st('orchard') + w + h,
       key = ka + kb + kc + LL.Yard.worn(g);
@@ -1537,14 +1545,23 @@
     LL.UI.forget(all);
   };
   const pframe = h => {
-    const act = h.act || (h.carry ? 'carry' : ''),
-      f = h.move ? floor(h.ft * 8) % 4 : act === 'wave' ? floor(h.t * 5) % 4 : 0,
-      bl = !h.move && h.t % 3.4 < 0.12 ? 1 : 0,
+    const act = (h.umb ? 'umb' : '') + (h.act || (h.carry ? 'carry' : '')),
+      f = h.move ? floor(h.ft * 8) % 4 : h.act === 'wave' ? floor(h.t * 5) % 4 : 0,
+      bl = !h.move && (h.nap || h.t % 3.4 < 0.12) ? 1 : 0,
       say = h.say && floor(h.t * 8) % 2 ? 1 : 0,
       d = h.dir === 'l' ? 'r' : h.dir,
       k = (h.id ? lookKey(h) : 'me:' + (h.lk || '')) + d + f + act + say + bl,
       c = spr(k, () => LL.walker(h.look, d, f, act, say, bl));
     return h.dir === 'l' ? flipped(k, c) : c;
+  };
+  /* the top of somebody's umbrella, and the inside of it, for behind their head. n.umb: which one they've got, from 1 */
+  const gamp = n => {
+    const d = n.dir === 'l' || n.dir === 'r' ? 'r' : 'd';
+    return ['over', 'under'].map(h => {
+      const k = 'umb' + h + n.umb + d,
+        c = spr(k, () => LL.umbrella(n.umb - 1, d)[h]);
+      return n.dir === 'l' ? flipped(k, c) : c;
+    });
   };
   const step = (h, dt, vx, vy) => {
     const m = hypot(vx, vy);
@@ -1741,7 +1758,9 @@
     ],
     wash: [
       ['wash', {}],
-      ['wash', { nod: 1.8 }]
+      ['wash', { nod: 1.8 }],
+      ['wash', {}],
+      ['wash', { nod: -1.8 }]
     ],
     stand: [
       ['stand', {}],
@@ -1776,7 +1795,7 @@
       const L = POSE[this.pose] || POSE.side;
       let i = 0;
       if (this.pose === 'munch' || this.pose === 'eat' || this.pose === 'wash' || this.pose === 'chin')
-        i = floor(this.a * (this.r.id === 'ivy' ? 9 : 6)) % 2;
+        i = floor(this.a * (this.r.id === 'ivy' ? 9 : 6)) % L.length;
       else if (L.length > 1) {
         i = floor(this.a * 1.3) % 2;
         if (L.length > 2 && floor(this.a * 9) % 5 === 0 && floor(this.a / 1.1) % 2) i = 2;
@@ -2467,7 +2486,10 @@
       e = P.past;
     /* there's a bit of room to look up over the shed, so the top of it isn't behind the buttons */
     const y = h < s.h && P.y - 24 - h / 2 < 0 ? max(-(s.head || 0), P.y - 24 - h / 2) : f(P.y - 24, h, s.h);
-    return [e ? max(-e[0], min(max(-e[0], s.w - w + e[1]), P.x - w / 2)) : f(P.x, w, s.w), W.talk && !W.focus ? max(y, P.y + 16 - h * W.talk) : y];
+    return [
+      e ? max(-e[0], min(max(-e[0], s.w - w + e[1]), P.x - w / 2)) : f(P.x, w, s.w),
+      W.talk && !W.focus ? max(y, P.y + 16 - h * W.talk) : y
+    ];
   };
   /* everything holds still, with a light on whoever's done something. W.still = { b, t } */
   const spotlight = (x, w, h) => {
@@ -2567,13 +2589,15 @@
   };
   /* how much of the sun's got through the rain, 0 to 1. It's 0 nearly every day there is: rare.js */
   W.shine = 0;
+  /* what it's doing outside. It's the day's weather nearly everywhere, but something on at the bandstand can have the rain stop halfway through (band.js) */
+  W.sky = (sc = W.scene) => (sc && sc.sky) || S.weather(W.g).k;
   /* weather bits live in screen space, but drift with the camera */
   const bits = [];
   const sky = dt => {
     const g = W.g;
     if (W.scene.inside || !g) return;
     const { w, h } = W.view,
-      k = S.weather(g).k,
+      k = W.sky(),
       se = W.scene.se,
       n =
         k === 'rain' ? 130 : k === 'snow' ? 80 : se === 'autumn' ? 14 : se === 'spring' ? 16 : se === 'summer' ? 10 : 0,
@@ -2670,7 +2694,7 @@
       }
     const t = max(0, min(1, (q - a[0]) / (b[0] - a[0] || 1))),
       c = a[1].map((v, i) => v + (b[1][i] - v) * t),
-      k = g && S.weather(g).k;
+      k = g && W.sky();
     /* and gold, when the sun's come out in the middle of it */
     if (k === 'rain') return c.map((v, i) => v * ([0.8, 0.85, 0.94][i] + [0.2, 0.07, -0.21][i] * W.shine));
     if (k === 'cloud') return c.map((v, i) => v * [0.94, 0.96, 0.99][i]);
@@ -2708,7 +2732,7 @@
       late = 0;
     /* indoors: a bit of whatever's coming in at the window, until the lamps go on. Then it's their light in the middle, and soft brown corners */
     if (sc.inside && !sc.dim) {
-      late = max(0, min(1, ((1 - (a[0] + a[1] + a[2]) / 3) - 0.07) * 3.2));
+      late = max(0, min(1, (1 - (a[0] + a[1] + a[2]) / 3 - 0.07) * 3.2));
       a = a.map((v, i) => {
         const d = v + (1 - v) * [0.62, 0.56, 0.42][i];
         return d + ([0.64, 0.52, 0.54][i] - d) * late;
@@ -2738,6 +2762,8 @@
       /* outdoors a lamp makes the ground its own colour. Adding it to the blue would only give you white */
       if (!sc.inside) {
         for (const [X, Y] of sc.lamps) put(X, Y + 26, 78, 1, AMBER);
+        /* light with nothing to show for it: what reaches the people sitting on the grass (band.js) */
+        for (const [X, Y, r, k] of sc.spill || []) put(X, Y, r, k, AMBER);
         if (!sc.away) {
           put(SHX - 32, 160, 40, 0.75, AMBER);
           put(SHX + 38, 160, 40, 0.75, AMBER);
@@ -2836,6 +2862,7 @@
         L.push({ c: shade(8), x: round(n.x - 9), y: round(n.y - 3), z: n.y - 0.2 });
         if (n.carry && n.dir === 'u')
           I(n.carry, round(n.x - n.carry.width / 2), round(n.y - 28 - n.carry.height / 2), n.y - 0.1);
+        if (n.lit) I(edge(c), round(n.x - c.width / 2) - 4, round(n.y - c.height + 4) - 4, n.y - 0.15, { al: n.lit });
         I(c, round(n.x - c.width / 2), round(n.y - c.height + 4), n.y);
         /* a guitar, or a tambourine in the air */ if (hd)
           I(
@@ -2844,6 +2871,25 @@
             round(n.y - (n.held ? 21 : 41) - hd.height / 2 + (n.held2 ? (floor(n.t * 5) % 2) * 2 : 0)),
             n.y + 0.1
           );
+        if (n.umb) {
+          const [a, b] = gamp(n),
+            [dx, dy] = LL.umbrellaAt(n.dir, n.act === 'sit' || n.act === 'hold', n.look.kid),
+            X = round(n.x + dx - a.width / 2),
+            Y = round(n.y - c.height + 4 + dy) - 25;
+          I(b, X, Y, n.y - 0.05);
+          I(a, X, Y, n.y + 0.2);
+        }
+        /* a flower behind one ear: [the picture, how far across when they're facing you, how far down from the top of their head]. From the side it's
+           nearer the back of their head (wedding.js) */
+        if (n.over) {
+          const [f, across, down] = n.over;
+          I(
+            f,
+            round(n.x + { d: across, u: -across, r: -2, l: 2 }[n.dir] - f.width / 2),
+            round(n.y - c.height + 4 + down),
+            n.y + 0.2
+          );
+        }
         if (n.carry && n.dir !== 'u')
           I(
             n.carry,
@@ -2883,11 +2929,7 @@
       x.fillRect(0, 0, w, -cy);
     }
     x.drawImage(sc.ground, floor(cx), floor(cy), w, h, 0, 0, w, h);
-    if (!sc.inside && o.window !== 0 && S.weather(g).k === 'rain') splashes(x, floor(cx), floor(cy), w, h);
-    const X0 = cx - 80,
-      X1 = cx + w + 80,
-      Y0 = cy - 30,
-      Y1 = cy + h + 130;
+    if (!sc.inside && o.window !== 0 && W.sky(sc) === 'rain') splashes(x, floor(cx), floor(cy), w, h);
     for (const e of W.extra)
       if (e.scene === sc.id) I(e.c, round(e.x - e.c.width / 2), round(e.y - e.c.height + 2 - (e.up || 0)), e.z || e.y);
     for (const e of W.things)
@@ -3046,8 +3088,15 @@
     L.sort((a, b) => a.z - b.z);
     let i = 0;
     const S2 = sc.items,
+      /* nothing past the edge of the picture gets drawn. A bit over, for the shadow it's standing on */
+      off = a => a.x > cx + w + 24 || a.y > cy + h + 24 || a.x + a.c.width < cx - 24 || a.y + a.c.height < cy - 24,
       dr = a => {
-        if (a.x > X1 || a.y > Y1 || a.x + 200 < X0 || a.y + 160 < Y0) return;
+        if (off(a)) return;
+        if (a.lit) {
+          x.globalAlpha = a.lit;
+          x.drawImage(edge(a.c), a.x - 4 - cx, a.y - 4 - cy);
+          x.globalAlpha = 1;
+        }
         if (a.sh) {
           const s = shade(a.sh);
           x.drawImage(s, round(a.cx + 2 - s.width / 2 - cx), round(a.cy - s.height / 2 - cy));
@@ -3064,6 +3113,7 @@
           x.fillRect(a.x - cx, a.y - cy, 1, 2);
           x.fillRect(a.x + 4 - cx, a.y - cy, 1, 2);
         } else if (a.ivywin) ivyWin(x, cx, cy);
+        else if (off(a)) return;
         else if (a.rot) {
           x.save();
           x.translate(round(a.x + a.c.width / 2 - cx), round(a.y + a.c.height / 2 - cy));
@@ -3091,7 +3141,7 @@
         x.globalAlpha = 1;
       }
     if (!sc.inside) {
-      const k = S.weather(g).k,
+      const k = W.sky(sc),
         se = sc.se;
       if ((k === 'sun' || k === 'cloud' || k === 'hot') && W.min < 1120) {
         const c = cloudy(),
@@ -3159,6 +3209,36 @@
       }
   });
   const pick2 = (a, s) => a[1 + ((s * 3.99) | 0)];
+  /* the edge of a picture, lit up, for something that's waiting to be touched. It's four dots bigger all the way round. lit: how bright */
+  const edges = new WeakMap(),
+    edge = c => {
+      let e = edges.get(c);
+      if (!e) {
+        const sheet = () => {
+          const s = document.createElement('canvas');
+          s.width = c.width + 8;
+          s.height = c.height + 8;
+          return [s, s.getContext('2d')];
+        };
+        const [to, x] = sheet();
+        for (const [r, col] of [
+          [4, 'rgba(255,214,64,.22)'],
+          [3, 'rgba(255,220,84,.5)'],
+          [2, '#ffe066'],
+          [1, '#fffbe0']
+        ]) {
+          const [s, y] = sheet();
+          for (let a = -r; a <= r; a++)
+            for (let b = -r; b <= r; b++) if (abs(a) + abs(b) <= r + (r > 2)) y.drawImage(c, 4 + a, 4 + b);
+          y.globalCompositeOperation = 'source-in';
+          y.fillStyle = col;
+          y.fillRect(0, 0, s.width, s.height);
+          x.drawImage(s, 0, 0);
+        }
+        edges.set(c, (e = to));
+      }
+      return e;
+    };
   /* the same picture with the bottom few rows gone: somebody down a hole */
   const low = new Map(),
     sunk = (c, n) => {
@@ -3189,6 +3269,7 @@
         y: round(b.y - s * 0.33),
         z: b.y - 0.3
       });
+    if (b.lit) L.push({ c: edge(c), x: X - 4, y: Y - 4, z: b.y - 0.1, al: b.lit });
     L.push({ c, x: X, y: Y, z: b.y, rot: b.rot ? b.rot * (b.flip ? -1 : 1) : 0 });
     if (b.sign('mat'))
       L.push({

@@ -10,7 +10,7 @@
   ivysCorner: "Ivy's corner",
   nIsLoafingAll: '{n} is loafing. All feet put away.',
   nIsMovingThe: '{n} is moving the hay from one place to another.',
-  nIsWashingP: '{n} is washing {p} ears.',
+  nIsWashingP: '{n} is washing {p} face.',
   nIsWatchingA: '{n} is watching a pigeon.',
   nIsChewing: '{n} is chewing.',
   nIsLookingAt: '{n} is looking at you, then not looking at you.',

@@ -110,7 +110,7 @@
     o.loves = g.rab.filter(r => !S.away(r) && !r.ill && x.loves.includes(D.LOVES[r.love]));
     for (const r of o.loves) {
       r.know.love = 1;
-      r.hearts = min(5, r.hearts + 0.12);
+      S.warm(g, r, 0.12);
       well(r, 3);
     }
     G.got[p.k] = (G.got[p.k] || 0) + 1;
@@ -171,7 +171,8 @@
     todo(g, add);
     const j = S.patchJob(g),
       p = g.patch.l.find(S.patchReady);
-    if (j) add(j === 'pick' ? WORDS.patch.pickThe(D.CROPS[p.k].the) : WORDS.patch.todo[j], 'patch', j === 'pick' ? 1 : 0);
+    if (j)
+      add(j === 'pick' ? WORDS.patch.pickThe(D.CROPS[p.k].the) : WORDS.patch.todo[j], 'patch', j === 'pick' ? 1 : 0);
   };
   S.ahead = g => {
     const l = ahead(g),

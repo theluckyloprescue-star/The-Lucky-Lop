@@ -95,6 +95,7 @@
       g.day < s.next ||
       S.hardDay(g) ||
       (g.plan && g.plan.day === g.day) ||
+      S.bigDay(g) ||
       (g.morn && g.morn.day === g.day)
     )
       return;
@@ -118,7 +119,8 @@
   /* the one that can be done this minute, or null */
   S.spOn = g => {
     const s = g.sp && g.sp.now;
-    if (!s || g.over || S.canGo(g) || (g.plan && g.plan.day === g.day && g.min > 540 && g.min < 900)) return null;
+    if (!s || g.over || S.canGo(g) || S.bigDay(g)) return null;
+    if (g.plan && g.plan.day === g.day && g.min > 540 && g.min < 900) return null;
     const u = D.DAYS[s.k];
     return g.min >= u.t[0] &&
       g.min < u.t[1] &&
@@ -189,7 +191,7 @@
   /* a knot shows itself when the brush stops */
   S.brushed = (g, r, day) => {
     r.brushed = g.day;
-    r.hearts = min(5, r.hearts + 0.12);
+    S.warm(g, r, 0.12);
     well(r, 3);
     if (!day) S.tick(g, 12);
     const m = r.sign && r.sign.k === 'mat' && !r.sign.seen;

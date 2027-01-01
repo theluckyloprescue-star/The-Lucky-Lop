@@ -740,7 +740,8 @@
     const t = soften(LL.tree(se, i, r), hz, k);
     p.blit(t, round(x - t.w / 2), round(y - t.h + 3));
   };
-  /* from the first bench you see the rescue. Everything's got its own place, with grass in between */
+  /* from the first bench you see the rescue. Everything's got its own place, with grass in between.
+     You're looking down the yard, so what's on the right on the map is on your left: the garden's to your left, and the hut's to your right */
   const yard = (p, L, se, hz) => {
     const g = W.g,
       b = LL.Grow.built(g.own, g.specs),
@@ -750,7 +751,9 @@
       s = max(0, min(1, (w - 500) / 86)),
       hut = 36 + 24 * s,
       gx = round(hut + 41 + 30 + 14 * s),
-      spec = gx + 27 + 50 + 8 * s;
+      spec = gx + 27 + 50 + 8 * s,
+      /* measured from the right */
+      X = x => w - x;
     /* the orchard, over the hedge */
     if (S.hasLand(g, 'orchard'))
       for (let r = 0; r < 2; r++)
@@ -762,48 +765,48 @@
               t.rect(t.w * (0.25 + rnd(k, i, 1) * 0.5), t.h * (0.14 + rnd(k, i, 2) * 0.34), 1, 1, c[k % 2]);
           p.blit(soften(t, hz, 0.24 - r * 0.06), round(w * (0.6 + i * 0.072 + r * 0.03)), foot - H - 14 + r * 7);
         }
-    ['cottage', 'tea', 'workshop', 'winter']
+    ['cottage', 'workshop', 'winter', 'tea']
       .filter(k => g.own[k])
       .slice(0, 2)
-      .forEach((k, i) => roof(p, round(spec + 58 + i * 50), foot - H + 6, k, se, hz));
+      .forEach((k, i, l) => roof(p, round(X(spec + 98 + (l.length - 1 - i) * 50)), foot - H + 6, k, se, hz));
     lawn(p, L, se, hz, 4);
     if (open) {
       const c = LL.SEASON[se].g;
-      for (let y = foot - 18; y < foot; y++) p.rect(gx - 22, y, 44, 1, mix(mix(c[2], c[3], 0.5), hz, 0.14));
+      for (let y = foot - 18; y < foot; y++) p.rect(X(gx) - 22, y, 44, 1, mix(mix(c[2], c[3], 0.5), hz, 0.14));
       path(
         p,
         [
-          [gx, foot, 13],
-          [gx + 4, foot - 18, 5]
+          [X(gx), foot, 13],
+          [X(gx + 4), foot - 18, 5]
         ],
         se
       );
     }
-    hedge(p, L, foot, H, se, hz, 3, open && [gx - 21, gx + 21]);
+    hedge(p, L, foot, H, se, hz, 3, open && [X(gx) - 21, X(gx) + 21]);
     if (open) {
       path(
         p,
         [
-          [w * 0.39, h + 8, 62],
-          [w * 0.325, foot + (h - foot) * 0.4, 28],
-          [gx, foot - 1, 12]
+          [w * 0.61, h + 8, 62],
+          [w * 0.675, foot + (h - foot) * 0.4, 28],
+          [X(gx), foot - 1, 12]
         ],
         se
       );
-      p.blit(gate(), gx - 24, foot - 26);
+      p.blit(gate(), X(gx) - 24, foot - 26);
     }
-    if (!b.hut) tree(p, w * 0.1, foot + 9, 28, 5, se, hz);
-    if (!b.garden) tree(p, w * 0.86, foot + 11, 29, 1, se, hz);
+    if (!b.hut) tree(p, X(w * 0.1), foot + 9, 28, 5, se, hz);
+    if (!b.garden) tree(p, X(w * 0.86), foot + 11, 29, 1, se, hz);
     if (b.hut) {
-      shade(p, hut, foot + 16, 46, 6);
-      place(p, LL.Grow.hut(se), hut, foot + 16, hz);
+      shade(p, X(hut), foot + 16, 46, 6);
+      place(p, LL.Grow.hut(se), X(hut), foot + 16, hz);
     }
     if (b.spec) {
-      shade(p, spec, foot + 18, 56, 6);
-      place(p, LL.Grow[b.spec](se), spec, foot + 18, hz);
+      shade(p, X(spec), foot + 18, 56, 6);
+      place(p, LL.Grow[b.spec](se), X(spec), foot + 18, hz);
     }
     if (b.garden) {
-      const x = w - 98 - 16 * s,
+      const x = 98 + 16 * s,
         y = foot + 32;
       bed(p, round(x - 94), y - 4, 58, se, hz, 1);
       bed(p, round(x + 36), y - 4, 58, se, hz, 2);
@@ -812,16 +815,16 @@
     }
     /* the washing's out, unless it's wet, or there isn't room for it */
     if (se !== 'winter' && S.weather(g).k !== 'rain' && !(b.spec && b.garden)) {
-      const x = b.spec ? spec + 108 : w * 0.27;
+      const x = X(b.spec ? spec + 108 : w * 0.27);
       shade(p, x, foot + 30, 36, 3, 0.18);
       p.blit(soften(LL.washing(), hz, 0.05), round(x - 37), foot + 30 - 37);
     }
     daisies(p, L, se, [
-      [0.7, 0.72, 9],
-      [0.79, 0.86, 7],
-      [0.62, 0.9, 6],
-      [0.045, 0.78, 6],
-      [0.3, 0.93, 4]
+      [0.3, 0.72, 9],
+      [0.21, 0.86, 7],
+      [0.38, 0.9, 6],
+      [0.955, 0.78, 6],
+      [0.7, 0.93, 4]
     ]);
   };
   /* clumps of leaf, for the bough over your head */

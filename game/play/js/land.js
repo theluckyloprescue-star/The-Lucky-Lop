@@ -83,8 +83,9 @@
     nx(g);
     if (g.ch >= 2) S.openLand(g, 'meadow');
   };
+  /* Mr Oddy gets the orchard gate open once you're at level 9, and the meadow's yours */
   S.landDay = g => {
-    if (g.won && g.land.orchard === undefined) S.openLand(g, 'orchard');
+    if (g.won || (g.land.meadow !== undefined && S.level(g) >= S.BAND.lv)) S.openLand(g, 'orchard');
   };
   const SPOT = {
       bossy: 'look',
@@ -167,12 +168,12 @@
     p['w' + side] = 1;
     let found = null;
     for (const r of l) {
-      r.hearts = min(5, r.hearts + (r.hearts < 3 ? 0.14 : 0.08));
+      S.warm(g, r, r.hearts < 3 ? 0.14 : 0.08);
       well(r, 6);
       if (!r.know.spot && !found && (r.plays > 1 || hash(g.seed, g.day, 330) < 0.5)) {
         r.know.spot = 1;
         found = r;
-        r.hearts = min(5, r.hearts + 0.15);
+        S.warm(g, r, 0.15);
         S.count(g, 'learned');
       }
     }
@@ -194,7 +195,7 @@
     r.toy = k;
     g.makeDay = g.day;
     g.tally.toys = (g.tally.toys || 0) + 1;
-    r.hearts = min(5, r.hearts + (first ? 0.3 : 0.1));
+    S.warm(g, r, first ? 0.3 : 0.1);
     well(r, 6);
     S.pay(g, WORDS.land.bakingAndCraftThings, -1);
     S.tick(g, 45);
@@ -218,7 +219,7 @@
     for (const x of l) {
       x.blanket = k;
       x.know.t = 1;
-      x.hearts = min(5, x.hearts + 0.35);
+      S.warm(g, x, 0.35);
       well(x, 6);
     }
     you(g, 3);
@@ -229,7 +230,7 @@
   S.cotNight = g => {
     for (const r of S.cotNew(g))
       if (!r.blanket) {
-        r.hearts = min(5, r.hearts + 0.1);
+        S.warm(g, r, 0.1);
         well(r, 3);
       }
   };
@@ -252,7 +253,7 @@
     if (pots) g.made = [...(g.made || []), { k: 'herb', q: 2, n: 2, day: g.day }];
     for (const r of l) {
       r.know.love = 1;
-      r.hearts = min(5, r.hearts + 0.15);
+      S.warm(g, r, 0.15);
       well(r, 3);
     }
     S.tick(g, 10);
@@ -339,7 +340,7 @@
   S.careSit = (g, id) => {
     const r = S.rabbit(g, id);
     r.kept = g.day;
-    r.hearts = min(5, r.hearts + 0.15);
+    S.warm(g, r, 0.15);
     well(r, 5);
     you(g, 2);
     S.tick(g, 20);

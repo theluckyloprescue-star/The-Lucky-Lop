@@ -101,7 +101,7 @@
     g.day < 4 ||
     g.opening < 9 ||
     g.visit === g.day ||
-    (g.plan && g.plan.day === g.day && g.plan.k !== 'night') ||
+    S.eventDay(g) ||
     (g.morn && g.morn.day === g.day) ||
     g.q.some(e => e.k === 'win') ||
     g.q.filter(e => ['ring', 'knock', 'beat', 'goodbye'].includes(e.k)).length > 3;

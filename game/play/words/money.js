@@ -13,6 +13,7 @@
     ['village', 'Built Together', 'Finish the village projects', 'cup', 3],
     ['tin', 'Full Tin', 'Raise £100', 'cup'],
     ['night', 'Big Night', 'Hold a music night', 'rose', 2],
+    ['wed', 'Something Borrowed', 'Hold a wedding on the bandstand', 'rose'],
     ['green', 'Green Fingers', 'Pick your first crop', 'ears'],
     ['promise', 'Promise Kept', 'Show people what their money bought', 'cup'],
     ['thanks', 'Thank You', 'Send 10 thank-you cards', 'rose'],

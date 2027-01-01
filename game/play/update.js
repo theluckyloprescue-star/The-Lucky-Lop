@@ -6,7 +6,7 @@
    The words are in words/screens/update.js. tests/update.js checks it */
 (LL => {
   const U = (LL.Update = { on: 0 }),
-    /* back sooner than this and they were only answering a message, or looking at an advert */
+    /* back sooner than this and they were only answering a message, or paying for the game */
     AWAY = 30 * 60e3,
     /* what Google Play says: there's one waiting, or one's been started and never finished */
     THERE = 2,

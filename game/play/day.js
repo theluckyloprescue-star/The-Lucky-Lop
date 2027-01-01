@@ -24,6 +24,14 @@
     }
     if (g.plan && g.plan.day === g.day && g.min <= S.goAt(g.plan.k)[1])
       add(S.goAt(g.plan.k)[0], WORDS.day.leaveByNGoAt(D.EVENTS[g.plan.k].n, S.goAt(g.plan.k)[4]), 'tin');
+    const show = S.showOn(g),
+      big = S.bigDay(g),
+      w = (g.bs && g.bs.wed) || {};
+    if (show && g.min <= S.showAt(show.k)[1])
+      add(S.showAt(show.k)[0], D.SHOWS[show.k].n + WORDS.band.openBy2 + S.showAt(show.k)[4], D.SHOWS[show.k].pic);
+    if (w.st === 'yes' && w.box === g.day) add(610, WORDS.band.boxesCome, 'box');
+    if (big === 'wed' && g.min < S.WEDAT) add(S.WEDAT, WORDS.band.theWedding, 'rings');
+    if (big === 'meet' && g.min < 840) add(840, D.REUNION.n, 'photo');
     if (g.morn && g.morn.day === g.day && S.canMorn(g)) add(480, WORDS.day.theNeuteringMorningLeave, 'carrier');
     if (g.min < S.DUSK) add(S.DUSK, WORDS.day.eveningHayAndGreens, 'bale');
     add(S.END, WORDS.day.theClockStopsYou, 'moon');
@@ -41,7 +49,8 @@
     door: 'key',
     heap: 'bag',
     bench: 'mug',
-    round: 'paw'
+    round: 'paw',
+    band: 'tune'
   };
 
   /* the small page behind the date */
@@ -82,9 +91,11 @@
   P.lockedAt = s =>
     s.how === 'out'
       ? WORDS.day.youCameHomeFrom
-      : s.at >= S.END
-        ? WORDS.day.youLockedUpAfter
-        : WORDS.day.youLockedUpAt(S.clock(s.at));
+      : s.how === 'show'
+        ? WORDS.day.theLastChair
+        : s.at >= S.END
+          ? WORDS.day.youLockedUpAfter
+          : WORDS.day.youLockedUpAt(S.clock(s.at));
   /* Saturday night: what the week's money really did */
   P.weekLine = d => {
     const w = G().lastWeek;

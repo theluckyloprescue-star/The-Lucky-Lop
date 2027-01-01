@@ -47,12 +47,13 @@
     S.tick(g, 5);
     return g.sale;
   };
-  /* you've picked one. Before one o'clock they come the same afternoon, or else the next day. On a stall day it's once you're back */
+  /* you've picked one. Before one o'clock they come the same afternoon, or else the next day. On a stall day it's once you're back,
+     and never when there's something on at the bandstand */
   S.pickThing = (g, i) => {
     const s = g.sale;
     if (!s || s.st !== 'asked' || !s.l.includes(i)) return null;
-    const out = d => g.plan && g.plan.day === d && g.plan.k !== 'night',
-      today = g.min < 780,
+    const out = d => S.eventDay(g, d),
+      today = g.min < 780 && !S.bigDay(g),
       day = today ? g.day : g.day + 1,
       at = today || out(day) ? max(870, g.min * today + 90) + floor(dice(g, 40) * 60) : 630 + floor(dice(g, 41) * 120);
     g.sale = { st: 'coming', i, day, at };

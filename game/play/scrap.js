@@ -47,21 +47,21 @@
   /* ---------- paper, tape and pressed flowers ---------- */
   /* the corner you turn a page by */
   LL.P.curl = () => {
-    const p = new Px(20, 20);
-    for (let i = 0; i < 20; i++) {
-      p.rect(19 - i, i, i + 1, 1, '#d8c394');
-      p.rect(19 - i, i, max(0, i - 2), 1, '#fffdf6');
-      p.set(19 - i, i, '#8a6b3f');
+    const p = new Px(18, 18);
+    for (let i = 0; i < 18; i++) {
+      p.rect(17 - i, i, i + 1, 1, '#d8c394');
+      p.rect(17 - i, i, max(0, i - 2), 1, '#fffdf6');
+      p.set(17 - i, i, '#8a6b3f');
     }
-    p.rect(0, 19, 20, 1, '#8a6b3f');
+    p.rect(0, 17, 18, 1, '#8a6b3f');
     for (const [x, y, w] of [
-      [12, 10, 1],
-      [12, 11, 2],
-      [8, 12, 7],
-      [8, 13, 8],
-      [8, 14, 7],
-      [12, 15, 2],
-      [12, 16, 1]
+      [11, 8, 1],
+      [11, 9, 2],
+      [8, 10, 6],
+      [8, 11, 7],
+      [8, 12, 6],
+      [11, 13, 2],
+      [11, 14, 1]
     ])
       p.rect(x, y, w, 1, '#a93325');
     return p;

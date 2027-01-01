@@ -15,13 +15,19 @@
     post: ['#6b1d1b', '#97302a', '#c4453a', '#e0705c', '#ffa48c']
   };
   const m4 = n => (((n | 0) % 4) + 4) % 4 === 0;
+  /* an umbrella. UMB: where the hand is on the pole, across from the middle of them and down from their chest. POLE: how much it leans back over them */
+  const UMB = { d: [10, -4], r: [11, -2] },
+    POLE = { d: 0.2, r: 0.12 };
   /* what a hat does to the hair under it */
   const UNDER = { quiff: 'short', bun: 'lowbun', afro: 'afrohat' };
 
   /* o: skin, hair, top, leg (five tones each), style, hat, glasses, beard, hay, apron, logo, sex, wear. dir: 'd'|'u'|'r'. f: 0-3.
-     act: ''|'sit'|'carry'|'tend'|'wave'. say: mouth open
+     act: ''|'sit'|'hold'|'carry'|'tend'|'wave'. hold is sat down with both hands round something. say: mouth open
+     Put 'umb' on the front of one of them ('umb', 'umbsit', 'umbwave') and they've got an umbrella up. The top of it is LL.umbrella
      style: short, crop, quiff, curly, afro, bob, long, pony, bun, plaits or bald */
   LL.walker = (o, dir = 'd', f = 0, act = '', say = 0, blink = 0) => {
+    const gamp = act.startsWith('umb');
+    if (gamp) act = act.slice(3);
     const {
       skin,
       hair,
@@ -49,7 +55,7 @@
       wrist = on.wrist,
       lid = H ? H.kind : hat,
       style = (wear && lid && lid !== 'scarf' && UNDER[o.style]) || o.style || 'short';
-    const sit = act === 'sit',
+    const sit = act === 'sit' || act === 'hold',
       w = 34,
       h = sit ? 42 : 56,
       cx = 17,
@@ -530,8 +536,24 @@
         p.set(X + 3, Y1, '#d8c08a');
         p.rect(X + 1, Y1 + 2, 3, 1, a[2]);
       };
+      /* the pole of an umbrella, from the hook at the bottom to the top of the picture. It goes behind their head, and it leans the way the top does */
+      const pole = (x, y) =>
+        part(t => {
+          const lean = side ? POLE.r : POLE.d,
+            X = round(x),
+            Y1 = round(y);
+          for (let j = Y1; j >= 0; j--) t.set(round(x - (y - j) * lean), j, j % 7 ? '#c3c8d6' : '#eef1f6');
+          t.rect(X, Y1, 1, 5, '#b07a44');
+          t.set(X + 1, Y1 + 5, '#8a5a30');
+          t.set(X + 2, Y1 + 4, '#b07a44');
+        }, 0.75);
       if (side) {
-        if (act === 'carry' || act === 'tend') {
+        if (gamp) {
+          pole(cx + UMB.r[0], ty + UMB.r[1]);
+          sleeve([[cx + 5, ty - 0.2, 5.4, 2.3, -0.24]], 0, x => x > cx + 5);
+          hand(cx + UMB.r[0] + 0.2, ty + UMB.r[1] + 0.2);
+          watch(cx + UMB.r[0] - 2, ty + UMB.r[1] + 3);
+        } else if (act === 'carry' || act === 'tend') {
           sleeve([[cx + 5, ty, 5, 2.3]], 0, x => x > cx + 4.5);
           hand(cx + 10.4, ty + 0.4);
           if (wrist) {
@@ -559,15 +581,22 @@
         }
       } else
         for (const q of [-1, 1]) {
-          if (act === 'carry' && !back) {
+          if (gamp && q > 0) {
+            /* one arm bent up, with the umbrella in it */
+            pole(cx + UMB.d[0], ty + UMB.d[1]);
+            sleeve([[cx + out + 0.2, ty - 0.8, 2.5, 4.4, -0.2]], 0, low(ty + 1));
+            sleeve([[cx + out + 1.6, ty - 0.6, 2.1, 3.6, 0.3]], 0, high(ty - 2));
+            hand(cx + UMB.d[0] + 0.5, ty + UMB.d[1] + 0.5);
+          } else if ((act === 'carry' || act === 'hold') && !back) {
             sleeve([[cx + q * 6, ty + 1, 2.4, 4.6, q * 0.7]], 0, low(ty + 1));
             hand(cx + q * 3.4, ty + 4.6);
             if (q > 0) watch(cx + 5, ty + 5.4);
-          } else if (act === 'wave' && q > 0) {
+          } else if (act === 'wave' && q > 0 !== gamp) {
+            /* it's the other arm if there's an umbrella in this one */
             const sw = f % 2 ? 1.6 : 0;
-            sleeve([[cx + out + 0.7, ty - 7, 2.3, 5.6, 0.35]], 0, high(ty - 8));
-            hand(cx + out + 2.3 + sw, ty - 13.4);
-            if (!back) watch(cx + out + 2 + sw, ty - 13.4, 1);
+            sleeve([[cx + q * (out + 0.7), ty - 7, 2.3, 5.6, q * 0.35]], 0, high(ty - 8));
+            hand(cx + q * (out + 2.3 + sw), ty - 13.4);
+            if (!back && q > 0) watch(cx + out + 2 + sw, ty - 13.4, 1);
           } else {
             const k = st * q;
             sleeve([[cx + q * out, ty - k * 0.8, 2.4, 6 - abs(k) * 0.5, -q * 0.16]], 0, low(ty));
@@ -958,6 +987,96 @@
     for (let y = 0; y < c.h; y++) if (y < 24 || y % 3) keep.push(y);
     keep.forEach((y, i) => n.d.set(c.d.subarray(y * row, (y + 1) * row), (c.h - keep.length + i) * row));
     return n;
+  };
+  /* ---------- umbrellas ----------
+     The pole and the hand are in the drawing of whoever's got hold of it. This is the top: a dome in five panels, with a point on every rib and a
+     dark inside you can see under the edge. dir: 'd' (the same from behind) or 'r'. i: which of them. Gives back the top, for in front of them,
+     and the inside, for behind them, with where the middle of the picture goes: across from the middle of them, and down from the top of theirs */
+  const GAMPS = [
+    ['red'],
+    ['navy'],
+    ['yellow'],
+    ['red', 'white'],
+    ['teal'],
+    ['purple'],
+    ['blue', 'white'],
+    ['green'],
+    ['black'],
+    ['pink', 'white', 'dots'],
+    ['yellow', 'navy'],
+    ['white', 'red', 'dots']
+  ];
+  LL.GAMPS = GAMPS.length;
+  LL.umbrella = (i, dir = 'd') => {
+    const W1 = 52,
+      H1 = 36,
+      R = 21,
+      UP = 15,
+      cx = 26,
+      rim = 25,
+      t = -Math.atan(dir === 'r' ? POLE.r : POLE.d),
+      c = Math.cos(t),
+      s = Math.sin(t),
+      [a, b, dots] = GAMPS[i % GAMPS.length].map(k => LL.DYE[k] || k),
+      dark =
+        '#' +
+        [1, 3, 5]
+          .map(j =>
+            round(parseInt(a[0].slice(j, j + 2), 16) * 0.66)
+              .toString(16)
+              .padStart(2, '0')
+          )
+          .join(''),
+      N = 5,
+      /* the ribs, from one side to the other */
+      ang = u => (Math.asin(Math.max(-1, Math.min(1, u))) / Math.PI + 0.5) * N;
+    const each = (p, f) => {
+      for (let y = 0; y < H1; y++)
+        for (let x = 0; x < W1; x++) {
+          const X = x + 0.5 - cx,
+            Y = y + 0.5 - rim,
+            u = X * c + Y * s,
+            v = -X * s + Y * c,
+            k = f(u, v);
+          if (k) p.set(x, y, k);
+        }
+      return p;
+    };
+    const over = each(new Px(W1, H1), (u, v) => {
+      if (abs(u) < 0.55 && v < -UP + 1 && v > -UP - 3) return v < -UP - 2 ? '#eef1f6' : '#8a93a8';
+      if (abs(u) >= R || v < -UP) return 0;
+      /* how far down the dome this is, and how wide the dome is there */
+      const w = R * Math.sqrt(1 - Math.min(1, max(0, -v / UP)) ** 1.9),
+        q = ang(u / max(1, w)),
+        n = Math.min(N - 1, q | 0),
+        z = q - n;
+      if (abs(u) > w) return 0;
+      /* the edge goes up between the ribs */
+      const e = ang(u / R),
+        lift = Math.sin((e - (e | 0)) * Math.PI) * 3;
+      if (v > 1 - lift) return 0;
+      const r = b && !dots && n % 2 ? b : a,
+        light = [3, 3, 2, 2, 1][n] + (z < 0.2 ? 1 : z > 0.86 ? -1 : 0) + (v < -UP * 0.72 && n < 3 ? 1 : 0);
+      if (dots && ((u + 60 + ((v / 5) | 0) * 4) | 0) % 8 < 2 && ((v + 60) | 0) % 5 < 2) return b[3];
+      if (v > -lift) return r[max(0, Math.min(4, light - 1))];
+      return r[max(0, Math.min(4, light))];
+    });
+    const under = each(new Px(W1, H1), (u, v) => {
+      if ((u / (R - 1.5)) ** 2 + ((v + 0.6) / 4.2) ** 2 > 1 || v < -3) return 0;
+      return ang(u / (R - 1.5)) % 1 < 0.1 ? a[1] : v < 1.4 ? dark : a[0];
+    });
+    over.outline(INK);
+    under.outline(INK);
+    return { over, under };
+  };
+  /* where it goes: [across from the middle of them, down from the top of their picture to the edge of it] */
+  LL.umbrellaAt = (dir, sit, kid) => {
+    const r = dir === 'r' || dir === 'l',
+      [x, y] = r ? UMB.r : UMB.d,
+      /* the edge is just above their eyes */
+      top = 7.5,
+      hand = 28 + (sit ? 0 : -1) + y;
+    return [(x - (hand - top) * (r ? POLE.r : POLE.d)) * (dir === 'l' ? -1 : 1), top + (kid ? (sit ? 6 : 11) : 0)];
   };
   /* everyday things for anybody who only calls in. Worked out from what they look like, so they always turn up in the same ones */
   const LEGS = ['jeans:denim', 'cords:brown', 'work:grey', 'jeans:black', 'cords:olive', 'work:navy', 'jeans:grey'],

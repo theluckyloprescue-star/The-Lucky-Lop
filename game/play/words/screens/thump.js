@@ -25,5 +25,6 @@
   haveAnswered: n => (n === 1 ? '1 person has answered your post.' : `${n} people have answered your post.`),
   haveALook: 'Have a look',
   aPhotoOf: n => `A photo of ${n}.`,
-  newPost: 'New post'
+  newPost: 'New post',
+  olderPosts: 'Older posts'
 };

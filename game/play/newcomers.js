@@ -221,7 +221,8 @@
   const ACT = {
     eat: { at: 'rack', p: 'side', e: t => ({ nod: two(t, 5) ? 3.4 : 2 }), fx: 'hay', snd: 'munch' },
     drink: { at: 'bowl', p: 'side', e: t => ({ nod: two(t, 4) ? 6.4 : 5.2 }), fx: 'drip' },
-    wash: { p: 'wash', e: t => ({ nod: two(t, 5) ? 1.8 : 0 }) },
+    /* one cheek, then the other */
+    wash: { p: 'wash', e: t => ({ nod: [0, 1.8, 0, -1.8][floor(t * 5) % 4] }) },
     loaf: { p: 'loaf', e: t => ({ eyes: 'half', ...breath(t) }) },
     sniff: { at: 'you', p: 'front', e: t => ({ twitch: two(t, 7) }) },
     binky: {
@@ -316,6 +317,7 @@
       snd: 'munch'
     },
     bony: { p: 'side', e: breath, ex: 'bony' },
+    /* only ever the one cheek. That's the sign */
     wipe: { p: 'wash', e: t => ({ nod: two(t, 7) ? 2 : 0 }), rot: -0.06 },
     squint: { p: 'front', e: () => ({ wink: 1 }) },
     knots: { p: 'side', e: breath, ex: 'knots' },
@@ -355,6 +357,20 @@
       pal: t => (t < 1.5 ? { ...walk(t + 0.1, 2.2), x: t * 40 } : { p: 'back', x: 54 })
     },
     grind: { p: 'loaf', e: () => ({ eyes: 'half', breath: -1.6 }), x: t => (two(t, 12) ? 0.6 : 0) },
+    /* the things you do together: joyart.js */
+    shove: { sec: 2.6, f: t => ({ p: 'side', e: { nod: t > 0.8 && t < 1.15 ? 5 : 1 } }) },
+    rummage: { p: 'front', e: t => ({ dip: two(t, 6) ? 1.4 : 0, twitch: two(t, 3) }), fx: 'hay2', snd: 'dig' },
+    rip: { p: 'front', e: t => ({ nod: two(t, 5) ? 2.4 : 0.4, eyes: 'happy' }), fx: 'paper', snd: 'page' },
+    delve: { p: 'eat', e: t => ({ dip: two(t, 7) ? 1.8 : 0 }), fx: 'soil', snd: 'dig' },
+    sway: { p: 'front', e: t => ({ eyes: 'happy', sway: sin(t * 2.4) * 1.4 }) },
+    /* leaning into your hand, and sat up, so that you can see their face */
+    rubbed: {
+      p: 'front',
+      e: t => ({ eyes: 'happy', sway: sin(t * 4.2) * 0.9 }),
+      x: t => (two(t, 11) ? 0.5 : 0),
+      fx: 'heart',
+      snd: 'purr'
+    },
     /* just being there, while you spend time with them */
     still: { p: 'side', e: t => ({ ...breath(t), ...blink(t) }) },
     look: { at: 'you', p: 'front', e: t => ({ ...breath(t), ...blink(t) }) },
@@ -421,6 +437,27 @@
       hay: b => bit(...mouth(b, 17, -9), pick(['#f0cf73', '#fae39d', '#b5842f']), rand(16), -10, 5, 1),
       hay2: b =>
         bit(...mouth(b, rand(8), -3), pick(['#f0cf73', '#fae39d', '#b5842f']), rand(70), -70 * random() - 20, 6, 1),
+      soil: b =>
+        bit(
+          b.x + rand(16) * k,
+          b.y - 9 * s,
+          pick(['#5b3a22', '#7a4f2e', '#96683f']),
+          rand(90),
+          -90 * random() - 30,
+          3,
+          3
+        ),
+      paper: b =>
+        bit(
+          b.x + rand(10) * k,
+          b.y - 9 * s,
+          pick(['#cf9c5f', '#e2b67c', '#b98247']),
+          rand(60),
+          -70 * random() - 20,
+          7,
+          3,
+          1.2
+        ),
       drip: b => bit(...mouth(b, 17, -6), '#8fd0ea', rand(14), -24, 2, 2, 0.5),
       drool: b => bit(b.x + rand(2), b.y - 12 * s, '#9fd4ee', 0, 6, 2, 3, 0.9),
       green1: b => bit(b.x - 3 * s, b.y - 12 * s, pick(['#5f9a4a', '#8ccb5d']), -14 - random() * 10, -6, 3, 2),
@@ -431,7 +468,19 @@
         bit(...mouth(b, -13, -8), '#e8d36a', (b.flip ? 1 : -1) * (50 + random() * 70), -40 * random(), 2, 2, 0.7),
       heart: b => random() < 0.25 && love.add(b.x, b.y - 26 * s, 1)
     };
-    const RATE = { hay: 7, hay2: 16, drip: 5, drool: 2, green1: 6, plop: 2.4, fluff: 4, psst: 30, heart: 2 };
+    const RATE = {
+      hay: 7,
+      hay2: 16,
+      soil: 14,
+      paper: 9,
+      drip: 5,
+      drool: 2,
+      green1: 6,
+      plop: 2.4,
+      fluff: 4,
+      psst: 30,
+      heart: 2
+    };
     /* the parts you're meant to notice */
     const tufts = (x, b, part, l) => {
       for (const [a, c, w, h] of l) {
@@ -498,18 +547,27 @@
         return k;
       },
       stuff: {},
+      /* what the two of you are doing: { id, k: which of D.JOYS, go: 0 while you're getting it ready, and 1 after that, t } */
+      joy: null,
+      together(id, k, go) {
+        me.joy = { id, k, go, t: 0 };
+        /* their friend goes back to their own place, and watches */
+        at.forEach((b, i) => b.r.id !== id && b.to && b.to !== home(i) && send(b, home(i), () => {}));
+        me.play({ id, k: LL.Joys[k].go[go], joy: 1 });
+      },
       /* somebody does something. then: once they've got to where they do it */
       play(o, then) {
         const b = at.find(b => b.r.id === o.id) || at[0],
           a = ACT[o.k] || ACT.loaf,
           i = at.indexOf(b);
+        if (!o.joy) me.joy = null;
         for (const q of at) q.act = null;
         on = null;
-        send(b, a.at || home(i), () => {
+        send(b, (o.joy && o.k !== 'hide' ? '' : a.at) || home(i), () => {
           b.act = o.k;
           b.t = 0;
           heard = -1;
-          b.flip = { bowl: 1, rack: 0, tray: 0 }[b.to] ?? (n > 1 ? i : b.flip);
+          b.flip = me.joy && LL.Joys[me.joy.k].left ? 1 : ({ bowl: 1, rack: 0, tray: 0 }[b.to] ?? (n > 1 ? i : b.flip));
           on = b;
           then && then();
         });
@@ -603,6 +661,11 @@
             if (q.x) q.x *= k;
             if (q.z) q.z *= k;
           }
+          /* something you're doing together, and they're sitting in it, on it or next to it */
+          const J = me.joy && me.joy.id === b.r.id && b.to !== 'box' ? me.joy : null,
+            seat = J && !b.go ? LL.joySeat(J.k, J.go) : null,
+            there = J && { k: J.k, go: J.go, t: J.t, s, X: b.go ? b.go.X : b.x, Y: b.go ? b.go.Y : b.y };
+          if (seat) q = { ...q, p: seat.pose || q.p, x: (q.x || 0) + seat.x * s, z: (q.z || 0) + seat.up * s };
           if (q.p === 'eyes') {
             /* in the box, and all you can see is this */
             const o = floor(t * 7) % 31 < 2 ? 0 : 1;
@@ -621,9 +684,16 @@
             Y = b.y + (q.y || 0);
           b.z = q.z || 0;
           b.X = X;
+          if (J) LL.joyBack(x, there);
           if (a && a.ex === 'under') put(heap(k * 1.9, 'hay'), X, Y + 9 * k);
           const was = [b.x, b.y, b.flip];
           x.save();
+          if (seat && seat.up < 0) {
+            /* down in it: nothing shows below the ground */
+            x.beginPath();
+            x.rect(0, 0, w, round(Y + 2));
+            x.clip();
+          }
           if (q.rot || q.wide) {
             x.translate(round(X), round(Y - b.z - 10 * s));
             if (q.rot) x.rotate(q.rot * (flip ? -1 : 1));
@@ -640,10 +710,13 @@
             [b.x, b.y, b.flip] = was;
           }
           if (a && b.to === 'tray') put(lip(k), w * 0.55, fy + 32 * k);
+          if (J) LL.joyFront(x, there);
         };
+        if (me.joy) me.joy.t += dt;
         x.save();
         for (const b of list) body(b);
-        put(bowl(k, u.water ? 1 : 0), w * 0.36, h - 14 * k);
+        /* the water's moved over while the two of you are busy */
+        put(bowl(k, u.water ? 1 : 0), w * (me.joy ? (n > 1 ? 0.19 : 0.27) : 0.36), h - 14 * k);
         if (u.green) put(heap(k, 'green'), w * 0.55 + (n > 1 ? 14 * k : 0), h - 8 * k);
         x.restore();
         if (jolt) {
@@ -741,8 +814,10 @@
     const nu = l.some(r => r.q),
       one = l.find(r => r.q) || l[0],
       /* who the half hour's for: the one you know least */
-      whose = l.slice().sort((x, y) => S.knows(x) - S.knows(y) || x.hearts - y.hearts)[0],
-      v = { now: null, wrote: 0, busy: 0, q: null, i: 0, right: 0, did: -1 },
+      known = r => S.knows(r) + (r.know.joy ? 1 : 0),
+      whose = l.slice().sort((x, y) => known(x) - known(y) || x.hearts - y.hearts)[0],
+      /* sign: a small sign of what somebody likes doing with you. j: the two of you are doing it. no: what they made of a wrong guess */
+      v = { now: null, wrote: 0, busy: 0, q: null, i: 0, right: 0, did: -1, sign: null, j: null, no: '', found: 0 },
       sc = pen(id, l),
       run = M.run,
       on = () => C.on === me;
@@ -758,7 +833,9 @@
         a = v.did < 0 ? null : q.a[v.did];
       return `<div class="c-tl"><div class="nm"><b>${UI.esc(whose.name)}</b><small>${WORDS.care.ofILength(v.i + 1, v.q.length)}</small></div>${line(
         a
-          ? `${a.ok ? '' : `<span class="bad-t">${WORDS.care.notThat}</span>`}<b class="good-t">${S.say(q.a.find(x => x.ok).t, whose)}.</b> ${S.say(q.w, whose)}${v.word || ''}`
+          ? v.no
+            ? `<span class="bad-t">${WORDS.joys.notThat}</span>${v.no}`
+            : `${a.ok ? '' : `<span class="bad-t">${WORDS.care.notThat}</span>`}<b class="good-t">${S.say(q.a.find(x => x.ok).t, whose)}.</b> ${S.say(q.w, whose)}${v.word || ''}`
           : `${S.say(q.d, whose)}${q.ph && S.knowsWord(g, q.ph) ? ` <b class="know1">${S.say(D.PHRASE[q.ph].know, whose)}</b>` : ''}`
       )}</div><div class="c-br">${
         a
@@ -771,10 +848,17 @@
               .join('')
       }</div><div class="c-bl">${v.i || a ? '' : `<button class="big1 soft" data-c="quiet"><span>${WORDS.care.justSitQuietly}<small>${WORDS.care.noQuestionsLessTrust}</small></span></button>`}</div>`;
     };
+    /* the thing they like best, while you're doing it */
+    const together = () => {
+      const { r, say, on } = v.j;
+      return `<div class="c-tl"><div class="nm"><b>${UI.esc(r.name)}</b><small>${UI.hearts(r.hearts)}</small></div>${line(say)}</div><div class="noise">${v.j.go ? D.JOYS[S.joy(r)].w : ''}</div><div class="c-br">${C.btn('on', on, 'big1')}</div>`;
+    };
     const ui = () => {
       if (v.q) return moment();
+      if (v.j) return together();
       const w = fresh() && left() ? C.btn('write', WORDS.newcomers.writeItDown, 'write') : '',
         o = odd() ? C.btn('what', WORDS.newcomers.whatWasThat, 'write') : '',
+        j = !w && S.joyIn(g, p),
         big = (c, t, sm, soft) =>
           `<button class="big1${soft ? ' soft' : ''}" data-c="${c}"><span>${t}<small>${sm}</small></span></button>`,
         i = v.now ? l.findIndex(r => r.id === v.now.id) : 0;
@@ -782,11 +866,13 @@
         nu
           ? `<div class="page">${today(one)}</div>`
           : line(
-              v.now
-                ? S.noteText(g, S.rabbit(g, v.now.id), [g.day, v.now.k, v.now.i])
-                : P.h.seeing(g, l[max(0, i)], max(0, i))
+              v.sign
+                ? `<b class="know1">${S.say(WORDS.joys.aSign, S.rabbit(g, v.sign.id))}</b> ${v.sign.t}`
+                : v.now
+                  ? S.noteText(g, S.rabbit(g, v.now.id), [g.day, v.now.k, v.now.i])
+                  : P.h.seeing(g, l[max(0, i)], max(0, i))
             )
-      }</div><div class="noise" aria-live="polite">${v.now ? UI.esc(S.sound(g, v.now.k)) : ''}</div><div class="c-br">${w}${o}${big('time', WORDS.newcomers.spendTime, one.sat === g.day ? WORDS.newcomers.halfAnHourAgain : WORDS.newcomers.halfAnHour, w || o)}${big('watch', S.say(l.length > 1 ? WORDS.newcomers.watchThem : WORDS.newcomers.watchHer, one), WORDS.newcomers.fiveMinutes, 1)}</div><div class="c-bl">${C.btn('out', WORDS.newcomers.getUp, 'soft')}</div>`;
+      }</div><div class="noise" aria-live="polite">${v.now ? UI.esc(S.sound(g, v.now.k)) : ''}</div><div class="c-br">${w}${o}${j ? big('joy', S.joyDoes(j), WORDS.joys.twentyMinutes, o) : ''}${big('time', WORDS.newcomers.spendTime, one.sat === g.day ? WORDS.newcomers.halfAnHourAgain : WORDS.newcomers.halfAnHour, w || o || j)}${big('watch', S.say(l.length > 1 ? WORDS.newcomers.watchThem : WORDS.newcomers.watchHer, one), WORDS.newcomers.fiveMinutes, 1)}</div><div class="c-bl">${C.btn('out', WORDS.newcomers.getUp, 'soft')}</div>`;
     };
     const show = () => {
         if (!on()) return;
@@ -794,15 +880,69 @@
         word = document.querySelector('#close .noise');
       },
       act = o => {
-        v.now = null;
+        v.now = v.sign = null;
         v.wrote = 0;
         show();
         if (!o) return;
+        if (o.hint) return sign(o.hint);
         sc.play(o, () => {
-          if (!on() || v.q) return;
+          if (!on() || v.q || v.j) return;
           v.now = o;
           show();
         });
+      },
+      /* that might've been something they like: js/joys.js */
+      sign = h => {
+        v.now = null;
+        v.sign = h;
+        show();
+        sc.play({ id: h.id, k: LL.Joys[S.joy(S.rabbit(g, h.id))].look });
+        LL.Help.page(Object.assign(me, { help: 'joy' }));
+      },
+      /* and once you know, you can do it. five: they trust you with all five hearts, and they've started without you */
+      joy = (r, five) => {
+        if (v.busy > 0 || v.q || v.j) return;
+        const knew = r.know.joy,
+          o = five ? null : S.joyDo(g, r);
+        v.now = v.sign = null;
+        v.j = {
+          r,
+          five,
+          knew,
+          go: 0,
+          say: five ? S.fiveAsk(r) : o.go,
+          on: five ? S.joyDoes(r) : o.on,
+          t: five ? '' : o.t
+        };
+        A.play(five ? 'heart' : 'pick');
+        sc.together(r.id, S.joy(r), 0);
+        UI.hud(1);
+        show();
+      },
+      joyOn = async () => {
+        const j = v.j;
+        if (v.busy > 0) return;
+        v.busy = 0.5;
+        if (!j.go) {
+          j.go = 1;
+          j.say = j.five ? S.joyDo(g, j.r).t : j.t;
+          j.on = j.five ? WORDS.care.stayABitLonger : WORDS.joys.sameAgainTomorrow;
+          sc.together(j.r.id, S.joy(j.r), 1);
+          sc.love(5);
+          A.play('heart');
+          UI.hud(1);
+          M.save();
+          return show();
+        }
+        v.j = null;
+        sc.play({ id: j.r.id, k: 'pleased' });
+        show();
+        if (j.five) {
+          const t = S.fiveDone(g, j.r);
+          M.save();
+          await P.learned(j.r, { five: t, joy: !j.knew });
+          show();
+        }
       };
     const write = async () => {
       if (!fresh()) return;
@@ -820,7 +960,7 @@
       }
     };
     const leave = async () => {
-      if (v.q) return;
+      if (v.q || v.j) return;
       M.save();
       await C.close(() => {
         W.min = max(W.min, g.min - 45);
@@ -830,16 +970,16 @@
     /* how they look while you make your mind up */
     const pose = (k, ph) => sc.play({ id: whose.id, k: ph ? P.WORDACT[ph] : POSE[k] || k || 'still' }),
       begin = () => {
-        if (v.busy > 0 || v.q) return;
+        if (v.busy > 0 || v.q || v.j) return;
         v.q = S.sit(g, whose.id);
-        v.i = v.right = 0;
-        v.now = null;
+        v.i = v.right = v.found = 0;
+        v.now = v.sign = null;
         next1();
         LL.Help.page(Object.assign(me, { help: 'know' }));
       },
       next1 = () => {
         v.did = -1;
-        v.word = '';
+        v.word = v.no = '';
         show();
         pose(v.q[v.i].pose, v.q[v.i].ph);
       },
@@ -848,11 +988,15 @@
         const q = v.q[v.i],
           a = q.a[k];
         v.did = k;
+        if (q.joy) v.no = S.joyTry(g, whose, a.k);
         if (a.ok) {
           v.right++;
           A.play('heart');
           sc.love(5);
-          pose(q.worry ? 'loaf' : q.pose === 'flop' ? 'flop' : 'happy');
+          if (q.joy) {
+            v.found = 1;
+            sc.together(whose.id, a.k, 1);
+          } else pose(q.worry ? 'loaf' : q.pose === 'flop' ? 'flop' : 'happy');
         } else {
           A.play('no');
           pose('back');
@@ -875,18 +1019,22 @@
         show();
         pose(n || quiet ? 'happy' : 'front');
         UI.hud(1);
-        if (o.first || o.learned || o.tale) await P.learned(whose, o);
+        if (v.found) o.joy = 1;
+        if (o.first || o.learned || o.tale || o.joy) await P.learned(whose, o);
         else {
           UI.toast(
-            quiet
-              ? WORDS.care.youSatWithFor(whose.name)
-              : n === 3
-                ? WORDS.care.trustsYouALot(whose.name)
-                : n === 2
-                  ? WORDS.care.trustsYouMoreName(whose.name)
-                  : n
-                    ? WORDS.care.trustsYouALittle(whose.name)
-                    : WORDS.care.isNotSureAbout(whose.name),
+            /* the next heart's waiting for the days to go by, so it says that instead */
+            o.slow
+              ? S.say(g.day % 2 ? WORDS.joys.gladYouCame : WORDS.joys.gladYouCame2, whose)
+              : quiet
+                ? WORDS.care.youSatWithFor(whose.name)
+                : n === 3
+                  ? WORDS.care.trustsYouALot(whose.name)
+                  : n === 2
+                    ? WORDS.care.trustsYouMoreName(whose.name)
+                    : n
+                      ? WORDS.care.trustsYouALittle(whose.name)
+                      : WORDS.care.isNotSureAbout(whose.name),
             { pic: 'heart' + (n + 1), cls: n > 1 || quiet ? 'good' : '' }
           );
           if (pal && n) UI.toast(pal.name + WORDS.care.wasWatchingAndAgrees, { pic: 'paw' });
@@ -917,11 +1065,13 @@
       up(x, y, tap) {
         if (tap && !v.q && sc.hit(x, y)) fresh() && left() ? write() : 0;
       },
-      act: () => (v.q ? next() : fresh() && left() ? write() : leave()),
-      back: () => (v.q ? next() : leave()),
+      act: () => (v.q ? next() : v.j ? joyOn() : fresh() && left() ? write() : leave()),
+      back: () => (v.q ? next() : v.j ? joyOn() : leave()),
       on: {
         write,
         time: begin,
+        joy: () => joy(S.joyIn(g, p)),
+        on: joyOn,
         pick: k => pick1(+k),
         next,
         quiet: () => end(1),
@@ -931,7 +1081,7 @@
           show();
         },
         watch: () => {
-          if (v.busy > 0) return;
+          if (v.busy > 0 || v.j) return;
           v.busy = 0.5;
           act(S.watch(g, p));
           UI.hud(1);
@@ -945,8 +1095,19 @@
     };
     if (!(await C.open(me)) || run !== M.run) return;
     word = document.querySelector('#close .noise');
-    /* what they're up to when you get down there */
-    setTimeout(() => on() && !v.q && act(S.does(g, p)), nu ? 0 : 1400);
+    /* what they're up to when you get down there. Somebody who trusts you with all five hearts might've been waiting for you */
+    const five = S.fiveIn(g, p);
+    if (five) setTimeout(() => on() && joy(five, 1), 700);
+    else
+      setTimeout(
+        () => {
+          if (!on() || v.q || v.j || v.sign) return;
+          const h = S.joySign(g, p);
+          if (h) sign(h);
+          else act(S.does(g, p));
+        },
+        nu ? 0 : 1400
+      );
   };
 
   /* ---------- the carrier ----------
@@ -1273,7 +1434,8 @@
       const b = D.VETHI,
         go = q => q.map(s => (Array.isArray(s) ? [s[0], say(s[1])] : say(s))),
         a = await P.answer(b, v, go(S.opens(g, b, l[0])), about, l[0], say);
-      if (run !== M.run) return null;
+      /* nobody answered: whatever was open got shut, or it's another rescue now */
+      if (!a || run !== M.run) return null;
       talk.push(...go(S.them(g, a, l[0]) || []));
       S.vetMet(g, { hi: 1, k: '' }, a);
     } else talk.push(phone ? say(F.rang) : line('hi'));
@@ -1329,7 +1491,7 @@
       opts.map(x => x[0]),
       about
     );
-    if (run !== M.run) return null;
+    if (c < 0 || run !== M.run) return null;
     Object.assign(yes, opts[c][2]);
     await UI.talk(v, [opts[c][1], line('out'), ...(hi ? [WORDS.newcomers.ringMeIf] : [])], null, about);
     return run === M.run ? yes : null;

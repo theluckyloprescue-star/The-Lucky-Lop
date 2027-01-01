@@ -73,6 +73,8 @@
   let on = new Set(),
     shut = new Set(),
     last = null,
+    /* how many older posts you've asked for */
+    old = 0,
     was = '';
 
   /* ---------- photos, drawn to fit the space they've got ---------- */
@@ -159,6 +161,7 @@
       was = [LL.Main.run, g.seed, g.day].join(' ');
       on = new Set();
       last = null;
+      old = 0;
     }
     /* till you've got a page of your own, it's only good for asking what people don't want any more */
     const mine = S.pageOpen(g),
@@ -187,6 +190,14 @@
         more: u.more,
         cls: last && last.post && !i ? 'fresh' : ''
       });
+    };
+    /* the newest three, and the rest of the six it keeps when you ask. On a phone all six are a lot of scrolling */
+    const posts = (l, from = 0) => {
+      const n = 3 + old;
+      return (
+        l.slice(0, n).map((f, i) => own(f, i + from)).join('') +
+        (l.length > n ? btn('older', WORDS.thump.olderPosts, '', 'soft older') : wall)
+      );
     };
     /* Willie's written on your page, because there wasn't a picture to write it under. It was there before any of your own, so it's always at the bottom */
     const wall = S.halfWall(g) ? T.post({ who: 'willie', when: when(S.halfWall(g)), t: D.HALF.thump }) : '';
@@ -283,7 +294,7 @@
         g.ch > 1
           ? `<div class="line2">${pic('heart4')}<span class="grow">${WORDS.panels.monthlySponsors2}</span><b>${S.spon(g)}</b></div><div class="line2">${pic('coin')}<span class="grow">${WORDS.panels.theyGiveEachSunday}</span><b>${gbp(round(S.spon(g) * S.SPON))}</b></div>`
           : ''
-      }</div>${feed.length || wall ? feed.map(own).join('') + wall : `<div class="card"><p class="soft-t">${WORDS.panels.yourPostsWillBe}</p></div>`}`;
+      }</div>${feed.length || wall ? posts(feed) : `<div class="card"><p class="soft-t">${WORDS.panels.yourPostsWillBe}</p></div>`}`;
     else
       body = `<div class="card tp comp">${T.av('page')}${
         g.posted === g.day
@@ -325,12 +336,7 @@
             l: []
           })
         )
-        .join('')}${feed
-        .slice(last && last.post ? 1 : 0)
-        .map((f, i) => own(f, i + 1))
-        .join(
-          ''
-        )}${wall}${!q && !last && !feed.length && !wall ? `<div class="card"><p>${WORDS.panels.nobodyNeedsPuttingRight}</p></div>` : ''}`;
+        .join('')}${posts(feed.slice(last && last.post ? 1 : 0), 1)}${!q && !last && !feed.length && !wall ? `<div class="card"><p>${WORDS.panels.nobodyNeedsPuttingRight}</p></div>` : ''}`;
 
     const NAV = [
       mine && ['talk', WORDS.thump.home, 'house', ask],
@@ -351,6 +357,12 @@
         thump1(k) {
           on.has(k) ? on.delete(k) : on.add(k);
           A.play(on.has(k) ? 'hop' : 'tap');
+          h.held = 1;
+          again(t);
+        },
+        older() {
+          old = 9;
+          A.play('page');
           h.held = 1;
           again(t);
         },

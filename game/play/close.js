@@ -628,7 +628,8 @@
         [0.36, 0.62],
         [0.1, 0.5]
       ];
-    const geo = (w, h) => ({ bx: round((w - BW) / 2) - 24, by: round(h * 0.4) });
+    /* there has to be room for Ivy at the end of the board. On a narrow screen there isn't quite, so she sits in front of the corner of it */
+    const geo = (w, h) => ({ bx: max(8, min(round((w - BW) / 2) - 24, w - BW - 90)), by: round(h * 0.4) });
     const add = d => {
       if (ivy.st === 'over' || n >= N) return;
       idle = 0;
@@ -702,7 +703,7 @@
         for (const q of paws) x.drawImage(pic('paw1', art.paw), bx + q[0] - 6, by + q[1] - 6);
         x.drawImage(pic('pot', art.pot), bx - 14, by + BH + 2);
         /* she waits at the end of the board, crosses it when the paint is wet, and sees nothing wrong with that */
-        const home = [bx + BW + 44, by + BH - 6];
+        const home = [min(bx + BW + 44, w - 46), by + BH - 6];
         let X = home[0],
           Y = home[1],
           z = 0,

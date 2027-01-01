@@ -699,6 +699,9 @@
   };
 
   /* ---------- everything out there that can be tapped ---------- */
+  /* what the button at the bandstand says, if it isn't only there to be looked at */
+  const bandSays = g =>
+    S.canShow(g) ? WORDS.band.openTheGate : g.bs && g.bs.wed && g.bs.wed.st === 'here' ? WORDS.band.openTheBoxes : '';
   const IN = {
     play: WORDS.sites.thePlayRun,
     workshop: WORDS.sites.goIntoTheWorkshop,
@@ -713,12 +716,20 @@
     winter: WORDS.sites.goIntoTheWinter,
     farm: WORDS.sites.goHome
   };
+  /* which signs are up. It's a lot of adding up for something that's asked sixty times a second, so the answer's kept for half of one */
+  let up = { l: [], at: 0, k: '' };
+  const signs = g => {
+    const t = performance.now(),
+      k = [g.seed, g.day, g.save, g.build.length, Object.keys(g.own).length].join();
+    if (up.k !== k || t - up.at > 500) up = { l: S.signs(g), at: t, k };
+    return up.l;
+  };
   P.yardSpots = (g, add) => {
     if (g.opening < 9) return;
     const far = (x, y) => Math.abs(me.x - x) > 260 || Math.abs(me.y - y) > 220;
     const jar = S.jar(g);
     if (jar) add({ id: 'jar', at: [527, 176], r: 17, label: WORDS.sites.lookAtTheJar, icon: 'jar', do: P.jar });
-    for (const k of S.signs(g)) {
+    for (const k of signs(g)) {
       if (k === S.landSign(g)) continue;
       const [x, y] = Ld.sign(g, k);
       if (far(x, y)) continue;
@@ -778,8 +789,8 @@
         r: 30,
         first: bow ? 1 : 0,
         box: k === 'play' ? [1090, 272, 240, 154] : [x - w / 2, y - 40, w, 42],
-        label: bow ? WORDS.sites.undoTheRibbon : IN[k],
-        icon: bow ? 'star' : k === 'play' ? 'run' : 'door',
+        label: bow ? WORDS.sites.undoTheRibbon : (k === 'band' && bandSays(g)) || IN[k],
+        icon: bow ? 'star' : k === 'play' ? 'run' : k === 'band' ? 'tune' : 'door',
         cls: bow ? 'red' : '',
         do: () => (bow ? P.ribbon(k) : P.place(k))
       });

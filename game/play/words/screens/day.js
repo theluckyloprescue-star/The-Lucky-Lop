@@ -14,6 +14,7 @@
   lockUpForThe: 'Lock up for the night',
   carryOn: 'Carry on',
   youCameHomeFrom: 'You came home from the music night, and slept very well.',
+  theLastChair: "It was gone nine by the time you'd folded up the last chair.",
   youLockedUpAfter: 'You locked up after nine. A late one.',
   youLockedUpAt: at => `You locked up at ${at}.`,
   mostWentOnTop: top => `Most went on ${top}`,

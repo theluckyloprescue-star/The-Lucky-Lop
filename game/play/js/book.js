@@ -24,7 +24,8 @@
     page = (g, id) => (book(g).r[id] = book(g).r[id] || { d: g.day });
 
   /* ---------- each rabbit ---------- */
-  /* what you'd found out by the time they left: which of the three things, how much of their story, and where that story's kept */
+  /* what you'd found out by the time they left: which of the three things, how much of their story, and where that story's kept.
+     j: what they liked doing with you best. v: you'd seen the last thing there was to find out, at five hearts */
   const FACT = ['love', 'fear', 'mate'],
     set = x => x !== undefined && x !== null,
     /* the same order as S.lines, which looks the story up */
@@ -40,7 +41,13 @@
               : set(r.past)
                 ? { past: r.past }
                 : { love: r.love },
-    found = r => ({ k: FACT.map(k => (r.know && r.know[k] ? r[k] : '')), n: r.tale || 0, o: told(r) }),
+    found = r => ({
+      k: FACT.map(k => (r.know && r.know[k] ? r[k] : '')),
+      n: r.tale || 0,
+      o: told(r),
+      ...(r.know && r.know.joy ? { j: S.joy(r) } : {}),
+      ...(r.know && r.know.five ? { v: 1 } : {})
+    }),
     label = r => ({ name: r.name, sex: r.sex, trait: r.trait, coat: r.coat, from: r.from });
   /* who's here, who's new, and who isn't here any more. A goodbye at the gate is kept in g.gone. Anybody who went another way is kept here */
   S.bookLook = g => {
@@ -332,11 +339,13 @@
             ? e.z
               ? C.sat.by
               : C.sat[e.x]
-            : e.k === 'sp' || e.k === 'first'
-              ? C[e.k][e.x]
-              : ['met', 'beat', 'half', 'tro', 'built', 'gift', 'pair'].includes(e.k)
-                ? e.k === 'pair' && C.pair
-                : C[e.k + two] || C[e.k];
+            : e.k === 'show'
+              ? C.show[e.y < 0 ? 'lost' : e.x]
+              : e.k === 'sp' || e.k === 'first'
+                ? C[e.k][e.x]
+                : ['met', 'beat', 'half', 'tro', 'built', 'gift', 'pair'].includes(e.k)
+                  ? e.k === 'pair' && C.pair
+                  : C[e.k + two] || C[e.k];
     },
     /* and which of them it gets. It's the same one every time you look, and never one that the last few had */
     deal = (g, l) => {
@@ -560,6 +569,10 @@
       }
       case 'sat':
         return [D.EVENTS[e.x].n, say({ m: '£' + e.y, who: e.z ? S.nm(e.z) : '' })[0]];
+      case 'show':
+        return [D.SHOWS[e.x].n, say({ m: '£' + Math.abs(e.y), x: e.z })[0]];
+      case 'meet':
+        return say({ x: e.x });
       case 'foster':
         return say({ who: e.x });
       case 'gift':
@@ -619,6 +632,7 @@
         const t = (S.lines(here ? r : { love: 0, ...k.o }) || [])[i];
         if (t) tale.push(S.say(t, r, pal ? pal.name : WORDS.life.theOthers));
       }
+    if (k.v) tale.push(S.fiveIs(r));
     return {
       r,
       id,
@@ -626,9 +640,9 @@
       here,
       how: home ? 'home' : here ? '' : q.s ? 'bye' : q.o ? 'own' : q.m ? 'moved' : q.b ? 'kits' : 'off',
       out: home ? r.day : q.x || 0,
-      know: FACT.map((f, i) =>
-        k.k[i] !== '' && k.k[i] !== undefined ? S.say(S.fact({ [f]: k.k[i] }, f), r) : ''
-      ).filter(Boolean),
+      know: FACT.map((f, i) => (k.k[i] !== '' && k.k[i] !== undefined ? S.say(S.fact({ [f]: k.k[i] }, f), r) : ''))
+        .concat(k.j && D.JOYS[k.j] ? 'Loves ' + S.say(D.JOYS[k.j].is, r) : '')
+        .filter(Boolean),
       tale,
       pal: pal
         ? { id: pal.id, name: pal.name, d: (mine.find(x => x.k === 'pair' && x.r.includes(pal.id)) || {}).d || 0 }

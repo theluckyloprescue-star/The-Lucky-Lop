@@ -152,6 +152,7 @@
       gap: 50,
       title: 'Paw prints',
       why: 'Foxes are hungry at this time of year',
+      own: 'run',
       c: (g, S) => S.season(g.day) >= 2,
       say: [
         "You've had a fox. There are prints all down the side of your runs, and they're not small.",
@@ -187,7 +188,8 @@
       gap: 32,
       title: 'Nora from the paper',
       why: 'People keep mentioning you to her',
-      c: g => g.trust >= 3 && g.S >= 60,
+      lv: 7,
+      c: g => g.trust >= 3,
       say: [
         "Hi, I'm Nora, I'm from the paper. It's eight pages, and two of them are about bins.",
         "I've got half a page on Thursday. It was going to be potholes again. What would you put in it?"
@@ -339,7 +341,7 @@
       gap: 0,
       title: 'Forty free bags',
       why: 'Word has reached a man with a warehouse',
-      c: g => g.day > 9,
+      lv: 4,
       say: [
         "All right? I've got forty bags of rabbit muesli in the van. Lovely colours in it.",
         "It's free! We just need it gone by Friday, because of the smell. There isn't a smell."
@@ -707,7 +709,7 @@
     },
     {
       id: 't_school',
-      ch: 2,
+      lv: 9,
       meet: 1,
       who: 'teacher',
       gap: 17,

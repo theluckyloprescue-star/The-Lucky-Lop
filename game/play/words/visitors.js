@@ -230,7 +230,8 @@
       meet: 1,
       title: 'A teacher with a lot of bags',
       why: 'She would like a rabbit for her class',
-      c: (g, S) => S.season(g.day) !== 1 && g.day > 9 && S.wd(g.day) > 0 && S.wd(g.day) < 6,
+      lv: 6,
+      c: (g, S) => S.season(g.day) !== 1 && S.wd(g.day) > 0 && S.wd(g.day) < 6,
       say: [
         "Sorry, hi, I'm new. I've got Class 5. Is it you I ask about a class rabbit?",
         "It's for one of them, really. Eli. He hasn't said a word since he started. Not one.",
@@ -547,7 +548,7 @@
       guest: 'fluffy',
       title: 'A man in gardening gloves',
       why: "He isn't here about the garden",
-      c: g => g.day > 7,
+      own: 'greensbed',
       say: [
         "I need you to take this one. He's got me here, here and here.",
         [0, "He shows you. They're good ones."],
@@ -680,7 +681,8 @@
       r: friendly,
       title: 'Somebody with a phone on a stick',
       why: "They're filming the gate",
-      c: g => (g.posts || 0) >= 1 && g.day > 8,
+      lv: 5,
+      c: g => (g.posts || 0) >= 1,
       say: [
         "Hiya, everybody, so I'm here at the, er. Hang on. I'll do that again.",
         "It's for Thump. I just need one of them to do something. Anything."
@@ -1054,6 +1056,7 @@
       r: friendly,
       title: 'A girl with a purse',
       why: "She's counting something out on your wall",
+      own: 'tin',
       c: (g, S) => g.day > 8 && (S.wd(g.day) === 6 || S.wd(g.day) === 0 || S.season(g.day) === 1),
       say: [
         "I don't want to have one. I want to pay for one.",

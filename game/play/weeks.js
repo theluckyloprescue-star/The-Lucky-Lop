@@ -57,6 +57,12 @@
       for (let i = 0; i < w - 1; i++) p.rect(x + i, y + top - 1, 1, 2, i % 2 ? '#fff6df' : '#ee4630');
       return;
     }
+    /* a blue roof, and a white floor under it */
+    if (['show', 'wed', 'meet'].includes(e.k)) {
+      p.rect(x + 1, y + top - 2, w - 2, 2, '#2f6a94');
+      p.rect(x + 1, y + h - 2, w - 2, 1, '#fff6df');
+      return;
+    }
     if (e.k === 'ch' || e.k === 'built' || e.k === 'land' || e.k === 'won') {
       p.rect(x + 1, y + top, w - 2, max(2, h - top - 2), e.k === 'land' ? '#a87a58' : '#fff6df');
       return;

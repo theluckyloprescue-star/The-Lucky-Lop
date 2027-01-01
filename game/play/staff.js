@@ -191,7 +191,13 @@
     h.said = (h.said || 0) + 1;
     const v = await LL.Panels.company(
       k,
-      told ? [D.TELL[h.said % D.TELL.length].replace('{r}', S.rabbit(g, told.id).name), told.t] : w.t,
+      told
+        ? [
+            D.TELL[h.said % D.TELL.length].replace('{r}', S.rabbit(g, told.id).name),
+            /* what they'd be like to live with is said the way it is on their card */
+            told.t || `${told.w} ${WORDS.bond.wants(D.MATE[S.rabbit(g, told.id).mate])}`
+          ]
+        : w.t,
       w && w.a ? w.a.map(a => [a[1], D.TONE[a[0]]]) : null,
       { why }
     );

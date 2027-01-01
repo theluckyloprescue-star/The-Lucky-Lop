@@ -49,7 +49,7 @@
      It is all optional: nothing marks it, nothing counts it, and nothing happens if you miss it */
   /* Brenda's dandelion walk has the yard to itself */
   const walk = g => (S.spOn(g) || {}).k === 'walk',
-    quiet = g => g.opening < 9 || walk(g) || (!!g.plan && g.plan.day === g.day && g.plan.k !== 'night');
+    quiet = g => g.opening < 9 || walk(g) || S.eventDay(g);
   const when = (g, p) => {
     let from = 660,
       till = 1080,

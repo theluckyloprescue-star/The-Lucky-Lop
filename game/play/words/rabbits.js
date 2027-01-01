@@ -318,7 +318,7 @@
       d: '{S} rubs {p} chin on your knee.',
       ph: 'chin',
       a: [['Wipe it off'], ['Let {h}', 1], ['Call the vet']],
-      w: 'That means "this is mine". You\'re {p} now.',
+      w: 'That means "this is mine". You belong to {h} now.',
       her: 1,
       pose: 'side'
     },
@@ -342,7 +342,7 @@
       d: '{S} grinds {p} teeth loudly, hunched up.',
       ph: 'grind',
       a: [['Carry on'], ['Offer a treat'], ['Call the vet', 1]],
-      w: 'Loud and hunched can mean pain. You were right to ring.',
+      w: 'Loud and hunched can mean pain. Always ring.',
       pose: 'loaf',
       worry: 1
     },

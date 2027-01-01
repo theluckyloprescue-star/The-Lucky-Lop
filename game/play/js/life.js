@@ -195,13 +195,22 @@
             : r.past !== null && r.past !== undefined
               ? D.PASTS[r.past][2]
               : D.PLAIN[r.love % D.PLAIN.length];
-  const TH = (S.TALEAT = [1.8, 3, 4.2]);
+  /* the last of it comes with the fourth heart, which looks full from here. Somebody who's found a home tells you the rest while there's still time */
+  const TH = (S.TALEAT = [1.8, 3, 3.9]);
   S.taleStep = (g, r) => {
-    if (r.tale >= 3 || r.hearts < TH[r.tale]) return null;
+    if (r.tale >= 3 || (r.hearts < TH[r.tale] && !r.away)) return null;
     r.tale++;
     return { id: r.id, n: r.tale, t: S.taleLine(g, r, r.tale - 1) };
   };
   S.taleLine = (g, r, i) => S.say(S.lines(r)[i], r, (S.partner(g, r) || {}).name || WORDS.life.theOthers);
+  /* off home before there was time to tell you the last of it: you get it at the gate */
+  S.lastWord = (g, l) =>
+    l
+      .filter(r => r.tale === 2)
+      .map(r => {
+        r.tale = 3;
+        return S.taleLine(g, r, 2);
+      });
   /* one moment in three is about this rabbit, and nobody else */
   S.ownMoment = (g, r) => {
     const x = rnd(g),
@@ -849,7 +858,7 @@
     go.pen = keep.pen;
     go.in = g.day;
     for (const r of [x, y]) {
-      r.hearts = Math.min(5, r.hearts + 0.3);
+      S.warm(g, r, 0.3);
       well(r, 12);
     }
     S.count(g, 'pairs');
@@ -978,7 +987,7 @@
       if (r) {
         h.met = r.id;
         h.metDay = g.day;
-        for (const x of both(g, r)) x.hearts = Math.min(5, x.hearts + v);
+        for (const x of both(g, r)) S.warm(g, x, v);
         say(D.HELPSAY.sit[g.day % D.HELPSAY.sit.length], r);
       }
     } else if (e.d === 'eyes') {
@@ -1439,6 +1448,8 @@
       if (
         t.forced ||
         (t.ch || 1) > g.ch ||
+        (t.lv && S.level(g) < t.lv) ||
+        (t.own && !has(g, t.own)) ||
         (g.tw[t.id] && (!t.gap || g.day - g.tw[t.id] < t.gap)) ||
         (t.c && !t.c(g, S))
       )
@@ -1462,9 +1473,12 @@
     if (f.fav < 0 && g.fav < -f.fav) return WORDS.life.youHaveNoFavours;
     if (f.arr && S.newNo(g)) return S.newNo(g);
     if (f.needHelp && !g.help.some(h => h.home !== g.day)) return WORDS.life.nobodyIsFreeTo;
-    if (f.fete && (g.plan || (g.morn && g.morn.day === g.day + S.toSunday(g)))) return WORDS.life.youHaveSomethingPlanned;
+    const sun = g.day + S.toSunday(g);
+    if (f.fete && (g.plan || (g.morn && g.morn.day === sun) || S.bigDay(g, sun)))
+      return WORDS.life.youHaveSomethingPlanned;
     const c = f.cash < 0 ? (f.fix ? S.fixCost(g, -f.cash) : -f.cash) : 0;
-    if (c && g.cash < c) return deep || b.opts.some((o, j) => j !== i && !S.optNo(g, b, j, 1)) ? WORDS.life.youDoNotHave + c : '';
+    if (c && g.cash < c)
+      return deep || b.opts.some((o, j) => j !== i && !S.optNo(g, b, j, 1)) ? WORDS.life.youDoNotHave + c : '';
     return '';
   };
   S.fx = (g, f, r, b) => {
@@ -1493,7 +1507,8 @@
     if (f.vetxp) S.vetXp(g, f.vetxp);
     if (f.pem) g.pem += S.calmer(g, f.pem);
     if (f.well) for (const x of [g.ivy, ...all]) well(x, f.well);
-    if (f.hearts) for (const x of all) x.hearts = clamp(x.hearts + f.hearts, 0, 5);
+    if (f.hearts)
+      for (const x of all) f.hearts > 0 ? S.warm(g, x, f.hearts) : (x.hearts = Math.max(0, x.hearts + f.hearts));
     if (f.mood) for (const h of g.help) h.mood = clamp(h.mood + S.calmer(g, f.mood), 5, 100);
     for (const k of ['hay', 'greens', 'pellets', 'litter'])
       if (f[k])
@@ -1516,7 +1531,8 @@
       g.plan = { k: 'boot', day: d, why: 'vet', fete: 1 };
     }
     if (r) {
-      if (f.rh) r.hearts = clamp(r.hearts + f.rh, 0, 5);
+      if (f.rh > 0) S.warm(g, r, f.rh);
+      else if (f.rh) r.hearts = Math.max(0, r.hearts + f.rh);
       if (f.rw) well(r, f.rw);
       if (f.push) r.push = 1;
       if (f.illr) {
@@ -1567,7 +1583,12 @@
     if (f.big) g.big = { left: 7, by: g.day + 16, day: g.day };
     if (f.map) S.mapStart(g);
     if (f.run) {
-      if (has(g, 'run') + [...g.build.filter(b => b.k === 'run'), ...g.q.filter(e => e.k === 'built' && e.b === 'run')].length < 4) g.build.push({ k: 'run', day: g.day + 1, free: 1 });
+      if (
+        has(g, 'run') +
+          [...g.build.filter(b => b.k === 'run'), ...g.q.filter(e => e.k === 'built' && e.b === 'run')].length <
+        4
+      )
+        g.build.push({ k: 'run', day: g.day + 1, free: 1 });
       else {
         S.stock(g, 'hay', Math.max(0, S.room(g, 'hay') - g.sup.hay), 'gift');
         g.S += 5;
@@ -1577,7 +1598,12 @@
     if (f.later) {
       const day = S.dueOn(g, f.later[1]);
       /* on: they named a day of the week, so that's the only day it can be */
-      g.force.push({ id: f.later[0], day, r: r ? r.id : null, ...(typeof f.later[1] === 'string' ? { on: S.wd(day) } : null) });
+      g.force.push({
+        id: f.later[0],
+        day,
+        r: r ? r.id : null,
+        ...(typeof f.later[1] === 'string' ? { on: S.wd(day) } : null)
+      });
     }
     if (f.min) S.tick(g, f.min);
   };
@@ -1653,10 +1679,10 @@
         if (r.trait === 'digger' && !has(g, 'comfort') && home > 1 && !fun && r.toy !== 'mat') well(r, -2);
         if (r.trait === 'thinker' && g.day - (r.sat || r.day) >= 2 && !fun && !r.toy) well(r, -3);
         if ((r.trait === 'zoomy' || r.trait === 'digger') && S.isQuar(r.pen) && home > 4 && !fun) well(r, -4);
-        if (r.trait === 'shy' && S.isQuar(r.pen)) r.hearts = Math.min(5, r.hearts + 0.05);
+        if (r.trait === 'shy' && S.isQuar(r.pen)) S.warm(g, r, 0.05);
       }
       if (g.guard === r.id && g.ivy.lv >= 5)
-        r.hearts = Math.min(5, r.hearts + (r.trait === 'shy' || (r.ill && r.ill.k === 'fear') ? 0.24 : 0.15));
+        S.warm(g, r, r.trait === 'shy' || (r.ill && r.ill.k === 'fear') ? 0.24 : 0.15);
     }
     const x = S.pen(g, 'X');
     if (x && x.spare && S.inPen(g, x).length) {
@@ -1713,8 +1739,16 @@
         add(8, 'star', r.name + WORDS.life.shouldBeBetter + (S.illDays(g, r) < 2 ? 'tomorrow' : WORDS.life.in2Days));
       else if (r.jabs && r.neut && !r.ill && !r.rest && r.hearts < 3 && r.hearts > 1.9)
         add(9 - (3 - r.hearts) * 3, 'heart3', r.name + WORDS.life.needsALittleMore, r.hearts, 3);
-      if (r.tale < 3 && r.hearts < TH[r.tale] && TH[r.tale] - r.hearts < 0.7)
+      /* the last of it isn't close till the fourth heart could come tomorrow */
+      if (
+        r.tale < 3 &&
+        r.hearts < TH[r.tale] &&
+        TH[r.tale] - r.hearts < 0.7 &&
+        (r.tale < 2 || g.day - r.day + 2 >= S.FOUR)
+      )
         add(7.5, 'talk', r.name + WORDS.life.hasMoreToTell);
+      if (S.fiveDue(r)) add(9, 'heart4', r.name + WORDS.life.wantsToShowYou);
+      else if (S.joyNear(r)) add(7.8, 'eye', WORDS.life.nearlyWorkedOut + r.name + WORDS.life.likesBest);
     }
     for (const b of g.bonds) {
       const x = S.rabbit(g, b.a),
@@ -1827,5 +1861,8 @@ if (typeof module !== 'undefined') {
   require('./rare.js');
   require('./radio.js');
   require('./window.js');
+  require('./joys.js');
+  require('./band.js');
+  require('./lastday.js');
   module.exports = globalThis.Sim;
 }

@@ -110,7 +110,8 @@
      debt: days of owing money before the bank writes. days: how long you've got after that. whip: the village helps out, once. safe: it can't close.
      loan: how much a payday loan costs, for every pound you borrow.
      wear: how much less a stall or an appeal brings in once people are used to you. In Gentle it never wears off, and Rebecca goes easy on you for good
-     post: how many of the postman's parcels turn up. Under 1, letters don't bring you any supporters either */
+     post: how many of the postman's parcels turn up. Under 1, letters don't bring you any supporters either.
+     stage: what it costs to open the bandstand for something, before you've chosen any of it */
   const WAYS = (S.WAYS = {
     gentle: {
       trust: 0.5,
@@ -130,7 +131,8 @@
       whip: 1,
       safe: 1,
       loan: 1.25,
-      post: 1
+      post: 1,
+      stage: 1
     },
     real: {
       trust: 1,
@@ -150,7 +152,8 @@
       whip: 1,
       safe: 0,
       loan: 1.4,
-      post: 1
+      post: 1,
+      stage: 1
     },
     hard: {
       trust: 1.1,
@@ -170,7 +173,8 @@
       whip: 0,
       safe: 0,
       loan: 1.5,
-      post: 0.35
+      post: 0.35,
+      stage: 1.5
     }
   });
   /* the hard way got harder in 0.17.1. A rescue that was started before then keeps the numbers it began with: that's what g.tough is for */
@@ -608,6 +612,21 @@
   };
   S.isReady = (g, r) => !S.ready(g, r).length && (!r.pair || !S.partner(g, r) || !S.ready(g, S.partner(g, r)).length);
 
+  /* ---------- hearts ----------
+     The first three come as quickly as you earn them. The last two take time as well as company, so there's only so far anybody can trust you yet:
+     four hearts at about ten days, and all five at about three weeks. It never takes any away */
+  S.FOUR = 10;
+  S.FIVE = 21;
+  S.mostHearts = (g, r) => {
+    const d = g.day - (r.day || r.in || g.day) + 1;
+    return d >= S.FIVE ? 5 : d >= S.FOUR ? 4 + (d - S.FOUR) / (S.FIVE - S.FOUR) : 3 + Math.max(0, d - 3) / (S.FOUR - 3);
+  };
+  /* everything that makes somebody trust you more goes through here. It gives back how much more */
+  S.warm = (g, r, k) => {
+    const was = r.hearts || 0;
+    r.hearts = Math.max(was, Math.min(was + k, S.mostHearts(g, r)));
+    return r.hearts - was;
+  };
   /* sitting with one: three moments, then hearts */
   S.sit = (g, id) => {
     const r = S.rabbit(g, id);
@@ -623,11 +642,12 @@
       .map(x => x[0]);
     g.lastSit = l;
     const o = l.map(i => S.shuffle(g, D.MOMENTS[i]));
-    o.splice(1, 0, S.shuffle(g, S.ownMoment(g, r)));
+    /* or a guess at what they like doing with you best, once you've seen enough: js/joys.js */
+    o.splice(1, 0, S.shuffle(g, S.joyAsk(g, r) || S.ownMoment(g, r)));
     return o;
   };
   S.shuffle = (g, m) => {
-    const a = m.a.map(x => ({ t: x[0], ok: x[1] || 0 }));
+    const a = m.a.map(x => ({ t: x[0], ok: x[1] || 0, ...(x[2] ? { k: x[2] } : {}) }));
     for (let i = a.length; i-- > 1;) {
       const j = (rnd(g) * (i + 1)) | 0;
       [a[i], a[j]] = [a[j], a[i]];
@@ -666,14 +686,14 @@
       S.softly(g, r) *
       (r.pen === 'X' ? 0.6 : 1) *
       a;
-    const was = r.hearts;
-    r.hearts = clamp(r.hearts + k, 0, 5);
+    const was = r.hearts,
+      up = S.warm(g, r, k);
     r.know.t = 1;
     if (m) {
       m.know.t = 1;
       if (m.sat !== g.day) {
         m.sat = g.day;
-        m.hearts = clamp(m.hearts + k * 0.8, 0, 5);
+        S.warm(g, m, k * 0.8);
       }
     }
     for (const i of g.lastSit || []) if (right > 1) g.read[i] = (g.read[i] || 0) + 1;
@@ -683,7 +703,15 @@
     const learned = right === 3 && !quick && !again ? S.learn(g, m && S.knows(m) < S.knows(r) ? m : r) : null,
       tale = S.taleStep(g, r) || (m && S.taleStep(g, m)) || null;
     S.tick(g, 30);
-    return { hearts: k, again, learned, tale, first: first ? r.trait : null };
+    /* slow: they liked it as much as ever, but the next heart wants a few more days as well */
+    return {
+      hearts: up,
+      slow: k > 0.1 && up < k * 0.5 && was < 5 ? 1 : 0,
+      again,
+      learned,
+      tale,
+      first: first ? r.trait : null
+    };
   };
   /* no questions, just company. A smaller step, and you learn nothing new */
   S.sitQuiet = (g, id) => S.sitDone(g, id, 1, 1);
@@ -706,7 +734,7 @@
       s = r.sign && D.SIGNS[r.sign.k];
     if (row === null) {
       if (s) return { miss: 1 };
-      r.hearts !== undefined && (r.hearts = Math.min(5, r.hearts + 0.05));
+      if (r.hearts !== undefined) S.warm(g, r, 0.05);
       g.today.right++;
       return { fine: 1 };
     }
@@ -1078,12 +1106,7 @@
     if (g.build.some(b => b.k === k) || g.q.some(e => e.k === 'built' && e.b === k)) return WORDS.sim.beingBuilt;
     if (u.need && !g.beats[u.need]) return u.lock;
     if (u.after && !has(g, u.after)) return WORDS.sim.afterThe + D.SHOP[u.after].n.toLowerCase().replace(/^the /, '');
-    if (u.land && !S.hasLand(g, u.land))
-      return u.land === 'orchard'
-        ? WORDS.sim.whenTheStoryEnds
-        : u.land === 'field'
-          ? S.landNo(g, 'field')
-          : WORDS.sim.nextChapter;
+    if (u.land && !S.hasLand(g, u.land)) return u.land === 'meadow' ? WORDS.sim.nextChapter : S.landNo(g, u.land);
     if (u.heart && g.ivy.lv < u.heart) return WORDS.sim.whenIvySaysSo;
     if (k === 'run' && has(g, 'run') >= S.runsNow(g)) return WORDS.level.level(S.RUNS);
     const big = u.price >= 100 && S.bigJob(g);
@@ -1221,7 +1244,7 @@
       w = S.weather(g, day).k;
     return Math.round(
       (e.base + e.per * S.fans(g) + (posters ? 8 : 0)) *
-        (g.plan && g.plan.fete && g.plan.day === day ? 1.8 : 1) *
+        (g.plan && g.plan.fete && g.plan.day === day ? 1.8 : k === 'night' ? 1 : S.heardOf(g, 0.7)) *
         (w === 'rain' ? 0.65 : w === 'hot' ? 0.9 : w === 'snow' ? 0.5 : 1) *
         (0.75 + Math.min(5, g.good) * 0.05) *
         (g.lastEvent && day - g.lastEvent.day < 8 && g.lastEvent.k === k ? 0.8 : 1) *
@@ -1980,7 +2003,11 @@
     if (b.season !== undefined && S.season(d) !== b.season) return 0;
     if (b.need && b.need.some(n => !g.beats[n])) return 0;
     if (b.after && (!g.beats[b.after[0]] || d < g.beats[b.after[0]] + b.after[1])) return 0;
-    if (b.own && !has(g, b.own)) return 0;
+    /* some wait for your level (lv), and some for something you've built (own). late is [chapter, days into it]: it comes anyway once you're that far on, so
+       nobody ever misses one */
+    const late = b.late && (g.ch > b.late[0] || (g.ch === b.late[0] && d > g.chDay + b.late[1]));
+    if (b.lv && S.level(g) < b.lv && !late) return 0;
+    if (b.own && !has(g, b.own) && !late) return 0;
     if (b.free && !S.freePen(g)) return 0;
     if (b.room && !S.room1(g)) return 0;
     if (b.c && !b.c(g, S)) return 0;
@@ -2563,6 +2590,16 @@
     );
     return sum;
   };
+  /* going back to a Sunday. If a letter had come by then, its days start again, or there'd be nothing you could do about it */
+  S.goBack = g => {
+    const le = g.letter;
+    if (le) {
+      le.day = g.day - 1;
+      le.until = le.day + (le.k === 'money' ? way(g).days : 7);
+      le.good = 0;
+    }
+    return g;
+  };
   S.tomorrow = g => {
     const l = [],
       d = g.day,
@@ -2676,7 +2713,7 @@
         ? add(WORDS.sim.promiseKeptShowPeople, 'computer', 0)
         : g.promise.by - g.day < 5 &&
           add(WORDS.sim.youPromised2 + S.whyName(g.promise), 'computer', g.promise.by - g.day < 2 ? 2 : 1);
-    if (g.fundOpen && S.stallKnown(g) && !g.plan && g.cash < 260 && S.wd(g.day) < 6)
+    if (g.fundOpen && S.stallKnown(g) && !g.plan && g.cash < 260 && S.wd(g.day) < 6 && !S.bigDay(g, S.nextSat(g.day)))
       add(WORDS.sim.planSomethingForSaturday, 'computer', 0);
     if (g.owe > 1) add(WORDS.sim.makeThankYouCards + g.owe, 'computer', 0);
     const s = g.rab.find(r => r.sat !== g.day && r.hearts < 3 && !S.away(r));

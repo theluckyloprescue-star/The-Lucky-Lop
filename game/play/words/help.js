@@ -46,6 +46,17 @@
       tap: "Press the button for each job. Hold it down, and you'll do the lot.",
       more: ['The time in between is yours. Sit with somebody, raise some money, or have a sit down yourself.']
     },
+    rounds: {
+      in: 'start',
+      ch: 1,
+      n: 'A lot of pens',
+      why: "Six pens or more is a lot of walking about, so you don't have to press the button at every pen.",
+      tap: "Hold it down, and keep holding. When one pen's done, you'll walk on to the next. Let go, and you'll stop.",
+      more: [
+        "Quarantine's left till last, so you only need to wash your hands the once.",
+        "If somebody needs Rebecca, their pen's left for you to go to yourself."
+      ]
+    },
     jobs: {
       in: 'start',
       ch: 1,
@@ -151,6 +162,7 @@
       tap: 'When their jobs are done, watch them and press "Spend time".',
       more: [
         "It takes half an hour, and it's a good way to spend one.",
+        'The first three hearts can come in a few days. The last two take time as well as company: about ten days for the fourth, and about three weeks for the fifth.',
         'Once somebody trusts you, they come to the wire when you walk past. Until then they watch you over the hay.'
       ]
     },
@@ -163,6 +175,18 @@
       more: [
         'Knowing somebody well makes them trust you sooner, and helps you match them.',
         'Everybody has a story. It comes out a bit at a time.'
+      ]
+    },
+    joy: {
+      in: 'rab',
+      ch: 1,
+      n: 'Something they love',
+      why: 'Every rabbit has one thing they love doing with you, and it shows a bit at a time. That might have been a sign of it.',
+      tap: 'Watch them or spend time with them on another day. After two signs, you can have a guess.',
+      more: [
+        "If you guess wrong, there's another go tomorrow.",
+        "Once you know what it is, there's a button for it down by their pen. You can do it once a day, and it does you both good.",
+        "Somebody with all five hearts doesn't wait to be asked."
       ]
     },
     ready: {
@@ -220,7 +244,7 @@
       more: [
         'Not eating. An empty tray. Struggling to breathe. A head on one side. Fly eggs. Bleeding.',
         "Those can't wait till tomorrow. Ring the vet, and everything else stops while you go.",
-        'She never turns anybody away because of money. It goes on what you owe.'
+        "You pay for it on the day. If you haven't got enough, you can borrow some while you're on the phone to her."
       ],
       real: [
         "Ring the vet, and she'll see them there and then",
@@ -301,7 +325,7 @@
       why: "If somebody's poorly and you haven't done anything, you get told. There are four warnings, and each one's worse than the last.",
       tap: 'Press "Ring Rebecca". Ring at the first one, and it\'s usually something small.',
       more: [
-        "Some things can't wait. Those go straight to the third warning.",
+        "Some things can't wait. You're told once, again at bedtime, and for the last time the next morning.",
         'After the final one, Ms Hallam from the County Rescue Scheme comes to look. You can still put it right before she gets here.',
         x =>
           x.way.safe
@@ -543,6 +567,17 @@
       why: "Everybody who's gone home from here is on this page, with the family who took them.",
       tap: "Every good home brings you more trust, and a few more supporters. Come back and look whenever it's been a long day."
     },
+    meet: {
+      in: 'folk',
+      ch: 1,
+      n: 'The reunion picnic',
+      why: "Once a year, everybody who's got one of your rabbits can come back for an afternoon. The rabbits stay at home, and they bring photos.",
+      tap: "Ask everybody. On the day, tap a photo to hear how somebody's getting on.",
+      more: [
+        "It's on a Sunday at two o'clock, and it doesn't cost anybody anything.",
+        "People don't sit about on the grass in the winter, so ask them in the spring."
+      ]
+    },
     trust: {
       in: 'folk',
       ch: 1,
@@ -771,6 +806,7 @@
         "Green on the bar is about fair. Red on the right won't go at all, unless somebody makes you an offer.",
         "You can say no to an offer. Nobody minds, and there'll be another one.",
         'The courier comes first thing in the morning, and you get the money that day.',
+        "People pay about half what a thing's worth until they've heard of you. After level 4 it goes up a bit with every level.",
         "Things you've made can go on here too, as long as they'd survive the post. Cakes wouldn't."
       ]
     },
@@ -792,7 +828,24 @@
       n: 'Saturday sales',
       why: "The more supporters you've got, the more people come. The more you've made or been given, the more there is to sell.",
       tap: 'Pick where to go. On Saturday, set off from the gate between 8:00 and 9:30.',
-      more: ["Do the morning round first. You're back at about one."]
+      more: [
+        "Do the morning round first. You're back at about one.",
+        'Not many people have heard of you to begin with. After level 4, more of them come with every level.'
+      ]
+    },
+    band: {
+      in: 'money',
+      ch: 1,
+      n: 'The bandstand',
+      why: 'This is where you put on something big. You spend the money first, and you find out on the day if it was worth it.',
+      tap: 'Pick an event and a Saturday, and choose what to spend. On the day, go and open the gate.',
+      more: [
+        'Only a dozen or so people come to the first one. Every good one brings a few more to the next.',
+        'People get bored of the same thing twice running, so fewer turn up.',
+        "There's one a fortnight at most, and it's instead of that Saturday's stall.",
+        'Rain keeps people at home. A tent helps, or you can pay a bit to move it a week.',
+        "No rabbit ever comes to any of it. If it's a loud one, pay somebody to sit with the ones who don't like noise."
+      ]
     },
     gate: {
       in: 'money',

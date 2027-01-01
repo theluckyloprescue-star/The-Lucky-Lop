@@ -256,6 +256,8 @@
       q.set(x + 3, y + 5, k);
     }
   };
+  /* the same two, off their hooks: yours, or hers */
+  T.cup = (q, x, y, hers) => mug(q, x, y, hers ? YELLOW : BLUE, !hers);
   T.hooks = (her, on) =>
     thing(36, 25, q => {
       q.rect(1, 2, 34, 5, WOOD[2]);

@@ -73,7 +73,7 @@
   const go = () =>
     M.boot().then(() => {
       tell();
-      if (LL.Store) LL.Store.boot();
+      LL.Store.boot();
       LL.Remind.boot();
       addEventListener('resize', () => setTimeout(tell, 60));
     });

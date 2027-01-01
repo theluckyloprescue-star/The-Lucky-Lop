@@ -289,6 +289,32 @@
     const p = keep('heart', () => LL.heart());
     c.drawImage(p, round(x - (p.width * s) / 2), round(y), p.width * s, p.height * s);
   };
+  /* the bandstand in the orchard, with whatever flowers are on it */
+  const stand = (c, w, h, d, posy) => {
+    const p = keep('bst' + seOf(d), () => LL.Land.band(seOf(d))),
+      s = min(1.4, (h * 0.94) / p.height),
+      y = h * (h > 90 ? 0.86 : 0.98);
+    put(c, p, w / 2, y, { s });
+    if (posy)
+      put(
+        c,
+        keep('posy' + posy, () => LL.BandArt.posy(posy)),
+        w / 2,
+        y - 2,
+        { s, sh: 0 }
+      );
+  };
+  /* who's sat in front of you at the bandstand. You only ever see the backs of them */
+  const BACKS = [
+    ['a', 'ginger', 'plaits', 'long:green'],
+    ['c', 'black', 'short', 'long:yellow'],
+    ['b', 'grey', 'bun', 'long:purple'],
+    ['d', 'black', 'curly', 'long:red'],
+    ['a', 'blonde', 'bob', 'long:navy'],
+    ['e', 'black', 'quiff', 'long:cream'],
+    ['b', 'brown', 'crop', 'long:blue'],
+    ['a', 'brown', 'pony', 'long:pink']
+  ].map(([skin, hair, style, top]) => ({ n: '', skin, hair, style, on: { top, legs: 'jeans:denim' } }));
   /* anybody whose day it was. h: how tall the photo is, so a small one's closer in */
   const person = (c, who, x, h) => {
     const tall = h > 90,
@@ -532,6 +558,37 @@
         });
         return;
       }
+      if (e.x === 'cuppa') {
+        /* the two of you on the bench, with a mug each */
+        const k = h > 90 ? 2 : 1,
+          y = h * 0.9;
+        c.drawImage(place('out', w, h, e.d), 0, 0);
+        put(
+          c,
+          keep('bench', () => T.bench()),
+          w * 0.5,
+          y,
+          { s: k }
+        );
+        for (const hers of [1, 0]) {
+          const x = w * 0.5 + (hers ? -13 : 13) * k;
+          put(
+            c,
+            keep('hold' + hers, () => LL.walker(hers ? LL.who('brenda') : W.player.look, 'd', 0, 'hold', 0, 0)),
+            x,
+            y + 6 * k,
+            { s: k, sh: 0 }
+          );
+          put(
+            c,
+            keep('cup' + hers, () => LL.thing(13, 11, q => LL.fortArt.cup(q, 2, 1, hers))),
+            x + k,
+            y,
+            { s: k, sh: 0 }
+          );
+        }
+        return;
+      }
       if (e.x === 't_xmas') {
         c.drawImage(place('gate', w, h, e.d), 0, 0);
         return item(c, 'board', w * 0.5, h * 0.94, w, h);
@@ -603,6 +660,55 @@
         w,
         h
       );
+    },
+    /* the bandstand, and as many backs of heads as there's room for */
+    show(c, w, h, e) {
+      c.drawImage(place(D.SHOWS[e.x].eve ? 'night' : 'out', w, h, e.d), 0, 0);
+      stand(c, w, h, e.d);
+      /* no two the same next to each other, and never so close that they're only hair */
+      const gap = h > 90 ? 24 : h > 50 ? 20 : 18,
+        n = min(floor((w - 4) / gap), max(2, round(e.z / 4))),
+        from = floor(rnd(e.d, 1, 3) * BACKS.length);
+      for (let i = 0; i < n; i++) {
+        const k = (from + i) % BACKS.length,
+          p = keep('bk' + k, () => LL.walker(LL.who(BACKS[k]), 'u', 0, '', 0, 0)),
+          q = p.canvas ? p.canvas() : p;
+        put(
+          c,
+          q,
+          w / 2 + (i - (n - 1) / 2) * gap,
+          h + q.height - (h > 90 ? 28 : h > 50 ? 26 : 21) - round(rnd(i, e.d, 5) * 3),
+          { sh: 0 }
+        );
+      }
+    },
+    wed(c, w, h, e) {
+      c.drawImage(place('out', w, h, e.d), 0, 0);
+      stand(c, w, h, e.d, e.x);
+      const l = [LL.Wed.josie, LL.Wed.amir];
+      if (h > 90) return l.forEach((who, i) => person(c, who, w * (i ? 0.68 : 0.32), h));
+      l.forEach((who, i) => {
+        const p = keep('wed' + i, () => LL.walker(LL.who(who), 'd', 0, '', 0, 0)),
+          q = p.canvas ? p.canvas() : p;
+        /* in a very small one it's their feet that don't fit */
+        put(c, q, w / 2 + (i ? 11 : -11), max(h * 0.98, q.height + 2));
+      });
+    },
+    /* everybody's photos, on Brenda's washing line */
+    meet(c, w, h, e) {
+      c.drawImage(place('out', w, h, e.d), 0, 0);
+      const big = h > 90,
+        s = big ? 2 : 1,
+        n = min(e.x, floor(w / (22 * s))),
+        y = x => h * 0.24 + h * 0.16 * 4 * (x / w) * (1 - x / w);
+      c.fillStyle = '#fff6df';
+      for (let x = 0; x < w; x++) c.fillRect(x, round(y(x)), 1, s);
+      for (let i = 0; i < n; i++) {
+        const x = ((i + 0.5) / n) * w,
+          p = keep('bph' + i, () => LL.BandArt.photo(i)),
+          q = p.canvas ? p.canvas() : p;
+        put(c, q, x, y(x) + q.height * s - 2 * s, { s, sh: 0 });
+      }
     },
     sp(c, w, h, e) {
       if (e.x === 'walk') {
